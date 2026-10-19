@@ -189,6 +189,11 @@ else
     if ! reason=$(validate "$f"); then
       json_status "$id" "REJECTED" "" "$HEAD_SHA" "$reason"; log "rejected $id: $reason"; continue
     fi
+    # A bare "gpu:1" could land on an H200; GPU jobs wait until runner.conf names the GPU type.
+    case "$(kind_of "$f")" in
+      rtx) [[ "$RTX_GRES" =~ ^gpu:[A-Za-z0-9_]+:[0-9]+$ ]] || { log "waiting: RTX_GRES has no GPU type ($id)"; continue; } ;;
+      h200_training) [[ "$H200_GRES" =~ ^gpu:[A-Za-z0-9_]+:[0-9]+$ ]] || { log "waiting: H200_GRES has no GPU type ($id)"; continue; } ;;
+    esac
     case "$(deps_state "$f")" in
       wait) continue ;;
       blocked) json_status "$id" "BLOCKED" "" "$HEAD_SHA" "a dependency did not complete"; continue ;;

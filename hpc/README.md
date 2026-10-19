@@ -73,7 +73,7 @@ It copies back only small text, CSV, JSON and image files (under 2 MB each, neve
    scrontab -e    # or: crontab -e   and add the line below
    */5 * * * * bash $HOME/.lipaudit/runner.sh
    ```
-   The first run starts `j000-env-check` (a read-only survey of partitions, GPU names, limits, quotas and internet access). Claude reads it from the `hpc-results` branch and fills in the partition and GPU names in a follow-up commit, so you never need to paste `sinfo` output.
+   The first run starts `j000-env-check` (a read-only survey of partitions, GPU names, limits, quotas and internet access), then `j001-setup-env` (installs Python, packages, weights and the open data). Claude reads the survey from the `hpc-results` branch and writes the exact `GPU_PARTITION`, `RTX_GRES` and `H200_GRES` lines for you in HANDOFF.md. **GPU jobs wait until `RTX_GRES` names a GPU type** (for example `gpu:rtx6000:1`), so nothing can land on an H200 by accident. Paste those lines into `~/.lipaudit/runner.conf` once; that is the only follow-up edit.
 
 5. **Optional, only if YouTube blocks the HPC:** export YouTube cookies from your browser to `~/.lipaudit/youtube_cookies.txt` (chmod 600). Never commit it.
 

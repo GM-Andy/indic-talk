@@ -11,8 +11,8 @@ WORK_DIR="$HOME/lipaudit_work"   # change to scratch if home is small: data, wei
 GPU_PARTITION=""        # e.g. "gpu"; empty = cluster default
 H200_PARTITION=""       # if the H200s sit in a separate partition
 CPU_PARTITION=""
-RTX_GRES="gpu:1"        # e.g. "gpu:rtx6000:1" once the gres name is known
-H200_GRES="gpu:1"       # e.g. "gpu:h200:1"
+RTX_GRES="gpu:1"        # set to the typed name from j000, e.g. "gpu:rtx6000:1"; GPU jobs wait until then
+H200_GRES="gpu:1"       # typed name from j000, e.g. "gpu:h200:1"
 
 # Policy (hpc.md: RTX 6000 for tests and inference, H200 only for real training)
 MAX_ACTIVE=4
