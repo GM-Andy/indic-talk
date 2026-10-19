@@ -69,6 +69,16 @@ Counted from the Hugging Face file listing of `FreedomIntelligence/TalkVid`, fol
 
 Reading: **generating** Hindi lip-sync is shipped by several companies and works with open models. **Measuring** it in the open is missing: no public Hindi lip-sync benchmark, no released human ratings, vendor numbers are self-reported, and the standard judge (SyncNet) was trained on English television.
 
+### 0.3c TalkVid as the main data source (counted 19 Oct 2026)
+
+From `data/filtered_video_clips.json` (188,127 clips) on `FreedomIntelligence/TalkVid`:
+- **Hindi: 1,623 clips, 9.5 h, 130 speakers ("Person ID"), 272 YouTube videos.** English: 131,946 clips, 869 h.
+- Hindi categories: Vlogger/Creator 622, Religion and Spirituality 212, Personal Experience 185, **Online Course/Lecture 137**, Motivational Speech 94, Social Issues 87, **Popular Science 64**, Health Advice 56, Global Culture 53, **Language Learning 48**, **Academic Course 46**. Teaching-like total ≈ 295.
+- No speaker appears in more than one language, and no video has more than one language label.
+- Each record has absolute YouTube start and end times, DOVER quality, face resolution and head-pose scores (useful covariates).
+- The TalkVid paper's filters are DOVER ≥ 7.0, CoTracker stability 0.85 to 0.999, and head movement, rotation, orientation, resolution and completeness thresholds. **No SyncNet or lip-sync filter** (checked in the paper, Sec. 3). This matters: our test set is not pre-selected by the judge we audit.
+- YouTube refuses downloads from this cloud container ("Sign in to confirm you're not a bot"), so downloads run on the HPC login node (job j004), with an optional cookies file kept on the HPC.
+
 ### 0.4 HPC
 
 Facts and rules now come from `~/.claude/context/hpc.md` (admin note, 19 Oct 2026): RTX 6000 for tests and inference, H200 only for real training runs, checkpoint every 30 minutes, job scripts via https://kestrel-lab.github.io/slurm-builder/, problems via helpdesk ticket. Not yet confirmed: maximum job length, home and scratch quotas, internet on compute nodes, containers.

@@ -8,3 +8,5 @@ scikit-learn==1.9.1
 matplotlib==3.11.2
 yt-dlp==2026.8.19
 imageio-ffmpeg==0.6.0
+statsmodels==0.14.6
+openai-whisper==20250625

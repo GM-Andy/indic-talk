@@ -17,3 +17,5 @@ python scripts/embed_clips.py --manifest @WORK@/data/talkvid_bench.csv --out @WO
 python scripts/analyze_offsets.py --manifest @WORK@/data/talkvid_bench.csv \
   --emb @WORK@/cache/talkvid_bench/emb/syncnet_v2 --out "$OUT" --ref English
 cp @WORK@/cache/talkvid_bench/embed_log_0.jsonl "$OUT/"
+python scripts/regress_syncc.py --run "$OUT" --manifest @WORK@/data/talkvid_bench.csv | tee "$OUT/regression.txt"
+python scripts/plot_summary.py --run "$OUT" --title "j003-bench-syncnet"

@@ -9,6 +9,7 @@ from collections import defaultdict
 import numpy as np
 
 B = 2000
+KEEP_THRESHOLDS = (3, 4)  # LatentSync drops Sync-C < 3, PVSync drops < 4
 
 
 def auc(pos, neg):
@@ -94,6 +95,11 @@ def summarize(clip_rows, win_rows, disc_rows, widths, ref, min_clips, rng):
             m, c, reps = boot_mean([r[key] for r in rows], [r["speaker"] for r in rows], rng)
             res[key] = {"mean": m, "ci": c}
             reps_store[(lang, key)] = reps
+        for t in KEEP_THRESHOLDS:  # share of real clips a confidence filter would keep
+            key = f"keep_c{t:g}"
+            m, c, reps = boot_mean([float(r["sync_c"] >= t) for r in rows], [r["speaker"] for r in rows], rng)
+            res[key] = {"mean": m, "ci": c}
+            reps_store[(lang, key)] = reps
         for w in widths:
             per_clip = [np.mean(v) for v in acc[(lang, w)].values()]
             m, c, reps = boot_mean(per_clip, [speaker[k] for k in acc[(lang, w)]], rng)
@@ -122,7 +128,8 @@ def _fmt(x, nd=2):
 
 
 def to_markdown(summary, widths, ref):
-    keys = ["sync_c", "lse_d"] + [f"offset_acc_w{w}" for w in widths] + ["disc_auc_w25"]
+    keys = (["sync_c", "lse_d"] + [f"keep_c{t:g}" for t in KEEP_THRESHOLDS]
+            + [f"offset_acc_w{w}" for w in widths] + ["disc_auc_w25"])
     head = ["language", "clips", "face px"] + keys
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for lang, r in sorted(summary["languages"].items(), key=lambda kv: (kv[0] != ref, kv[0])):
@@ -140,5 +147,6 @@ def to_markdown(summary, widths, ref):
     lines.append(f"Mean [95% speaker-bootstrap CI] (difference vs {ref}; * = CI of the difference excludes 0). "
                  "offset_acc_wN: share of N-embedding windows (about N/25 s) whose best lag is within +-1 frame "
                  "of the true lag after shifting the audio by -10..+10 frames. disc_auc_w25: AUC of SyncNet "
-                 "confidence, true audio vs another clip's audio, 1 s windows.")
+                 "confidence, true audio vs another clip's audio, 1 s windows. keep_cT: share of real clips with "
+                 "Sync-C >= T (what a data filter at T would keep).")
     return "\n".join(lines)
