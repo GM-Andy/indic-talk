@@ -21,7 +21,7 @@ source "$CONF"
 : "${REPO_URL:?}" "${CODE_BRANCH:?}" "${RESULTS_BRANCH:=hpc-results}" "${STATE_DIR:=$HOME/.lipaudit}"
 : "${WORK_DIR:?}" "${MAX_ACTIVE:=4}" "${MAX_HOURS_RTX:=24}" "${MAX_HOURS_H200:=48}" "${MAX_GPUS:=1}"
 : "${RTX_GRES:=gpu:1}" "${H200_GRES:=gpu:1}" "${GPU_PARTITION:=}" "${H200_PARTITION:=$GPU_PARTITION}"
-: "${CPU_PARTITION:=}" "${MAX_RESULT_KB:=2048}" "${MAX_HOURS_LOGIN:=4}" "${ENV_SNIPPET:=$STATE_DIR/env.sh}"
+: "${CPU_PARTITION:=}" "${MAX_RESULT_KB:=2048}" "${MAX_HOURS_LOGIN:=4}" "${SLURM_ACCOUNT:=}" "${SLURM_QOS:=}" "${ENV_SNIPPET:=$STATE_DIR/env.sh}"
 
 CODE="$STATE_DIR/code"        # clone that tracks CODE_BRANCH
 RESULTS="$STATE_DIR/results"  # worktree on RESULTS_BRANCH
@@ -90,7 +90,7 @@ deps_state() {  # ready | wait | blocked, from "# lipaudit: after=id1,id2"
     st=$(field "$RESULTS/status/$d.json" state)
     case "$st" in
       COMPLETED) ;;
-      PENDING|RUNNING|SUBMITTED|REQUEUED|CONFIGURING|COMPLETING) echo wait; return ;;
+      PENDING|RUNNING|SUBMITTED|REQUEUED|CONFIGURING|COMPLETING|PREEMPTED|REQUEUE_HOLD|RESIZING|SUSPENDED) echo wait; return ;;
       *) echo blocked; return ;;
     esac
   done
@@ -112,6 +112,8 @@ validate() {  # prints a reason and returns 1 if the job breaks policy
   kind=$(sed -nE 's/^# lipaudit: kind=([a-z0-9_]+).*/\1/p' "$f" | head -1)
   [[ "$kind" =~ ^(login|cpu|rtx|h200_training)$ ]] || { echo "missing '# lipaudit: kind=login|cpu|rtx|h200_training'"; return 1; }
   grep -qE '^#SBATCH[[:space:]]+--(wrap|uid|gid|exclusive)' "$f" && { echo "forbidden sbatch option"; return 1; }
+  # account and QoS come only from runner.conf, so a job file cannot pick a higher tier
+  grep -qE '^#SBATCH[[:space:]]+(--account|--qos|-A|-q)([=[:space:]]|$)' "$f" && { echo "jobs must not set --account or --qos"; return 1; }
   time=$(directive "$f" time); [[ -n "$time" ]] || { echo "no --time"; return 1; }
   hours=$(hours_of "$time")
   gres=$(directive "$f" gres)
@@ -159,14 +161,15 @@ active=0
 for s in "$RESULTS"/status/*.json; do
   [[ -f "$s" ]] || continue
   st=$(field "$s" state); id=$(field "$s" id); sid=$(field "$s" slurm_id); sha=$(field "$s" commit)
-  [[ "$st" =~ ^(PENDING|RUNNING|SUBMITTED|REQUEUED|CONFIGURING)$ ]] || continue
+  [[ "$st" =~ ^(PENDING|RUNNING|SUBMITTED|REQUEUED|CONFIGURING|COMPLETING|PREEMPTED|REQUEUE_HOLD|RESIZING|SUSPENDED)$ ]] || continue
   if [[ "$sid" == login ]]; then  # we hold the lock, so a login job still marked RUNNING was interrupted
     collect "$id"; json_status "$id" "FAILED" "login" "$sha" "runner interrupted"; continue
   fi
   now=$(sacct -n -X -P -j "$sid" -o State 2>/dev/null | head -1 | awk '{print $1}')
   [[ -z "$now" ]] && now=$(squeue -h -j "$sid" -o %T 2>/dev/null)
   [[ -z "$now" ]] && now="UNKNOWN"
-  if [[ "$now" =~ ^(PENDING|RUNNING|REQUEUED|CONFIGURING|COMPLETING)$ ]]; then
+  # general-QoS jobs can be preempted and requeued by higher tiers; those states are still in flight
+  if [[ "$now" =~ ^(PENDING|RUNNING|REQUEUED|CONFIGURING|COMPLETING|PREEMPTED|REQUEUE_HOLD|RESIZING|SUSPENDED)$ ]]; then
     active=$((active + 1)); json_status "$id" "$now" "$sid" "$sha" ""
     collect "$id"  # partial logs while running
   else
@@ -217,7 +220,7 @@ else
       log "login job $id finished: $st (exit $rc)"
       continue
     fi
-    if sid=$(cd "$wt" && sbatch --parsable --chdir="$wt" \
+    if sid=$(cd "$wt" && sbatch --parsable --chdir="$wt" ${SLURM_ACCOUNT:+--account="$SLURM_ACCOUNT"} ${SLURM_QOS:+--qos="$SLURM_QOS"} \
              --output="$WORK_DIR/runs/$id/slurm-%j.out" --error="$WORK_DIR/runs/$id/slurm-%j.err" \
              "$WORK_DIR/runs/$id/job.sbatch" 2>"$WORK_DIR/runs/$id/sbatch.err"); then
       sid="${sid%%;*}"; json_status "$id" "SUBMITTED" "$sid" "$HEAD_SHA" ""; active=$((active + 1))

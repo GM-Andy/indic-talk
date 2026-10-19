@@ -7,17 +7,22 @@ RESULTS_BRANCH="hpc-results"                     # branch the runner pushes resu
 STATE_DIR="$HOME/.lipaudit"
 WORK_DIR="$HOME/lipaudit_work"   # change to scratch if home is small: data, weights, runs live here
 
-# Filled in from the env_check job output (status/ and results/j000-env-check on the results branch).
-GPU_PARTITION=""        # e.g. "gpu"; empty = cluster default
-H200_PARTITION=""       # if the H200s sit in a separate partition
-CPU_PARTITION=""
-RTX_GRES="gpu:1"        # set to the typed name from j000, e.g. "gpu:rtx6000:1"; GPU jobs wait until then
-H200_GRES="gpu:1"       # typed name from j000, e.g. "gpu:h200:1"
+# From the admin's Plaksha HPC Slurm reference (snapshot 2026-08-19). The rtx partition exposes the RTX
+# cards as typed GPU slices: cn03 has 4 x gpu:1g.24gb, cn02 has 2 x gpu:2g.48gb.
+GPU_PARTITION="rtx"
+CPU_PARTITION="rtx"
+RTX_GRES="gpu:1g.24gb:1"   # 24 GB fits SyncNet, Whisper and generator inference; gpu:2g.48gb:1 only if needed
+H200_PARTITION="h200"
+H200_GRES="gpu:1"          # untyped on purpose: the general tier cannot use h200, so H200 jobs wait
 
-# Policy (hpc.md: RTX 6000 for tests and inference, H200 only for real training)
-MAX_ACTIVE=4
+# Every job is charged to this account and QoS. Job files may not set their own (the runner rejects them).
+SLURM_ACCOUNT="general"
+SLURM_QOS="general"        # general tier: 12 h per job, 1 GPU, 2 running / 10 submitted jobs per user, preemptible
+
+# Policy (hpc.md: RTX for tests and inference, H200 only for real training)
+MAX_ACTIVE=2               # general QoS allows 2 running jobs per user
 MAX_GPUS=1
-MAX_HOURS_RTX=24
+MAX_HOURS_RTX=12           # general QoS maximum
 MAX_HOURS_H200=48
 MAX_HOURS_LOGIN=4       # kind=login jobs (downloads, installs) run on the login node at nice 10
 MAX_RESULT_KB=2048

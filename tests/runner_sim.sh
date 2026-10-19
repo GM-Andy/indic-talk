@@ -49,6 +49,14 @@ cat > jobs/queue/j003-h200-bad.sbatch <<'EOF'
 #SBATCH --time=1-00:00:00
 echo should not run
 EOF
+cat > jobs/queue/j005-qos.sbatch <<'EOF'
+#!/bin/bash
+# lipaudit: kind=rtx
+#SBATCH --gres=@RTX_GRES@
+#SBATCH --qos=faculty
+#SBATCH --time=00:10:00
+echo should not run
+EOF
 cat > jobs/queue/j004-login.sbatch <<'EOF'
 #!/bin/bash
 # lipaudit: kind=login
@@ -64,6 +72,8 @@ REPO_URL="$T/origin.git"
 CODE_BRANCH="work"
 WORK_DIR="$T/work"
 RTX_GRES="gpu:rtx6000:1"
+SLURM_ACCOUNT="general"
+SLURM_QOS="general"
 EOF
 bash "$ROOT/hpc/runner.sh"   # submits j001, j003 rejected, j004 runs, j002 waits
 bash "$ROOT/hpc/runner.sh"   # j001 completes -> j002 submitted
@@ -77,6 +87,7 @@ check() { if [[ "$2" == "$3" ]]; then echo "ok   $1"; else echo "FAIL $1: got '$
 check "j001 completed" "$(st j001-ok)" COMPLETED
 check "j002 ran after j001" "$(st j002-after)" COMPLETED
 check "j003 rejected" "$(st j003-h200-bad)" REJECTED
+check "j005 own qos rejected" "$(st j005-qos)" REJECTED
 check "j004 login job" "$(st j004-login)" COMPLETED
 check "result copied" "$(cat results/j001-ok/result.txt)" "hello from j001-ok"
 check "token redacted" "$(cat results/j001-ok/leak.txt)" "token [REDACTED]"

@@ -65,7 +65,7 @@ It copies back only small text, CSV, JSON and image files (under 2 MB each, neve
    bash hpc/install.sh
    nano ~/.lipaudit/runner.conf
    ```
-   In `runner.conf` set `REPO_URL="github-lipaudit:GM-Andy/indic-talk.git"`, and set `WORK_DIR` to scratch if home is small (data, weights and caches go there; about 60 GB at full size [estimate]).
+   In `runner.conf` change only two things: `REPO_URL="github-lipaudit:GM-Andy/indic-talk.git"`, and `WORK_DIR` (point it at scratch if home is small) (data, weights and caches go there; about 60 GB at full size [estimate]).
 
 4. **Run it once by hand, then schedule it**
    ```bash
@@ -73,7 +73,7 @@ It copies back only small text, CSV, JSON and image files (under 2 MB each, neve
    scrontab -e    # or: crontab -e   and add the line below
    */5 * * * * bash $HOME/.lipaudit/runner.sh
    ```
-   The first run starts `j000-env-check` (a read-only survey of partitions, GPU names, limits, quotas and internet access), then `j001-setup-env` (installs Python, packages, weights and the open data). Claude reads the survey from the `hpc-results` branch and writes the exact `GPU_PARTITION`, `RTX_GRES` and `H200_GRES` lines for you in HANDOFF.md. **GPU jobs wait until `RTX_GRES` names a GPU type** (for example `gpu:rtx6000:1`), so nothing can land on an H200 by accident. Paste those lines into `~/.lipaudit/runner.conf` once; that is the only follow-up edit.
+   The first run starts `j000-env-check` (a read-only survey: quotas, software, internet from the login node), then `j001-setup-env` (installs Python, packages, weights and the open data). Partition, GPU slice, account and QoS are already filled in `runner.conf.example` from the admin's Slurm reference: `rtx`, `gpu:1g.24gb:1`, `--account=general --qos=general`. Job files cannot set their own account or QoS, and H200 jobs wait because the general tier cannot use the h200 partition.
 
 5. **Optional, only if YouTube blocks the HPC:** export YouTube cookies from your browser to `~/.lipaudit/youtube_cookies.txt` (chmod 600). Never commit it.
 

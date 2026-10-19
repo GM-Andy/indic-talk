@@ -49,7 +49,7 @@ TalkVid applied no SyncNet filter (paper Sec. 3, verified), so it is a fair test
 
 ### Phase D: stretch (week 5 to 6)
 
-- LatentSync 1.6 stage-2 fine-tune on Hindi (`stage2_512.yaml`, 55 GB, one H200).
+- LatentSync stage-2 fine-tune on Hindi. **Constraint found 19 Oct:** the owner is on the general tier, which cannot use the h200 partition and caps jobs at 12 h and 1 GPU. Options, owner to choose when we get there: (a) `stage2.yaml` at 256 px (30 GB per README) on one `gpu:2g.48gb` slice in 12 h chunks with checkpoint and resume; (b) ask a faculty member for faculty QoS to run `stage2_512.yaml` (55 GB) on an H200.
 - Small human check: 5 native speakers, 15 minutes each, A/B choices ("which video matches the speech better?"). Used only to check that the judge ranks systems as people do.
 
 ## 3. GPU hours [estimate until j002 measures throughput]
@@ -65,8 +65,8 @@ CPU pilot: ≈ 30 s per 5 s clip on 4 cloud CPUs (measured). GPU speeds below ar
 | B1, B2 Whisper large-v3 word timestamps + MMS_FA on Hindi clips (≈ 3 h audio) | RTX 6000 | 1 to 2 |
 | C zero-shot generation, 3 models × 2 modes × 120 clips | RTX 6000 | 5 to 9 |
 | C metrics (SyncNet, StableSyncNet, I3D for FVD, landmarks) | RTX 6000 | 1 to 2 |
-| D LatentSync fine-tune | H200 | 24 to 48 |
-| **Total** | | **RTX 6000 ≈ 12 to 22 h; H200 0 (24 to 48 if D runs)** |
+| D LatentSync fine-tune | rtx `gpu:2g.48gb` (general tier) or H200 (needs faculty QoS) | 24 to 48 |
+| **Total** | | **RTX ≈ 12 to 22 GPU-hours on `gpu:1g.24gb` slices; D adds 24 to 48** |
 
 Downloads (j004) run on the login node: ≈ 4,000 clips × (download time + 2 s pause) ≈ 6 to 12 h over several jobs [estimate].
 
