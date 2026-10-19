@@ -1,43 +1,43 @@
 # Handoff
 
-Last updated: 19 Oct 2026. Branch: `claude/indic-talk-research-p1r2gp`.
+Last updated: 19 Oct 2026. Branch: `claude/exciting-goldberg-2yq8sn`.
 
 ## Status
 
-- **Phase:** research done, plan written, **waiting for approval of `PLAN.md`**. No code or jobs yet.
-- **Direction:** zero-budget audit paper for Interspeech 2027 (10 Feb): (1) is the lip-sync judge (SyncNet) fair across languages, (2) which talking-head audio encoders carry lip information that transfers to Hindi and Dravidian speech. Uses only public data (VividHead, MAVOS-DD, TalkVid-Bench) and the Plaksha HPC.
-- **Superseded:** funded IndicTalk benchmark plan (needed ≈ ₹2.8 lakh). Kept in `archive/`.
-- **HPC context file:** `~/.claude/context/hpc.md` was requested but **does not exist in this cloud container**. HPC facts come from the IT announcement screenshot: 2 × RTX 6000 48 GB, 2 × H200 141 GB, login `hpc.plaksha.edu.in`, SLURM.
+- **Phase:** plan re-scoped, **waiting for approval of `PLAN.md` v3** (checklist in Section 9). No code or jobs yet.
+- **Direction:** 6-week Deep Learning course project (19 Oct to 29 Nov 2026): a Hindi and Hinglish teaching test set (100 to 150 clips), zero-shot Wav2Lip, MuseTalk 1.5 and LatentSync 1.6 on RTX 6000, a Hindi-aware sync judge (StableSyncNet fine-tune + viseme head), a LatentSync stage-2 fine-tune on one H200, and Sync-C, LSE-D, FVD plus 10 native-speaker ratings.
+- **Compute estimate:** RTX 6000 ≈ 30 to 57 GPU-hours, H200 ≈ 24 to 48 GPU-hours, before a 25% margin **[estimate]**; per-stage table in PLAN.md Section 6.
+- **Overlap check (RESEARCH.md Section 0):** PVSync (2610.09223) is an English-only learned judge with viseme scoring; it overlaps in method, not in language or data, and has no code yet. TalkVid-Bench has 12 Hindi clips (counted): use for de-duplication and an out-of-domain check only.
+- **Paused:** the Interspeech audit plan, in `archive/PLAN_interspeech_v2.md`. The test set, offset tests and Hindi judge are reusable for it.
+- **HPC context:** `~/.claude/context/hpc.md` now exists (admin note of 19 Oct 2026) and is the source for HPC rules. CLAUDE.md summarises it.
 
 ## Next 3 steps (after approval)
 
-1. **HPC check (W1):** run `env_check` and `throughput_probe` (PLAN.md J0, J1); replace the compute estimates with measured numbers.
-2. **Data pull (W2 to W3):** MAVOS-DD real clips and selected VividHead clips via streamed tar extraction; build and hash per-language clip lists; re-run language ID.
-3. **RQ1 first results (W4 to W6):** SyncNet offset recovery and discrimination per language (tests T1, T2), then T3 to T6 and the calibrated score.
+1. **W1, HPC probe:** `env_check` and `throughput_probe` (all three models on 10 clips, 50 LatentSync fine-tune steps on H200); replace the Section 6 guesses with measured speeds.
+2. **W1 to W2, test set:** shortlist Hindi-medium NPTEL and CC BY lectures, cut 5 to 10 s face-visible clips, label Hindi vs Hinglish (CMI + owner check), de-duplicate against TalkVid IDs, freeze and hash the list.
+3. **W2 to W3, training pool and zero-shot:** pull MAVOS-DD Hindi real and VividHead Hindi, run LatentSync filters, then the zero-shot runs and metrics.
 
 ## Open questions (for the owner)
 
-1. HPC details: please run on the login node and paste the output:
-   `sinfo -o "%P %G %l %D %c %m"` · `sacctmng show qos` (or the user-guide limits) · `df -h ~ /scratch 2>/dev/null` · `curl -sI https://huggingface.co | head -1` · `module avail 2>&1 | head -40` · `which conda`
-   Or recreate `~/.claude/context/hpc.md` with partition names, gres names, time limits, quotas, scratch path, and whether compute nodes have internet.
-2. Hugging Face: create an account (if needed), accept MAVOS-DD terms at https://huggingface.co/datasets/unibuc-cs/MAVOS-DD, and put a read token in `~/.cache/huggingface/token` on the HPC. Never commit tokens or the HPC password to this repo.
-3. Storage: is ≈ 100 GB of working space available (home or scratch)?
-4. Faculty: who is the adviser, and can they confirm that public-data-only work needs no IRB?
-5. Venue: confirm Interspeech 2027 as the first target.
-6. NPTEL: is downloading from YouTube allowed on the HPC? (Optional data; skip if unsure.)
+1. **Course:** final deadline, report format and length, team size, and whether the course allows the same work to go into a later paper.
+2. **Test-set source:** may we download NPTEL lectures and CC BY YouTube lectures, and from where (laptop or HPC login node)? Do you know Hindi-medium NPTEL courses or teachers to start the shortlist?
+3. **Raters:** can you find 10 native Hindi volunteers for two 30-minute sessions in W5? Who is the faculty contact to ask about IRB for a volunteer rating study?
+4. **HPC unknowns** (from hpc.md): max job length, home and scratch quotas, internet on compute nodes, containers. Please paste the output of `sinfo -o "%P %G %l %D %c %m"` and `df -h ~ /scratch 2>/dev/null` from the login node. Never paste your password.
+5. **Hugging Face:** accept MAVOS-DD terms at https://huggingface.co/datasets/unibuc-cs/MAVOS-DD and store a read token on the HPC in `~/.cache/huggingface/token` (never in this repo).
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `PLAN.md` | Plan to approve: deliverables, compute, data, SLURM jobs, timeline, decision rules |
-| `RESEARCH.md` | Evidence: whitespace check, data inventory with counts, hypotheses, metrics |
+| `PLAN.md` | v3 plan to approve: deliverables, test set, protocol, ratings, GPU hours, timeline, decision rules |
+| `RESEARCH.md` | Section 0: PVSync and TalkVid-Bench overlap, facts for v3. Sections 1 to 8: paused audit research |
 | `CLAUDE.md` | Working rules for any agent in this repo |
-| `archive/` | Funded v1 research and plan, first zero-budget draft |
+| `archive/` | Paused Interspeech plan (v2), funded v1 research and plan, first zero-budget draft |
 
 ## Links
 
-- Datasets: [VividHead](https://huggingface.co/datasets/Soul-AILab/VividHead) · [MAVOS-DD](https://huggingface.co/datasets/unibuc-cs/MAVOS-DD) · [TalkVid](https://huggingface.co/datasets/FreedomIntelligence/TalkVid)
-- Closest prior work: [AV-sync metric audit 2608.25157](https://arxiv.org/abs/2608.25157) · [PVSync 2610.09223](https://arxiv.org/abs/2610.09223) · [SSL articulatory probing 2606.31527](https://arxiv.org/abs/2606.31527) · [From Tokens to Faces 2606.13630](https://arxiv.org/abs/2606.13630) · [MAVOS-DD paper 2505.11109](https://arxiv.org/abs/2505.11109)
-- Tools: [syncnet_python](https://github.com/joonson/syncnet_python) · [LatentSync](https://github.com/bytedance/LatentSync) · [MuseTalk](https://github.com/TMElyralab/MuseTalk) · [SLURM script builder](https://kestrel-lab.github.io/slurm-builder/)
-- Repo: https://github.com/GM-Andy/indic-talk/tree/claude/indic-talk-research-p1r2gp
+- Overlap: [PVSync 2610.09223](https://arxiv.org/abs/2610.09223) · [TalkVid 2508.13618](https://arxiv.org/abs/2508.13618) · [TalkVid on HF](https://huggingface.co/datasets/FreedomIntelligence/TalkVid)
+- Models: [LatentSync](https://github.com/bytedance/LatentSync) · [MuseTalk](https://github.com/TMElyralab/MuseTalk) · [Wav2Lip](https://github.com/Rudrabha/Wav2Lip) · [syncnet_python](https://github.com/joonson/syncnet_python)
+- Data: [MAVOS-DD](https://huggingface.co/datasets/unibuc-cs/MAVOS-DD) · [VividHead](https://huggingface.co/datasets/Soul-AILab/VividHead) · [NPTEL](https://nptel.ac.in)
+- HPC: [SLURM script builder](https://kestrel-lab.github.io/slurm-builder/)
+- Repo: https://github.com/GM-Andy/indic-talk/tree/claude/exciting-goldberg-2yq8sn

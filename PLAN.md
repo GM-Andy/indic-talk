@@ -1,113 +1,122 @@
-# Plan: zero-budget lip-sync language audit
+# Plan: Hindi and Hinglish lip-sync for teaching videos (6-week course version)
 
-Version 2, 19 Oct 2026. **Status: awaiting approval. Nothing gets built until this file is approved.**
-Superseded funded plan: `archive/PLAN_funded_v1.md`. Background and evidence: `RESEARCH.md`.
+Version 3, 19 Oct 2026. **Status: awaiting approval. Nothing gets built until this file is approved (Section 9).**
+This is the Deep Learning course project. The 17-week Interspeech audit plan (v2) is paused in `archive/PLAN_interspeech_v2.md`; parts of this project feed it later (Section 8). Evidence and overlap check: `RESEARCH.md` Section 0.
 
 ---
 
-## 1. What we will produce
+## 1. Question and deliverables
 
-| Deliverable | Venue | Content |
+**Question:** how well do open lip-sync models work on Hindi and Hinglish teaching videos, does the standard judge (SyncNet) score them fairly, and does a small Hindi fine-tune help?
+
+| # | Deliverable | What it is |
 |---|---|---|
-| **Paper 1** (main) | Interspeech 2027, deadline **Wed 10 Feb 2027** (as given; re-check the call for papers) | RQ1 judge audit + calibrated score, RQ2 encoder probes, one small validation figure from RQ3 |
-| Paper 2 (stretch) | A later vision or multimedia venue (deadline to confirm with faculty) | RQ3 generator audit + RQ4 MuseTalk fine-tune |
-| Open release | GitHub + Hugging Face | Code, clip-ID lists per language, per-clip scores. No re-hosted faces |
+| D1 | Test set | 100 to 150 clips of Hindi and Hinglish teaching speech, face visible, released as clip IDs + timestamps + labels (no video re-hosting) |
+| D2 | Zero-shot results | Wav2Lip, MuseTalk 1.5, LatentSync 1.6 on D1, on the RTX 6000s |
+| D3 | Hindi-aware sync judge | StableSyncNet fine-tuned on Hindi speech, with a Hindi viseme head; validated against offsets and human ratings |
+| D4 | LatentSync Hindi fine-tune | Stage-2 fine-tune of LatentSync 1.6 on one H200 |
+| D5 | Metrics and ratings | Sync-C, LSE-D, FVD, the D3 judge, and 10 native-speaker ratings |
+| D6 | Course report + code | Report, slides, repo with SLURM scripts and per-clip scores |
 
-**Out of scope:** new recordings, paid raters, new datasets, deepfake detection, streaming distillation.
+**Out of scope for 6 weeks:** encoder probes (RQ2), Dravidian languages, other generators, real-time or streaming models.
 
-## 2. Resources
+## 2. Test set (D1)
 
-**Plaksha HPC** (from the IT announcement): 2 × RTX 6000 (48 GB), 2 × H200 (141 GB), many CPU cores. SSH login `<username>@hpc.plaksha.edu.in`; SLURM scheduler; IT links a SLURM script builder at https://kestrel-lab.github.io/slurm-builder/.
-
-**Unknown until I get answers (see HANDOFF.md, open questions):** partition names, GPU `gres` names, wall-time limits, per-user GPU caps, storage paths and quotas, internet access from compute nodes, conda or module setup.
-
-GPU assignment rule:
-- RTX 6000 (48 GB): scoring, feature extraction, MuseTalk / LatentSync / Wav2Lip / Ditto inference.
-- H200 (141 GB): only jobs that need it (Live Avatar 14B offline, MuseTalk stage-2 fine-tune). Leaves the H200s free for others most of the time.
-
-## 3. Compute budget [estimate]
-
-| Stage | GPU type | GPU-days |
+| Item | Choice | Why |
 |---|---|---|
-| Landmarks (MediaPipe, mostly CPU) on ~3,000 test clips + ~15 h probe data | CPU / RTX 6000 | 1 |
-| Transcripts (Whisper large-v3) + forced alignment (MMS_FA) | RTX 6000 | 0.5 |
-| SyncNet + StableSyncNet: 21 offsets + 2 corruptions per clip | RTX 6000 | 1 |
-| Encoder features: ~10 encoders, all layers | RTX 6000 | 1 |
-| Probes and statistics | CPU | 0 |
-| **Paper 1 total** | | **≈ 3.5 to 5** |
-| RQ3 generation, 6 models × ~1,000 clips | RTX 6000 + H200 | 6 to 10 |
-| RQ4 MuseTalk fine-tune | 2 × H200 | 6 to 8 |
+| Size | 120 clips target (60 Hindi, 60 Hinglish); accept 100 to 150 | Enough for paired tests at clip level; small enough to curate by hand |
+| Clip | 5 to 10 s, 25 fps, 16 kHz, one frontal speaker, face ≥ 160 px, no captions over the mouth | Matches the input the three models expect |
+| Speakers | ≥ 20, at most 8 clips per speaker | Stops one teacher dominating the result |
+| Hindi vs Hinglish | Code-Mixing Index (CMI, Das and Gambäck 2014) from a Whisper large-v3 transcript: Hindi if CMI < 5, Hinglish if CMI ≥ 15, drop between; owner checks every label by ear (≈ 1 h) | A number anyone can recompute, with a human check |
+| Sources, in order | (1) NPTEL courses **originally taught** in Hindi or Hinglish; (2) Creative Commons (CC BY) teaching videos on YouTube; (3) TalkVid-Bench Hindi clips only as an out-of-domain check set | Licensed, public, teaching domain |
+| Excluded | NPTEL **dubbed** Hindi translations (the audio does not match the lips), screen-only lectures, multi-speaker frames | They break the ground truth |
+| De-duplication | Drop any source video whose YouTube ID appears in TalkVid (bench or train) or in the fine-tune / judge training pool | No train-test leakage |
+| Freeze | Clip list hashed and committed before any model is run | Prevents tuning to the test set |
 
-Basis: all Paper 1 stages are single forward passes over ~25 h of audio-video **[estimate]**. Week 1 includes a throughput probe that replaces these numbers with measured ones.
+Each clip has a **matching driving audio** from another clip of the same speaker (for the cross-audio mode in Section 4).
 
-## 4. Data pull
+## 3. Models and judge
 
-| Set | What we take | How | Disk |
+**Generators (zero-shot, RTX 6000):** Wav2Lip (mel input, 96×96 mouth), MuseTalk 1.5 (whisper-tiny, 256×256, MIT), LatentSync 1.6 (whisper-tiny, 512×512, Apache-2.0, needs 18 GB at inference per README).
+
+**Hindi-aware judge (D3).** First principles: a sync judge is two encoders (mouth crop, audio window) trained so that matching pairs sit close and shifted pairs sit far. SyncNet learned "close" from English BBC speech, so Hindi sounds with distinct lip shapes (aspirated stops, retroflexes, Hindi vowel lengths) may sit in the wrong place. Fix:
+1. Start from LatentSync's StableSyncNet (Apache-2.0, training script `train_syncnet.sh` released).
+2. Fine-tune its contrastive objective on Hindi speech only: MAVOS-DD Hindi real clips (3,632, not SyncNet-filtered) plus VividHead Hindi (2,302). Speaker-disjoint from D1 by construction (different sources).
+3. Add a viseme head in the style of PVSync (RESEARCH.md 0.1): torchaudio MMS_FA forced alignment of Hindi transcripts, phones mapped to a Hindi viseme table (bilabial, labiodental, dental/retroflex, rounded, open, spread, aspirated release, closed/neutral).
+4. Report three judges side by side: SyncNet, StableSyncNet, Hindi judge.
+
+**Validation of the judge (fixed tests):** offset recovery within ±1 frame for shifts k ∈ {−10..+10}; AUC for in-sync vs 5-frame shift vs other-sentence audio; clip-level Spearman with the human sync ratings. With only 5 systems, system-level rank correlation is uninformative (5 points), so the human check is per clip.
+
+**Fine-tune (D4, one H200).** Start from the LatentSync 1.6 checkpoint, config `stage2_512.yaml` (55 GB per README, so it needs the H200 and fits on one). Data: the same Hindi pool, run through LatentSync's own filters (sync confidence ≥ 3, hyperIQA ≥ 40). Supervision keeps the **original** StableSyncNet sync loss, so the Hindi judge stays an independent referee. One ablation run uses the Hindi judge as the sync loss and is labelled as such.
+
+## 4. Evaluation protocol
+
+Two driving modes per clip:
+- **Self-audio reconstruction:** the clip's own audio drives the clip. Ground truth exists, so FVD and landmark error are paired. The reference (identity) frame is taken from **another segment of the same speaker**, so a model cannot copy the true mouth shape.
+- **Cross-audio:** another sentence by the same speaker drives the clip. No ground truth; only sync metrics, judges and humans.
+
+| Metric | Definition | Notes |
+|---|---|---|
+| Sync-C | SyncNet confidence at best offset (same quantity as LSE-C) | Higher is better |
+| LSE-D | Minimum SyncNet audio-video distance over offsets ±15 frames (Wav2Lip protocol) | Lower is better |
+| FVD | Fréchet distance of I3D features, 16-frame windows, same window set for every system | 150 clips is small for FVD: use ≈ 12 windows per clip (≈ 1,800 windows) and report a bootstrap CI |
+| Hindi judge score | D3 confidence | Reported next to SyncNet so disagreements are visible |
+| Human ratings | 1 to 5 lip-sync MOS and 1 to 5 visual quality | Section 5 |
+
+Statistics: paired Wilcoxon per metric between systems, bootstrap 95% CI over clips, results split by Hindi vs Hinglish.
+
+## 5. Native-speaker ratings (zero budget)
+
+- 10 native Hindi speakers, unpaid volunteers (classmates), informed consent; ask faculty whether IRB review is needed.
+- Stimuli: 40 clips from D1 × 5 conditions (real, Wav2Lip, MuseTalk, LatentSync zero-shot, LatentSync fine-tuned), self-audio mode, plus 10 attention checks (real clip with audio shifted 5 frames). 210 items, every rater sees all, random order.
+- Time per rater ≈ 55 min **[estimate]**, split into two 30-minute sessions. Free tool (Google Form or a static page).
+- Rater agreement reported as ICC; raters failing > 3 attention checks are dropped.
+
+## 6. Compute budget per stage [estimate]
+
+Basis: 120 to 150 clips × ≈ 8 s ≈ 30,000 frames per driving mode, 60,000 frames for both modes. Hindi training pool ≈ 5,900 clips, ≈ 10 to 12 h **[estimate]**. Speeds are guesses until the W1 throughput probe replaces them.
+
+| Stage | GPU | GPU-hours | Basis |
 |---|---|---|---|
-| MAVOS-DD `*/real/` | 300 clips per language (8 languages) for RQ1; all Hindi real for T3/T5 | HF token after accepting terms | ≈ 20 to 40 GB **[estimate]** |
-| VividHead | All Hindi, Urdu, Tamil, Telugu, Malayalam clips; ~2,000 English; ~300 each of Chinese, Russian, Spanish, German, French, Arabic | **Stream each tar and extract only listed members** (no need to store 262 GB) | ≈ 15 GB **[estimate]** |
-| TalkVid-Bench | All 500 clips | HF | < 5 GB |
-| Model weights | SyncNet, StableSyncNet, 10 audio encoders, MediaPipe, Whisper large-v3, MMS_FA | HF / GitHub | ≈ 30 GB |
+| S0 `env_check` + `throughput_probe` (all models on 10 clips, 50 fine-tune steps) | RTX 6000 (+ 0.5 h H200) | 1 to 2 | short tests |
+| S1 Test-set prep: face detect and crop, Whisper large-v3, MMS_FA, landmarks on ≈ 10 h of candidate lectures | RTX 6000 | 3 to 5 | mostly face detection |
+| S2 Training-pool prep: same + LatentSync filters (affine align, hyperIQA, sync confidence) | RTX 6000 | 4 to 8 | ≈ 6k clips |
+| S3a Wav2Lip zero-shot, both modes | RTX 6000 | 0.5 to 1 | GAN, single pass |
+| S3b MuseTalk 1.5 zero-shot | RTX 6000 | 1 to 2 | README: 30 fps+ on V100; plus preprocessing |
+| S3c LatentSync 1.6 zero-shot (20 denoising steps) | RTX 6000 | 3 to 6 | ≈ 3 to 5 fps at 512 **[estimate]** |
+| S4 Metrics: SyncNet, StableSyncNet, I3D for FVD, landmarks on 5 systems × 2 modes | RTX 6000 | 1 to 2 | forward passes only |
+| S5 Hindi judge: 2 to 3 fine-tune runs + validation | RTX 6000 | 12 to 24 | small encoders, ≈ 6k clips |
+| S6 LatentSync stage-2 fine-tune: main run + 1 ablation | **H200** | 24 to 48 | needs 55 GB; ≈ 6k to 8k steps per run, checkpoint every 30 min |
+| S7 Fine-tuned model inference + metrics, both modes | RTX 6000 | 4 to 7 | same as S3c + S4 |
+| S8 Rating stimuli, statistics, figures | CPU | 0 | |
+| **Total** | | **RTX 6000 ≈ 30 to 57 h; H200 ≈ 24 to 48 h** | add 25% for failed runs: RTX ≤ 70 h, H200 ≤ 60 h |
 
-## 5. SLURM job list (Paper 1)
+Decision rule for S6: if the probe shows more than 36 h per run, cut to 4k steps; if even that does not fit in W4 to W5, drop the ablation run.
 
-Partition and `gres` names are placeholders until confirmed (`<CPU_PART>`, `<GPU_PART>`, `gpu:<rtx6000>:1`).
-
-| # | Job | Resources | Wall | Depends on | Output |
-|---|---|---|---|---|---|
-| J0 | `env_check`: `nvidia-smi`, Python/conda, HF reachability, disk | 1 RTX 6000, 15 min | 0:15 | none | `logs/env_check.txt` |
-| J1 | `throughput_probe`: SyncNet, Whisper, MediaPipe, 2 encoders on 50 clips | 1 RTX 6000 | 1:00 | J0 | measured seconds per clip, updated budget |
-| J2 | `dl_mavos_real` | CPU, 4 cores | 6:00 | J0 | `data/mavos/{lang}/real/` |
-| J3 | `dl_vividhead_select` (array of 10, one per tar, streamed extraction) | CPU, 4 cores | 12:00 each | J0 | `data/vivid/{lang}/` |
-| J4 | `prep_landmarks` (array over shards) | CPU 16 cores or 1 RTX 6000 | 6:00 | J2, J3 | per-frame lip geometry `.npz` |
-| J5 | `prep_asr_align` | 1 RTX 6000 | 12:00 | J2, J3 | transcripts, LID, phone timings |
-| J6 | `score_sync` (array over languages) | 1 RTX 6000 | 8:00 each | J4 | LSE-C/D per offset, per corruption |
-| J7 | `feat_encoders` (array over 10 encoders) | 1 RTX 6000 | 4:00 each | J2, J3 | layer-wise features `.npy` |
-| J8 | `probes` | CPU 32 cores | 6:00 | J4, J7 | R², transfer gaps, bilabial AUC |
-| J9 | `stats_rq1` (T1 to T6, cSync) | CPU 8 cores | 2:00 | J5, J6 | tables and figures |
-
-Template (filled in once partition names are known):
-
-```bash
-#!/bin/bash
-#SBATCH --job-name=score_sync
-#SBATCH --partition=<GPU_PART>
-#SBATCH --gres=gpu:<rtx6000>:1
-#SBATCH --cpus-per-task=8
-#SBATCH --mem=48G
-#SBATCH --time=08:00:00
-#SBATCH --array=0-7               # one task per language
-#SBATCH --output=logs/%x_%A_%a.out
-source ~/miniconda3/etc/profile.d/conda.sh && conda activate lipaudit
-LANGS=(en hi ar de zh ro ru es)
-python -m audit.score_sync --lang ${LANGS[$SLURM_ARRAY_TASK_ID]} --offsets -10:10 --corruptions shift5,swap
-```
-
-Paper 2 jobs (later): `gen_<model>` arrays on RTX 6000, `gen_liveavatar` on 1 H200, `ft_musetalk_s2` on 2 H200.
-
-## 6. Timeline (week 1 starts Mon 19 Oct 2026)
+## 7. Timeline (6 weeks, Mon 19 Oct to Sun 29 Nov 2026)
 
 | Week | Dates | Work | Exit check |
 |---|---|---|---|
-| W1 | 19 to 25 Oct | Plan approval. Faculty email. HPC: password change, J0, J1. Accept MAVOS-DD terms | Measured throughput; budget confirmed |
-| W2 to W3 | 26 Oct to 8 Nov | J2, J3 downloads; build per-language clip lists; re-run language ID; J4, J5 | Balanced test pool frozen and hashed |
-| W4 to W6 | 9 to 29 Nov | J6, J9: tests T1 to T6, cSync | **Gate A:** language effect present? If null, reframe as validation; RQ2 becomes the lead |
-| W7 to W8 | 30 Nov to 13 Dec | Light weeks (exams). J7 runs in the background | Features extracted |
-| W9 to W11 | 14 Dec to 3 Jan | J8 probes, layer curves, bilabial AUC | **Gate B:** clear encoder ranking by transfer gap |
-| W12 to W13 | 4 to 17 Jan | Mini-RQ3: MuseTalk (whisper-tiny) vs FlashHead (English wav2vec2) on ~100 clips per language | One validation figure |
-| W14 to W16 | 18 Jan to 7 Feb | Write 4 pages + references. Faculty review by Wed 27 Jan. Release code | Draft approved |
-| W17 | 8 to 14 Feb | **Submit Interspeech, Wed 10 Feb** | Submitted |
-| after | Feb onwards | RQ3 full + RQ4 for Paper 2 | |
+| W1 | 19 to 25 Oct | Approve plan. HPC: S0 job, measure throughput. Accept MAVOS-DD terms, HF token on HPC. Shortlist source lectures | Measured speeds replace Section 6 guesses |
+| W2 | 26 Oct to 1 Nov | S1: cut, label (CMI + owner check), de-duplicate, **freeze and hash D1**. S2 download and prep of the Hindi pool | D1 frozen |
+| W3 | 2 to 8 Nov | S3 zero-shot runs and S4 metrics. S5 judge training starts | Zero-shot table |
+| W4 | 9 to 15 Nov | S5 judge validation. S6 fine-tune main run on H200 | **Gate:** judge beats StableSyncNet on Hindi offset recovery, or we report it as a negative result |
+| W5 | 16 to 22 Nov | S6 ablation, S7 evaluation. Build stimuli; run ratings (10 raters) | Ratings collected |
+| W6 | 23 to 29 Nov | Statistics, report, slides, release code and clip IDs | Report submitted |
 
-## 7. Decision rules (fixed in advance)
+Course deadline still to be confirmed (HANDOFF.md, open question 1); the plan shifts if it is earlier than 29 Nov.
 
-- **Bias declared** for a language only if T3's coefficient has a 95% CI excluding 0 **and** T1 or T2 is worse than English by more than its bootstrap CI.
-- **Language label kept** only if Whisper large-v3 and MMS-LID agree.
-- **Dravidian** results reported pooled unless a single language has ≥ 150 clips.
+## 8. Fixed decision rules
 
-## 8. Approval checklist
+- The fine-tune counts as an improvement only if the human lip-sync MOS improves (paired Wilcoxon, p < 0.05). Judge scores alone do not count, because the model was trained with a SyncNet-family loss.
+- The Hindi judge counts as better only if its offset accuracy on held-out Hindi exceeds StableSyncNet's by more than the bootstrap CI, **or** its clip-level correlation with human ratings is higher with non-overlapping CIs.
+- A language label is kept only if the CMI rule and the owner's check agree.
+- Link to the paused Interspeech plan: D1, the Section 4 offset tests and D3 are reusable as the Hindi part of RQ1.
 
-- [ ] Direction approved (judge audit + encoder probes, Interspeech first)
-- [ ] Data sources approved (VividHead, MAVOS-DD, TalkVid-Bench; NPTEL only if YouTube downloads are allowed)
-- [ ] HPC details supplied (HANDOFF.md, open questions 1 to 3)
-- [ ] Faculty adviser informed
+## 9. Approval checklist
+
+- [ ] 6-week scope approved (D1 to D6, Section 1)
+- [ ] Test-set sources approved: NPTEL Hindi-medium lectures, CC BY YouTube lectures (download route confirmed, HANDOFF.md question 2)
+- [ ] Training sources approved: MAVOS-DD Hindi real (CC BY-NC-SA) and VividHead Hindi (CC BY)
+- [ ] Rating study approved: 10 unpaid volunteers with consent; faculty asked about IRB
+- [ ] Course deadline and report format supplied

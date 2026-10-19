@@ -6,6 +6,62 @@ Every number below comes from a primary paper, an official repository, or a file
 
 ---
 
+## 0. Course re-scope: overlap check and new facts (19 Oct 2026)
+
+The project is now also a 6-week Deep Learning course project (PLAN.md v3). This section holds the evidence that the new plan relies on. Sections 1 to 8 below still describe the paused Interspeech direction.
+
+### 0.1 PVSync (arXiv 2610.09223, 6 Oct 2026)
+
+Read from the arXiv HTML (v1). *PVSync: A Unified Lip-Sync Expert for Timing and Articulation*, Stephen, Menon, Mertens, Drobyshev.
+
+| Aspect | PVSync | Our plan |
+|---|---|---|
+| What it is | A learned judge: offset estimation + viseme-level articulation score | Same kind of object (D3), adapted to Hindi |
+| Architecture | Video: AV-HuBERT Base, 88×88 grey mouth ROI, 25 fps. Audio: wav2vec2-base, layer 8. 12-frame (480 ms) window, 512-d shared space | StableSyncNet (LatentSync) backbone, fine-tuned; viseme head added |
+| Training data | VoxCeleb2 (967k clips, 2,073 h), an internal set, Hallo3, CelebV-HQ, CelebV-Text, VFHQ, MEAD, RAVDESS; 420k clips / 1,055 h after filtering; 1.88M phone spans | MAVOS-DD Hindi real (3,632 clips) + VividHead Hindi (2,302 clips) |
+| Languages | No non-English language named; phone examples are English; aligner is Montreal Forced Aligner | Hindi and Hinglish; torchaudio MMS_FA |
+| Visemes | 8 classes (e.g. bilabial /p b m/, labiodental /f v/) | Hindi viseme table including aspirated release and retroflex |
+| Filtering | Drops clips with SyncNet confidence < 4 or offset > 3 frames from the dataset mode | We test whether such a filter is fair to Hindi (paused RQ1, test T5) |
+| Human study | 13 unnamed generators, 324 clips, 180 Prolific raters (1 to 5), plus 400 chunks of 480 ms rated yes/no by 96 raters | 40 clips × 5 conditions, 10 volunteer native speakers |
+| Results | Spearman with human model ranking 0.83 (LSE-C 0.34); offset accuracy within 1 frame 92.7%; viseme-match AUC 0.91 | |
+| Compute | 8 × H100, batch 512, 300k + 20k + 10k steps | ≈ 12 to 24 RTX 6000 hours **[estimate]** |
+| Release | "Code and benchmark data will be released upon acceptance" | Code, clip IDs and scores |
+
+**Overlap verdict: method overlaps, language and data do not.** The idea of a viseme-aware learned judge is theirs; we must cite it and frame D3 as a language adaptation and test, not as a new architecture. Three consequences:
+1. PVSync cannot be a baseline yet (no code or weights). Baselines are SyncNet and StableSyncNet.
+2. Its audio encoder is wav2vec2-base, an English-only model; this supports the motivation that English judges may misread Hindi.
+3. Its headline human check is a rank correlation over 13 systems. We have 5 conditions, where a rank correlation has almost no power, so our human check is per clip.
+
+Risk: a multilingual PVSync release would weaken D3's novelty. Re-check arXiv and GitHub weekly.
+
+### 0.2 TalkVid-Bench Hindi clips (arXiv 2508.13618)
+
+Counted from the Hugging Face file listing of `FreedomIntelligence/TalkVid`, folder `TalkVid-bench/language/videos_w_audios/`, on 19 Oct 2026:
+- 15 language folders: Arabic, Chinese, English, French, German, **Hindi**, Italian, Japanese, Korean, Other, Polish, Portuguese, Russian, Spanish, Thai.
+- **Hindi: 12 clips**, about 0.9 to 2 MB each. File names carry the source YouTube ID (e.g. `videovideo9055_q7cMtI1dmyE-scene31_scene2.mp4`).
+- The whole bench is 500 clips stratified by age, ethnicity, gender and language; the paper abstract does not name its metrics on the arXiv page.
+
+**Overlap verdict: small.** 12 clips are too few to carry a Hindi result, and they are general talking clips, not a teaching set. Uses: (a) de-duplicate our test set against their YouTube IDs, and against TalkVid training IDs; (b) run our metrics on the 12 clips as an out-of-domain check. None of our three generators were trained on TalkVid, so there is no leakage from that side.
+
+### 0.3 Facts for the new plan
+
+| Fact | Source |
+|---|---|
+| LatentSync latest is 1.6 (11 Jun 2025), trained at 512×512; inference needs 18 GB (1.5 needs 8 GB) | LatentSync README |
+| LatentSync U-Net training memory: `stage1.yaml` 23 GB, `stage2.yaml` 30 GB, `stage2_efficient.yaml` 20 GB, `stage1_512.yaml` 30 GB, `stage2_512.yaml` 55 GB | LatentSync README |
+| LatentSync data recipe: 25 fps, 16 kHz, 5 to 10 s clips, InsightFace affine alignment, drop sync confidence < 3, drop hyperIQA < 40 | LatentSync README |
+| LatentSync licence Apache-2.0; `train_syncnet.sh` and `train_unet.sh` released | LatentSync README |
+| MuseTalk 1.5: whisper-tiny, 256×256 face, "30fps+ on an NVIDIA Tesla V100", MIT code; README lists Chinese, English, Japanese, not Hindi | MuseTalk README |
+| NPTEL licence: most sources say CC BY-SA, one older source says CC BY-NC-SA; not confirmed on nptel.ac.in | web search, 19 Oct 2026 |
+| NPTEL has translated 200+ courses into Hindi, but these are translations (dubbed audio, subtitles); the lips follow the original English, so they are unusable for lip-sync | IIT Madras announcement via Careers360, Apr 2024 |
+| Sync-C is the same quantity as LSE-C (SyncNet confidence) | Wav2Lip evaluation protocol |
+
+### 0.4 HPC
+
+Facts and rules now come from `~/.claude/context/hpc.md` (admin note, 19 Oct 2026): RTX 6000 for tests and inference, H200 only for real training runs, checkpoint every 30 minutes, job scripts via https://kestrel-lab.github.io/slurm-builder/, problems via helpdesk ticket. Not yet confirmed: maximum job length, home and scratch quotas, internet on compute nodes, containers.
+
+---
+
 ## 1. Why the direction changed
 
 The v1 plan needed about ₹2.8 lakh for recordings and paid raters. With no budget, the new rule is: **only questions that real, already-public videos can answer, scored against ground truth that we create by corrupting those videos.** That removes the need for new recordings and for human raters.
