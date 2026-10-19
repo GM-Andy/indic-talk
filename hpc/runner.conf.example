@@ -1,0 +1,26 @@
+# Copy to ~/.lipaudit/runner.conf on the HPC login node and edit. Never put tokens or passwords here.
+
+REPO_URL="https://github.com/GM-Andy/indic-talk.git"
+CODE_BRANCH="claude/exciting-goldberg-2yq8sn"   # branch Claude pushes jobs to
+RESULTS_BRANCH="hpc-results"                     # branch the runner pushes results to
+
+STATE_DIR="$HOME/.lipaudit"
+WORK_DIR="$HOME/lipaudit_work"   # change to scratch if home is small: data, weights, runs live here
+
+# Filled in from the env_check job output (status/ and results/j000-env-check on the results branch).
+GPU_PARTITION=""        # e.g. "gpu"; empty = cluster default
+H200_PARTITION=""       # if the H200s sit in a separate partition
+CPU_PARTITION=""
+RTX_GRES="gpu:1"        # e.g. "gpu:rtx6000:1" once the gres name is known
+H200_GRES="gpu:1"       # e.g. "gpu:h200:1"
+
+# Policy (hpc.md: RTX 6000 for tests and inference, H200 only for real training)
+MAX_ACTIVE=4
+MAX_GPUS=1
+MAX_HOURS_RTX=24
+MAX_HOURS_H200=48
+MAX_HOURS_LOGIN=4       # kind=login jobs (downloads, installs) run on the login node at nice 10
+MAX_RESULT_KB=2048
+
+# Sourced at the top of every job: modules, venv activation. Created by hpc/install.sh.
+ENV_SNIPPET="$HOME/.lipaudit/env.sh"

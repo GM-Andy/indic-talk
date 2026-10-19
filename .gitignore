@@ -1,0 +1,17 @@
+# never commit data, weights, videos or local paths
+manifests/local/
+weights/
+data/
+runs/
+*.mp4
+*.m4a
+*.wav
+*.avi
+*.npz
+*.npy
+*.pt
+*.pth
+*.model
+__pycache__/
+.venv/
+venv/

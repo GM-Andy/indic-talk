@@ -1,0 +1,10 @@
+# Versions tested in the cloud pilot (Python 3.11). torch is installed separately, see jobs/queue/j001-setup-env.sbatch
+numpy==2.4.6
+scipy==1.17.1
+opencv-python-headless==5.0.0.93
+python_speech_features==0.6
+pandas==3.0.6
+scikit-learn==1.9.1
+matplotlib==3.11.2
+yt-dlp==2026.8.19
+imageio-ffmpeg==0.6.0
