@@ -11,6 +11,14 @@ Last updated: 19 Oct 2026. Branch: `claude/exciting-goldberg-2yq8sn`.
 - **Paused:** the Interspeech audit plan, in `archive/PLAN_interspeech_v2.md`. The test set, offset tests and Hindi judge are reusable for it.
 - **HPC context:** `~/.claude/context/hpc.md` now exists (admin note of 19 Oct 2026) and is the source for HPC rules. CLAUDE.md summarises it.
 
+## Rethink in progress (19 Oct 2026, second session)
+
+Owner's feedback: 4 to 6 weeks is fine, show something early; downloads of NPTEL / CC BY lectures permitted; doubts about the rating study; wants Claude to run HPC jobs without the owner in the loop; asked whether this is a real gap.
+
+- **Gap check** (RESEARCH.md 0.3b): Sarvam, NeuralGarage and TrueFan ship closed Hindi lip-sync; AI4Bharat has nothing for lip-sync. Generation is largely handled; an open, neutral Hindi lip-sync benchmark and a fairness check of the SyncNet judge are missing.
+- **Proposed reframe (awaiting owner decision):** lead with the open benchmark + judge-fairness test; demote the LatentSync fine-tune to a stretch goal. First result in week 1: SyncNet offset recovery on real Hindi vs English MAVOS-DD clips (≈ 1 to 2 RTX 6000 hours [estimate], no generation, no raters).
+- **HPC autonomy design (awaiting approval, no code yet):** this cloud container cannot reach `hpc.plaksha.edu.in` (proxy returns 502). Use GitHub as the mailbox: Claude pushes job files to a queue folder; a small runner on the HPC login node (cron or scrontab, every 5 min) pulls, checks an allowlist and resource caps, runs `sbatch`, and pushes logs and results back. A fine-grained GitHub token for this repo only lives on the HPC. Optional: `claude remote-control` in tmux on the login node for interactive debugging.
+
 ## Next 3 steps (after approval)
 
 1. **W1, HPC probe:** `env_check` and `throughput_probe` (all three models on 10 clips, 50 LatentSync fine-tune steps on H200); replace the Section 6 guesses with measured speeds.

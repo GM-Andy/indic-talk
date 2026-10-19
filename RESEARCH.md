@@ -56,6 +56,19 @@ Counted from the Hugging Face file listing of `FreedomIntelligence/TalkVid`, fol
 | NPTEL has translated 200+ courses into Hindi, but these are translations (dubbed audio, subtitles); the lips follow the original English, so they are unusable for lip-sync | IIT Madras announcement via Careers360, Apr 2024 |
 | Sync-C is the same quantity as LSE-C (SyncNet confidence) | Wav2Lip evaluation protocol |
 
+### 0.3b Who already does Hindi lip-sync (checked 19 Oct 2026)
+
+| Who | What exists | Open? | Evaluation published |
+|---|---|---|---|
+| Sarvam AI | Dubbing product in 11 to 12 Indian languages; lip-sync "available for select projects" (Content Studio FAQ) | Closed | None found |
+| NeuralGarage (VisualDub) | Lip and jaw re-animation for dubbed video, "tested in more than 30 languages"; Amazon India ad dubbed from Hindi into 7 languages | Closed | None found |
+| TrueFan AI | Blog "Lip Sync Accuracy Benchmark India" (10 Feb 2026) comparing 5 dubbing products; ranks its own product first | Closed | No clip count, rater count, data or code |
+| AI4Bharat | 145 models and 92 datasets on Hugging Face; none for lip-sync, talking faces or video (name search) | n/a | n/a |
+| IIT consortium (arXiv 2211.01338, Nov 2022) | Pipeline to dub English NPTEL lectures into 9 Indian languages, with lip-sync | Paper only | Lip-sync MOS 3.74 / 5 for Hindi and Tamil, ratings not released |
+| Academia (TalkVid, PVSync) | 12 Hindi bench clips; English-only learned judge | Partly | No Hindi-specific result |
+
+Reading: **generating** Hindi lip-sync is shipped by several companies and works with open models. **Measuring** it in the open is missing: no public Hindi lip-sync benchmark, no released human ratings, vendor numbers are self-reported, and the standard judge (SyncNet) was trained on English television.
+
 ### 0.4 HPC
 
 Facts and rules now come from `~/.claude/context/hpc.md` (admin note, 19 Oct 2026): RTX 6000 for tests and inference, H200 only for real training runs, checkpoint every 30 minutes, job scripts via https://kestrel-lab.github.io/slurm-builder/, problems via helpdesk ticket. Not yet confirmed: maximum job length, home and scratch quotas, internet on compute nodes, containers.
