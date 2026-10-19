@@ -6,23 +6,29 @@ Last updated: 19 Oct 2026. Branch: `claude/exciting-goldberg-2yq8sn`. Results br
 
 - **Plan:** PLAN.md v4 approved 19 Oct 2026: test whether SyncNet is fair to Hindi (Phase A), find out why (Phase B, Hinglish code-switch test), build an open Hindi/Hinglish benchmark (Phase C), optional LatentSync fine-tune and a 5-person A/B check (Phase D).
 - **Code (done, tested):** `lipaudit/` (decoding, S3FD face crops in syncnet_python geometry, SyncNet embeddings, offset recovery, discrimination, speaker-bootstrap stats), `scripts/` (data prep, embedding, analysis, regression, plots, Whisper word timestamps, code-switch analysis), `hpc/` (GitHub-mailbox runner), `jobs/queue/` (j000 to j007). `python tests/test_offsets.py` and `bash tests/runner_sim.sh` pass.
-- **Pilot (done in the cloud, CPU):** TalkVid-Bench, 195 clips, 15 languages. See `results/pilot_talkvid_bench/` and the summary in the section below.
+- **Pilot (done in the cloud, CPU):** TalkVid-Bench, 195 clips, 15 languages, 0 failures. See `results/pilot_talkvid_bench/` and the summary below.
 - **HPC:** not yet connected. Waiting for the owner's one-time runner setup (hpc/README.md). The cloud container cannot reach the HPC or download from YouTube.
+- **Not yet built:** the StableSyncNet second judge (PLAN A4; needs LatentSync's InsightFace alignment, to be set up as an HPC job after Phase A), Phase C generator runs.
 - **Literature:** LITERATURE.md (prerequisites, reading order, gap analysis, nuances, tools).
 
 ## Pilot result (TalkVid-Bench, 12 Hindi vs 15 English clips)
 
-PILOT_RESULT_PLACEHOLDER
+Full write-up: `results/pilot_talkvid_bench/README.md`.
+- English has the highest SyncNet confidence (Sync-C 7.51) of all 15 languages; 12 of 14 others are significantly lower on real, in-sync speech.
+- Hindi: Sync-C 5.89 (−1.6 vs English; −1.8 after face-size and voicing controls, CI −3.0 to −0.6). Timing is nearly intact (1 s windows: offset found 0.99 vs 0.98). So the Hindi gap sits in the confidence scale.
+- Japanese, French, German and Chinese also lose timing accuracy on 0.5 s windows.
+- At a Sync-C ≥ 4 filter: English 93% kept, Hindi 83%, Japanese 33% (only Japanese significant at this sample size).
+- Pilot only: 10 to 15 clips per language. Gate A is decided on the TalkVid run (j005/j007).
 
 ## Next 3 steps
 
 1. **Owner:** do the runner setup in `hpc/README.md` (deploy key, `bash hpc/install.sh`, one cron line). About 15 minutes.
-2. **Claude, as soon as `hpc-results` shows j000:** read `results/j000-env-check/env_check.txt`, push a commit that fills partition and GPU names into the job placeholders guidance (the owner copies them into `~/.lipaudit/runner.conf`), and watch j001 to j003.
+2. **Claude, as soon as `hpc-results` shows j000:** read `results/j000-env-check/env_check.txt`, write the exact `GPU_PARTITION`, `RTX_GRES`, `H200_GRES` lines here for the owner to paste into `~/.lipaudit/runner.conf` (GPU jobs wait until then), and watch j001 to j003.
 3. **Claude, after j005 / j007:** Phase A on ≈ 2,400 Hindi and English TalkVid clips, Gate A decision, then j006 (Hinglish code-switch test).
 
 ## Open questions (for the owner)
 
-1. After setup: paste nothing; the env-check job reports partitions, GPU names, limits and quotas by itself. Only tell me if `scrontab` and `crontab` are both disallowed.
+1. After setup you never need to paste `sinfo` output: the env-check job reports partitions, GPU names, limits and quotas by itself. Your only follow-up is pasting the three config lines I write here. Tell me if `scrontab` and `crontab` are both disallowed.
 2. If YouTube blocks the HPC as well, a cookies file is needed (hpc/README.md step 5).
 3. Which 5 native Hindi speakers could do a 15-minute A/B task in week 5? (Phase D, optional.)
 
