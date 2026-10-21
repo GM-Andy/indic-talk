@@ -33,6 +33,8 @@ Ground truth without humans: take a real clip, shift its audio by k frames. We k
 
 TalkVid applied no SyncNet filter (paper Sec. 3, verified), so it is a fair test set for the judge.
 
+**Gate 0 (before scaling, added 21 Oct):** see RESEARCH.md 0.3d. The downloads (j004) wait for the StableSyncNet check (j009). Continue past Phase A only if the English premium survives at scale and after the mouth-motion control; otherwise pivot.
+
 **Gate A (end of week 2):** if the Hindi gap in Sync-C or offset accuracy has a 95% CI excluding 0 after controls, go to Phase B as the lead result. If not, report "SyncNet is fair to Hindi" as a finding and make Phase C the lead.
 
 ### Phase B: why? (week 2 to 3, only if Gate A finds a gap)

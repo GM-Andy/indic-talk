@@ -67,6 +67,7 @@ def main():
             voiced = media.voiced_frames(audio)
             np.savez_compressed(path, v=v.astype(np.float16), a=a.astype(np.float16), voiced=voiced,
                                 face_px=face_px, offset=offset, sync_c=sync_c, lse_d=lse_d,
+                                mouth_motion=facecrop.mouth_motion(crops),
                                 frame_h=frames.shape[1], n_frames=len(frames))
             if args.save_crops:
                 np.save(path.replace(".npz", "_crops.npy"), crops)

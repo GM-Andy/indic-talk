@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 19 Oct 2026. Branch: `claude/exciting-goldberg-2yq8sn`. Results branch (written by the HPC runner): `hpc-results`.
+Last updated: 21 Oct 2026. Branch: `claude/exciting-goldberg-2yq8sn`. Results branch (written by the HPC runner): `hpc-results`.
 
 ## Status
 
@@ -9,7 +9,10 @@ Last updated: 19 Oct 2026. Branch: `claude/exciting-goldberg-2yq8sn`. Results br
 - **Pilot (done in the cloud, CPU):** TalkVid-Bench, 195 clips, 15 languages, 0 failures. See `results/pilot_talkvid_bench/` and the summary below.
 - **HPC:** not yet connected. Waiting for the owner's one-time runner setup (hpc/README.md). The cloud container cannot reach the HPC (re-tested 19 Oct: no route, no ssh client) or download from YouTube. Claude never logs in with the owner's password; the runner is the only path.
 - **Cluster facts (admin's Slurm reference, from the owner, 19 Oct):** owner is on the general tier: partition `rtx`, GPU slices `gpu:1g.24gb` (4 on cn03) and `gpu:2g.48gb` (2 on cn02), 12 h per job, 1 GPU, 2 running jobs, preemptible by higher tiers. No h200 access. `runner.conf.example` is pre-filled with these values.
-- **Not yet built:** the StableSyncNet second judge (PLAN A4; needs LatentSync's InsightFace alignment, to be set up as an HPC job after Phase A), Phase C generator runs.
+- **Critical review (21 Oct, RESEARCH.md 0.3d):** prior art is one unquantified sentence in DH-FaceVid-1K (2410.07151). Three threats: newer judges may already fix it (A), lower confidence may reflect less visible lip motion in some languages (B), pilot confounds (C). Gate 0 added.
+- **Second judge (written, untested until the HPC runs it):** `scripts/embed_stablesync.py` with jobs j008 (setup) and j009 (pilot clips). Downloads j004 now wait for j009. A local CPU install of InsightFace was declined by the owner, so this runs only on the HPC.
+- **Mouth-motion control:** `facecrop.mouth_motion` stored per clip from now on and used in `regress_syncc.py`.
+- **Not yet built:** Phase C generator runs.
 - **Literature:** LITERATURE.md (prerequisites, reading order, gap analysis, nuances, tools).
 
 ## Pilot result (TalkVid-Bench, 12 Hindi vs 15 English clips)
@@ -25,7 +28,7 @@ Full write-up: `results/pilot_talkvid_bench/README.md`.
 
 1. **Owner:** do the runner setup in `hpc/README.md` (deploy key, `bash hpc/install.sh`, one cron line). About 15 minutes.
 2. **Claude, as soon as `hpc-results` shows j000:** read `results/j000-env-check/env_check.txt` (quotas, internet, software), fix anything that breaks j001, and watch j001 to j003.
-3. **Claude, after j005 / j007:** Phase A on ≈ 2,400 Hindi and English TalkVid clips, Gate A decision, then j006 (Hinglish code-switch test).
+3. **Claude, after j009 and j005:** Gate 0. Report honestly; if the English premium does not survive, recommend a pivot instead of continuing. Then j007, j006.
 
 ## Open questions (for the owner)
 

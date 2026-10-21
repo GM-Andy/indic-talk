@@ -37,7 +37,10 @@ def main():
     if "face_res" in extra:
         clips["log_face_res"] = np.log(clips["face_res"])
         terms.append("log_face_res")
-    clips = clips.dropna(subset=[args.target, "log_face_px", "voiced"] + [t for t in ("dover", "log_face_res") if t in terms])
+    if "mouth_motion" in clips and clips["mouth_motion"].notna().any():
+        terms.append("mouth_motion")  # less visible articulation lowers confidence without judge bias
+    clips = clips.dropna(subset=[args.target, "log_face_px", "voiced"]
+                         + [t for t in ("dover", "log_face_res", "mouth_motion") if t in terms])
 
     out = {}
     for name, rhs in (("raw", terms[:1]), ("controlled", terms)):

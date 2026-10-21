@@ -79,6 +79,26 @@ From `data/filtered_video_clips.json` (188,127 clips) on `FreedomIntelligence/Ta
 - The TalkVid paper's filters are DOVER ≥ 7.0, CoTracker stability 0.85 to 0.999, and head movement, rotation, orientation, resolution and completeness thresholds. **No SyncNet or lip-sync filter** (checked in the paper, Sec. 3). This matters: our test set is not pre-selected by the judge we audit.
 - YouTube refuses downloads from this cloud container ("Sign in to confirm you're not a bot"), so downloads run on the HPC login node (job j004), with an optional cookies file kept on the HPC.
 
+### 0.3d Critical review of the direction (21 Oct 2026, after the pilot)
+
+**Prior art found on a second, deeper search:**
+- *DH-FaceVid-1K* ([2410.07151](https://arxiv.org/abs/2410.07151), v2 Jul 2025, Li Auto and others): one sentence, "the SyncNet pre-trained on LRW showed significant scoring deviations for non-English speech", after which they retrained a SyncNet with LatentSync's recipe. No languages, no numbers, no analysis.
+- *Seeing the Sound* (MDPI Computers 2025): states SyncNet may be biased towards some languages, untested.
+- *BioLip* ([2604.16808](https://arxiv.org/abs/2604.16808)): argues spectral audio features carry language-dependent patterns and builds an audio-free detector for that reason (deepfake detection, not sync scoring).
+- No paper found that measures per-language behaviour of SyncNet or any sync judge.
+
+**So:** "SyncNet is off for non-English speech" is practitioner folklore. Our contribution would be the first measurement, its size per language, its consequence for filtering, and its cause. That is real but modest novelty. Three threats decide whether it is worth a paper:
+
+| Threat | Why it matters | How we test it | Job |
+|---|---|---|---|
+| A. Already fixed by newer judges | StableSyncNet was trained on VoxCeleb2 + HDTF (multilingual). If it shows no English premium, the field only needs to switch judges | Same 195 pilot clips through StableSyncNet | j009 |
+| B. Not a judge bias but a language property | Japanese has fewer visible consonant categories (3 vs 6 visemes for English per the perception literature) and Japanese listeners rely less on lips. Less lip motion gives any judge less to match, so lower confidence would be correct behaviour | Mouth-motion energy now stored per clip and used as a control; the Hinglish within-speaker test (j006) | j003, j005, j006 |
+| C. Pilot confounds | 10 to 15 clips per language, curated differently per language | 1,228 vs 1,228 category-matched clips | j005, j007 |
+
+Counterpoint that keeps the question relevant even if A holds: LatentSync's own evaluation script (`eval/eval_sync_conf.py`) still reports confidence from the old `syncnet_v2`, and most papers report LSE-C from it. A biased metric still in daily use is worth documenting.
+
+**Gate 0 (after j009 and j005):** continue only if the English premium in SyncNet survives at scale **and** after the mouth-motion control. If it disappears, stop and pivot (owner chooses a new direction). If it survives but StableSyncNet does not show it, the result shrinks to a short note ("the reported metric is biased; use a multilingual judge"), which is fine for the course project but thin for a paper.
+
 ### 0.4 HPC
 
 Facts and rules now come from `~/.claude/context/hpc.md` (admin note, 19 Oct 2026): RTX 6000 for tests and inference, H200 only for real training runs, checkpoint every 30 minutes, job scripts via https://kestrel-lab.github.io/slurm-builder/, problems via helpdesk ticket. Not yet confirmed: maximum job length, home and scratch quotas, internet on compute nodes, containers.

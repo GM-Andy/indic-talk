@@ -1,6 +1,6 @@
 #!/bin/bash
 # lipaudit: kind=login
-# lipaudit: after=j001-setup-env
+# lipaudit: after=j009-bench-stablesync
 #SBATCH --time=04:00:00
 # Download the first 900 selected TalkVid clips (Hindi and English interleaved) from YouTube.
 # Resumable: later jobs (j004-talkvid-download-2, ...) continue where this stops.

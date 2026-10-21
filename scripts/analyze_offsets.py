@@ -55,6 +55,7 @@ def main():
             clip_rows.append({"clip_id": cid, "language": lang, "speaker": meta[cid].get("speaker", cid),
                               "d_native": d_native, "sync_c": float(z["sync_c"]), "lse_d": float(z["lse_d"]),
                               "face_px": float(z["face_px"]), "voiced": float(z["voiced"].mean()),
+                              "mouth_motion": float(z["mouth_motion"]) if "mouth_motion" in z else float("nan"),
                               "n_emb": len(v)})
             for r in offsets.shift_test(v, a, d_native, z["voiced"], widths=widths):
                 win_rows.append({"clip_id": cid, "language": lang, **r})

@@ -61,6 +61,18 @@ def track_largest_face(frames, detector, every=5, scale=0.25, min_hit_rate=0.8):
     return np.stack([np.interp(t, hits, boxes[:, k]) for k in range(4)], 1)
 
 
+def mouth_motion(crops):
+    """How much the mouth region moves: mean absolute grey-level change between consecutive frames.
+
+    In the syncnet_crop geometry the mouth sits at roughly 55 to 85% of the height and the middle
+    half of the width. A control variable: a language spoken with less visible lip movement gives a
+    judge less to match, which lowers confidence without any bias in the judge.
+    """
+    h, w = crops.shape[1:3]
+    roi = crops[:, int(0.55 * h):int(0.85 * h), int(0.25 * w):int(0.75 * w)].astype(np.float32).mean(-1)
+    return float(np.abs(np.diff(roi, axis=0)).mean()) if len(roi) > 1 else float("nan")
+
+
 def syncnet_crop(frames, boxes, crop_scale=0.4, out=224):
     """Port of run_pipeline.crop_video: square around the face, padded below for the mouth and chin."""
     s = np.maximum(boxes[:, 3] - boxes[:, 1], boxes[:, 2] - boxes[:, 0]) / 2
