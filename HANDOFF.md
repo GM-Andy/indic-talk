@@ -1,13 +1,14 @@
 # Handoff
 
-Last updated: 19 Oct 2026. Branch: `claude/indic-talk-research-p1r2gp`.
+Last updated: 22 Oct 2026. Branch: `claude/beautiful-hopper-3h0pfy`.
 
 ## Status
 
 - **Phase:** research done, plan written, **waiting for approval of `PLAN.md`**. No code or jobs yet.
 - **Direction:** zero-budget audit paper for Interspeech 2027 (10 Feb): (1) is the lip-sync judge (SyncNet) fair across languages, (2) which talking-head audio encoders carry lip information that transfers to Hindi and Dravidian speech. Uses only public data (VividHead, MAVOS-DD, TalkVid-Bench) and the Plaksha HPC.
 - **Superseded:** funded IndicTalk benchmark plan (needed ≈ ₹2.8 lakh). Kept in `archive/`.
-- **HPC context file:** `~/.claude/context/hpc.md` was requested but **does not exist in this cloud container**. HPC facts come from the IT announcement screenshot: 2 × RTX 6000 48 GB, 2 × H200 141 GB, login `hpc.plaksha.edu.in`, SLURM.
+- **HPC facts measured 22 Oct 2026:** see `HPC.md`. Partitions `rtx` (default, GPUs exposed as 24 GB and 48 GB slices) and `h200`; QoS `general` = 12 h, 1 GPU per user; data in `/scratch/$USER`; conda via `module load conda/miniforge3`; login node reaches Hugging Face. PLAN.md Sections 2 and 5 updated with real names.
+- **Remote access:** `hpc.plaksha.edu.in` resolves only inside campus, so cloud agents cannot SSH in. Owner is installing the Termalin agent rootless (`~/.local/bin/termalin-agent`, run in `tmux` session `termalin`) so agents can run commands through the Termalin connector. The official installer needs root and was not used. Never commit Termalin tokens.
 
 ## Next 3 steps (after approval)
 
@@ -17,9 +18,7 @@ Last updated: 19 Oct 2026. Branch: `claude/indic-talk-research-p1r2gp`.
 
 ## Open questions (for the owner)
 
-1. HPC details: please run on the login node and paste the output:
-   `sinfo -o "%P %G %l %D %c %m"` · `sacctmng show qos` (or the user-guide limits) · `df -h ~ /scratch 2>/dev/null` · `curl -sI https://huggingface.co | head -1` · `module avail 2>&1 | head -40` · `which conda`
-   Or recreate `~/.claude/context/hpc.md` with partition names, gres names, time limits, quotas, scratch path, and whether compute nodes have internet.
+1. HPC: mostly answered (`HPC.md`). Still needed: this account's QoS and per-user quota (three commands at the end of `HPC.md`), and internet from compute nodes (J0).
 2. Hugging Face: create an account (if needed), accept MAVOS-DD terms at https://huggingface.co/datasets/unibuc-cs/MAVOS-DD, and put a read token in `~/.cache/huggingface/token` on the HPC. Never commit tokens or the HPC password to this repo.
 3. Storage: is ≈ 100 GB of working space available (home or scratch)?
 4. Faculty: who is the adviser, and can they confirm that public-data-only work needs no IRB?
@@ -32,6 +31,7 @@ Last updated: 19 Oct 2026. Branch: `claude/indic-talk-research-p1r2gp`.
 |---|---|
 | `PLAN.md` | Plan to approve: deliverables, compute, data, SLURM jobs, timeline, decision rules |
 | `RESEARCH.md` | Evidence: whitespace check, data inventory with counts, hypotheses, metrics |
+| `HPC.md` | Measured cluster facts: partitions, GRES names, QoS limits, storage, modules |
 | `CLAUDE.md` | Working rules for any agent in this repo |
 | `archive/` | Funded v1 research and plan, first zero-budget draft |
 

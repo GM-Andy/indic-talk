@@ -19,11 +19,15 @@ Superseded funded plan: `archive/PLAN_funded_v1.md`. Background and evidence: `R
 
 **Plaksha HPC** (from the IT announcement): 2 × RTX 6000 (48 GB), 2 × H200 (141 GB), many CPU cores. SSH login `<username>@hpc.plaksha.edu.in`; SLURM scheduler; IT links a SLURM script builder at https://kestrel-lab.github.io/slurm-builder/.
 
-**Unknown until I get answers (see HANDOFF.md, open questions):** partition names, GPU `gres` names, wall-time limits, per-user GPU caps, storage paths and quotas, internet access from compute nodes, conda or module setup.
+**Measured 22 Oct 2026 (full detail in `HPC.md`):** partitions `rtx` (default) and `h200`. The RTX cards are exposed as slices: `gpu:1g.24gb` (4 on cn03), `gpu:2g.48gb` (2 on cn02), one whole card `gpu:1` (cn04); H200 is `gpu:nvidia_h200_nvl` (2 on cn01). QoS `general` allows 12 h and 1 GPU per user. Data goes in `/scratch/$USER` (200 TB free). Conda via `module load conda/miniforge3`. Login node reaches Hugging Face.
+
+**Still unknown:** this account's QoS, per-user quota, internet from compute nodes.
 
 GPU assignment rule:
-- RTX 6000 (48 GB): scoring, feature extraction, MuseTalk / LatentSync / Wav2Lip / Ditto inference.
-- H200 (141 GB): only jobs that need it (Live Avatar 14B offline, MuseTalk stage-2 fine-tune). Leaves the H200s free for others most of the time.
+- `rtx`, `gpu:1g.24gb:1` (24 GB slice): default for scoring, feature extraction, ASR, alignment.
+- `rtx`, `gpu:2g.48gb:1` (48 GB slice): MuseTalk / LatentSync / Wav2Lip / Ditto inference if 24 GB is not enough.
+- `h200`: only jobs that need > 48 GB (Live Avatar 14B offline, MuseTalk stage-2 fine-tune).
+- Every job must fit in 12 h (QoS `general`), so long stages are split into array tasks of ≤ 6 h.
 
 ## 3. Compute budget [estimate]
 
@@ -51,34 +55,35 @@ Basis: all Paper 1 stages are single forward passes over ~25 h of audio-video **
 
 ## 5. SLURM job list (Paper 1)
 
-Partition and `gres` names are placeholders until confirmed (`<CPU_PART>`, `<GPU_PART>`, `gpu:<rtx6000>:1`).
+Partition and `gres` names are now real (see `HPC.md`). Wall times capped at 12 h by QoS `general`; J3 and J5 are split into ≤ 6 h array tasks.
 
 | # | Job | Resources | Wall | Depends on | Output |
 |---|---|---|---|---|---|
-| J0 | `env_check`: `nvidia-smi`, Python/conda, HF reachability, disk | 1 RTX 6000, 15 min | 0:15 | none | `logs/env_check.txt` |
-| J1 | `throughput_probe`: SyncNet, Whisper, MediaPipe, 2 encoders on 50 clips | 1 RTX 6000 | 1:00 | J0 | measured seconds per clip, updated budget |
+| J0 | `env_check`: `nvidia-smi -L`, conda module, HF reachability from compute node, quota | `rtx`, 1g.24gb, 15 min | 0:15 | none | `logs/env_check.txt` |
+| J1 | `throughput_probe`: SyncNet, Whisper, MediaPipe, 2 encoders on 50 clips | `rtx`, 1g.24gb | 1:00 | J0 | measured seconds per clip, updated budget |
 | J2 | `dl_mavos_real` | CPU, 4 cores | 6:00 | J0 | `data/mavos/{lang}/real/` |
-| J3 | `dl_vividhead_select` (array of 10, one per tar, streamed extraction) | CPU, 4 cores | 12:00 each | J0 | `data/vivid/{lang}/` |
-| J4 | `prep_landmarks` (array over shards) | CPU 16 cores or 1 RTX 6000 | 6:00 | J2, J3 | per-frame lip geometry `.npz` |
-| J5 | `prep_asr_align` | 1 RTX 6000 | 12:00 | J2, J3 | transcripts, LID, phone timings |
-| J6 | `score_sync` (array over languages) | 1 RTX 6000 | 8:00 each | J4 | LSE-C/D per offset, per corruption |
-| J7 | `feat_encoders` (array over 10 encoders) | 1 RTX 6000 | 4:00 each | J2, J3 | layer-wise features `.npy` |
+| J3 | `dl_vividhead_select` (array, one task per tar or half-tar, streamed extraction) | CPU, 4 cores | 6:00 each | J0 | `data/vivid/{lang}/` |
+| J4 | `prep_landmarks` (array over shards) | CPU 16 cores or `rtx`, 1g.24gb | 6:00 | J2, J3 | per-frame lip geometry `.npz` |
+| J5 | `prep_asr_align` (array over shards) | `rtx`, 1g.24gb | 6:00 each | J2, J3 | transcripts, LID, phone timings |
+| J6 | `score_sync` (array over languages) | `rtx`, 1g.24gb | 8:00 each | J4 | LSE-C/D per offset, per corruption |
+| J7 | `feat_encoders` (array over 10 encoders) | `rtx`, 1g.24gb | 4:00 each | J2, J3 | layer-wise features `.npy` |
 | J8 | `probes` | CPU 32 cores | 6:00 | J4, J7 | R², transfer gaps, bilabial AUC |
 | J9 | `stats_rq1` (T1 to T6, cSync) | CPU 8 cores | 2:00 | J5, J6 | tables and figures |
 
-Template (filled in once partition names are known):
+Template (real names; QoS line to confirm):
 
 ```bash
 #!/bin/bash
 #SBATCH --job-name=score_sync
-#SBATCH --partition=<GPU_PART>
-#SBATCH --gres=gpu:<rtx6000>:1
+#SBATCH --partition=rtx
+#SBATCH --gres=gpu:1g.24gb:1
+#SBATCH --qos=general             # confirm with sacctmgr show assoc
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=48G
 #SBATCH --time=08:00:00
 #SBATCH --array=0-7               # one task per language
 #SBATCH --output=logs/%x_%A_%a.out
-source ~/miniconda3/etc/profile.d/conda.sh && conda activate lipaudit
+module load conda/miniforge3 && conda activate lipaudit
 LANGS=(en hi ar de zh ro ru es)
 python -m audit.score_sync --lang ${LANGS[$SLURM_ARRAY_TASK_ID]} --offsets -10:10 --corruptions shift5,swap
 ```
@@ -109,5 +114,5 @@ Paper 2 jobs (later): `gen_<model>` arrays on RTX 6000, `gen_liveavatar` on 1 H2
 
 - [ ] Direction approved (judge audit + encoder probes, Interspeech first)
 - [ ] Data sources approved (VividHead, MAVOS-DD, TalkVid-Bench; NPTEL only if YouTube downloads are allowed)
-- [ ] HPC details supplied (HANDOFF.md, open questions 1 to 3)
+- [x] HPC details supplied (22 Oct 2026, `HPC.md`; QoS and quota still to confirm)
 - [ ] Faculty adviser informed
