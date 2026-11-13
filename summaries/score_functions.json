@@ -1,0 +1,44 @@
+{
+ "conf": {
+  "auc_T_vs_N": 0.9288645690834474,
+  "T_rejected_at_N90_en": 0.10752688172043011,
+  "T_rejected_at_N90_es": 0.2727272727272727,
+  "T_rejected_at_N90_hi": 0.11864406779661017,
+  "T_rejected_at_N90_ja": 0.425,
+  "T_rejected_at_N90_ko": 0.18181818181818182,
+  "T_rejected_at_N90_zh": 0.2
+ },
+ "zconf": {
+  "auc_T_vs_N": 0.8057455540355677,
+  "T_rejected_at_N90_en": 0.5698924731182796,
+  "T_rejected_at_N90_es": 0.5757575757575758,
+  "T_rejected_at_N90_hi": 0.288135593220339,
+  "T_rejected_at_N90_ja": 0.6,
+  "T_rejected_at_N90_ko": 0.2727272727272727,
+  "T_rejected_at_N90_zh": 0.28
+ },
+ "prominence": {
+  "auc_T_vs_N": 0.8368673050615595,
+  "T_rejected_at_N90_en": 0.5161290322580645,
+  "T_rejected_at_N90_es": 0.48484848484848486,
+  "T_rejected_at_N90_hi": 0.288135593220339,
+  "T_rejected_at_N90_ja": 0.525,
+  "T_rejected_at_N90_ko": 0.18181818181818182,
+  "T_rejected_at_N90_zh": 0.32
+ },
+ "ratio": {
+  "auc_T_vs_N": 0.9109097127222983
+ },
+ "min_dist": {
+  "auc_T_vs_N": 0.690406976744186
+ },
+ "learned (LR on curve feats, 5-fold speaker CV)": {
+  "auc_T_vs_N": 0.9484439124487004,
+  "T_rejected_at_N90_en": 0.053763440860215055,
+  "T_rejected_at_N90_es": 0.15151515151515152,
+  "T_rejected_at_N90_hi": 0.06779661016949153,
+  "T_rejected_at_N90_ja": 0.375,
+  "T_rejected_at_N90_ko": 0.045454545454545456,
+  "T_rejected_at_N90_zh": 0.12
+ }
+}
