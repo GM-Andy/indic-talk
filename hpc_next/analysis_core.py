@@ -187,16 +187,23 @@ def gaps(d, version="r1null"):
 
 def boot_order(d, B=1000, seed=1):
     """H5: bootstrap both ordering contrasts, SyncNet >= Stable >= Synchformer."""
-    s = d[d.version == "r1null"].dropna(subset=["z"])
-    spk, judge = s.speaker_id.to_numpy(), s.judge.to_numpy()
-    zz = s.z.to_numpy(dtype=float)
-    by = {k: np.where(spk == k)[0] for k in np.unique(spk)}
-    names = list(by)
+    s = d[(d.version == "r1null") & (d.group.isin(["en", "ja"]))].dropna(subset=["z"])
+    en_s, ja_s = s[s.group == "en"], s[s.group == "ja"]
+    if en_s.empty or ja_s.empty:
+        return np.nan
+    def prep(sub):
+        spk, judge, zz = sub.speaker_id.to_numpy(), sub.judge.to_numpy(), sub.z.to_numpy(dtype=float)
+        by = {k: np.where(spk == k)[0] for k in np.unique(spk)}
+        return list(by), by, judge, zz
+    en_n, en_by, en_j, en_z = prep(en_s)
+    ja_n, ja_by, ja_j, ja_z = prep(ja_s)
     rng, draws = np.random.default_rng(seed), []
     for _ in range(B):
-        idx = np.concatenate([by[k] for k in rng.choice(names, len(names))])
-        j, v = judge[idx], zz[idx]
-        g = {name: v[j == name].mean() for name in JUDGES}
+        ei = np.concatenate([en_by[k] for k in rng.choice(en_n, len(en_n))])
+        ji = np.concatenate([ja_by[k] for k in rng.choice(ja_n, len(ja_n))])
+        ej, ez = en_j[ei], en_z[ei]
+        jj, jz = ja_j[ji], ja_z[ji]
+        g = {name: ez[ej == name].mean() - jz[jj == name].mean() for name in JUDGES}
         draws.append((g["syncnet_v2"] - g["stable_syncnet"],
                       g["stable_syncnet"] - g["synchformer"]))
     if len(draws) < 20:

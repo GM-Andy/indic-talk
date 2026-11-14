@@ -87,9 +87,14 @@ GRID = np.linspace(-float(cfg.data.max_off_sec), float(cfg.data.max_off_sec),
 LAST = int(cfg.data.num_off_cls) - 1
 
 
-def synch_prep(video):
-    v, a, info = torchvision.io.read_video(str(video), pts_unit="sec")
-    return v.permute(0, 3, 1, 2), a.mean(0), info
+def synch_prep(frames, wav):
+    """Build (video [T,3,H,W] RGB uint8, audio float32 [S], info) from frames + wav."""
+    v = torch.from_numpy(np.asarray(frames)[..., ::-1].copy()).permute(0, 3, 1, 2)
+    sr, arr = wavfile.read(str(wav))
+    arr = arr.astype(np.float32) / (32768.0 if arr.dtype == np.int16 else 1.0)
+    if arr.ndim > 1:
+        arr = arr.mean(axis=1)
+    return v, torch.from_numpy(arr), {"video_fps": float(FPS), "audio_fps": float(sr)}
 
 
 def synch_score(prep, shift, wav=None):
@@ -109,7 +114,7 @@ def synch_score(prep, shift, wav=None):
     with torch.no_grad(), torch.autocast("cuda", enabled=bool(cfg.training.use_half_precision)):
         _, logits = synch(b["video"].to(DEV), b["audio"].to(DEV))
     p = torch.softmax(logits[0].float(), -1).cpu().numpy()
-    truth = int(np.clip(np.argmin(np.abs(GRID - shift / FPS)), 0, LAST))
+    truth = int(np.clip(np.argmin(np.abs(GRID + shift / FPS)), 0, LAST))
     pred = float(GRID[int(logits[0].argmax())]) * FPS
     return float(p[truth]), pred
 
@@ -124,17 +129,14 @@ RES = int(scfg.data.resolution)
 emb = lambda net, x: torch.nn.functional.normalize(net(x).reshape(x.shape[0], -1).float(), dim=1)
 
 
-def stable_prep(video):
+@torch.no_grad()
+def stable_prep(frames):
     """Aligned 224 crops -> 256, lower half, and the visual embeddings once per version."""
     import cv2
-    cap, frames = cv2.VideoCapture(str(video)), []
-    while True:
-        ok, fr = cap.read()
-        if not ok:
-            break
-        frames.append(cv2.resize(fr, (RES, RES)))
-    cap.release()
-    pix = torch.from_numpy(np.stack(frames)).permute(0, 3, 1, 2).float() / 127.5 - 1
+    if not frames:
+        return None
+    rsz = [cv2.resize(fr, (RES, RES)) for fr in frames]
+    pix = torch.from_numpy(np.stack(rsz)).permute(0, 3, 1, 2).float() / 127.5 - 1
     pix = pix[:, :, pix.shape[2] // 2:, :]
     i0, i1 = VS, pix.shape[0] - NF - VS
     if i1 - i0 < 8:
@@ -145,15 +147,19 @@ def stable_prep(video):
     return ve, i0, i1, pix.shape[0]
 
 
+@torch.no_grad()
 def stable_score(prep, wav):
     ve, i0, i1, _ = prep
     _, x = wavfile.read(wav)
     mel = melspectrogram(x.astype(np.float32) / 32768)
     Tm = mel.shape[1]
+    if Tm < MELW:
+        mel = np.pad(mel, ((0, 0), (0, MELW - Tm)))
+        Tm = MELW
     ds = []
     for d in range(-VS, VS + 1):
-        aw = np.stack([mel[:, max(0, min(int(MEL * (i + d) / FPS), Tm - MELW)):][:MELW]
-                       for i in range(i0, i1)])
+        starts = [max(0, min(int(MEL * (i + d) / FPS), Tm - MELW)) for i in range(i0, i1)]
+        aw = np.stack([mel[:, s:s + MELW] for s in starts])
         ae = emb(ssn.audio_encoder, torch.from_numpy(aw).unsqueeze(1).half().to(DEV))
         ds.append((1 - (ve * ae).sum(1)).mean().item())
     ds = np.array(ds)
@@ -208,9 +214,9 @@ for n, r in enumerate(sel.itertuples(), 1):
                for j in ("syncnet_v2", "stable_syncnet", "synchformer")):
             continue
         try:
-            sp = stable_prep(video)
-            sy = synch_prep(video)
             frames = read_frames(video)
+            sp = stable_prep(frames)
+            sy = synch_prep(frames, wav)
             _, x = wavfile.read(wav)
             lip = common.measure_frames(frames, wav, FPS)
             for shift in common.SHIFTS:
@@ -231,6 +237,8 @@ for n, r in enumerate(sel.itertuples(), 1):
                         err = "" if np.isfinite(score) else "no score"
                     except Exception as e:
                         score, pred, pt, err = np.nan, np.nan, np.nan, f"{type(e).__name__}: {e}"[:100]
+                        if torch.cuda.is_available():
+                            torch.cuda.empty_cache()
                     w.writerow([r.uid, v, shift, judge, f"{score:.6g}" if np.isfinite(score) else "",
                                 f"{pred:.4g}" if np.isfinite(pred) else "",
                                 f"{pt:.6g}" if np.isfinite(pt) else "",
@@ -243,6 +251,8 @@ for n, r in enumerate(sel.itertuples(), 1):
                     sw.unlink()
         except Exception as e:
             print("clip version failed:", r.uid, v, type(e).__name__, e, flush=True)
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
     if n % 200 == 0:            # checkpoint: every row is already flushed, fsync here
         os.fsync(fo.fileno())
         print(f"[checkpoint] {n}/{len(sel)} clips", flush=True)

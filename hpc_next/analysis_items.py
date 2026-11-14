@@ -85,7 +85,7 @@ def item3(j):
         s = j[(j.group == lang) & (j.version == ver) & (j.judge == "syncnet_v2")]
         if not len(s):
             return np.nan
-        return float(((s.score < 3) | ((s.pred_offset - s.audio_shift).abs() > 6)).mean())
+        return float(((s.score < 3) | ((s.pred_offset + s.audio_shift).abs() > 6)).mean())
     den = dfr("ja", "r1null") - dfr("en", "r1null")
     if np.isfinite(den) and den != 0:
         afd = (dfr("ja", "r1null") - dfr("ja", "r132")) / den
@@ -101,7 +101,7 @@ def item3(j):
 def item4(j):
     out = ["## 4. Offset accuracy (|predicted - true| <= 1 frame)", ""]
     d = j.copy()
-    d["hit"] = (d.pred_offset - d.audio_shift).abs() <= 1
+    d["hit"] = (d.pred_offset + d.audio_shift).abs() <= 1
     rows = []
     for judge in JUDGES:
         for lang in LANGS:

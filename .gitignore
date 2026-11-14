@@ -3,4 +3,11 @@ __pycache__/
 *.npy
 *.wav
 *.pt
+*.pth
+*.pkl
+*.onnx
+*.model
+*.bin
+local_clips/
+software/
 results/fake/

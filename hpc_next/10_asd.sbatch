@@ -107,6 +107,8 @@ for n, r in enumerate(todo, 1):
         print(f"[checkpoint] {n}/{len(todo)}", flush=True)
 if rows:
     pd.DataFrame(rows).to_csv(OUT, mode="a", header=not OUT.exists(), index=False)
+if not OUT.exists():
+    pd.DataFrame(columns=["uid", "language", "active_share", "frames", "label_ai", "error"]).to_csv(OUT, index=False)
 
 d = pd.read_csv(OUT, on_bad_lines="skip")
 counts = d.groupby(["language", "label_ai"]).size().unstack(fill_value=0)

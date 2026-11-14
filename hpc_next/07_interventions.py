@@ -25,6 +25,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 import pandas as pd
+import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common
@@ -53,36 +54,66 @@ def to_tensor(frames):
 
 
 def to_numpy(t):
-    return (t[0].permute(1, 2, 0).clamp(0, 1).cpu().numpy() * 255).round().astype(np.uint8)[..., ::-1]
+    return (t[0].detach().permute(1, 2, 0).clamp(0, 1).cpu().numpy() * 255).round().astype(np.uint8)[..., ::-1]
+
+
+def to_numpy_batch(t):
+    return (t.detach().permute(0, 2, 3, 1).clamp(0, 1).cpu().numpy() * 255).round().astype(np.uint8)[..., ::-1]
 
 
 def retime(crops, model, r):
     """Resample the clip to playback rate r, back to 25 fps."""
     T = len(crops)
     n = max(2, int(round(T / r)))                  # output frame count at 25 fps
-    x = to_tensor(crops)
-    out = []
+    out = [None] * n
+    todo_j, idx0, idx1, fs = [], [], [], []
     for j in range(n):
         t = j * r                                  # source-frame time of output frame j
         i0 = min(int(np.floor(t)), T - 1)
         i1 = min(i0 + 1, T - 1)
         f = t - i0
         if f < 0.02 or i1 == i0:
-            out.append(crops[i0])
+            out[j] = crops[i0]
         else:
-            out.append(to_numpy(model.inference(x[i0:i0 + 1], x[i1:i1 + 1], float(f), 1.0)))
+            todo_j.append(j); idx0.append(i0); idx1.append(i1); fs.append(float(f))
+    if todo_j:
+        x = to_tensor(crops)
+        t_vec = torch.tensor(fs, dtype=x.dtype, device=x.device).view(-1, 1, 1, 1)
+        pred = to_numpy_batch(rife_infer_batch(model, x[idx0], x[idx1], t_vec))
+        for j, fr in zip(todo_j, pred):
+            out[j] = fr
     return np.stack(out)
 
 
+@torch.inference_mode()
+def rife_infer(model, a, b, t):
+    h, w = a.shape[-2:]
+    ph, pw = (64 - h % 64) % 64, (64 - w % 64) % 64
+    if ph or pw:
+        a = torch.nn.functional.pad(a, (0, pw, 0, ph), mode="replicate")
+        b = torch.nn.functional.pad(b, (0, pw, 0, ph), mode="replicate")
+    t_arg = t if torch.is_tensor(t) else float(t)
+    return model.inference(a, b, t_arg, 1.0)[:, :, :h, :w]
+
+
+@torch.inference_mode()
+def rife_infer_batch(model, a, b, t, bs=32):
+    outs = []
+    for s0 in range(0, len(a), bs):
+        ti = t[s0:s0 + bs] if torch.is_tensor(t) else float(t)
+        outs.append(rife_infer(model, a[s0:s0 + bs], b[s0:s0 + bs], ti))
+    return torch.cat(outs, dim=0)
+
+
 def retime_null(crops, model):
-    """r=1 through the RIFE path: interpolate x2, then keep every 2nd frame."""
+    """r=1 through the RIFE path: interpolate half-steps twice so interior frames match t=i."""
     x = to_tensor(crops)
-    out = []
-    for i in range(len(crops) - 1):
-        out.append(crops[i])
-        out.append(to_numpy(model.inference(x[i:i + 1], x[i + 1:i + 2], 0.5, 1.0)))
-    out.append(crops[-1])
-    return np.stack(out[::2])
+    T = len(crops)
+    if T < 3:
+        return crops.copy()
+    mids = rife_infer_batch(model, x[:-1], x[1:], 0.5)
+    interior = to_numpy_batch(rife_infer_batch(model, mids[:-1], mids[1:], 0.5))
+    return np.concatenate([crops[:1], interior, crops[-1:]], axis=0)
 
 
 # MediaPipe lip contours (inner and outer) and four anchors that must not move.
@@ -102,6 +133,7 @@ def warp_mouth(crops, landmarks, k):
     pts = LIP_IN + LIP_OUT
     out = []
     mask = None
+    coords = y0 = y1 = x0 = x1 = m_sub = None
     for fr, lm, a in zip(crops, landmarks, ap):
         if lm is None or not np.isfinite(a):
             out.append(fr)
@@ -111,6 +143,12 @@ def warp_mouth(crops, landmarks, k):
             mask = np.zeros(fr.shape[:2], np.uint8)
             cv2.fillConvexPoly(mask, cv2.convexHull(poly), 255)
             mask = cv2.GaussianBlur(mask, (0, 0), fr.shape[0] * 0.06).astype(np.float32) / 255
+            ys, xs = np.where(mask > 1e-4)
+            y0, y1 = int(ys.min()), int(ys.max()) + 1
+            x0, x1 = int(xs.min()), int(xs.max()) + 1
+            gy, gx = np.mgrid[y0:y1, x0:x1]
+            coords = np.column_stack([gx.ravel(), gy.ravel()]).astype(np.float64)
+            m_sub = mask[y0:y1, x0:x1, None]
         mw = np.linalg.norm(lm[61] - lm[291])
         shift = (k - 1.0) * (a - mean_ap) * mw      # total gap change in pixels
         midline = (lm[13][1] + lm[14][1]) / 2.0
@@ -121,10 +159,15 @@ def warp_mouth(crops, landmarks, k):
             dst[j, 1] += np.sign(lm[idx][1] - midline) * shift * 0.5 * w
         tf = PiecewiseAffineTransform()
         tf.estimate(src, dst)
-        wf = warp(fr.astype(np.float64), tf.inverse, output_shape=fr.shape[:2],
-                  preserve_range=True)
-        out.append((fr.astype(np.float32) * (1 - mask[..., None])
-                    + wf * mask[..., None]).clip(0, 255).astype(np.uint8))
+        inv = tf.inverse(coords).reshape(y1 - y0, x1 - x0, 2)
+        mx = np.where(np.isfinite(inv[..., 0]), inv[..., 0], -1.0).astype(np.float32)
+        my = np.where(np.isfinite(inv[..., 1]), inv[..., 1], -1.0).astype(np.float32)
+        wf_sub = cv2.remap(fr.astype(np.float32), mx, my, cv2.INTER_LINEAR,
+                           borderMode=cv2.BORDER_CONSTANT, borderValue=(0.0, 0.0, 0.0))
+        res = fr.copy()
+        res[y0:y1, x0:x1] = (fr[y0:y1, x0:x1].astype(np.float32) * (1.0 - m_sub)
+                             + wf_sub * m_sub).clip(0, 255).round().astype(np.uint8)
+        out.append(res)
     return np.stack(out)
 
 
@@ -166,7 +209,7 @@ def main():
     args = ap.parse_args()
 
     verses = common.work_dir() / "versions"
-    out_csv = common.res_path("interventions")
+    out_csv = Path(os.environ["SHARD_OUT"]) if os.environ.get("SHARD_OUT") else common.res_path("interventions")
     qc_dir = common.results_dir() / "qc"
     qc_dir.mkdir(parents=True, exist_ok=True)
     sel = common.judge_sample(common.select_clips())
@@ -197,9 +240,14 @@ def main():
                     frames = retime(crops, model, rate)
                     audio_for(wav, vwav, int(round(len(frames) / 25 * 16000)), r=rate)
                 else:
-                    k = 1.0 if v == "k100" else int(v[1:]) / 100
-                    if v == "k1null":
-                        k = 1.0
+                    twin = dest / f"{'k100' if v == 'k1null' else 'k1null'}.mp4"
+                    twin_w = dest / f"{'k100' if v == 'k1null' else 'k1null'}.wav"
+                    if v in ("k100", "k1null") and twin.exists() and twin_w.exists():
+                        shutil.copyfile(twin, mp4)
+                        shutil.copyfile(twin_w, vwav)
+                        ndone += 1
+                        continue
+                    k = 1.0 if v in ("k100", "k1null") else int(v[1:]) / 100
                     if lm is None:
                         lm = common.mp_landmarks(crops)  # once per clip, shared by k versions
                     frames = warp_mouth(crops, lm, k)

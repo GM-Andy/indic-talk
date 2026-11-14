@@ -28,7 +28,7 @@ case "$GPU_NAME" in *H200*) echo "Refusing: never the H200s." >&2; exit 1 ;; esa
 source "$CONDA_SH"; conda activate "$ENV_NAME"
 
 python - <<'PY'
-import os, sys
+import os, re, sys
 import numpy as np, pandas as pd, torch, torchaudio
 sys.path.insert(0, os.environ["REPO_DIR"])
 import common
@@ -41,7 +41,14 @@ mms = bundle.get_model(with_star=False).to(DEV).eval()
 tok, aligner = bundle.get_tokenizer(), bundle.get_aligner()
 labels = bundle.get_labels()
 from faster_whisper import WhisperModel
-whisper = WhisperModel(os.environ["WHISPER_MODEL"], device="cuda", compute_type="float16")
+try:
+    whisper = WhisperModel(os.environ["WHISPER_MODEL"], device="cuda", compute_type="float16")
+    # Quick probe to catch missing libcublas.so.12 before loop starts
+    import ctypes
+    ctypes.CDLL("libcublas.so.12")
+except Exception as _we:
+    print(f"Whisper CUDA unavailable ({_we}); falling back to CPU int8", flush=True)
+    whisper = WhisperModel(os.environ["WHISPER_MODEL"], device="cpu", compute_type="int8")
 LANG = {"en": "en", "ja": "ja", "ko": "ko", "zh": "zh", "hi": "hi"}
 
 # Broad espeak-IPA classes. The exact symbol set is checked in the RUNLOG on three clips.
@@ -63,16 +70,22 @@ def romanize(text):
 
 
 def phonetics(wav_path, lang):
-    wav, sr = torchaudio.load(str(wav_path))
+    from scipy.io import wavfile
+    sr, arr = wavfile.read(str(wav_path))
+    arr = arr.astype(np.float32) / (32768.0 if arr.dtype == np.int16 else 1.0)
+    if arr.ndim > 1:
+        arr = arr.mean(axis=1)
+    wav = torch.from_numpy(arr).unsqueeze(0)
     if sr != 16000:
         wav = torchaudio.functional.resample(wav, sr, 16000)
-    segs, _ = whisper.transcribe(str(wav_path), language=LANG.get(lang, "en"), beam_size=5,
+    segs, _ = whisper.transcribe(wav.squeeze(0).numpy(), language=LANG.get(lang, "en"), beam_size=5,
                                  vad_filter=False)
     text = " ".join(s.text.strip() for s in segs).strip()
     if not text:
         return None
     try:
-        words = romanize(text)
+        words = [re.sub(r"[^a-z']", "", w.lower()) for w in romanize(text).split()]
+        words = [w for w in words if w]
         tokens = tok(words)
         if not tokens:
             return None
@@ -83,11 +96,11 @@ def phonetics(wav_path, lang):
         return dict(align_ok=False, error=f"{type(e).__name__}: {e}"[:120], text=text[:200])
     dur, lab, rnd, nuclei = 0.0, 0.0, 0.0, 0
     mora = lang == "ja"
-    for ti, token_spans in enumerate(spans):
-        ph = labels[tokens[ti]]
-        b = ph[0] if ph else ""
-        for s, e in token_spans:
-            d = (e - s) / 50.0
+    for token_spans in spans:
+        for sp in token_spans:
+            ph = labels[sp.token]
+            b = ph[0] if ph else ""
+            d = (sp.end - sp.start) / 50.0
             dur += d
             if b in LABIAL:
                 lab += d
@@ -97,7 +110,7 @@ def phonetics(wav_path, lang):
                 nuclei += 1
     if dur <= 0:
         return None
-    return dict(align_ok=True, text=text[:200], speech_s=dur, n_words=len(words.split()),
+    return dict(align_ok=True, text=text[:200], speech_s=dur, n_words=len(words),
                 syll_rate=nuclei / dur, morae_rate=(nuclei / dur) if mora else np.nan,
                 labial_share=lab / dur, rounding_share=rnd / dur, error="")
 

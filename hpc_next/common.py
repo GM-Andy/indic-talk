@@ -104,21 +104,54 @@ def interp_missing(a):
     return pd.Series(a, dtype="float64").interpolate(limit_direction="both").values
 
 
+_MP_LANDMARKER = None
+
+
+def _get_mp_landmarker():
+    global _MP_LANDMARKER
+    if _MP_LANDMARKER is None:
+        from mediapipe.tasks import python as mp_tasks
+        from mediapipe.tasks.python import vision
+
+        model_path = os.environ.get("MP_TASK", "/kaggle/tmp/face_landmarker.task")
+        opts = vision.FaceLandmarkerOptions(
+            base_options=mp_tasks.BaseOptions(model_asset_path=model_path),
+            running_mode=vision.RunningMode.IMAGE,
+            num_faces=1,
+        )
+        _MP_LANDMARKER = vision.FaceLandmarker.create_from_options(opts)
+    return _MP_LANDMARKER
+
+
 def mp_landmarks(frames):
     """MediaPipe FaceMesh landmarks per frame, pixel coords of that frame, or None."""
     import cv2
     import mediapipe as mp
 
-    fm = mp.solutions.face_mesh.FaceMesh(static_image_mode=False, max_num_faces=1)
+    if hasattr(mp, "solutions"):
+        fm = mp.solutions.face_mesh.FaceMesh(static_image_mode=False, max_num_faces=1)
+        out = []
+        for fr in frames:
+            res = fm.process(cv2.cvtColor(fr, cv2.COLOR_BGR2RGB))
+            if not res.multi_face_landmarks:
+                out.append(None)
+                continue
+            L = res.multi_face_landmarks[0].landmark
+            out.append(np.array([[p.x * fr.shape[1], p.y * fr.shape[0]] for p in L]))
+        fm.close()
+        return out
+
+    lm = _get_mp_landmarker()
     out = []
     for fr in frames:
-        res = fm.process(cv2.cvtColor(fr, cv2.COLOR_BGR2RGB))
-        if not res.multi_face_landmarks:
+        rgb = cv2.cvtColor(fr, cv2.COLOR_BGR2RGB)
+        mp_img = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
+        res = lm.detect(mp_img)
+        if not res.face_landmarks:
             out.append(None)
             continue
-        L = res.multi_face_landmarks[0].landmark
+        L = res.face_landmarks[0][:468]
         out.append(np.array([[p.x * fr.shape[1], p.y * fr.shape[0]] for p in L]))
-    fm.close()
     return out
 
 
@@ -143,20 +176,43 @@ def _fan(device):
     """One FAN instance per process: building it reloads weights and is slow."""
     global _FAN
     if _FAN is None:
-        import face_alignment
+        import face_alignment, face_alignment.utils as _fau
+        if not getattr(_fau.transform, "_indicsync_safe", False):
+            _orig_tf = _fau.transform
+            def _safe_tf(point, center, scale, resolution, invert=False):
+                return _orig_tf(point, [float(center[0]), float(center[1])], float(scale), float(resolution), invert)
+            _safe_tf._indicsync_safe = True
+            _fau.transform = _safe_tf
         _FAN = face_alignment.FaceAlignment(face_alignment.LandmarksType.TWO_D, device=device)
     return _FAN
 
 
 def fan_landmarks(frames, device="cuda"):
-    """68-point FAN landmarks on already face-aligned crops. Whole crop = the bbox,
-    so the detector does not run again and a missing face just returns None."""
+    """68-point FAN landmarks on already face-aligned crops in fixed batches of 16
+    (padded on the tail chunk so torch.compile compiles once). Returns None for any empty crop."""
+    import torch
+    if not len(frames):
+        return []
     fa = _fan(device)
-    out, h, w = [], frames[0].shape[0], frames[0].shape[1]
-    box = np.array([0, 0, w - 1, h - 1, 1.0], dtype=np.float32)
-    for fr in frames:
-        lm = fa.get_landmarks_from_image(fr[:, :, ::-1], detected_faces=[box])  # BGR -> RGB
-        out.append(None if lm is None else np.asarray(lm[0], dtype=np.float32))
+    arr_all = np.asarray(frames)
+    out, h, w = [], arr_all.shape[1], arr_all.shape[2]
+    box = [0.0, 0.0, float(w - 1), float(h - 1), 1.0]
+    b_tens = torch.from_numpy(arr_all[:, :, :, ::-1].copy()).permute(0, 3, 1, 2).float()
+    bs = 16
+    boxes_bs = [[box] for _ in range(bs)]
+    with torch.no_grad():
+        for s0 in range(0, len(b_tens), bs):
+            ch = b_tens[s0:s0 + bs]
+            n_ch = len(ch)
+            if n_ch < bs:
+                ch = torch.cat([ch, ch[-1:].expand(bs - n_ch, -1, -1, -1)], dim=0)
+            res_b = fa.get_landmarks_from_batch(ch, detected_faces=boxes_bs)
+            for b_item in res_b[:n_ch]:
+                if b_item is None or len(b_item) == 0:
+                    out.append(None)
+                else:
+                    lm = np.asarray(b_item, dtype=np.float32)
+                    out.append(lm[0] if lm.ndim == 3 else lm)
     return out
 
 
@@ -184,8 +240,13 @@ def env_from_samples(x, fps, n):
     if len(x) < 16000:
         return None
     hop = 16000 / fps
-    return np.array([np.sqrt(np.mean(x[int(i * hop):int((i + 1) * hop)] ** 2) + 1e-12)
-                     for i in range(n)])
+    out, prev = [], 1e-6
+    for i in range(n):
+        seg = x[int(i * hop):int((i + 1) * hop)]
+        if len(seg) > 0:
+            prev = float(np.sqrt(np.mean(seg ** 2) + 1e-12))
+        out.append(prev)
+    return np.array(out, dtype=np.float64)
 
 
 def bandpass(v, fps, lo=2.0, hi=7.0):
