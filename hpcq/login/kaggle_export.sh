@@ -24,13 +24,13 @@ has_tok "$KAGGLE_CONFIG_DIR" || { has_tok "$HOME/.kaggle" && export KAGGLE_CONFI
 has_tok "$KAGGLE_CONFIG_DIR" || { echo "NO KAGGLE TOKEN in $KAGGLE_CONFIG_DIR or ~/.kaggle" >&2; exit 3; }
 # Newer CLIs read KAGGLE_API_TOKEN; export it from the file without echoing it.
 [ -s "$KAGGLE_CONFIG_DIR/access_token" ] && export KAGGLE_API_TOKEN="$(tr -d ' \n\r' < "$KAGGLE_CONFIG_DIR/access_token")"
-KL=$WORK/software/kaggle_cli
-command -v uv >/dev/null || export PATH=$WORK/bin:$HOME/.local/bin:$PATH
-# pip on this login node fails with Errno 14 on downloads; uv works
-[ -x "$KL/bin/kaggle" ] || python3 -m pip install -q --target "$KL" kaggle six 2>/dev/null \
-  || UV_CACHE_DIR=$WORK/cache/uv uv pip install -q --python python3 --target "$KL" kaggle six || exit 4
-export PYTHONPATH=$KL${PYTHONPATH:+:$PYTHONPATH}
-kg() { python3 "$KL/bin/kaggle" "$@"; }
+# Kaggle access tokens need kaggle >= 1.8, which needs python >= 3.11 (the venv is 3.10 and the
+# login python3 older): a separate uv venv on scratch (home is over quota, so caches too).
+export UV_CACHE_DIR=$WORK/cache/uv UV_PYTHON_INSTALL_DIR=$WORK/software/uv_python
+command -v uv >/dev/null || { curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=$WORK/bin UV_NO_MODIFY_PATH=1 sh >/dev/null || exit 4; }
+KV=$WORK/envs/kaggle_cli
+[ -x "$KV/bin/kaggle" ] || { uv venv -q --python 3.12 "$KV" && uv pip install -q --python "$KV/bin/python" kaggle || exit 4; }
+kg() { "$KV/bin/kaggle" "$@"; }
 kg --version || exit 4
 
 publish() {  # dir slug title
@@ -55,7 +55,7 @@ ffmpeg -version | head -1 > "$OUT/ffmpeg_version.txt"
 
 if [[ ,$WHAT, == *,versions,* ]]; then
   D=$STAGE/versions; rm -rf "$D"; mkdir -p "$D/versions"
-  python3 - "$CODE/hpc_next/results_hpc/judge_sample.csv" "$WORK/versions" "$D/versions" "$VERS" > "$OUT/versions_manifest.csv" <<'PY'
+  "$PY" - "$CODE/hpc_next/results_hpc/judge_sample.csv" "$WORK/versions" "$D/versions" "$VERS" > "$OUT/versions_manifest.csv" <<'PY'
 import csv, hashlib, os, sys
 src, dst, vers = sys.argv[2], sys.argv[3], sys.argv[4].split(",")
 print("uid,version,ext,bytes,sha256")

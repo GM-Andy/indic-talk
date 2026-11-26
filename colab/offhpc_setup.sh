@@ -1,0 +1,55 @@
+#!/bin/bash
+# Build the HPC-equivalent judge environment on a Colab or Kaggle GPU runtime from the private
+# Kaggle datasets written by hpcq/login/kaggle_export.sh, so backlog sbatch scripts run unchanged.
+# Usage: offhpc_setup.sh WORK CODE_TAR [versions,langclips]
+# Needs a Kaggle token at ~/.kaggle/access_token (Colab) or attached datasets under /kaggle/input.
+# Pins follow hpc_next/02_env_uv.sh (python 3.10 as timm 0.6.12 fails on 3.11; torch 2.7.1 here: cu126 wheels run on T4, L4 and A100).
+set -euo pipefail
+WORK=$1 CODE_TAR=$2 WHAT=${3:-versions}
+KUSER=${KUSER:-iztanmaymohan}
+mkdir -p "$WORK"/{software,cache,bin,dl} "$WORK/code"
+tar -xf "$CODE_TAR" -C "$WORK/code"
+command -v uv >/dev/null || pip install -q uv
+VENV=$WORK/venv
+if [ ! -x "$VENV/bin/python" ]; then
+  uv venv -q --python 3.10 "$VENV"
+  uv pip install -q --python "$VENV/bin/python" --index-url https://download.pytorch.org/whl/cu126 \
+    torch==2.7.1 torchvision==0.22.1 torchaudio==2.7.1
+  uv pip install -q --python "$VENV/bin/python" numpy==1.26.4 scipy==1.11.4 pandas==2.1.4 \
+    opencv-python-headless==4.9.0.80 einops==0.7.0 omegaconf==2.3.0 diffusers==0.32.2 \
+    transformers==4.48.0 timm==0.6.12 huggingface-hub==0.30.2 librosa==0.10.1 \
+    python_speech_features==0.6 decord==0.6.0 "av<13" pyworld==0.3.5 scikit-image==0.22.0 \
+    statsmodels==0.14.1 tqdm kaggle six
+fi
+# Same static ffmpeg build as the HPC (7.0.2), since video edits re-encode with libx264.
+if [ ! -x "$WORK/bin/ffmpeg" ]; then
+  curl -fsSL https://johnvansickle.com/ffmpeg/old-releases/ffmpeg-7.0.2-amd64-static.tar.xz | tar -xJ -C "$WORK/dl"
+  cp "$WORK"/dl/ffmpeg-7.0.2-amd64-static/{ffmpeg,ffprobe} "$WORK/bin/"
+fi
+fetch() {  # slug -> dir with its files
+  local slug=$1 d
+  d=$(ls -d /kaggle/input/*/"$slug" /kaggle/input/"$slug" /kaggle/input/datasets/"$KUSER"/"$slug" 2>/dev/null | head -1 || true)
+  if [ -z "$d" ]; then
+    d=$WORK/dl/$slug; mkdir -p "$d"
+    [ -n "$(ls "$d")" ] || "$VENV/bin/kaggle" datasets download -q -p "$d" --unzip "$KUSER/$slug"
+  fi
+  echo "$d"
+}
+J=$(fetch indicsync-judgesw)
+tar -xf "$J/software.tar" -C "$WORK/software"
+[ -f "$J/torch_cache.tar" ] && tar -xf "$J/torch_cache.tar" -C "$WORK/cache"
+if [[ ,$WHAT, == *,versions,* ]]; then V=$(fetch indicsync-versions); tar -xf "$V/versions.tar" -C "$WORK"; fi
+if [[ ,$WHAT, == *,langclips,* ]]; then L=$(fetch indicsync-langclips); tar -xf "$L/lang_clips.tar" -C "$WORK"; fi
+# rep_judges.sbatch weights dir, as on the HPC
+SY=${SY_CKPT:-23-12-23T18-33-57}
+W=$WORK/rep_weights; mkdir -p "$W"
+ln -sf "$WORK/software/syncnet_python/data/syncnet_v2.model" "$W/syncnet_v2.model"
+ln -sf "$WORK/software/syncnet_python/detectors/s3fd/weights/sfd_face.pth" "$W/sfd_face.pth"
+ln -sf "$WORK/software/LatentSync/checkpoints/stable_syncnet.pt" "$W/stable_syncnet.pt"
+ln -sf "$WORK/software/Synchformer/logs/sync_models/$SY/$SY.pt" "$W/sy.pt"
+ln -sf "$WORK/software/Synchformer/logs/sync_models/$SY/cfg-$SY.yaml" "$W/sy_cfg.yaml"
+( cd "$WORK/software" && sha256sum syncnet_python/data/syncnet_v2.model syncnet_python/detectors/s3fd/weights/sfd_face.pth \
+    LatentSync/checkpoints/stable_syncnet.pt "Synchformer/logs/sync_models/$SY/$SY.pt" ) > "$WORK/weights_sha256.txt"
+"$VENV/bin/python" -c "import torch, pyworld, librosa; print('torch', torch.__version__, torch.cuda.get_device_name(0))"
+"$WORK/bin/ffmpeg" -version | head -1
+echo SETUP_OK
