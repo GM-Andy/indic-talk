@@ -1,0 +1,60 @@
+FAIL mt_ja_628qQJ6vdfI_42
+ok mt_ja_GelevwDW1HY_11
+ok mt_ja_gPADIYnve10_6
+ok mt_ja_e_1igzmygSM_3
+FAIL mt_ja__PMgkt_bej0_148
+ok mt_ja_Is2ALZUP_fw_27
+ok mt_ja_dPgQp8og81Y_20
+ok mt_ja_ZUZbSn4zKbo_0
+ok mt_ja_sGm5mg1ZUYw_13
+ok mt_ja_FCIc-xiZAP0_20
+ok mt_ja_Rt15Qnxg-jg_14
+ok mt_ja_hwOJLV-iGkI_18
+ok mt_ja_v0L_c6SJCn0_4
+FAIL mt_ja__PMgkt_bej0_84
+ok mt_ja_zop-h4qaogg_12
+ok mt_ja_D8A2q3awnsU_7
+ok mt_ja_EN6ZcxeUj48_4
+ok mt_ja_Mik5dUjZcUc_6
+ok mt_ja_EgKyA0tk7uA_7
+FAIL mt_ja_628qQJ6vdfI_83
+FAIL mt_ja_xH7fFNBQQ34_28
+ok mt_ja_NGnQWtvPqJE_30
+ok mt_ja_03m5gvY14Uw_50
+ok mt_ja_ZUZbSn4zKbo_54
+ok mt_ja_NGnQWtvPqJE_8
+ok mt_ja_zop-h4qaogg_1
+ok mt_ja_c96tJlWQ8gU_17
+FAIL mt_ja_628qQJ6vdfI_41
+ok mt_ja_c96tJlWQ8gU_9
+ok mt_ja_Lm2N_ZHGH0w_13
+FAIL mt_ja_ADYlPp2ojDk_67
+FAIL mt_ja_628qQJ6vdfI_66
+FAIL mt_ja_CrljCfkaHQE_8
+FAIL mt_ja__PMgkt_bej0_63
+FAIL mt_ja_xH7fFNBQQ34_44
+ok mt_ja_5tMsxPgQDpU_31
+ok mt_ja_dPgQp8og81Y_29
+FAIL mt_ja_qQRgWG-PAvw_15
+ok mt_ja__p1hJg0D5QE_9
+ok mt_ja_FCIc-xiZAP0_7
+ok mt_ja_BZ-ZE8kwfDs_4
+ok mt_ja_XcwYDwJ9ZrQ_10
+FAIL mt_ja_xH7fFNBQQ34_38
+FAIL mt_ja_-5MKV4KO9LM_38
+ok mt_ja_rapYI5X_Tk8_0
+ok mt_ja_BOWs5FKdFKQ_21
+ok mt_ja_LwCpzs2fK6g_23
+ok mt_ja_EN6ZcxeUj48_43
+ok mt_ja_c96tJlWQ8gU_1
+ok mt_ja_GelevwDW1HY_8
+ok mt_ja_sGm5mg1ZUYw_0
+ok mt_ja_92qqGYFP4Tg_21
+ok mt_ja_umJ6h7G1qFo_12
+on disk: test 479, train 4738 | failed: 881
+MultiTalk done. Next, with CLIP_SET=multitalk and CLIP_TABLE=/scratch/rohan.gupta.ug24/indic-talk/hpc_next/results_hpc/multitalk_clips.csv:
+  sbatch 06_preprocess.sbatch
+  sbatch --array=0-7 07_interventions.sbatch
+  MAX_PER_LANG=30 sbatch 08_judges.sbatch
+  python 05_analyse.py --multitalk
+EXIT=0

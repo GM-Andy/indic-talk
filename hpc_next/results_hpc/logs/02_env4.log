@@ -1,0 +1,35 @@
+Using Python 3.10.22 environment at: /scratch/rohan.gupta.ug24/venvs/indicsync2
+Checked 3 packages in 36ms
+Using Python 3.10.22 environment at: /scratch/rohan.gupta.ug24/venvs/indicsync2
+Resolved 136 packages in 34ms
+Uninstalled 1 package in 26ms
+Installed 4 packages in 177ms
+ ~ decord==0.6.0
+ + opencv-contrib-python==4.11.0.86
+ + opencv-python==4.11.0.86
+ + opencv-python-headless==4.9.0.80
+Using Python 3.10.22 environment at: /scratch/rohan.gupta.ug24/venvs/indicsync2
+Uninstalled 3 packages in 211ms
+ - opencv-contrib-python==4.11.0.86
+ - opencv-python==4.11.0.86
+ - opencv-python-headless==4.9.0.80
+Using Python 3.10.22 environment at: /scratch/rohan.gupta.ug24/venvs/indicsync2
+Checked 1 package in 44ms
+yt-dlp 2026.10.21
+ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers
+LatentSync commit: a229c39
+Synchformer commit: b66668a
+Practical-RIFE commit: bbfd2ea
+TalkNet-ASD commit: 6d68214
+-rw-r--r-- 1 rohan.gupta.ug24 course 1605324224 Nov 16 16:26 /scratch/rohan.gupta.ug24/indicsync_v2/software/LatentSync/checkpoints/stable_syncnet.pt
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+  File "/scratch/rohan.gupta.ug24/venvs/indicsync2/lib/python3.10/site-packages/insightface/__init__.py", line 16, in <module>
+    from . import model_zoo
+  File "/scratch/rohan.gupta.ug24/venvs/indicsync2/lib/python3.10/site-packages/insightface/model_zoo/__init__.py", line 1, in <module>
+    from .model_zoo import get_model
+  File "/scratch/rohan.gupta.ug24/venvs/indicsync2/lib/python3.10/site-packages/insightface/model_zoo/model_zoo.py", line 11, in <module>
+    from .arcface_onnx import *
+  File "/scratch/rohan.gupta.ug24/venvs/indicsync2/lib/python3.10/site-packages/insightface/model_zoo/arcface_onnx.py", line 9, in <module>
+    import cv2
+ModuleNotFoundError: No module named 'cv2'
