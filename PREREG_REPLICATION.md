@@ -88,3 +88,9 @@ Any change after scoring starts is written here with the date and the reason.
   ja from 85 videos). It is scored with the same `rep_judges.py` (first 5.2 s) via
   `hpc_next/20_rep_judges.sbatch` and analysed with the same `rep_analyse.py`. It is
   reported separately as a cross-check and never pooled with the preregistered sample.
+- 26 Nov, at scoring: clips arrive in two batches (YouTube rate-limited the download). Batch 1
+  (917 clips) is scored first; batch 2 is scored later with `--skip` on batch 1's uids. The
+  swap partner is the next clip by rank among the clips present when its batch is scored, so a
+  few batch-1 partners differ from what the final set would give. Any different-video partner
+  is a valid negative, so this does not change the test. A 21-clip smoke test (3 per language)
+  ran on Kaggle at about 13 s per clip per T4 after a 3 minute load.

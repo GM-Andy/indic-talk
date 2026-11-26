@@ -41,13 +41,20 @@ for t in glob.glob("/kaggle/input/**/mt_clips_part*.tar", recursive=True):
                 tf.extract(m, CL)
 print("clips:", len(os.listdir(CL)), flush=True)
 NG = max(1, len(sp.run("nvidia-smi -L", shell=True, capture_output=True, text=True).stdout.strip().splitlines()))
+prev = glob.glob("/kaggle/input/**/judges_prev*.csv", recursive=True)
+skip = []
+if prev:
+    import pandas as pd
+    pd.concat([pd.read_csv(f) for f in prev]).to_csv("/kaggle/tmp/prev.csv", index=False)
+    skip = ["--skip", "/kaggle/tmp/prev.csv"]
+    print("skipping uids from", prev, flush=True)
 procs = []
 for i in range(NG):
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(i))
     log = open(f"/kaggle/working/shard{i}.log", "w")
     procs.append(sp.Popen([sys.executable, f"{CODE}/rep_judges.py", "--clips", CL, "--sample", SAMPLE,
                            "--out", f"/kaggle/working/judges_s{i}.csv", "--sw", SW, "--w", W,
-                           "--shard", f"{i}/{NG}", "--limit", LIMIT], env=env, stdout=log, stderr=sp.STDOUT))
+                           "--shard", f"{i}/{NG}", "--limit", LIMIT] + skip, env=env, stdout=log, stderr=sp.STDOUT))
 for p in procs:
     p.wait()
 for i in range(NG):
