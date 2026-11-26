@@ -11,8 +11,10 @@ Runs on a Kaggle GPU. For each clip:
   4. Lip-motion measures that do not use SyncNet: mean absolute frame difference in a mouth ROI of the
      crop (normalised by ROI contrast), and MediaPipe lip aperture (if mediapipe imports).
 
-Usage: python extract.py --manifest manifest.csv --out /kaggle/working/feats --syncnet_dir DIR
-       [--shard i --nshards n]
+Usage (URL mode, Kaggle): python extract.py --manifest manifest.csv --out OUT --syncnet_dir DIR
+Usage (local, HPC):       python extract.py --versions_dir $WORK/versions --versions r100 --out OUT ...
+                          python extract.py --clips_dir $WORK/clips --out OUT ...
+Inputs that are already 224x224 crops skip face detection. Optional: --shard i --nshards n.
 """
 import argparse
 import os
@@ -30,16 +32,24 @@ from scipy.io import wavfile
 FPS, SR = 25, 16000
 
 
-def load_clip(url, start, dur, tmp):
-    """Cut a clip with ffmpeg -> (frames RGB uint8 [T,H,W,3], audio int16 [N])."""
+def load_clip(src, start, dur, tmp, audio_src=None):
+    """Decode a clip with ffmpeg -> (frames RGB uint8 [T,H,W,3], audio int16 [N]).
+
+    src is a URL or a local file. start/dur may be None (whole file). audio_src, if given, is a
+    separate audio file (e.g. WORK/versions/<uid>/r100.wav); otherwise audio comes from src.
+    """
     mp4, wav = f"{tmp}/c.mp4", f"{tmp}/c.wav"
     for p in (mp4, wav):
         if os.path.exists(p):
             os.remove(p)
-    base = ["ffmpeg", "-loglevel", "error", "-y", "-ss", str(start), "-t", str(dur), "-i", url]
-    subprocess.run(base + ["-r", str(FPS), "-an", "-vf", "scale=-2:'min(720,ih)'",
-                           "-c:v", "libx264", "-crf", "16", mp4], check=True, timeout=300)
-    subprocess.run(base + ["-vn", "-ac", "1", "-ar", str(SR), "-acodec", "pcm_s16le", wav],
+    cut = []
+    if start is not None and not (isinstance(start, float) and np.isnan(start)):
+        cut = ["-ss", str(start), "-t", str(dur)]
+    vin = ["ffmpeg", "-loglevel", "error", "-y"] + cut + ["-i", src]
+    ain = ["ffmpeg", "-loglevel", "error", "-y"] + (cut if audio_src is None else []) + ["-i", audio_src or src]
+    subprocess.run(vin + ["-r", str(FPS), "-an", "-vf", "scale=-2:'min(720,ih)'",
+                          "-c:v", "libx264", "-crf", "16", mp4], check=True, timeout=300)
+    subprocess.run(ain + ["-vn", "-ac", "1", "-ar", str(SR), "-acodec", "pcm_s16le", wav],
                    check=True, timeout=300)
     cap = cv2.VideoCapture(mp4)
     frames = []
@@ -51,6 +61,18 @@ def load_clip(url, start, dur, tmp):
     cap.release()
     _, audio = wavfile.read(wav)
     return np.stack(frames), audio.astype(np.int16)
+
+
+def resolve_input(r, a):
+    """(video, start, dur, audio) for a manifest row, in URL mode or one of the local modes."""
+    if a.versions_dir:
+        d = f"{a.versions_dir}/{r.uid}"
+        return f"{d}/{r.version}.mp4", None, None, f"{d}/{r.version}.wav"
+    if a.clips_dir:
+        v = f"{a.clips_dir}/{r.uid}.mp4"
+        w = f"{a.clips_dir}/{r.uid}.wav"
+        return v, None, None, (w if os.path.exists(w) else None)
+    return r.url, r.start, r.dur, None
 
 
 def detect(det, frames, scale=0.25):
@@ -140,7 +162,11 @@ def mp_aperture(crops, model_path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--manifest", required=True)
+    ap.add_argument("--manifest", default="", help="CSV with uid (+ url,start,dur in URL mode)")
+    ap.add_argument("--clips_dir", default="", help="local mode: DIR/<uid>.mp4 (+ optional <uid>.wav)")
+    ap.add_argument("--versions_dir", default="", help="local mode: DIR/<uid>/<version>.mp4 and .wav")
+    ap.add_argument("--versions", default="r100", help="comma list, used with --versions_dir")
+    ap.add_argument("--resume", action="store_true", help="skip clips whose npz exists")
     ap.add_argument("--out", required=True)
     ap.add_argument("--syncnet_dir", required=True)
     ap.add_argument("--shard", type=int, default=0)
@@ -161,21 +187,47 @@ def main():
     det = S3FD(device=dev)
     os.chdir(cwd)
 
-    m = pd.read_csv(a.manifest)
+    if a.manifest:
+        m = pd.read_csv(a.manifest, dtype=str)
+    else:  # list the local directory
+        root = a.versions_dir or a.clips_dir
+        names = sorted(os.listdir(root))
+        uids = names if a.versions_dir else [n[:-4] for n in names if n.endswith(".mp4")]
+        m = pd.DataFrame({"uid": uids})
+    for c in ("start", "dur"):
+        if c in m:
+            m[c] = m[c].astype(float)
+    versions = a.versions.split(",") if a.versions_dir else [""]
+    m = m.merge(pd.DataFrame({"version": versions}), how="cross")
+    if a.versions_dir:
+        m = m[[os.path.exists(f"{a.versions_dir}/{u}/{v}.mp4") for u, v in zip(m.uid, m.version)]]
     m = m.iloc[a.shard::a.nshards]
     if a.limit:
         m = m.head(a.limit)
     os.makedirs(a.out, exist_ok=True)
     tmp = f"/tmp/ext_{a.shard}"
     os.makedirs(tmp, exist_ok=True)
-    rows = []
+    log = f"{a.out}/extract_log_{a.shard}.csv"
+    done = set()
+    if a.resume and os.path.exists(log):
+        old = pd.read_csv(log)
+        done = set(old.loc[old.ok.astype(bool), "uid"])
+    elif os.path.exists(log):
+        os.remove(log)
     for _, r in m.iterrows():
         t0 = time.time()
-        rec = dict(uid=r.uid, ok=False, err="")
-        npz = f"{a.out}/{r.uid}.npz"
+        key = r.uid if len(versions) <= 1 else f"{r.uid}__{r.version}"
+        rec = dict(uid=key, src_uid=r.uid, version=r.version, ok=False, err="")
+        npz = f"{a.out}/{key}.npz"
+        if key in done:
+            continue
         try:
-            frames, audio = load_clip(r.url, r.start, r.dur, tmp)
-            crops, face_rate = crop(frames, detect(det, frames))
+            src, start, dur, asrc = resolve_input(r, a)
+            frames, audio = load_clip(src, start, dur, tmp, asrc)
+            if frames.shape[1:3] == (224, 224):  # already a SyncNet crop (WORK/versions)
+                crops, face_rate = np.ascontiguousarray(frames[:, :, :, ::-1]), 1.0
+            else:
+                crops, face_rate = crop(frames, detect(det, frames))
             rec["face_rate"] = face_rate
             if crops is None:
                 raise RuntimeError(f"face in {face_rate:.2f} of frames")
@@ -192,9 +244,8 @@ def main():
         except Exception as e:  # record and continue; failures are reported, not dropped silently
             rec["err"] = repr(e)[:300]
         rec["sec"] = round(time.time() - t0, 1)
-        rows.append(rec)
         print(rec, flush=True)
-    pd.DataFrame(rows).to_csv(f"{a.out}/extract_log_{a.shard}.csv", index=False)
+        pd.DataFrame([rec]).to_csv(log, mode="a", header=not os.path.exists(log), index=False)
 
 
 if __name__ == "__main__":

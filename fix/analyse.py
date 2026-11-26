@@ -62,8 +62,19 @@ def main():
     ap.add_argument("--cohort_seed", type=int, default=0)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    m = pd.read_csv(a.manifest, dtype={"speaker": str})
-    lg = pd.read_csv(a.log)
+    m = pd.read_csv(a.manifest, dtype=str)
+    # accept the HPC sample table too (uid, group|language, speaker_id)
+    m = m.rename(columns={"group": "lang", "language": "lang", "speaker_id": "speaker"})
+    if "lang" not in m:
+        m["lang"] = m.uid.str.split("_").str[0]
+    if "speaker" not in m or m.speaker.isna().all():
+        print("WARNING: no speaker ids; bootstrap resamples clips, not speakers")
+        m["speaker"] = m.uid
+    m["speaker"] = m.speaker.fillna(m.uid).astype(str)
+    lg = pd.concat([pd.read_csv(f) for f in a.log.split(",")])
+    lg["ok"] = lg.ok.astype(str).eq("True")
+    if "src_uid" in lg:  # versions mode with one version: npz is named by uid
+        lg = lg.drop(columns=["src_uid", "version"])
     d = m.merge(lg, on="uid")
     excl = d[~d.ok]
     d = d[d.ok].reset_index(drop=True)
