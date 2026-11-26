@@ -9,7 +9,7 @@ Lip-sync "judges" (SyncNet and successors) are used to filter talking-head train
 History in one line: Viva 1 asked whether SyncNet unfairly rejects Hindi. Viva 2 (`viva2/REPORT.md`) showed the Hindi gap was a content artefact (voice-over clips), and that the real disparity is **Japanese**. Since 13 Nov we have been testing whether Japanese "slow / small lip motion" causes it.
 
 ## 2. What we know (577-clip HPC run, 16 to 21 Nov; full slides in `docs/CAUSAL_STUDY_DECK_21NOV.html`)
-Data: TalkVid clips, 577 usable of 615 sampled, 419 speakers, 20,766 judge rows. Languages en, ja, hi, ko, zh. Interventions are applied to each clip against itself, so speaker, camera and room cancel out. Pre-registered in `PREREG.md` (H1 to H5).
+Data: TalkVid clips, 577 usable of 615 sampled, 419 speakers, 41,538 scored judge rows (20,766 rate, 20,772 amplitude; filter and re-check in `hpc_next/results_hpc/HEADLINE_CHECK.md`). Languages en, ja, hi, ko, zh. Interventions are applied to each clip against itself, so speaker, camera and room cancel out. Pre-registered in `PREREG.md` (H1 to H5).
 
 | Finding | Number | Status |
 |---|---|---|
@@ -19,7 +19,7 @@ Data: TalkVid clips, 577 usable of 615 sampled, 419 speakers, 20,766 judge rows.
 | H2: share of Japanese excess rejection removed by speeding Japanese to English pace | **45%** (95% CI 19% to 79%, p < 0.0005); 55% remains | supported |
 | Mirror: slowing English to Japanese pace (0.76x) | +3% (CI -6% to +6%), flat | so speed is only part of it |
 | Timing is fine: judges find the true offset (±1 frame) in Japanese as often as English | 59% vs 57% (1.0x); 84% vs 77% (1.32x) | the videos are in sync; the problem is **confidence calibration**, not timing |
-| H5: English-minus-Japanese gap shrinks with judge window | 1.47 SD SyncNet → 0.70 SD StableSyncNet → 0.19 SD Synchformer (uncorrected) | supported, provisional |
+| H5: English-minus-Japanese gap shrinks with judge window | 1.44 SD SyncNet → 0.68 SD StableSyncNet → 0.19 SD Synchformer (uncorrected; r1null, shifts pooled; Synchformer 0.11 SD at shift 0) | supported, provisional |
 | H4 / mediation at 1.0x with full controls (lip speed, voice coupling, quality, face size, bitrate, fps, speech rate, sound mix, gender) | Japanese gap still -1.34 SD (MediaPipe) / -1.57 SD (FAN); lip speed mediates 21% / 4%; edited vs natural slopes match (p = 0.71) | provisional; Japanese viseme controls were wrong, rerun per `PREREG.md` addendum |
 | Speech rate (word-level, fixed bug) | en 8.8, hi 11.2, **ja 8.7**, ko 11.4, zh 8.4 per s | **suspect**: 8.8 words/s is far above normal speech, and Japanese phones were read as Mandarin (see `PREREG.md` addendum 26 Nov); rerun with fixed `09_phonetic` |
 | Judge training data (desk audit) | SyncNet: 100% English (LRS2, BBC). Synchformer ckpt: 100% English (LRS3, TED). StableSyncNet: ~53% English (VoxCeleb2 + HDTF) | no public Japanese sync judge exists |
