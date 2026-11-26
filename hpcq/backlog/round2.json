@@ -469,7 +469,7 @@
   "gpu": "any",
   "note": "PREREG_LANGS: es pt ru fr ar + en reference, shard 0/2",
   "needs": [
-   "/scratch/tanmay.mohan.ug24/indicsync_v2/lang_clips/DONE"
+   "/scratch/tanmay.mohan.ug24/hpcq/runs/lang-dl-2/exit_code"
   ]
  },
  {
@@ -493,7 +493,7 @@
   "gpu": "any",
   "note": "PREREG_LANGS shard 1/2",
   "needs": [
-   "/scratch/tanmay.mohan.ug24/indicsync_v2/lang_clips/DONE"
+   "/scratch/tanmay.mohan.ug24/hpcq/runs/lang-dl-2/exit_code"
   ]
  },
  {
