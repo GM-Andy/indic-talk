@@ -1,8 +1,11 @@
 #!/bin/bash
 # GPU job, RTX 6000 only: Step 7 speech content controls.
 # faster-whisper large-v3 (language forced to the clip's group) -> MMS forced aligner
-# (text romanised with uroman) -> per clip syllables (morae for ja) per second, share of
-# speech time in p/b/m, share in rounded vowels. Writes results/phonetic.csv.
+# (en: CMUdict phones; ja: pyopenjtalk phones; hi/ko/zh: uroman letters) -> per clip
+# syllables (morae for ja) per second of speech time, share of speech time in p/b/m,
+# labiodentals and rounded vowels. Writes results/phonetic.csv.
+# 26 Nov fix: Japanese no longer goes through uroman (it read kanji as Mandarin), and rates
+# divide by speech time, not by summed letter spans. Old phonetic.csv rows are invalid.
 # Estimate: ~2 s per clip -> ~45 min for 1,300 clips. Resumable by uid.
 # Submit: sbatch -p <GPU partition> --gres=gpu:1 09_phonetic.sbatch
 #SBATCH --job-name=indicsync_phon
@@ -26,14 +29,15 @@ mkdir -p "$RESULTS"
 GPU_NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n1); echo "GPU: $GPU_NAME"
 case "$GPU_NAME" in *H200*) echo "Refusing: never the H200s." >&2; exit 1 ;; esac
 source "$CONDA_SH"; conda activate "$ENV_NAME"
+python -c "import pyopenjtalk, cmudict" 2>/dev/null || pip install -q pyopenjtalk-plus cmudict
 
 python - <<'PY'
 import os, re, sys
 import numpy as np, pandas as pd, torch, torchaudio
 sys.path.insert(0, os.environ["REPO_DIR"])
-import common
+import common, viseme
 
-DEV = "cuda"
+DEV = os.environ.get("DEVICE", "cuda")   # cpu only for local smoke tests
 OUT = common.res_path("phonetic")
 sel = common.select_clips()
 bundle = torchaudio.pipelines.MMS_FA
@@ -42,7 +46,8 @@ tok, aligner = bundle.get_tokenizer(), bundle.get_aligner()
 labels = bundle.get_labels()
 from faster_whisper import WhisperModel
 try:
-    whisper = WhisperModel(os.environ["WHISPER_MODEL"], device="cuda", compute_type="float16")
+    whisper = WhisperModel(os.environ["WHISPER_MODEL"], device=DEV,
+                       compute_type="float16" if DEV == "cuda" else "int8")
     # Quick probe to catch missing libcublas.so.12 before loop starts
     import ctypes
     ctypes.CDLL("libcublas.so.12")
@@ -70,6 +75,9 @@ def romanize(text):
 
 
 def phonetics(wav_path, lang):
+    """en and ja: phones from CMUdict / pyopenjtalk (viseme.py), timed with MMS_FA.
+    hi, ko, zh: uroman letters as before (letter classes only; see PREREG.md addendum).
+    The old version sent Japanese through uroman, which reads kanji as Mandarin."""
     from scipy.io import wavfile
     sr, arr = wavfile.read(str(wav_path))
     arr = arr.astype(np.float32) / (32768.0 if arr.dtype == np.int16 else 1.0)
@@ -84,9 +92,17 @@ def phonetics(wav_path, lang):
     if not text:
         return None
     try:
-        words = [re.sub(r"[^a-z']", "", w.lower()) for w in romanize(text).split()]
-        words = [w for w in words if w]
-        tokens = tok(words)
+        if lang in ("en", "ja"):
+            words, oov = viseme.g2p(text, lang)
+            oov = oov / max(len(words), 1)
+            lw, counts = viseme.to_tokens(words, lang)
+        else:
+            oov = float("nan")
+            lw = [re.sub(r"[^a-z']", "", w.lower()) for w in romanize(text).split()]
+            lw = [w for w in lw if w]
+            words = [list(w) for w in lw]
+            counts = [[1] * len(w) for w in lw]
+        tokens = tok(lw)
         if not tokens:
             return None
         with torch.inference_mode():     # MMS emission runs at 50 frames per second
@@ -94,25 +110,23 @@ def phonetics(wav_path, lang):
         spans = aligner(emission[0], tokens)
     except Exception as e:
         return dict(align_ok=False, error=f"{type(e).__name__}: {e}"[:120], text=text[:200])
-    dur, lab, rnd, nuclei = 0.0, 0.0, 0.0, 0
-    mora = lang == "ja"
-    for token_spans in spans:
-        for sp in token_spans:
-            ph = labels[sp.token]
-            b = ph[0] if ph else ""
-            d = (sp.end - sp.start) / 50.0
-            dur += d
-            if b in LABIAL:
-                lab += d
-            if b in ROUND:
-                rnd += d
-            if b in VOWEL or (mora and ph in ("N", "n", "Q", "q")):
-                nuclei += 1
-    if dur <= 0:
+    lsp = [[(sp.start, sp.end) for sp in w] for w in spans]
+    if lang in ("en", "ja"):
+        phones = viseme.group_spans(words, counts, lsp, lang)
+    else:                                # letter classes, as in the old script
+        phones = []
+        for w, sp in zip(words, lsp):
+            for ch, (a, b) in zip(w, sp):
+                cls = ("bilabial" if ch in LABIAL else "rounded" if ch in "ou" else "other")
+                phones.append(dict(phone=("a" if ch in VOWEL else ch), cls=cls,
+                                   start_s=a / 50.0, end_s=b / 50.0))
+        for x in phones:                 # vowel letters count as syllable nuclei
+            if x["phone"] == "a":
+                x["phone"] = "AA"
+    res = viseme.clip_controls(phones, "en" if lang not in ("en", "ja") else lang)
+    if res is None:
         return None
-    return dict(align_ok=True, text=text[:200], speech_s=dur, n_words=len(words),
-                syll_rate=nuclei / dur, morae_rate=(nuclei / dur) if mora else np.nan,
-                labial_share=lab / dur, rounding_share=rnd / dur, error="")
+    return dict(align_ok=True, text=text[:200], n_words=len(words), oov=oov, **res, error="")
 
 
 done = set(pd.read_csv(OUT, on_bad_lines="skip").uid) if OUT.exists() else set()

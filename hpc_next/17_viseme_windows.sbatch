@@ -45,7 +45,7 @@ sys.path.insert(0, os.environ["REPO_DIR"])
 import common, viseme
 import syncnet_kaggle_bridge as snb      # set SYNCNET_PY_DIR to the syncnet_python checkout
 
-DEV = "cuda"
+DEV = os.environ.get("DEVICE", "cuda")   # cpu only for local smoke tests
 VER = common.work_dir() / "versions"
 OUT_P, OUT_W = common.res_path("viseme_phones"), common.res_path("viseme_windows")
 
@@ -60,7 +60,8 @@ todo = [r for r in js.itertuples() if r.uid not in done]
 print(f"clips: {len(js)} | done: {len(done)} | to do: {len(todo)}", flush=True)
 
 from faster_whisper import WhisperModel
-whisper = WhisperModel(os.environ["WHISPER_MODEL"], device="cuda", compute_type="float16")
+whisper = WhisperModel(os.environ["WHISPER_MODEL"], device=DEV,
+                       compute_type="float16" if DEV == "cuda" else "int8")
 bundle = torchaudio.pipelines.MMS_FA
 mms = bundle.get_model(with_star=False).to(DEV).eval()
 tok, aligner = bundle.get_tokenizer(), bundle.get_aligner()
