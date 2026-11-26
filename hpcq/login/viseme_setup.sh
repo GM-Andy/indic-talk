@@ -11,6 +11,7 @@ VENV=${VENV:-$WORK/envs/indicsync2}; PY=$VENV/bin/python
 export HF_HOME=${HF_HOME:-$WORK/cache/huggingface}
 # $HOME is over quota on this account: keep every cache on scratch
 export XDG_CACHE_HOME=${XDG_CACHE_HOME:-$WORK/cache/xdg} MPLCONFIGDIR=${MPLCONFIGDIR:-$WORK/cache/mpl} UV_CACHE_DIR=${UV_CACHE_DIR:-$WORK/cache/uv}
+export MFA_ROOT_DIR=${MFA_ROOT_DIR:-$WORK/mfa_root}; mkdir -p "$MFA_ROOT_DIR"
 mkdir -p "$XDG_CACHE_HOME" "$MPLCONFIGDIR" "$UV_CACHE_DIR"
 echo "== 1. data links"
 for d in clips versions preprocessed; do
