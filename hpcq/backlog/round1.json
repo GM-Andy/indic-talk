@@ -251,7 +251,7 @@
   "env": {
    "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
    "NPROC": "12",
-   "DL_DONE": "/scratch/tanmay.mohan.ug24/hpcq/runs/yield-dl-2/exit_code"
+   "DL_DONE": "/scratch/tanmay.mohan.ug24/hpcq/runs/yield-dl-3/exit_code"
   },
   "gpu": "none",
   "gpu_gb": 0,

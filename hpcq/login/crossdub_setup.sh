@@ -12,18 +12,29 @@ export PATH=$WORK/bin:$PATH
 mkdir -p "$HF_HOME" "$XDG_CACHE_HOME" "$PIP_CACHE_DIR"
 [ -d "$G/.git" ] || git clone -q https://github.com/bytedance/LatentSync.git "$G"
 git -C "$G" checkout -q a229c39 && echo "LatentSync $(git -C "$G" log -1 --format=%h)"
-[ -x "$GENV/bin/python" ] || "$BASEPY" -m venv "$GENV"
+# uv, not pip: pip fails on this login node with "OSError: [Errno 14] Bad address" on large wheels
+command -v uv >/dev/null || export PATH=$WORK/bin:$HOME/.local/bin:$PATH
+export UV_CACHE_DIR=$WORK/cache/uv UV_HTTP_TIMEOUT=600
+[ -x "$GENV/bin/python" ] || uv venv -q --python "$BASEPY" "$GENV" || exit 1
 source "$GENV/bin/activate"
-python -m pip install -q --upgrade pip
-python -m pip install -q torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128 || exit 1
+pipi() { uv pip install -q --python "$GENV/bin/python" "$@"; }
+pipi torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128 || exit 1
 grep -vE '^(torch|torchvision|gradio|onnxruntime-gpu|--extra-index-url)' "$G/requirements.txt" > "$WORK/cache/ls_req.txt"
-python -m pip install -q -r "$WORK/cache/ls_req.txt" onnxruntime-gpu==1.22.0 || exit 1
+pipi -r "$WORK/cache/ls_req.txt" onnxruntime-gpu==1.22.0 huggingface_hub || exit 1
 cd "$G"
+# weights with curl (HF python downloads hit the same Errno 14 here); the VAE goes into the HF cache
+# layout so AutoencoderKL.from_pretrained("stabilityai/sd-vae-ft-mse") finds it offline
+HFU=https://huggingface.co
+mkdir -p checkpoints/whisper
+for f in whisper/tiny.pt latentsync_unet.pt; do
+  [ -s "checkpoints/$f" ] || curl -sSfL --retry 3 -o "checkpoints/$f.tmp" "$HFU/ByteDance/LatentSync-1.6/resolve/main/$f" && mv "checkpoints/$f.tmp" "checkpoints/$f" 2>/dev/null
+  ls -la "checkpoints/$f" || exit 1
+done
+V=$HF_HOME/hub/models--stabilityai--sd-vae-ft-mse; mkdir -p "$V/refs" "$V/snapshots/local"; echo -n local > "$V/refs/main"
+for f in config.json diffusion_pytorch_model.safetensors; do
+  [ -s "$V/snapshots/local/$f" ] || curl -sSfL --retry 3 -o "$V/snapshots/local/$f" "$HFU/stabilityai/sd-vae-ft-mse/resolve/main/$f" || exit 1
+done
 python - <<'PY' || exit 1
-from huggingface_hub import hf_hub_download, snapshot_download
-for f in ("whisper/tiny.pt", "latentsync_unet.pt"):
-    print(hf_hub_download("ByteDance/LatentSync-1.6", f, local_dir="checkpoints"))
-print(snapshot_download("stabilityai/sd-vae-ft-mse"))
 from insightface.app import FaceAnalysis
 app = FaceAnalysis(allowed_modules=["detection", "landmark_2d_106"], root="checkpoints/auxiliary",
                    providers=["CPUExecutionProvider"])
