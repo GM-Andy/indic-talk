@@ -6,8 +6,9 @@
 #   <user>/indicsync-langclips: lang_clips/*.mp4 (new-language arm, PREREG_LANGS)
 #   <user>/indicsync-judgesw  : judge repos and weights from $WORK/software, large unused files cut
 # Only derived manifests (sizes, sha256, pip freeze, git revs) go to HPCQ_OUT; no media.
-# Needs a Kaggle token on the HPC, put there by the owner: ~/.kaggle/kaggle.json (chmod 600) or
-# ~/.kaggle/access_token. This script never prints it.
+# Needs a Kaggle token on the HPC, put there by the owner (home is over quota, so on scratch):
+# $KAGGLE_CONFIG_DIR/access_token or kaggle.json, default /scratch/tanmay.mohan.ug24/.kaggle,
+# chmod 600. Falls back to ~/.kaggle. This script never prints it.
 # Env: WORK, WHAT (versions,langclips,judgesw), KUSER (iztanmaymohan), VERS (r100,r076,r132).
 set -uo pipefail
 WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
@@ -17,9 +18,12 @@ KUSER=${KUSER:-iztanmaymohan} WHAT=${WHAT:-versions,langclips,judgesw} VERS=${VE
 STAGE=$WORK/kaggle_stage; mkdir -p "$STAGE" "$WORK/cache/pip"
 PY=${PY:-$WORK/envs/indicsync2/bin/python}
 export PIP_CACHE_DIR=$WORK/cache/pip PATH=$WORK/bin:$PATH
-if [ ! -s "$HOME/.kaggle/kaggle.json" ] && [ ! -s "$HOME/.kaggle/access_token" ]; then
-  echo "NO KAGGLE TOKEN: put it at ~/.kaggle/kaggle.json or ~/.kaggle/access_token first" >&2; exit 3
-fi
+export KAGGLE_CONFIG_DIR=${KAGGLE_CONFIG_DIR:-/scratch/tanmay.mohan.ug24/.kaggle}
+has_tok() { [ -s "$1/access_token" ] || [ -s "$1/kaggle.json" ]; }
+has_tok "$KAGGLE_CONFIG_DIR" || { has_tok "$HOME/.kaggle" && export KAGGLE_CONFIG_DIR=$HOME/.kaggle; }
+has_tok "$KAGGLE_CONFIG_DIR" || { echo "NO KAGGLE TOKEN in $KAGGLE_CONFIG_DIR or ~/.kaggle" >&2; exit 3; }
+# Newer CLIs read KAGGLE_API_TOKEN; export it from the file without echoing it.
+[ -s "$KAGGLE_CONFIG_DIR/access_token" ] && export KAGGLE_API_TOKEN="$(tr -d ' \n\r' < "$KAGGLE_CONFIG_DIR/access_token")"
 KL=$WORK/software/kaggle_cli
 command -v uv >/dev/null || export PATH=$WORK/bin:$HOME/.local/bin:$PATH
 # pip on this login node fails with Errno 14 on downloads; uv works
