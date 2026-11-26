@@ -49,4 +49,8 @@ One job on a `gpu:1g.24gb:1` slice, smoke on 3 clips per language first. Expecte
 - **Inconclusive:** fix the alignment (validity check) before anything else.
 
 ## 9. Changes after registration
-None yet.
+- **2026-11-26, data (before any real data was seen).** The 577-clip sample and the 1,188 TalkVid clips were not reachable (HPC copy missing, Kaggle dataset private). The first run used the public TalkVid-Bench language split (15 en, 12 ja clips, Hugging Face) plus the 8 en and ja clips of the shared Kaggle pilot set. Exploratory only, as section 6 says for any fallback sample.
+- **2026-11-26, preprocessing.** No r100 versions existed, so `hpc_next/kaggle/bench_prep.py` writes r100 from the official syncnet_python track (25 fps, 224 crop) and the track's own audio. No retiming, so r100 here equals the unedited crop, as intended.
+- **2026-11-26, bug fix in `19_viseme_match.py` (after seeing data).** `diff_ci` returned a NaN point and a made-up CI when one group was empty (no Japanese window had lip contact >= 0.5). It now returns NaN for both. Synthetic checks unchanged.
+- **2026-11-26, post hoc sensitivity (after seeing data, exploratory).** The positive control failed. MMS_FA letter spans average about 40 ms, so a gap of 60 to 300 ms between phones (often a stop closure) counts as silence. `hpc_next/kaggle/sens_regap.py` holds each phone until the next one starts for gaps under 0.15 s and 0.3 s. Not a pre-registered analysis.
+
