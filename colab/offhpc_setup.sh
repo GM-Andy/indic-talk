@@ -32,7 +32,11 @@ fetch() {  # slug -> dir with its files
   if [ -z "$d" ]; then
     d=$WORK/dl/$slug; mkdir -p "$d"
     # access tokens need kaggle >= 1.8 (python >= 3.11), so not the 3.10 venv's CLI
-    [ -n "$(ls "$d")" ] || uvx -q --python 3.12 --with six kaggle datasets download -q -p "$d" --unzip "$KUSER/$slug" >&2
+    # a new dataset version 404s until Kaggle has built its archive: retry for up to 30 min
+    for k in $(seq 1 30); do
+      [ -n "$(ls "$d")" ] && break
+      uvx -q --python 3.12 --with six kaggle datasets download -q -p "$d" --unzip "$KUSER/$slug" >&2 || sleep 60
+    done
   fi
   echo "$d"
 }
