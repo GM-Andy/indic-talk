@@ -52,7 +52,10 @@ Failing judges are reported as failing, with their numbers, and not used for cla
 
 ## Hypotheses
 Analysis set and exclusions exactly as `analysis_core.prep` (577 clips, 419 speakers). CIs are
-95% speaker-clustered bootstrap, 2,000 resamples, seed 0.
+95% speaker-clustered bootstrap, 2,000 resamples, seed 0. z is standardised per judge over
+its scored rate-arm rows (r076, r100, r132, r1null, all shifts). Code:
+`hpc_next/21_judges_extra_analyse.py`, written and tested on relabelled old scores before any
+new score existed.
 
 **J1, generality (Family A).** For each judge, Japanese rejection rate at the English 10th
 percentile cutoff (version r100, shift 0) minus the pooled hi/ko/zh rejection rate.
