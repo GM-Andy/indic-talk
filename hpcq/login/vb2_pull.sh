@@ -22,5 +22,11 @@ for t in "$D"/dl/*.tar; do
   mkdir -p "$dst" && tar -xf "$t" -C "$dst" && touch "$stamp" && rm -f "$t" \
     && echo "$l: $(find "$dst" -name '*.mp4' | wc -l) mp4 unpacked"
 done
+for x in "$D"/dl/vb2_clips_*; do      # the CLI's --unzip may already have expanded the tar into a dir
+  [ -d "$x" ] || continue; l=${x##*/vb2_clips_}; mkdir -p "$D/clips_$l"
+  find "$x" -name '*.mp4' -exec mv -n -t "$D/clips_$l" {} + && rmdir "$x" 2>/dev/null
+  echo "$l: $(find "$D/clips_$l" -name '*.mp4' | wc -l) mp4"
+done
 for c in "$D"/dl/*.csv; do [ -e "$c" ] && cp "$c" "${HPCQ_OUT:-$D}/"; done
 for d in "$D"/clips_*; do [ -d "$d" ] && echo "$(basename "$d"): $(find "$d" -name '*.mp4' | wc -l) mp4, $(du -sh "$d" | cut -f1)"; done | tee "${HPCQ_OUT:-$D}/vb2_counts.txt"
+exit 0

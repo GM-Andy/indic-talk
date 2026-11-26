@@ -27,6 +27,8 @@ v=$("$GENV/bin/python" -c "import importlib.metadata as m; print(m.version('open
 "$GENV/bin/python" -c "import importlib.metadata as m; print(m.version('opencv-contrib-python'))" >/dev/null 2>&1 \
   && uv pip uninstall -q --python "$GENV/bin/python" opencv-contrib-python && pipi opencv-contrib-python-headless
 pipi opencv-python-headless
+# skimage wheels built against numpy 2 break on this env's numpy 1.x ("numpy.dtype size changed")
+"$GENV/bin/python" -c "import numpy; assert numpy.__version__ < '2'" 2>/dev/null && pipi --reinstall --no-deps "scikit-image==0.22.0"
 cd "$G"
 # weights with curl (HF python downloads hit the same Errno 14 here); the VAE goes into the HF cache
 # layout so AutoencoderKL.from_pretrained("stabilityai/sd-vae-ft-mse") finds it offline
