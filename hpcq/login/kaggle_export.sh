@@ -25,9 +25,10 @@ has_tok "$KAGGLE_CONFIG_DIR" || { echo "NO KAGGLE TOKEN in $KAGGLE_CONFIG_DIR or
 # Newer CLIs read KAGGLE_API_TOKEN; export it from the file without echoing it.
 [ -s "$KAGGLE_CONFIG_DIR/access_token" ] && export KAGGLE_API_TOKEN="$(tr -d ' \n\r' < "$KAGGLE_CONFIG_DIR/access_token")"
 KL=$WORK/software/kaggle_cli
-[ -x "$KL/bin/kaggle" ] || python3 -m pip install -q --target "$KL" kaggle six || exit 4
+# The login node's python3 is too old for urllib3 2: install and run the CLI with the venv python.
+PYTHONPATH=$KL "$PY" -c "import kaggle.cli" 2>/dev/null || { rm -rf "$KL"; "$PY" -m pip install -q --target "$KL" kaggle six || exit 4; }
 export PYTHONPATH=$KL${PYTHONPATH:+:$PYTHONPATH}
-kg() { python3 "$KL/bin/kaggle" "$@"; }
+kg() { "$PY" -m kaggle.cli "$@"; }
 kg --version || exit 4
 
 publish() {  # dir slug title
@@ -52,7 +53,7 @@ ffmpeg -version | head -1 > "$OUT/ffmpeg_version.txt"
 
 if [[ ,$WHAT, == *,versions,* ]]; then
   D=$STAGE/versions; rm -rf "$D"; mkdir -p "$D/versions"
-  python3 - "$CODE/hpc_next/results_hpc/judge_sample.csv" "$WORK/versions" "$D/versions" "$VERS" > "$OUT/versions_manifest.csv" <<'PY'
+  "$PY" - "$CODE/hpc_next/results_hpc/judge_sample.csv" "$WORK/versions" "$D/versions" "$VERS" > "$OUT/versions_manifest.csv" <<'PY'
 import csv, hashlib, os, sys
 src, dst, vers = sys.argv[2], sys.argv[3], sys.argv[4].split(",")
 print("uid,version,ext,bytes,sha256")
