@@ -12,7 +12,7 @@
 set -uo pipefail
 lanes=${*:-A B}
 H=$HPCQ_CODE/hpc_next; T=/scratch/tanmay.mohan.ug24/indicsync_v2; R=/scratch/rohan.gupta.ug24/indicsync_v2
-export ALLOW_H200=1 SLURM_OVERLAP=1 VENV=$T/envs/indicsync2
+export PATH=$T/bin:$PATH ALLOW_H200=1 SLURM_OVERLAP=1 VENV=$T/envs/indicsync2
 export XDG_CACHE_HOME=$T/cache/xdg MPLCONFIGDIR=$T/cache/mpl HF_HOME=$T/cache/huggingface HF_HUB_OFFLINE=1
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 ( while sleep 60; do nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; done ) > "$HPCQ_OUT/gpu_usage.log" 2>&1 &
