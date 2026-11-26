@@ -227,7 +227,7 @@ I0 = int(np.argmin(np.abs(GRID)))
 
 @torch.no_grad()
 def synch_score(frames_bgr, audio_i16):
-    """-> (p of zero-offset class, max(p0, p+0.2s), predicted offset in frames)."""
+    """-> (p of zero-offset class, max(p0, p+0.2s), predicted offset in frames, max p)."""
     v = torch.from_numpy(np.asarray(frames_bgr)[..., ::-1].copy()).permute(0, 3, 1, 2)
     a = torch.from_numpy(audio_i16.astype(np.float32) / 32768.0)
     item = dict(video=v, audio=a, meta={"video": {"fps": [float(FPS)]}, "audio": {"framerate": [float(SR)]}},
@@ -236,7 +236,7 @@ def synch_score(frames_bgr, audio_i16):
     with torch.autocast("cuda", enabled=HALF and bool(cfg.training.use_half_precision)):
         _, logits = synch(b["video"].to(DEV).float(), b["audio"].to(DEV).float())
     p = torch.softmax(logits[0].float(), -1).cpu().numpy()
-    return float(p[I0]), float(max(p[I0], p[I0 + 1])), float(GRID[int(p.argmax())] * FPS)
+    return float(p[I0]), float(max(p[I0], p[I0 + 1])), float(GRID[int(p.argmax())] * FPS), float(p.max())
 
 
 # ------------------------------------------------------------------ data
@@ -311,8 +311,8 @@ for n, r in enumerate(S.itertuples(), 1):
             for name, frames, audx in (("synchformer", crops, aud),
                                        ("synchformer_full", full, (au if pair == "true" else load_clip(pu)[1]))):
                 try:
-                    p0, p01, o = synch_score(frames, audx)
-                    w.writerow([r.uid, r.lang, pair, pid, name, fmt(p0), "", fmt(o), fmt(p01), fmt(rate), len(frames), "", ""])
+                    p0, p01, o, pm = synch_score(frames, audx)
+                    w.writerow([r.uid, r.lang, pair, pid, name, fmt(p0), fmt(pm), fmt(o), fmt(p01), fmt(rate), len(frames), "", ""])
                 except Exception as e:
                     w.writerow([r.uid, r.lang, pair, pid, name, "", "", "", "", fmt(rate), len(frames), "", f"{type(e).__name__}: {e}"[:100]])
         w.writerow([r.uid, r.lang, "meta", "", "timing", "", "", "", "", fmt(rate), len(crops), f"{time.time() - t:.2f}", ""])

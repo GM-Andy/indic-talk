@@ -39,7 +39,8 @@ All judges see the same S3FD 224 x 224 face-crop video (`syncnet_kaggle_bridge.p
 - SyncNet v2 (official `joonson/syncnet_python`): LSE-C, offset in frames (vshift 15).
 - StableSyncNet (LatentSync 1.5 checkpoint): median minus min cosine distance, vshift 15.
 - Synchformer (LRS3 checkpoint `23-12-23T18-33-57`): probability of the zero-offset
-  class. Secondary: the max of the 0 and +0.2 s classes (the +0.2 s zero-point issue).
+  class. Secondary: the max of the 0 and +0.2 s classes (the +0.2 s zero-point issue), and
+  the max class probability (offset-free, like LSE-C), stored in the `dist` column.
 - Swapped-audio negative: each clip's video with the audio of the next clip of the same
   language from a different video (fixed derangement by rank).
 - MediaPipe lip speed and voice coupling (common.py definitions), computed on CPU.
@@ -78,3 +79,7 @@ never Tier 1 and never a judge.
 
 ## 9. Deviations
 Any change after scoring starts is written here with the date and the reason.
+
+- 26 Nov, before scoring: CPU smoke test on the syncnet_python example clip (true offset
+  +3 frames) gave offset +3 for SyncNet and StableSyncNet and +0.2 s (+5 frames, the
+  nearest class) for Synchformer, on both crop and full-frame inputs. Pipeline accepted.
