@@ -14,20 +14,26 @@ import pandas as pd
 J, S, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 B = int(sys.argv[4]) if len(sys.argv) > 4 else 2000
 OUT.mkdir(parents=True, exist_ok=True)
-JUDGES = ["syncnet_v2", "stable_syncnet", "synchformer", "synchformer_full"]
+JUDGES = ["syncnet_v2", "stable_syncnet", "synchformer", "synchformer_full",
+          "synchformer_p01", "synchformer_pmax", "synchformer_full_pmax"]
 rng = np.random.default_rng(0)
 
 j = pd.read_csv(J)
+for c in ("score", "dist", "pred_offset", "p0_or_next"):
+    j[c] = pd.to_numeric(j.get(c), errors="coerce")
+_sy = j[j.judge == "synchformer"]
+_sf = j[j.judge == "synchformer_full"]
+j = pd.concat([j, _sy.assign(judge="synchformer_p01", score=_sy.p0_or_next),
+               _sy.assign(judge="synchformer_pmax", score=_sy.dist),
+               _sf.assign(judge="synchformer_full_pmax", score=_sf.dist)], ignore_index=True)
 s = pd.read_csv(S)
 meta = j[j.judge == "timing"][["uid", "face_rate", "n_frames"]]
 fails = j[j.judge.isin(["track", "error"])]
 valid = meta[(meta.face_rate >= 0.6) & (meta.n_frames >= 100)].uid
 s = s[s.uid.isin(valid)].sort_values(["lang", "rank"])
-s = s.groupby("lang", group_keys=False).apply(lambda g: g.head(int(g.n_target.iloc[0])))
+s = s[s.groupby("lang").cumcount() < s.n_target]
 keep = set(s.uid)
 d = j[j.uid.isin(keep) & j.judge.isin(JUDGES) & j.pair.isin(["true", "swap"])].copy()
-for c in ("score", "pred_offset", "p0_or_next"):
-    d[c] = pd.to_numeric(d[c], errors="coerce")
 d = d.merge(s[["uid", "youtube_id", "tier"]], on="uid")
 T = d[d.pair == "true"].copy()
 T["z"] = T.groupby("judge").score.transform(lambda x: (x - x.mean()) / x.std())
@@ -137,5 +143,20 @@ lines += [f"- SyncNet minus StableSyncNet: {G['syncnet_v2'] - G['stable_syncnet'
 for jd in G:
     a = AU[AU.judge == jd].set_index("lang")
     lines.append(f"| {jd} | " + " | ".join(f"{a.auc.get(l, np.nan):.2f}" for l in LANGS) + " |")
+# R6: within-language slope of SyncNet z on log lip speed (video random intercept)
+LIPS = J.parent / "lips.csv"
+if LIPS.exists():
+    import statsmodels.formula.api as smf
+    L = pd.read_csv(LIPS)
+    m = T[T.judge == "syncnet_v2"].merge(L, on="uid")
+    m = m[pd.to_numeric(m.lip_speed_mp, errors="coerce") > 0].copy()
+    m["log_lip"] = np.log(m.lip_speed_mp.astype(float))
+    m["log_lip_w"] = m.log_lip - m.groupby("lang").log_lip.transform("mean")
+    fit = smf.mixedlm("z ~ log_lip_w + C(lang)", m, groups=m.youtube_id).fit()
+    b, se = fit.params["log_lip_w"], fit.bse["log_lip_w"]
+    ls = m.groupby("lang").lip_speed_mp.median()
+    lines += ["", "## R6: SyncNet z on within-language log lip speed (MediaPipe)",
+              f"slope {b:.2f} SD per log unit (SE {se:.2f}, p = {fit.pvalues['log_lip_w']:.2g}), n = {len(m)} clips.",
+              "Median lip speed: " + ", ".join(f"{l} {ls[l]:.2f}" for l in LANGS if l in ls)]
 (OUT / "summary.md").write_text("\n".join(lines) + "\n")
 print("\n".join(lines))
