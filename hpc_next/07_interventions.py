@@ -152,7 +152,13 @@ def warp_mouth(crops, landmarks, k):
         mw = np.linalg.norm(lm[61] - lm[291])
         shift = (k - 1.0) * (a - mean_ap) * mw      # total gap change in pixels
         midline = (lm[13][1] + lm[14][1]) / 2.0
-        src = np.vstack([lm[pts], lm[ANCHORS]]).astype(np.float64)
+        # Fixed points on the frame border so the mesh covers every pixel the blend mask
+        # touches. Without them, pixels outside the lip/anchor hull got NaN from the inverse
+        # transform, were remapped to -1 and came out black (the "triangle" artifact).
+        hgt, wid = fr.shape[:2]
+        border = np.array([[x, y] for x in (0, wid / 2, wid - 1) for y in (0, hgt / 2, hgt - 1)
+                           if not (x == wid / 2 and y == hgt / 2)], np.float64)
+        src = np.vstack([lm[pts], lm[ANCHORS], border]).astype(np.float64)
         dst = src.copy()
         for j, idx in enumerate(pts):
             w = 1.0 if idx in LIP_IN else 0.4      # outer lip follows less than inner
@@ -160,10 +166,11 @@ def warp_mouth(crops, landmarks, k):
         tf = PiecewiseAffineTransform()
         tf.estimate(src, dst)
         inv = tf.inverse(coords).reshape(y1 - y0, x1 - x0, 2)
-        mx = np.where(np.isfinite(inv[..., 0]), inv[..., 0], -1.0).astype(np.float32)
-        my = np.where(np.isfinite(inv[..., 1]), inv[..., 1], -1.0).astype(np.float32)
+        idy = coords.reshape(y1 - y0, x1 - x0, 2)  # any pixel still outside the mesh: no motion
+        mx = np.where(np.isfinite(inv[..., 0]), inv[..., 0], idy[..., 0]).astype(np.float32)
+        my = np.where(np.isfinite(inv[..., 1]), inv[..., 1], idy[..., 1]).astype(np.float32)
         wf_sub = cv2.remap(fr.astype(np.float32), mx, my, cv2.INTER_LINEAR,
-                           borderMode=cv2.BORDER_CONSTANT, borderValue=(0.0, 0.0, 0.0))
+                           borderMode=cv2.BORDER_REPLICATE)
         res = fr.copy()
         res[y0:y1, x0:x1] = (fr[y0:y1, x0:x1].astype(np.float32) * (1.0 - m_sub)
                              + wf_sub * m_sub).clip(0, 255).round().astype(np.uint8)
@@ -218,7 +225,8 @@ def main():
     qc_uids = set(rng.choice(sel.uid.values, size=min(args.qc, len(sel)), replace=False))
     print(f"shard {args.shard}/{args.nshard}: {len(mine)} clips | QC clips {len(qc_uids)}", flush=True)
 
-    model, rows = load_rife(), []
+    # RIFE is only needed for the r (speed) versions; k-only runs can go on CPU nodes.
+    model, rows = (load_rife() if any(v.startswith("r") for v in VERS) else None), []
     for n, r in enumerate(mine.itertuples(), 1):
         pre = common.work_dir() / "preprocessed"
         npy, wav = pre / f"{r.uid}.npy", pre / f"{r.uid}.wav"

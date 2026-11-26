@@ -10,6 +10,7 @@ import cv2
 import numpy as np
 
 SYNCNET_DIR = os.environ.get("SYNCNET_PY_DIR", "/kaggle/tmp/software/syncnet_python")
+BRIDGE_TMP = os.environ.get("BRIDGE_TMP", "/kaggle/tmp")
 
 _SN_INSTANCE = None
 _S3FD_PATCHED = False
@@ -45,7 +46,7 @@ def track_and_crop(path):
     """Run official syncnet_python S3FD+IoU tracker+224 crop in-process -> (crops BGR uint8 [T,224,224,3], fps, face_rate)."""
     _patch_s3fd()
     uid = os.path.splitext(os.path.basename(str(path)))[0]
-    tmp_dir = f"/kaggle/tmp/sn_pipe_{os.getpid()}/{uid}_{uuid.uuid4().hex[:6]}"
+    tmp_dir = f"{BRIDGE_TMP}/sn_pipe_{os.getpid()}/{uid}_{uuid.uuid4().hex[:6]}"
     os.makedirs(tmp_dir, exist_ok=True)
     cap = cv2.VideoCapture(str(path))
     src_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or 0
@@ -121,7 +122,7 @@ def _get_syncnet():
 def syncnet_score_official(video, wav):
     """Score (video mp4/avi, wav path) with official SyncNetInstance -> (conf LSE-C, dist LSE-D, offset_frames)."""
     s = _get_syncnet()
-    tmp_dir = f"/kaggle/tmp/sn_eval_{os.getpid()}_{uuid.uuid4().hex[:8]}"
+    tmp_dir = f"{BRIDGE_TMP}/sn_eval_{os.getpid()}_{uuid.uuid4().hex[:8]}"
     os.makedirs(tmp_dir, exist_ok=True)
     mux = f"{tmp_dir}/mux.avi"
     try:
@@ -150,6 +151,7 @@ def syncnet_score(video, wav):
     import torch
     import python_speech_features
     from scipy.io import wavfile
+    _ensure_syncnet_path()   # HPC: nothing else has put syncnet_python on sys.path yet
     import SyncNetInstance
 
     s = _get_syncnet()

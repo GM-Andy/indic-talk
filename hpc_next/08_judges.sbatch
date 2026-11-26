@@ -17,7 +17,7 @@
 
 CONDA_SH=${CONDA_SH:-$HOME/miniconda3/etc/profile.d/conda.sh}   # TODO: adjust if conda lives elsewhere
 ENV_NAME=${ENV_NAME:-indicsync2}
-REPO_DIR=${HPCQ_SCRIPT_DIR:-$(cd "$(dirname "$0")" && pwd)}
+REPO_DIR=${REPO_DIR:-${HPCQ_SCRIPT_DIR:-$(cd "$(dirname "$0")" && pwd)}}
 export REPO_DIR
 export CLIP_TABLE=${CLIP_TABLE:-$REPO_DIR/../team_per_clip.csv}
 export WORK=${WORK:-/scratch/$USER/indicsync_v2}
@@ -37,6 +37,9 @@ source "$CONDA_SH"; conda activate "$ENV_NAME"
 # This script does not reimplement that port.
 export SYNCNET_PY=${SYNCNET_PY:-}
 
+(while true; do nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader; sleep 60; done) \
+    > "$RESULTS/gpumem_${SLURM_JOB_ID:-local}.log" 2>&1 &
+SMI_PID=$!
 python - <<'PY'
 import csv, importlib.util, math, os, sys
 import numpy as np, pandas as pd, torch, torchvision
@@ -50,7 +53,7 @@ import common
 WORK, RESULTS, DEV = common.work_dir(), common.results_dir(), "cuda"
 LS, SY = os.environ["LS_DIR"], os.environ["SY_DIR"]
 VER, EXP = WORK / "versions", os.environ["SY_CKPT"]
-OUT = common.res_path("judges")
+OUT = common.res_path(os.environ.get("JUDGES_NAME", "judges"))   # e.g. judges_ft_ja
 FPS = common.FPS
 
 
@@ -67,7 +70,7 @@ def hook():
 
 
 # ---- Synchformer: same construction as 04, LRS3 checkpoint
-sys.path[:0] = [SY, LS]
+sys.path[:0] = [SY, LS, f"{SY}/model/modules/feat_extractors/visual"]   # motionformer_src (Kaggle RUNLOG bug 1)
 os.chdir(LS)                       # latentsync.utils.audio reads configs/audio.yaml at import
 from utils.utils import instantiate_from_config
 from latentsync.models.stable_syncnet import StableSyncNet
@@ -122,7 +125,9 @@ def synch_score(prep, shift, wav=None):
 # ---- StableSyncNet: 16-frame windows, 80-mel audio, cosine distance, vshift 15
 scfg = OmegaConf.load(f"{LS}/configs/syncnet/syncnet_16_pixel_attn.yaml")
 ssn = StableSyncNet(OmegaConf.to_container(scfg.model)).to(DEV).half().eval()
-sd = torch.load(f"{LS}/checkpoints/stable_syncnet.pt", map_location="cpu", weights_only=True)
+# STABLE_CKPT: score with a fine-tuned checkpoint (15_ft_syncnet) instead of the public one
+sd = torch.load(os.environ.get("STABLE_CKPT") or f"{LS}/checkpoints/stable_syncnet.pt",
+                map_location="cpu", weights_only=True)
 ssn.load_state_dict(sd["state_dict"] if "state_dict" in sd else sd)
 NF, VS, MELW, MEL = int(scfg.data.num_frames), 15, math.ceil(int(scfg.data.num_frames) / 5 * 16), 80
 RES = int(scfg.data.resolution)
@@ -191,6 +196,7 @@ def shift_wav(x, samples, dst):
 
 syncnet_score = hook()
 sel = common.judge_sample(common.select_clips())
+JUDGES = [j for j in os.environ.get("JUDGES", "syncnet_v2,stable_syncnet,synchformer").split(",") if j]
 cols = ["uid", "version", "audio_shift", "judge", "score", "pred_offset", "p_true",
         "lip_speed_mp", "coupling_mp", "lip_speed_fan", "coupling_fan", "error"]
 done, fo = set(), None
@@ -211,7 +217,7 @@ for n, r in enumerate(sel.itertuples(), 1):
         if not (video.exists() and wav.exists()):
             continue
         if all((r.uid, v, s, j) in done for s in common.SHIFTS
-               for j in ("syncnet_v2", "stable_syncnet", "synchformer")):
+               for j in JUDGES):
             continue
         try:
             frames = read_frames(video)
@@ -230,7 +236,7 @@ for n, r in enumerate(sel.itertuples(), 1):
                          if sp else (np.nan, np.nan, np.nan)),
                         ("synchformer", lambda: (lambda r: (r[0], r[1], r[0]))(
                             synch_score(sy, shift)))):
-                    if (r.uid, v, shift, judge) in done:
+                    if judge not in JUDGES or (r.uid, v, shift, judge) in done:
                         continue
                     try:
                         score, pred, pt = fn()
@@ -257,4 +263,8 @@ for n, r in enumerate(sel.itertuples(), 1):
         os.fsync(fo.fileno())
         print(f"[checkpoint] {n}/{len(sel)} clips", flush=True)
 print("done; rows:", sum(1 for _ in open(OUT)) - 1, flush=True)
+if torch.cuda.is_available():
+    print(f"peak GPU memory (torch): {torch.cuda.max_memory_reserved() / 2**30:.2f} GiB reserved, "
+          f"{torch.cuda.max_memory_allocated() / 2**30:.2f} GiB allocated", flush=True)
 PY
+kill $SMI_PID 2>/dev/null
