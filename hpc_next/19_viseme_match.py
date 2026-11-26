@@ -103,9 +103,13 @@ def diff_ci(w, mask_a, mask_b, rng, y="z"):
     """Mean(a) - mean(b) with a speaker bootstrap (used for controls)."""
     spk = w.speaker_id.astype(str).to_numpy()
     ids, inv = np.unique(spk, return_inverse=True)
-    v = w[y].to_numpy()
+    v = w[y].to_numpy(dtype=float)
+    ok = ~np.isnan(v)                       # a NaN outcome would make the point estimate NaN
+    mask_a, mask_b, v = mask_a & ok, mask_b & ok, np.where(ok, v, 0.0)
     Sa = np.bincount(inv, v * mask_a, len(ids)); Na = np.bincount(inv, mask_a * 1.0, len(ids))
     Sb = np.bincount(inv, v * mask_b, len(ids)); Nb = np.bincount(inv, mask_b * 1.0, len(ids))
+    if Na.sum() == 0 or Nb.sum() == 0:      # an empty group: no estimate, and no fake CI
+        return float("nan"), [float("nan"), float("nan")]
     est = Sa.sum() / Na.sum() - Sb.sum() / Nb.sum()
     d = []
     for _ in range(B):
