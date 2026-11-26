@@ -4,7 +4,7 @@
 set -euo pipefail
 CODE=${CODE:-$(dirname "$(find /kaggle/input -name common.py | head -1)")}
 export REPO_DIR=/kaggle/tmp/code WORK=/kaggle/tmp/work RESULTS=/kaggle/working/results
-export SYNCNET_PY_DIR=/kaggle/tmp/software/syncnet_python MP_TASK=/kaggle/tmp/face_landmarker.task DEV=cuda
+export SYNCNET_PY_DIR=/kaggle/tmp/software/syncnet_python MP_TASK=/kaggle/tmp/face_landmarker.task DEVICE=cuda
 mkdir -p /kaggle/tmp/software "$WORK" "$RESULTS"; cp -r "$CODE" "$REPO_DIR"
 nvidia-smi --query-gpu=name,memory.total --format=csv
 bash "$REPO_DIR/kaggle/setup_env.sh" /kaggle/tmp/venv

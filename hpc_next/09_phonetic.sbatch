@@ -18,7 +18,7 @@
 
 CONDA_SH=${CONDA_SH:-$HOME/miniconda3/etc/profile.d/conda.sh}   # TODO: adjust if conda lives elsewhere
 ENV_NAME=${ENV_NAME:-indicsync2}
-REPO_DIR=$(cd "$(dirname "$0")" && pwd)
+REPO_DIR=${HPCQ_SCRIPT_DIR:-$(cd "$(dirname "$0")" && pwd)}
 export REPO_DIR
 export CLIP_TABLE=${CLIP_TABLE:-$REPO_DIR/../team_per_clip.csv}
 export WORK=${WORK:-/scratch/$USER/indicsync_v2}
@@ -37,7 +37,7 @@ import numpy as np, pandas as pd, torch, torchaudio
 sys.path.insert(0, os.environ["REPO_DIR"])
 import common, viseme
 
-DEV = "cuda"
+DEV = os.environ.get("DEVICE", "cuda")   # cpu only for local smoke tests
 OUT = common.res_path("phonetic")
 sel = common.select_clips()
 bundle = torchaudio.pipelines.MMS_FA
@@ -46,7 +46,8 @@ tok, aligner = bundle.get_tokenizer(), bundle.get_aligner()
 labels = bundle.get_labels()
 from faster_whisper import WhisperModel
 try:
-    whisper = WhisperModel(os.environ["WHISPER_MODEL"], device="cuda", compute_type="float16")
+    whisper = WhisperModel(os.environ["WHISPER_MODEL"], device=DEV,
+                       compute_type="float16" if DEV == "cuda" else "int8")
     # Quick probe to catch missing libcublas.so.12 before loop starts
     import ctypes
     ctypes.CDLL("libcublas.so.12")

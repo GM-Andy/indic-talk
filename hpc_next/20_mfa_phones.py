@@ -91,7 +91,7 @@ def phone_class(lang, ph):
 def corpus(a):
     from faster_whisper import WhisperModel
     import pyopenjtalk
-    dev = os.environ.get("DEV", "cuda")
+    dev = os.environ.get("DEVICE", "cuda")
     wm = WhisperModel(os.environ.get("WHISPER_MODEL", "large-v3"), device=dev,
                       compute_type="float16" if dev == "cuda" else "int8")
     w = pd.read_csv(Path(a.results) / "viseme_windows.csv", usecols=["uid", "language", "speaker_id"],

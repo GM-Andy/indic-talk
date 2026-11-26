@@ -6,7 +6,7 @@ Run 26 Nov 2026. Prereg: `PREREG_VISEME.md` (see its section 9 for every change)
 - Clips: TalkVid-Bench language split from Hugging Face (`FreedomIntelligence/TalkVid`), 15 English (14 speakers) and 12 Japanese (9 speakers), about 5 s each. Languages come from TalkVid labels. 27 of 27 tracked, 0 failures.
 - Second set (`../viseme_pilot8/`): the 8 en and ja clips of the Kaggle pilot dataset `anahadsingh3/indicsync-pilot-clips` (4 per language, 8 s each). Pooled result in `../viseme_pooled/`.
 - Kaggle kernel `iztanmaymohan/indicsync-viseme-bench` (1 x T4): prep 414 s, viseme script 100 s. A CPU run of the same code gave the same windows and offsets for every clip (window depth r = 1.00), so the result does not depend on the device.
-- Code: `hpc_next/kaggle/` (env setup, prep, kernel body) and `17_viseme_windows.sbatch` (unchanged except a `DEV` switch).
+- Code: `hpc_next/kaggle/` (env setup, prep, kernel body) and `17_viseme_windows.sbatch` (unchanged except the `DEVICE` switch).
 
 ## Result
 | Set | Clips kept (en / ja) | G0 raw gap (SD) | G1 content-matched | G2 + lip motion | Positive control (en) |

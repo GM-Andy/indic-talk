@@ -1,8 +1,8 @@
 #!/bin/bash
 # MFA phone alignment for the viseme test, after 17_viseme_windows has written $RESULTS/viseme_windows.csv.
-# CPU only (no GPU needed for MFA; whisper uses DEV). Steps: MFA env + models, corpus, align, features, 19.
+# CPU only (no GPU needed for MFA; whisper uses DEVICE). Steps: MFA env + models, corpus, align, features, 19.
 # Env: PY (main env python with faster-whisper, pyopenjtalk), WORK (holds versions/), RESULTS, OUT,
-#      MFA_ENV (default $WORK/mfa_env), MAMBA (micromamba or conda binary), DEV (cuda|cpu).
+#      MFA_ENV (default $WORK/mfa_env), MAMBA (micromamba or conda binary), DEVICE (cuda|cpu).
 # Tested 26 Nov 2026 on 35 clips: about 3 min end to end on 4 CPU cores after downloads.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)

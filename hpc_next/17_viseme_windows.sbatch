@@ -45,7 +45,7 @@ sys.path.insert(0, os.environ["REPO_DIR"])
 import common, viseme
 import syncnet_kaggle_bridge as snb      # set SYNCNET_PY_DIR to the syncnet_python checkout
 
-DEV = os.environ.get("DEV", "cuda")   # "cpu" for a local smoke test
+DEV = os.environ.get("DEVICE", "cuda")   # cpu only for local smoke tests
 VER = common.work_dir() / "versions"
 OUT_P, OUT_W = common.res_path("viseme_phones"), common.res_path("viseme_windows")
 
