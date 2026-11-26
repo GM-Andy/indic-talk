@@ -21,6 +21,12 @@ pipi() { uv pip install -q --python "$GENV/bin/python" "$@"; }
 pipi torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128 || exit 1
 grep -vE '^(torch|torchvision|gradio|onnxruntime-gpu|--extra-index-url)' "$G/requirements.txt" > "$WORK/cache/ls_req.txt"
 pipi -r "$WORK/cache/ls_req.txt" onnxruntime-gpu==1.22.0 huggingface_hub || exit 1
+# compute and login nodes have no libGL: swap any GUI opencv for the headless build
+v=$("$GENV/bin/python" -c "import importlib.metadata as m; print(m.version('opencv-python'))" 2>/dev/null)
+[ -n "$v" ] && uv pip uninstall -q --python "$GENV/bin/python" opencv-python && pipi "opencv-python-headless==$v"
+"$GENV/bin/python" -c "import importlib.metadata as m; print(m.version('opencv-contrib-python'))" >/dev/null 2>&1 \
+  && uv pip uninstall -q --python "$GENV/bin/python" opencv-contrib-python && pipi opencv-contrib-python-headless
+pipi opencv-python-headless
 cd "$G"
 # weights with curl (HF python downloads hit the same Errno 14 here); the VAE goes into the HF cache
 # layout so AutoencoderKL.from_pretrained("stabilityai/sd-vae-ft-mse") finds it offline
