@@ -7,8 +7,8 @@
 # Usage: h200_ft.sbatch [lanes]   (default: all five). FT_STEPS override for a smoke run.
 #SBATCH --account=h200_general
 #SBATCH --qos=h200_general_qos
-#SBATCH --cpus-per-task=40
-#SBATCH --mem=240G
+#SBATCH --cpus-per-task=32
+#SBATCH --mem=200G
 #SBATCH --time=10:00:00
 set -uo pipefail
 lanes=${*:-E42 ja43 ja44 en43 en44}
