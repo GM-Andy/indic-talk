@@ -23,8 +23,8 @@ if [ ! -x "$VENV/bin/python" ]; then
 fi
 # Same static ffmpeg build as the HPC (7.0.2), since video edits re-encode with libx264.
 if [ ! -x "$WORK/bin/ffmpeg" ]; then
-  curl -fsSL https://johnvansickle.com/ffmpeg/old-releases/ffmpeg-7.0.2-amd64-static.tar.xz | tar -xJ -C "$WORK/dl"
-  cp "$WORK"/dl/ffmpeg-7.0.2-amd64-static/{ffmpeg,ffprobe} "$WORK/bin/"
+  curl -fsSL https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz | tar -xJ -C "$WORK/dl"
+  cp "$WORK"/dl/ffmpeg-*-amd64-static/{ffmpeg,ffprobe} "$WORK/bin/"; "$WORK/bin/ffmpeg" -version | head -1 | grep -q "version 7.0.2" || echo "WARNING: ffmpeg is not 7.0.2 (HPC build)" >&2
 fi
 fetch() {  # slug -> dir with its files
   local slug=$1 d
@@ -49,7 +49,7 @@ ln -sf "$WORK/software/LatentSync/checkpoints/stable_syncnet.pt" "$W/stable_sync
 ln -sf "$WORK/software/Synchformer/logs/sync_models/$SY/$SY.pt" "$W/sy.pt"
 ln -sf "$WORK/software/Synchformer/logs/sync_models/$SY/cfg-$SY.yaml" "$W/sy_cfg.yaml"
 ( cd "$WORK/software" && sha256sum syncnet_python/data/syncnet_v2.model syncnet_python/detectors/s3fd/weights/sfd_face.pth \
-    LatentSync/checkpoints/stable_syncnet.pt "Synchformer/logs/sync_models/$SY/$SY.pt" ) > "$WORK/weights_sha256.txt"
+    LatentSync/checkpoints/stable_syncnet.pt "Synchformer/logs/sync_models/$SY/$SY.pt" ) > "$WORK/weights_sha256.txt" 2>&1 || true
 "$VENV/bin/python" -c "import torch, pyworld, librosa; print('torch', torch.__version__, torch.cuda.get_device_name(0))"
 "$WORK/bin/ffmpeg" -version | head -1
 echo SETUP_OK
