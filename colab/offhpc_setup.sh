@@ -28,7 +28,7 @@ if [ ! -x "$WORK/bin/ffmpeg" ]; then
 fi
 fetch() {  # slug -> dir with its files
   local slug=$1 d
-  d=$(ls -d /kaggle/input/*/"$slug" /kaggle/input/"$slug" /kaggle/input/datasets/"$KUSER"/"$slug" 2>/dev/null | head -1 || true)
+  d=$(find /kaggle/input -maxdepth 4 -type d -name "$slug" 2>/dev/null | head -1 || true)
   if [ -z "$d" ]; then
     d=$WORK/dl/$slug; mkdir -p "$d"
     [ -n "$(ls "$d")" ] || "$VENV/bin/kaggle" datasets download -q -p "$d" --unzip "$KUSER/$slug"
