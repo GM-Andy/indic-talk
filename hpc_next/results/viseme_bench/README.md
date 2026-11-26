@@ -1,4 +1,4 @@
-# Viseme-matched window test: first pass (exploratory)
+# Viseme-matched window test: first pass with MMS_FA phones (exploratory, superseded)
 
 Run 26 Nov 2026. Prereg: `PREREG_VISEME.md` (see its section 9 for every change). **Exploratory only:** 27 public clips, 9 Japanese speakers, a different sample from the 577-clip HPC run.
 
@@ -26,5 +26,4 @@ Run 26 Nov 2026. Prereg: `PREREG_VISEME.md` (see its section 9 for every change)
 3. The likely reason is the aligner. MMS_FA letter spans average about 40 ms (real phones are about 80 to 100 ms). Labels sit on acoustic bursts, not on the silent lip closure before /p b m/. No Japanese window reaches 50% lip contact, so the Japanese aperture validity check cannot even be computed in the pre-registered set.
 
 ## Next
-1. Replace MMS_FA with a phone aligner that models duration (Montreal Forced Aligner has English and Japanese models). Then check the positive control on these same 27 clips before anything else. CPU only, minutes.
-2. Then rerun on the full en and ja TalkVid set (433 en, 124 ja). This needs `anahadsingh3/indicsync-talkvid-clips` shared with `iztanmaymohan`. The kernel already runs on Kaggle.
+Superseded by the MFA rerun in `../viseme_mfa/README.md`, where the positive control passes.
