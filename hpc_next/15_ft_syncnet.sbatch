@@ -18,15 +18,17 @@ set -euo pipefail
 WORK=${WORK:-/scratch/$USER/indicsync_v2}
 LS=${LS_DIR:-$WORK/software/LatentSync}
 STEPS=${FT_STEPS:-3000} BS=${FT_BS:-64}
-OUT=$WORK/ft/$FT_LANG LISTS=$WORK/mt_train/lists
+OUT=${FT_OUT:-$WORK/ft/$FT_LANG} LISTS=${FT_LISTS:-$WORK/mt_train/lists}
+FT_SEED=${FT_SEED:-}   # empty keeps the config seed (42, the first run)
 mkdir -p "$OUT/mel"
-[ -n "${CONDA_SH:-}" ] && source "$CONDA_SH" && conda activate "${ENV_NAME:-indicsync2}"
+if [ -n "${VENV:-}" ]; then source "$VENV/bin/activate"
+elif [ -n "${CONDA_SH:-}" ]; then source "$CONDA_SH"; conda activate "${ENV_NAME:-indicsync2}"; fi
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader || true
 
-python - "$LS" "$OUT" "$LISTS" "$FT_LANG" "$STEPS" "$BS" <<'PY'
+python - "$LS" "$OUT" "$LISTS" "$FT_LANG" "$STEPS" "$BS" "$FT_SEED" <<'PY'
 import sys
 from omegaconf import OmegaConf
-ls, out, lists, lang, steps, bs = sys.argv[1:7]
+ls, out, lists, lang, steps, bs, seed = sys.argv[1:8]
 c = OmegaConf.load(f"{ls}/configs/syncnet/syncnet_16_pixel_attn.yaml")
 c.ckpt.resume_ckpt_path = f"{ls}/checkpoints/stable_syncnet.pt"
 c.ckpt.save_ckpt_steps = 1000
@@ -41,6 +43,12 @@ c.data.num_workers = 6
 c.data.num_val_samples = 4 * int(bs)
 c.run.max_train_steps = int(steps)
 c.run.validation_steps = 500
+if seed:
+    holder = c.run if "seed" in c.run else c
+    if "seed" not in holder:
+        sys.exit("no seed key in the LatentSync config")
+    holder.seed = int(seed)
+    print("seed:", holder.seed)
 OmegaConf.save(c, f"{out}/config.yaml")
 print(OmegaConf.to_yaml(c.data), OmegaConf.to_yaml(c.run))
 PY

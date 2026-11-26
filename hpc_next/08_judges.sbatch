@@ -30,7 +30,7 @@ export MAX_PER_LANG=${MAX_PER_LANG:-30}
 mkdir -p "$RESULTS"
 GPU_NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n1); echo "GPU: $GPU_NAME"
 case "$GPU_NAME" in *H200*) [ "${ALLOW_H200:-0}" = 1 ] || { echo "Refusing H200 (set ALLOW_H200=1)." >&2; exit 1; } ;; esac
-source "$CONDA_SH"; conda activate "$ENV_NAME"
+if [ -n "${VENV:-}" ]; then source "$VENV/bin/activate"; else source "$CONDA_SH"; conda activate "$ENV_NAME"; fi
 
 # SYNCNET_PY must point at the indic-talk repo file exposing
 #   syncnet_score(video, wav) -> (conf LSE-C, dist LSE-D, offset in frames)
