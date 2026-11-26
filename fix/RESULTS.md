@@ -1,4 +1,4 @@
-# Fix pilot F1 to F3: results (26 Nov 2026, exploratory)
+# Fix pilot F1 to F4: results (26 Nov 2026, exploratory)
 
 Prereg: `research/fix/PREREG_FIX.md` (commit b2469d5, before scoring). Data: 652 of 653 TalkVid
 clips from Hugging Face (one clip had a face in only 55% of frames). SyncNet v2 embeddings on a
@@ -23,7 +23,8 @@ one speaker each. CIs are 95% speaker-clustered bootstrap.
   LatentSync's own rule (LSE-C >= 3), Japanese rejection is 19.3% vs English 4.6%.
 - Japanese is genuinely harder to tell apart from swapped audio: swap AUC is 0.931 vs 0.973 for
   English with LSE-C, and 0.947 vs 0.977 with cohort Z-norm. No rescaling of a fixed score can add
-  evidence that the features lack, so the fix half needs better features (G5, then end-to-end).
+  evidence that the features lack, so the fix half needs better features. Trained heads on the frozen features (F4, below) raise
+  Japanese swap AUC to 0.970 but leave the motion slope unchanged, so the next step is end-to-end.
 
 ## Table (threshold = 10th percentile of English in-sync clips)
 
@@ -46,6 +47,8 @@ curve_z 0.120 / 0.316, cohort_z 0.032 / 0.123, cohort_curve_z 0.152 / 0.351, res
   motion poorly. The MediaPipe analysis was added after the first pass, so it is exploratory.
 - **F2** (at least 10 points fewer Japanese rejections): holds for cohort Z-norm (-28 points).
 - **F3** (swap AUC not lower by more than 0.02): holds (+0.011).
+- **F4** (softmax heads have a smaller motion slope than contrastive; window matters less):
+  fails. Softmax keeps the LSE-C slope at every window. Details in the F4 section below.
 
 ## Things to check before anyone cites this
 - Spanish has 23.9% of clips below LSE-C 3 and only 33.8% offset accuracy. Some Spanish
@@ -54,3 +57,46 @@ curve_z 0.120 / 0.316, cohort_z 0.032 / 0.123, cohort_curve_z 0.152 / 0.351, res
   often sit 2 to 4 frames off. Check the bench audio mux before using offsets.
 - Japanese comes from 15 speakers, 6 of them from 6 TornadoLabs videos. The 577-clip HPC set
   (145 Japanese clips) is the confirmatory test. `fix/run_fix_hpc.sbatch` runs this exact analysis there.
+
+## F4: trained heads on frozen SyncNet embeddings (G5)
+Setup: `fix/train_heads.py`, then `fix/analyse_heads.py`. One temporal conv per stream
+(1024 to 256, kernel = window 1, 5 or 9 embedding frames), trained 4 epochs on **575 English
+ID-LoRA TalkVid clips** (575 speakers, half of `manifest_train2.csv`; the other half was still
+extracting on a Kaggle CPU kernel, and the prereg named 2,766 clips). Seeds 0, 1, 2 in every arm.
+CPU, about 35 min for all 18 runs. Eval is the same 652 clips; 5 same-language swaps per clip,
+drawn per seed. Numbers are mean (sd) over 3 seeds; reference is frozen LSE-C from the table above.
+
+| Arm | ja reject @10% en | slope, MediaPipe | en-ja gap (SD) | swap AUC all / ja | ja reject @1% FAR |
+|---|---|---|---|---|---|
+| LSE-C (frozen) | 0.825 | 1.23 (1.00-1.47) | 1.72 | 0.963 / 0.931 | 0.158 |
+| contrastive, w1 | 0.737 (0.046) | 1.23 (0.01) | 1.58 | 0.963 / 0.922 | 0.152 |
+| contrastive, w5 | 0.690 (0.142) | 1.08 (0.08) | 1.53 | 0.962 / 0.923 | 0.222 |
+| contrastive, w9 | 0.661 (0.177) | 0.87 (0.17) | 1.55 | 0.939 / 0.872 | 0.643 |
+| softmax, w1 | 0.591 (0.066) | 1.22 (0.03) | 1.42 | 0.974 / 0.970 | 0.129 |
+| softmax, w5 | 0.614 (0.070) | 1.24 (0.05) | 1.37 | 0.973 / 0.970 | 0.146 |
+| softmax, w9 | 0.567 (0.071) | 1.23 (0.06) | 1.31 | 0.974 / 0.971 | 0.158 |
+
+English rejection at 1% FAR is 0.034 for every softmax arm (0.032 for LSE-C).
+Paired seed-level contrasts (`results/summary_heads.json`): softmax minus contrastive changes the
+MediaPipe slope by +0.17 (sd 0.20, 9 pairs); window 9 minus 1 changes it by -0.18 (sd 0.23, 6 pairs).
+
+**F4 fails.** Softmax heads do not have a smaller lip-motion slope: it stays at 1.22 to 1.24, the
+same as LSE-C, at every window. Window does not change the softmax slope either. Only the
+contrastive window-9 head has a lower slope (0.87), and it gets there by losing discrimination
+(swap AUC 0.939, Japanese 0.872, 64% Japanese rejection at 1% FAR). That is the same trade as
+curve normalisation.
+
+What softmax does do (exploratory, not preregistered): it raises swap AUC, most for Japanese
+(0.931 to 0.970 mean over seeds; seed 0 speaker-bootstrap CI 0.907 to 0.998 for w5, against
+0.792 to 0.999 for LSE-C, so the CIs overlap). The en minus ja gap shrinks from 1.72 to 1.31 to
+1.42 SD, and Japanese rejection at the 10% bar falls to 57 to 61%. At matched 1% false accepts,
+Japanese rejection stays at 13 to 16% against 3.4% for English. So a better objective on the same
+features separates synced from swapped Japanese audio better, but its confidence still tracks lip
+motion as much as LSE-C does. Low-motion speakers still score lower when in sync.
+
+Reading: the motion dependence is not caused by the contrastive margin or the 5-frame window.
+It sits in the frozen embeddings or in the task itself (less visible articulation is less
+evidence). Per-clip confidence that does not track motion needs either motion-aware calibration
+of the operating point or end-to-end training of the visual encoder (G6). Caveats: 575 training
+clips, 4 epochs, one model family; heads see only SyncNet features; negatives are re-drawn per
+seed, so arm AUCs are not paired with the reference AUC.
