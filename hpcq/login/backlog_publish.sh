@@ -6,10 +6,11 @@
 #      REPLACE=id1,id2 overwrites those tasks while still in todo (not yet started); REPLACE=ALL does it
 #      for every task in the files. Tasks whose script a worker may not run (login scripts) are skipped.
 # Tasks carry "on": "hpc" (default) or "hpc5"; each account publishes only its own.
+#      EXTERNAL=id1,id2 moves those tasks from todo to external/ (claimed by Kaggle or Colab; workers skip them).
 #      STOP=jobid|all writes a stop marker (worker stops taking tasks); START=jobid|all removes it.
 set -euo pipefail
 B=${BACKLOG:-/scratch/$USER/hpcq/backlog}
-mkdir -p "$B"/{todo,running,done,failed,out,runs,stop,workers,code,collected}
+mkdir -p "$B"/{todo,running,done,failed,out,runs,stop,workers,code,collected,external}
 CODE=$HPCQ_CODE; sha=$(git -C "$CODE" rev-parse --short=12 HEAD 2>/dev/null || basename "$CODE")
 snap=$B/code/$sha
 if [ ! -d "$snap" ]; then
@@ -18,12 +19,17 @@ fi
 echo "code snapshot: $snap ($(du -sh "$snap" | cut -f1))"
 [ -n "${STOP:-}" ] && touch "$B/stop/$STOP" && echo "stop marker: $STOP"
 [ -n "${START:-}" ] && rm -f "$B/stop/$START" && echo "removed stop marker: $START"
-python3 - "$B" "$snap" "$CODE/hpcq/backlog" "${REQUEUE:-}" "${REPLACE:-}" <<'PY'
+python3 - "$B" "$snap" "$CODE/hpcq/backlog" "${REQUEUE:-}" "${REPLACE:-}" "${EXTERNAL:-}" <<'PY'
 import fnmatch, glob, json, os, sys
 B, snap, src = sys.argv[1:4]
-requeue, replace = ([x for x in a.split(",") if x] for a in sys.argv[4:6])
+requeue, replace, external = ([x for x in a.split(",") if x] for a in sys.argv[4:7])
 on = "hpc5" if os.environ.get("USER") == "rohan.gupta.ug24" else "hpc"
-states = ("todo", "running", "done", "failed")
+states = ("todo", "running", "done", "failed", "external")
+for i in external:
+    if os.path.exists(f"{B}/todo/{i}.json"):
+        os.replace(f"{B}/todo/{i}.json", f"{B}/external/{i}.json"); print(f"{i}: moved to external")
+    else:
+        print(f"{i}: not in todo, left as {[s for s in states if os.path.exists(f'{B}/{s}/{i}.json')]}")
 def where(i):
     return [s for s in states if os.path.exists(f"{B}/{s}/{i}.json")]
 n = 0

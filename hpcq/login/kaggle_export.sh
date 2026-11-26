@@ -21,7 +21,10 @@ if [ ! -s "$HOME/.kaggle/kaggle.json" ] && [ ! -s "$HOME/.kaggle/access_token" ]
   echo "NO KAGGLE TOKEN: put it at ~/.kaggle/kaggle.json or ~/.kaggle/access_token first" >&2; exit 3
 fi
 KL=$WORK/software/kaggle_cli
-[ -x "$KL/bin/kaggle" ] || python3 -m pip install -q --target "$KL" kaggle six || exit 4
+command -v uv >/dev/null || export PATH=$WORK/bin:$HOME/.local/bin:$PATH
+# pip on this login node fails with Errno 14 on downloads; uv works
+[ -x "$KL/bin/kaggle" ] || python3 -m pip install -q --target "$KL" kaggle six 2>/dev/null \
+  || UV_CACHE_DIR=$WORK/cache/uv uv pip install -q --python python3 --target "$KL" kaggle six || exit 4
 export PYTHONPATH=$KL${PYTHONPATH:+:$PYTHONPATH}
 kg() { python3 "$KL/bin/kaggle" "$@"; }
 kg --version || exit 4

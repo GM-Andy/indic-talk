@@ -11,7 +11,7 @@ import glob, json, os, shutil, sys
 B, OUT = sys.argv[1], sys.argv[2]
 EXT = (".csv", ".tsv", ".json", ".jsonl", ".md", ".txt", ".log", ".out", ".yaml", ".yml", ".png", ".svg", ".pdf")
 budget, used = 22e6, 0
-ld = lambda d: sorted(f[:-5] for f in os.listdir(f"{B}/{d}") if f.endswith(".json"))
+ld = lambda d: sorted(f[:-5] for f in (os.listdir(f"{B}/{d}") if os.path.isdir(f"{B}/{d}") else []) if f.endswith(".json"))
 workers = {f[:-5]: json.load(open(f"{B}/workers/{f}")) for f in os.listdir(f"{B}/workers") if f.endswith(".json")}
 for i in ld("running"):          # orphaned by a worker that has exited
     t = json.load(open(f"{B}/running/{i}.json"))
@@ -48,7 +48,7 @@ for st in ("done", "failed"):
                 with open(p, "rb") as fh:
                     fh.seek(-2000000, 2); open(f"{dst}/{rel}", "wb").write(fh.read())
         used += size; shipped.append(i); open(mark, "w").close()
-state = {s: ld(s) for s in ("todo", "running", "done", "failed")}
+state = {s: ld(s) for s in ("todo", "running", "done", "failed", "external")}
 state["workers"] = workers; state["shipped_now"] = shipped
 json.dump(state, open(f"{OUT}/backlog_state.json", "w"), indent=1, sort_keys=True)
 print(json.dumps({k: (len(v) if isinstance(v, (list, dict)) else v) for k, v in state.items()}))
