@@ -1,0 +1,41 @@
+syncjudges: Out of time: automated lip sync in the wild Chung Zisserman SyncNet
+syncjudges: Audio-visual speech representation expert talking face evaluation AVSu AVSm Yaman
+syncjudges: Kim end-to-end lip synchronisation based on pattern classification
+syncjudges: lip sync metrics LSE-C LSE-D unreliable human correlation evaluation talking face benchmark 2025
+syncjudges: SyncNet confidence multilingual non-English lip sync evaluation bias language
+syncjudges: Can One Model Fit All? Wav2Lip's Lip-Syncing Generalizability Across Culturally Distinct Languages
+multilingual: MultiTalk Enhancing 3D talking head generation across languages multilingual dataset
+multilingual: TalkVid large-scale diversified dataset audio-driven talking head synthesis
+multilingual: Visual speech recognition for multiple languages in the wild Ma Petridis Pantic
+multilingual: Sekiyama Tohkura McGurk effect Japanese listeners weaker visual influence
+multilingual: MuAViC multilingual audio-visual corpus robust speech recognition translation
+multilingual: Japanese lip rounding /u/ compressed unrounded lip movement English comparison articulation study
+multilingual: XLAVS-R cross-lingual audio-visual speech representation learning noise-robust 100+ languages
+multilingual: lip sync evaluation bias across languages SyncNet confidence non-English talking face fairness
+multilingual: Nayak Schuler Saha Baumann A Deep Dive Into Neural Synchrony Evaluation for Audio-visual Translation ICMI 2022 SyncNet language
+multilingual: lip movement amplitude cross-linguistic comparison Japanese English speakers lip opening jaw kinematics speech
+multilingual: talking head generation fairness demographic bias language accent audio-driven evaluation
+novelty: lip sync metric language bias LSE-C non-English SyncNet
+novelty: SyncNet multilingual evaluation audio-visual synchronization cross-lingual
+novelty: talking head evaluation metric bias language LSE-C LSE-D multilingual
+novelty: audio-visual synchronization fairness demographic bias SyncNet
+novelty: SyncNet confidence calibration lip-sync expert multilingual
+novelty: dubbing lip sync evaluation Japanese LSE-C cross-lingual visual dubbing
+novelty: Synchformer audio-visual synchronization non-English languages evaluation temporal context length
+novelty: LatentSync data filtering LSE-C threshold non-English github issue
+novelty: SyncNet LSE-C low scores Chinese Hindi Japanese ground truth videos github issue
+novelty: SyncNet language dependence mouth movement speaking rate confidence syllable rate
+novelty: multilingual talking face generation benchmark SyncNet fails non-English speech
+novelty: data curation audio-visual dataset SyncNet filtering bias language accent speakers removed
+novelty: "A Deep Dive Into Neural Synchrony Evaluation for Audio-visual Translation" arXiv
+novelty: SyncNet Japanese Korean Chinese LSE-C lower than English real videos language-dependent sync confidence
+novelty: audio-visual sync detector trained on English generalization to other languages offset accuracy VoxCeleb LRS non-English
+novelty: AV-SyncBench decoupled temporal semantic audio-visual synchronization benchmark
+novelty: lip sync evaluation metric multilingual benchmark LSE-C language gap multilingual lip-sync dataset 2025 2026
+novelty: Indian languages lip sync Wav2Lip SyncNet LSE-C Hindi Tamil evaluation English-trained expert discriminator
+novelty: SyncNet temporal window length 5 frames vs longer context sync confidence accuracy ablation speech rate
+novelty: github syncnet_python issue "different language" OR "non-English" confidence low sync
+novelty: LatentSync StableSyncNet trained English HDTF VoxCeleb2 multilingual generalization limitation
+novelty: "Sync-C" OR "LSE-C" real videos per language Chinese lower than English SyncNet trained on English limitation talking head
+novelty: talking head training data filtering sync confidence removes non-English speakers dataset bias lip sync generators
+novelty: Can One Model Fit All? Wav2Lip's Lip-Syncing Generalizability Across Culturally Distinct Languages

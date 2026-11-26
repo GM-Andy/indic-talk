@@ -1,0 +1,33 @@
+id: arxiv_1809.08001
+title: "Perfect Match: Improved Cross-modal Embeddings for Audio-visual Synchronisation"
+authors: [Soo-Whan Chung, Joon Son Chung, Hong-Goo Kang]
+year: 2019
+venue: "ICASSP 2019"
+code: null   # not checked
+depth: full   # full text PDF read (arXiv); text only partly skimmed in Sec 4 results
+question: "Does a multi-way matching objective yield better audio-visual sync embeddings than SyncNet's pairwise contrastive loss, with the same architecture?"
+hypothesis: "Posing sync as N-way retrieval of the correct audio among N-1 same-track distractors uses context and forces content (not speaker identity) to be learned."
+journey: >
+  Keep SyncNet's architecture (0.2 s inputs) and replace the contrastive loss with a multi-way
+  classification over N audio candidates from the same face track; choose N by trade-off with available clips (N=40 best). Compare with SyncNet and AVE-Net on LRS2.
+claims:
+  - text: "With the same 5-frame input, accuracy within +-1 frame rises from 75.8% (SyncNet) to 89.5% (proposed); at 15 frames 96.1% vs 98.1%."
+    evidence: "Table 1 (LRS2 pre-train for training, test split of 1,243 clips per Sec 4)."
+    strength: moderate
+    concerns: "Protocol evaluates within +-15 frames with +-1 frame correct; random baseline 9.7% (their statement). English BBC only. Chance level and averaging protocol set by authors."
+  - text: "Training so that distractors come from the same face track discourages identity/utterance cues and makes the model rely on content."
+    evidence: "Sec 3 (method)."
+    strength: weak
+    concerns: "Argued, not tested by ablation in portions read."
+setup:
+  models: "SyncNet-identical two-stream (VGG-M style) with multi-way loss; baselines SyncNet and AVE-Net."
+  datasets: "LRS2 pre-train (96,318 clips) train; 1,243 test clips; BBC television, English by dataset."
+  window: "0.2 s (5 frames at 25 fps; 13 MFCC at 10 ms) (Sec 3)."
+  compute: "Not stated in portions read."
+skeptic: "English BBC only; the finding that the same architecture with a better loss jumps from 75.8% to 89.5% shows a large share of SyncNet's weakness at 0.2 s is due to training objective, not data; so language-based drop is not the only plausible factor. Absolute numbers depend on evaluation protocol."
+relevance: >
+  Background: confirms the 75.8% single-window SyncNet accuracy figure (shared with VocaLiST) and
+  that short-window decisions are noisy even in English. Provides the reference for expected
+  accuracy at 0.2 s (75.8%) against which our English vs Japanese clip-level comparisons should
+  be read.
+links: [syncnet_accv2016, arxiv_2005.08606, arxiv_2204.02090, arxiv_1808.06250]
