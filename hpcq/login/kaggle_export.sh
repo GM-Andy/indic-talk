@@ -9,7 +9,7 @@
 # Needs a Kaggle token on the HPC, put there by the owner (home is over quota, so on scratch):
 # $KAGGLE_CONFIG_DIR/access_token or kaggle.json, default /scratch/tanmay.mohan.ug24/.kaggle,
 # chmod 600. Falls back to ~/.kaggle. This script never prints it.
-# Env: WORK, WHAT (versions,langclips,judgesw), KUSER (iztanmaymohan), VERS (r100,r076,r132).
+# Env: WORK, WHAT (versions,langclips,judgesw,bkversions; BKV picks bk versions), KUSER (iztanmaymohan), VERS (r100,r076,r132).
 set -uo pipefail
 WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
 CODE=${HPCQ_CODE:-$(cd "$(dirname "$0")/../.." && pwd)}
@@ -102,5 +102,15 @@ if [[ ,$WHAT, == *,judgesw,* ]]; then
   tar -tvf "$D/software.tar" | sort -k3 -n -r | head -20 > "$OUT/software_tar_largest.txt"
   du -sh "$D" | tee -a "$OUT/sizes.txt"
   publish "$D" indicsync-judgesw "indicsync judgesw"
+fi
+if [[ ,$WHAT, == *,bkversions,* ]]; then
+  # Materialised stream edits (29_materialise) for the extra-judge tasks; BKV lists versions.
+  D=$STAGE/bkversions; rm -rf "$D"; mkdir -p "$D"
+  BKV=${BKV:-v_res112,v_res112_swap,v_res56,v_res56_swap,v_blur2,v_blur2_swap,v_crf40,v_crf40_swap,v_fps12,v_fps12_swap,v_gray,v_gray_swap,v_flip,v_flip_swap,v_dark,v_dark_swap,v_jitter4,v_jitter4_swap,v_rgb,v_rgb_swap}
+  ( cd "$WORK" && for v in ${BKV//,/ }; do ls bk_versions/*/"$v".mp4 bk_versions/*/"$v".wav 2>/dev/null; done ) > "$D/list.txt"
+  wc -l < "$D/list.txt" > "$OUT/bkversions_count.txt"
+  tar -C "$WORK" -chf "$D/bk_versions.tar" -T "$D/list.txt" && rm "$D/list.txt"
+  du -sh "$D" | tee -a "$OUT/sizes.txt"
+  publish "$D" indicsync-bkversions "indicsync bkversions"
 fi
 echo "export done"
