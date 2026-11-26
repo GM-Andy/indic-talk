@@ -1,0 +1,98 @@
+#!/bin/bash
+# Login node (has internet): publish the inputs that Kaggle and Colab runs need as PRIVATE Kaggle
+# datasets on Tanmay's account, so backlog tasks can run there with identical inputs and weights.
+# Datasets (all private):
+#   <user>/indicsync-versions : versions/<uid>/{r100,r076,r132}.{mp4,wav} for judge_sample.csv
+#   <user>/indicsync-langclips: lang_clips/*.mp4 (new-language arm, PREREG_LANGS)
+#   <user>/indicsync-judgesw  : judge repos and weights from $WORK/software, large unused files cut
+# Only derived manifests (sizes, sha256, pip freeze, git revs) go to HPCQ_OUT; no media.
+# Needs a Kaggle token on the HPC, put there by the owner: ~/.kaggle/kaggle.json (chmod 600) or
+# ~/.kaggle/access_token. This script never prints it.
+# Env: WORK, WHAT (versions,langclips,judgesw), KUSER (iztanmaymohan), VERS (r100,r076,r132).
+set -uo pipefail
+WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
+CODE=${HPCQ_CODE:-$(cd "$(dirname "$0")/../.." && pwd)}
+OUT=${HPCQ_OUT:-$WORK/kaggle_export_out}; mkdir -p "$OUT"
+KUSER=${KUSER:-iztanmaymohan} WHAT=${WHAT:-versions,langclips,judgesw} VERS=${VERS:-r100,r076,r132}
+STAGE=$WORK/kaggle_stage; mkdir -p "$STAGE" "$WORK/cache/pip"
+PY=${PY:-$WORK/envs/indicsync2/bin/python}
+export PIP_CACHE_DIR=$WORK/cache/pip PATH=$WORK/bin:$PATH
+if [ ! -s "$HOME/.kaggle/kaggle.json" ] && [ ! -s "$HOME/.kaggle/access_token" ]; then
+  echo "NO KAGGLE TOKEN: put it at ~/.kaggle/kaggle.json or ~/.kaggle/access_token first" >&2; exit 3
+fi
+KL=$WORK/software/kaggle_cli
+[ -x "$KL/bin/kaggle" ] || python3 -m pip install -q --target "$KL" kaggle six || exit 4
+export PYTHONPATH=$KL${PYTHONPATH:+:$PYTHONPATH}
+kg() { python3 "$KL/bin/kaggle" "$@"; }
+kg --version || exit 4
+
+publish() {  # dir slug title
+  local d=$1 slug=$2 title=$3
+  printf '{"title":"%s","id":"%s/%s","licenses":[{"name":"other"}],"isPrivate":true}\n' \
+    "$title" "$KUSER" "$slug" > "$d/dataset-metadata.json"
+  if kg datasets status "$KUSER/$slug" >/dev/null 2>&1; then
+    kg datasets version -p "$d" -m "hpc export $(date -u +%FT%TZ)" --dir-mode tar -q
+  else
+    kg datasets create -p "$d" --dir-mode tar -q
+  fi
+  echo "published $KUSER/$slug rc=$?"
+}
+
+# Provenance: environment and repo revisions, for pinning the same versions off-cluster.
+"$PY" -m pip freeze > "$OUT/pip_freeze_indicsync2.txt" 2>/dev/null
+"$PY" -c "import torch,sys;print(sys.version);print('torch',torch.__version__,'cuda',torch.version.cuda)" > "$OUT/python_torch.txt" 2>&1
+for r in syncnet_python LatentSync Synchformer; do
+  printf '%s %s\n' "$r" "$(git -C "$WORK/software/$r" rev-parse HEAD 2>/dev/null || echo no-git)"
+done > "$OUT/software_revs.txt"
+ffmpeg -version | head -1 > "$OUT/ffmpeg_version.txt"
+
+if [[ ,$WHAT, == *,versions,* ]]; then
+  D=$STAGE/versions; rm -rf "$D"; mkdir -p "$D/versions"
+  python3 - "$CODE/hpc_next/results_hpc/judge_sample.csv" "$WORK/versions" "$D/versions" "$VERS" > "$OUT/versions_manifest.csv" <<'PY'
+import csv, hashlib, os, sys
+src, dst, vers = sys.argv[2], sys.argv[3], sys.argv[4].split(",")
+print("uid,version,ext,bytes,sha256")
+for r in csv.DictReader(open(sys.argv[1])):
+    for v in vers:
+        for ext in ("mp4", "wav"):
+            p = os.path.join(src, r["uid"], f"{v}.{ext}")
+            if not os.path.exists(p):
+                print(f"{r['uid']},{v},{ext},0,missing"); continue
+            os.makedirs(os.path.join(dst, r["uid"]), exist_ok=True)
+            q = os.path.join(dst, r["uid"], f"{v}.{ext}")
+            if not os.path.exists(q): os.symlink(os.path.realpath(p), q)
+            print(f"{r['uid']},{v},{ext},{os.path.getsize(p)},{hashlib.sha256(open(p,'rb').read()).hexdigest()}")
+PY
+  # Kaggle's uploader does not follow symlinks reliably: materialise as one tar per run.
+  tar -C "$D" -chf "$D/versions.tar" versions && rm -rf "$D/versions"
+  du -sh "$D" | tee -a "$OUT/sizes.txt"
+  publish "$D" indicsync-versions "indicsync versions"
+fi
+
+if [[ ,$WHAT, == *,langclips,* ]]; then
+  D=$STAGE/langclips; rm -rf "$D"; mkdir -p "$D"
+  ls "$WORK"/lang_clips/*.mp4 2>/dev/null | wc -l > "$OUT/langclips_count.txt"
+  tar -C "$WORK" -chf "$D/lang_clips.tar" --exclude=DONE lang_clips
+  ( cd "$WORK/lang_clips" && sha256sum *.mp4 ) > "$OUT/langclips_sha256.txt" 2>/dev/null
+  du -sh "$D" | tee -a "$OUT/sizes.txt"
+  publish "$D" indicsync-langclips "indicsync langclips"
+fi
+
+if [[ ,$WHAT, == *,judgesw,* ]]; then
+  D=$STAGE/judgesw; rm -rf "$D"; mkdir -p "$D"
+  SY=${SY_CKPT:-23-12-23T18-33-57}
+  # Code of the three judge repos plus only the weights the judges load (no generator UNet).
+  tar -C "$WORK/software" -chf "$D/software.tar" \
+    --exclude=.git --exclude='*.mp4' --exclude='LatentSync/checkpoints/*' --exclude='Synchformer/logs/*' \
+    syncnet_python LatentSync Synchformer
+  tar -C "$WORK/software" -rhf "$D/software.tar" LatentSync/checkpoints/stable_syncnet.pt \
+    "Synchformer/logs/sync_models/$SY"
+  [ -d "$WORK/cache/torch" ] && tar -C "$WORK/cache" -chf "$D/torch_cache.tar" torch
+  ( cd "$WORK/software" && sha256sum syncnet_python/data/syncnet_v2.model \
+      syncnet_python/detectors/s3fd/weights/sfd_face.pth LatentSync/checkpoints/stable_syncnet.pt \
+      "Synchformer/logs/sync_models/$SY/$SY.pt" ) > "$OUT/weights_sha256.txt" 2>&1
+  tar -tvf "$D/software.tar" | sort -k3 -n -r | head -20 > "$OUT/software_tar_largest.txt"
+  du -sh "$D" | tee -a "$OUT/sizes.txt"
+  publish "$D" indicsync-judgesw "indicsync judgesw"
+fi
+echo "export done"
