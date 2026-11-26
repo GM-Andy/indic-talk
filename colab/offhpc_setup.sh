@@ -19,7 +19,7 @@ if [ ! -x "$VENV/bin/python" ]; then
     opencv-python-headless==4.9.0.80 einops==0.7.0 omegaconf==2.3.0 diffusers==0.32.2 \
     transformers==4.48.0 timm==0.6.12 huggingface-hub==0.30.2 librosa==0.10.1 \
     python_speech_features==0.6 decord==0.6.0 "av<13" pyworld==0.3.5 scikit-image==0.22.0 \
-    statsmodels==0.14.1 tqdm kaggle six
+    statsmodels==0.14.1 tqdm
 fi
 # Same static ffmpeg build as the HPC (7.0.2), since video edits re-encode with libx264.
 if [ ! -x "$WORK/bin/ffmpeg" ]; then
@@ -31,7 +31,8 @@ fetch() {  # slug -> dir with its files
   d=$(find /kaggle/input -maxdepth 4 -type d -name "$slug" 2>/dev/null | head -1 || true)
   if [ -z "$d" ]; then
     d=$WORK/dl/$slug; mkdir -p "$d"
-    [ -n "$(ls "$d")" ] || "$VENV/bin/kaggle" datasets download -q -p "$d" --unzip "$KUSER/$slug"
+    # access tokens need kaggle >= 1.8 (python >= 3.11), so not the 3.10 venv's CLI
+    [ -n "$(ls "$d")" ] || uvx -q --python 3.12 --with six kaggle datasets download -q -p "$d" --unzip "$KUSER/$slug" >&2
   fi
   echo "$d"
 }
