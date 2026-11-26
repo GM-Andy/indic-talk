@@ -36,11 +36,18 @@ fetch() {  # slug -> dir with its files
   fi
   echo "$d"
 }
+# Kaggle unpacks uploaded tars into file trees; handle both forms.
+place() {  # dataset_dir tar_name top_dir dest_parent
+  if [ -f "$1/$2" ]; then tar -xf "$1/$2" -C "$4"
+  elif [ -d "$1/$3" ]; then rm -rf "$4/$3"; ln -s "$1/$3" "$4/$3"
+  else echo "missing $3 in $1" >&2; return 1; fi
+}
 J=$(fetch indicsync-judgesw)
-tar -xf "$J/software.tar" -C "$WORK/software"
-[ -f "$J/torch_cache.tar" ] && tar -xf "$J/torch_cache.tar" -C "$WORK/cache"
-if [[ ,$WHAT, == *,versions,* ]]; then V=$(fetch indicsync-versions); tar -xf "$V/versions.tar" -C "$WORK"; fi
-if [[ ,$WHAT, == *,langclips,* ]]; then L=$(fetch indicsync-langclips); tar -xf "$L/lang_clips.tar" -C "$WORK"; fi
+for r in syncnet_python LatentSync Synchformer; do place "$J" software.tar "$r" "$WORK/software" || [ -d "$WORK/software/$r" ]; done
+[ -f "$J/torch_cache.tar" ] && tar -xf "$J/torch_cache.tar" -C "$WORK/cache"; [ -d "$J/torch" ] && ln -sfn "$J/torch" "$WORK/cache/torch"
+if [[ ,$WHAT, == *,versions,* ]]; then V=$(fetch indicsync-versions); place "$V" versions.tar versions "$WORK"; fi
+if [[ ,$WHAT, == *,langclips,* ]]; then L=$(fetch indicsync-langclips); place "$L" lang_clips.tar lang_clips "$WORK"; fi
+if [[ ,$WHAT, == *,bkversions,* ]]; then B=$(fetch indicsync-bkversions); place "$B" bk_versions.tar bk_versions "$WORK"; fi
 # rep_judges.sbatch weights dir, as on the HPC
 SY=${SY_CKPT:-23-12-23T18-33-57}
 W=$WORK/rep_weights; mkdir -p "$W"
