@@ -857,17 +857,36 @@
   "note": "six extra judges on materialised versions (10 versions: v2); matrix gap fill"
  },
  {
-  "id": "bk-extra-mt",
+  "id": "bk-mt-versions",
+  "script": "hpc_next/34_mt_versions.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/mt_versions",
+   "SHARD": "0/1"
+  },
+  "gpu_gb": 4,
+  "cpus": 4,
+  "mem_gb": 16,
+  "hours": 3,
+  "priority": 85,
+  "gpu": "any",
+  "note": "materialise MultiTalk clips as versions (S3FD crop as rep_judges, true + swap audio) so the six extra judges can score them"
+ },
+ {
+  "id": "bk-extra-mt-2",
   "script": "hpc_next/20_more_judges.sbatch",
   "args": [],
   "env": {
    "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
    "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
    "UIDS": "{code}/hpc_next/results_hpc/multitalk_clips.csv",
-   "VERSIONS": "r100,r1null,r076,r132",
+   "VERSIONS": "r100,swap",
    "SHIFTS": "0,-2,2",
    "OUT_NAME": "judges_extra_multitalk",
-   "RESULTS": "{out}"
+   "RESULTS": "{out}",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/mt_versions"
   },
   "gpu_gb": 12,
   "cpus": 6,
@@ -875,6 +894,9 @@
   "hours": 8,
   "priority": 84,
   "gpu": "any",
-  "note": "six extra judges on the MultiTalk versions (en ja zh hi, 508 clips); missing versions are skipped"
+  "note": "six extra judges on MultiTalk (en ja zh hi), versions from bk-mt-versions: r100 true pair and swap (rep_judges partner audio), shifts 0,-2,2",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/mt_versions/DONE_1"
+  ]
  }
 ]
