@@ -15,7 +15,7 @@
   "cpus": 4,
   "mem_gb": 32,
   "hours": 0.5,
-  "priority": 88,
+  "priority": 94,
   "gpu": "any",
   "note": "smoke: embeddings for 3 clips per language + analysis"
  },
@@ -33,7 +33,7 @@
   "cpus": 4,
   "mem_gb": 32,
   "hours": 3,
-  "priority": 87,
+  "priority": 93,
   "gpu": "any",
   "note": "PREREG_EMBED E1 E2 E4: SyncNet + StableSyncNet per-window embeddings r076 r100 r132, decomposition",
   "after": [

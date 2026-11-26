@@ -44,7 +44,7 @@ for f in sorted(glob.glob(f"{src}/*.json")):
             print(f"{i}: skipped, workers cannot run {t.get('script')} (queue it as its own hpcq job)"); continue
         if "ALL" in replace:
             replace = replace + [i]
-        if w and not (i in requeue and set(w) <= {"done", "failed"}) and not (i in replace and w == ["todo"]):
+        if w and not (i in requeue and set(w) <= {"done", "failed", "external"}) and not (i in replace and w == ["todo"]):
             print(f"{i}: already {w[0]}"); continue
         for s in w:
             os.remove(f"{B}/{s}/{i}.json")
