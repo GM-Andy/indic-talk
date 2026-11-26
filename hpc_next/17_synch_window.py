@@ -45,7 +45,7 @@ MAX_LEN = float(next((t.get("params", {}) or {}).get("clip_max_len_sec", 10) for
 
 
 INPUT = os.environ.get("INPUT", "full")     # "full": original clip; "r1null": the 08 version (crops)
-TMPD = WORK / "tmp_synchwin"
+TMPD = Path(os.environ.get("TMPD", str(WORK / "tmp_synchwin")))
 
 
 def reencode(src, dst, with_audio=True):

@@ -18,7 +18,7 @@
 #SBATCH --output=logs/%x-%j.out
 #SBATCH --error=logs/%x-%j.err
 set -euo pipefail
-REPO_DIR=$(cd "$(dirname "$0")" && pwd); export REPO_DIR
+REPO_DIR=${HPCQ_SCRIPT_DIR:-$(cd "$(dirname "$0")" && pwd)}; export REPO_DIR
 export WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
 export CLIPS=${CLIPS:-$WORK/clips}
 export SY_DIR=${SY_DIR:-$WORK/software/Synchformer}
