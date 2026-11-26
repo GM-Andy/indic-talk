@@ -4,6 +4,8 @@
 #   lane A: Synchformer window sweep chain (smoke, full, r1null, 17b analysis)
 #   lane B: viseme test: 17_viseme_windows on the 577-clip en+ja sample, then MFA phones + 19 match (CPU)
 # Usage: h200_pack.sbatch [lanes]   e.g. "A B" (default), or "B" to run one lane.
+#SBATCH --account=h200_general
+#SBATCH --qos=h200_general_qos
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=160G
 #SBATCH --time=08:00:00

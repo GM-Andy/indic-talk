@@ -35,13 +35,14 @@ echo "== 3. whisper large-v3 -> $HF_HOME"
 if [ "${SKIP_WHISPER:-0}" = 1 ]; then echo "skipped (SKIP_WHISPER=1)"; else
   "$PY" -c "from huggingface_hub import snapshot_download as s; print(s('Systran/faster-whisper-large-v3'))"; fi
 echo "== 4. MFA"
+set -x
 MFA_ENV=$WORK/mfa_env; M=$WORK/mfa_models
 if [ ! -x "$MFA_ENV/bin/mfa" ]; then
   if [ ! -x "$WORK/bin/micromamba" ]; then
     mkdir -p "$WORK/bin"; curl -Ls https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj -C "$WORK" bin/micromamba
   fi
   export MAMBA_ROOT_PREFIX=$WORK/mamba
-  "$WORK/bin/micromamba" create -y -q -p "$MFA_ENV" -c conda-forge montreal-forced-aligner=3.4.5 python=3.11
+  "$WORK/bin/micromamba" create -y -p "$MFA_ENV" -c conda-forge montreal-forced-aligner=3.4.5 python=3.11 2>&1 | tail -30
 fi
 "$MFA_ENV/bin/mfa" version
 mkdir -p "$M"; REL=https://github.com/MontrealCorpusTools/mfa-models/releases/download
