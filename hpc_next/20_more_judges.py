@@ -12,6 +12,7 @@ Env:
   VERSIONS    default r076,r100,r132,r1null     SHIFTS  default 0,-2,2
   JUDGES      comma list (default: all primary judges, see REGISTRY)
   N_CLIPS     smoke test: first N uids per language (0 = all)
+  SHARD       "i/n": score every n-th uid starting at i (the sbatch runs n shards side by side)
   JW          weights root (default WORK/software/judges), see hpcq/login/judges_setup.sh
   W2L_DIR     Wav2Lip checkout (default JW/Wav2Lip); SY_DIR Synchformer checkout
 """
@@ -53,7 +54,7 @@ REGISTRY = {
     "avh_base_ja_meta": lambda: J.AVHubertJudge("avh_base_ja_meta", HF / "japanese-avhubert-base", "meta", DEV),
 }
 NAMES = [j for j in os.environ.get("JUDGES", ",".join(REGISTRY)).split(",") if j]
-OUT = common.res_path(os.environ.get("OUT_NAME", "judges_extra"))
+OUT = common.res_path(os.environ.get("OUT_NAME", "judges_extra"))   # shards: judges_extra_s<i>
 COLS = ["uid", "version", "audio_shift", "judge", "score", "pred_offset", "p_true", "dist0",
         "face_rate", "error"]
 
@@ -89,6 +90,9 @@ def main():
     n = int(os.environ.get("N_CLIPS", "0"))
     if n:
         uids = uids.groupby(uids["uid"].str[:2]).head(n)
+    if os.environ.get("SHARD"):
+        i, m = (int(t) for t in os.environ["SHARD"].split("/"))
+        uids = uids.iloc[i::m]
     print(f"device {DEV}, {len(uids)} clips, versions {common.VERSIONS}, shifts {common.SHIFTS}, "
           f"judges {NAMES}", flush=True)
 
