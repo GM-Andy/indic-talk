@@ -1,0 +1,247 @@
+[
+ {
+  "id": "swap-neg-tv",
+  "script": "hpc_next/22_swap_negatives.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "hours": 4,
+  "priority": 90,
+  "gpu": "any",
+  "note": "swap negatives on TalkVid r100: own audio vs 3 same-language + 1 cross-language donors, 3 judges"
+ },
+ {
+  "id": "rep-judges-mt",
+  "script": "hpc_next/20_rep_judges.sbatch",
+  "args": [],
+  "env": {
+   "CLIPS": "/scratch/tanmay.mohan.ug24/indicsync_v2/clips",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "LIMIT": "0"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "hours": 3,
+  "priority": 85,
+  "gpu": "any",
+  "note": "MultiTalk cross-check (PREREG_REPLICATION), rep_judges.py"
+ },
+ {
+  "id": "ft-e42",
+  "script": "hpcq/jobs/h200_ft.sbatch",
+  "args": [
+   "E42"
+  ],
+  "env": {},
+  "gpu_gb": 6,
+  "cpus": 4,
+  "hours": 2.5,
+  "priority": 80,
+  "note": "StableSyncNet fine-tune seeds: en-FT rescore (15428) or a new seed, then TalkVid scoring",
+  "gpu": "any"
+ },
+ {
+  "id": "ft-ja43",
+  "script": "hpcq/jobs/h200_ft.sbatch",
+  "args": [
+   "ja43"
+  ],
+  "env": {},
+  "gpu_gb": 20,
+  "cpus": 7,
+  "hours": 4,
+  "priority": 80,
+  "note": "StableSyncNet fine-tune seeds: en-FT rescore (15428) or a new seed, then TalkVid scoring",
+  "gpu": "any"
+ },
+ {
+  "id": "ft-ja44",
+  "script": "hpcq/jobs/h200_ft.sbatch",
+  "args": [
+   "ja44"
+  ],
+  "env": {},
+  "gpu_gb": 20,
+  "cpus": 7,
+  "hours": 4,
+  "priority": 80,
+  "note": "StableSyncNet fine-tune seeds: en-FT rescore (15428) or a new seed, then TalkVid scoring",
+  "gpu": "any"
+ },
+ {
+  "id": "ft-en43",
+  "script": "hpcq/jobs/h200_ft.sbatch",
+  "args": [
+   "en43"
+  ],
+  "env": {},
+  "gpu_gb": 20,
+  "cpus": 7,
+  "hours": 4,
+  "priority": 80,
+  "note": "StableSyncNet fine-tune seeds: en-FT rescore (15428) or a new seed, then TalkVid scoring",
+  "gpu": "any"
+ },
+ {
+  "id": "ft-en44",
+  "script": "hpcq/jobs/h200_ft.sbatch",
+  "args": [
+   "en44"
+  ],
+  "env": {},
+  "gpu_gb": 20,
+  "cpus": 7,
+  "hours": 4,
+  "priority": 80,
+  "note": "StableSyncNet fine-tune seeds: en-FT rescore (15428) or a new seed, then TalkVid scoring",
+  "gpu": "any"
+ },
+ {
+  "id": "synchwin-a",
+  "script": "hpcq/jobs/h200_pack.sbatch",
+  "args": [
+   "A"
+  ],
+  "env": {},
+  "gpu_gb": 20,
+  "cpus": 6,
+  "hours": 7,
+  "priority": 70,
+  "note": "Synchformer window sweep chain (smoke, full, r1null, 17b analysis)",
+  "gpu": "any"
+ },
+ {
+  "id": "viseme-b",
+  "script": "hpcq/jobs/h200_pack.sbatch",
+  "args": [
+   "B"
+  ],
+  "env": {},
+  "gpu_gb": 12,
+  "cpus": 14,
+  "hours": 7,
+  "priority": 70,
+  "note": "viseme windows on the 577-clip en+ja sample, then MFA phones",
+  "gpu": "any"
+ },
+ {
+  "id": "judges6-c",
+  "script": "hpcq/jobs/h200_pack2.sbatch",
+  "args": [
+   "C"
+  ],
+  "env": {},
+  "gpu_gb": 40,
+  "cpus": 6,
+  "hours": 9,
+  "priority": 70,
+  "note": "six-judge run (20_more_judges), smoke then full",
+  "gpu": "any"
+ },
+ {
+  "id": "zfix-d",
+  "script": "hpcq/jobs/h200_pack2.sbatch",
+  "args": [
+   "D"
+  ],
+  "env": {},
+  "gpu_gb": 16,
+  "cpus": 4,
+  "hours": 8,
+  "priority": 70,
+  "note": "Z-norm fix pilot features (fix/run_fix_hpc.sbatch)",
+  "gpu": "any"
+ },
+ {
+  "id": "yield-score-0",
+  "script": "hpc_next/20_rep_judges.sbatch",
+  "args": [],
+  "env": {
+   "SAMPLE_IN": "{code}/hpc_next/results_hpc/yield_sample.csv",
+   "OUT_NAME": "judges_yield_s0",
+   "CLIPS": "/scratch/tanmay.mohan.ug24/indicsync_v2/yield_clips",
+   "SHARD": "0/4",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "LIMIT": "0"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "hours": 4,
+  "priority": 60,
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/hpcq/runs/yield-dl-1/exit_code"
+  ],
+  "note": "filter-yield audit: 3 judges on 3,000 TalkVid clips (600/lang), shard k of 4",
+  "gpu": "any"
+ },
+ {
+  "id": "yield-score-1",
+  "script": "hpc_next/20_rep_judges.sbatch",
+  "args": [],
+  "env": {
+   "SAMPLE_IN": "{code}/hpc_next/results_hpc/yield_sample.csv",
+   "OUT_NAME": "judges_yield_s1",
+   "CLIPS": "/scratch/tanmay.mohan.ug24/indicsync_v2/yield_clips",
+   "SHARD": "1/4",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "LIMIT": "0"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "hours": 4,
+  "priority": 60,
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/hpcq/runs/yield-dl-1/exit_code"
+  ],
+  "note": "filter-yield audit: 3 judges on 3,000 TalkVid clips (600/lang), shard k of 4",
+  "gpu": "any"
+ },
+ {
+  "id": "yield-score-2",
+  "script": "hpc_next/20_rep_judges.sbatch",
+  "args": [],
+  "env": {
+   "SAMPLE_IN": "{code}/hpc_next/results_hpc/yield_sample.csv",
+   "OUT_NAME": "judges_yield_s2",
+   "CLIPS": "/scratch/tanmay.mohan.ug24/indicsync_v2/yield_clips",
+   "SHARD": "2/4",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "LIMIT": "0"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "hours": 4,
+  "priority": 60,
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/hpcq/runs/yield-dl-1/exit_code"
+  ],
+  "note": "filter-yield audit: 3 judges on 3,000 TalkVid clips (600/lang), shard k of 4",
+  "gpu": "any"
+ },
+ {
+  "id": "yield-score-3",
+  "script": "hpc_next/20_rep_judges.sbatch",
+  "args": [],
+  "env": {
+   "SAMPLE_IN": "{code}/hpc_next/results_hpc/yield_sample.csv",
+   "OUT_NAME": "judges_yield_s3",
+   "CLIPS": "/scratch/tanmay.mohan.ug24/indicsync_v2/yield_clips",
+   "SHARD": "3/4",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "LIMIT": "0"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "hours": 4,
+  "priority": 60,
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/hpcq/runs/yield-dl-1/exit_code"
+  ],
+  "note": "filter-yield audit: 3 judges on 3,000 TalkVid clips (600/lang), shard k of 4",
+  "gpu": "any"
+ }
+]
