@@ -1,0 +1,36 @@
+#!/bin/bash
+# One H200 (141 GB), several independent workloads side by side. Each lane writes its own
+# outputs and log; none measures wall-clock time, so sharing the GPU does not change results.
+#   lane A: Synchformer window sweep chain (smoke, full, r1null, 17b analysis)
+#   lane B: viseme test: 17_viseme_windows on the 577-clip en+ja sample, then MFA phones + 19 match (CPU)
+# Usage: h200_pack.sbatch [lanes]   e.g. "A B" (default), or "B" to run one lane.
+#SBATCH --cpus-per-task=32
+#SBATCH --mem=160G
+#SBATCH --time=08:00:00
+set -uo pipefail
+lanes=${*:-A B}
+H=$HPCQ_CODE/hpc_next; T=/scratch/tanmay.mohan.ug24/indicsync_v2; R=/scratch/rohan.gupta.ug24/indicsync_v2
+export ALLOW_H200=1 SLURM_OVERLAP=1 VENV=$T/envs/indicsync2
+export XDG_CACHE_HOME=$T/cache/xdg MPLCONFIGDIR=$T/cache/mpl HF_HOME=$T/cache/huggingface HF_HUB_OFFLINE=1
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+( while sleep 60; do nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; done ) > "$HPCQ_OUT/gpu_usage.log" 2>&1 &
+mon=$!
+laneA() {
+  export WORK=$R CLIPS=$R/clips SY_DIR=$T/software/Synchformer TMPD=$HPCQ_RUN/tmp_synch
+  bash "$HPCQ_CODE/hpcq/jobs/synchwin_chain.sbatch"
+}
+laneB() {
+  export WORK=$T SYNCNET_PY_DIR=$T/software/syncnet_python RESULTS=$HPCQ_RUN/viseme_results
+  mkdir -p "$RESULTS"; cp -n "$H/results_hpc/judge_sample.csv" "$RESULTS/"
+  (cd "$H" && HPCQ_SCRIPT_DIR=$H REPO_DIR=$H bash 17_viseme_windows.sbatch) || return 1
+  PY=$VENV/bin/python OUT=$HPCQ_OUT/viseme_mfa NJ=12 DEVICE=cpu bash "$HPCQ_CODE/hpcq/jobs/mfa_viseme.sbatch" || return 1
+  cp "$RESULTS"/viseme_*.csv "$HPCQ_OUT/" 2>/dev/null
+}
+pids=()
+for l in $lanes; do
+  ( "lane$l" ) > "$HPCQ_OUT/lane$l.log" 2>&1 & pids+=($!); echo "lane $l pid $!"
+done
+rc=0; for p in "${pids[@]}"; do wait "$p" || rc=1; done
+kill $mon 2>/dev/null
+for l in $lanes; do echo "== lane $l (tail)"; tail -n 15 "$HPCQ_OUT/lane$l.log"; done
+exit $rc
