@@ -42,7 +42,7 @@ if [ ! -x "$MFA_ENV/bin/mfa" ]; then
     mkdir -p "$WORK/bin"; curl -Ls https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj -C "$WORK" bin/micromamba
   fi
   export MAMBA_ROOT_PREFIX=$WORK/mamba
-  "$WORK/bin/micromamba" create -y -p "$MFA_ENV" -c conda-forge montreal-forced-aligner=3.4.5 python=3.11 2>&1 | tail -30
+  mkdir -p "$WORK/mamba_home"; HOME=$WORK/mamba_home "$WORK/bin/micromamba" create -y -p "$MFA_ENV" -c conda-forge montreal-forced-aligner=3.4.5 python=3.11 2>&1 | tail -30
 fi
 "$MFA_ENV/bin/mfa" version
 mkdir -p "$M"; REL=https://github.com/MontrealCorpusTools/mfa-models/releases/download
