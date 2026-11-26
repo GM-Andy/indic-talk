@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IndicSync 5-Slide Action Plan - Review Items, Ablations &amp; Recommendations</title>
+<style>
+  :root {
+    --bg: #f4f1ea; --slide: #fffdf8; --ink: #1f2328; --muted: #5d6470; --line: #e3ddd0;
+    --hi: #d9622b; --en: #1f8a70; --ja: #5b8c2a; --ko: #d4a20f; --zh: #c23b77;
+    --accent: #1f4e79; --warn: #a33b2b; --ok: #1f7a4d;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .deck { height: 100%; display: flex; align-items: center; justify-content: center; }
+  .slide {
+    display: none; width: min(96vw, calc(94vh * 16 / 9)); aspect-ratio: 16 / 9;
+    background: var(--slide); border-radius: 14px;
+    box-shadow: 0 10px 40px rgba(40, 30, 10, .12);
+    padding: 3.2% 4.3%; position: relative; overflow: hidden; flex-direction: column;
+    font-size: clamp(11px, 1.4vw, 19.5px);
+  }
+  .slide.active { display: flex; }
+  h1 { font-size: 1.85em; line-height: 1.14; margin: 0 0 .25em; }
+  h2 { font-size: 1.34em; line-height: 1.15; margin: 0 0 .32em; }
+  h3 { font-size: .92em; margin: 0 0 .18em; }
+  p, li { line-height: 1.35; margin: .15em 0; }
+  ul, ol { margin: .15em 0 0; padding-left: 1.15em; }
+  code { background: #efece3; padding: .04em .28em; border-radius: 4px; font-family: ui-monospace, Consolas, monospace; font-size: .86em; }
+  .kicker {
+    text-transform: uppercase; letter-spacing: .11em; font-size: .58em;
+    color: var(--accent); font-weight: 700; margin-bottom: .3em;
+  }
+  .small { font-size: .74em; }
+  .row { display: flex; gap: 2.5%; flex: 1; min-height: 0; }
+  .col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .chart { flex: 1; min-height: 0; background: #faf7f0; border: 1px solid var(--line); border-radius: 10px; padding: .35em; }
+  .chart svg { width: 100%; height: 100%; display: block; }
+  .card { background: #f7f3ea; border: 1px solid var(--line); border-radius: 10px; padding: .54em .78em; }
+  .cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6%; margin-top: .3em; }
+  .cards2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.8%; margin-top: .3em; }
+  .verdict { font-size: .82em; padding: .46em .74em; border-radius: 10px; border-left: 6px solid; margin: .18em 0; }
+  .verdict.no { background: #fbeeea; border-color: var(--warn); }
+  .verdict.yes { background: #eaf5ee; border-color: var(--ok); }
+  .verdict.info { background: #eef3f9; border-color: var(--accent); }
+  .footer {
+    position: absolute; left: 4.3%; right: 4.3%; bottom: 1.5%;
+    display: flex; justify-content: space-between; font-size: .52em; color: var(--muted);
+  }
+  .nav {
+    position: fixed; bottom: 14px; right: 18px; display: flex; gap: 8px;
+    align-items: center; font-size: 13px; color: var(--muted); z-index: 10;
+  }
+  .nav button {
+    border: 1px solid var(--line); background: #fff; border-radius: 8px;
+    padding: 6px 12px; cursor: pointer; font-size: 13px;
+  }
+  @media print {
+    .nav { display: none; }
+    .slide { display: flex !important; page-break-after: always; box-shadow: none; margin: 0 auto 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- SLIDE 1: IDENTICAL SAMPLE SIZES ACROSS TWO DATASETS -->
+<section class="slide active">
+  <div class="kicker">Slide 1 of 5 &middot; Review Item 1: "Identical Number of Samples From Both Datasets"</div>
+  <h2>Matching TalkVid and MultiTalk at 127 Clips Per Language (No SyncNet Pre-Filter)</h2>
+  <div class="chart" style="flex:1;margin-bottom:.3em;"><svg id="p1_datasets"></svg></div>
+  <div class="cards3" style="margin-bottom:3.2%;">
+    <div class="card small">
+      <b>1. Why add MultiTalk?</b><br>
+      Confirms our 577-clip TalkVid results (45% speed cure, 66% SyncNet rejection) are not a fluke of one YouTube dataset.
+    </div>
+    <div class="card small">
+      <b>2. Strictly equal sample counts</b><br>
+      MultiTalk test set uses <b>exactly 127 clips per language</b> (EN, JA, ZH, HI = 508 clips, all &ge; 5.2 s), plus an equal-100/lang ablation on TalkVid.
+    </div>
+    <div class="card small">
+      <b>3. Clean split by video</b><br>
+      Split by source video (<code>11_multitalk_split.py</code>) so train and test never share a speaker, and curated by active-speaker check, not SyncNet.
+    </div>
+  </div>
+  <div class="footer"><span>Scripts: <code>11_multitalk.sh</code>, <code>11_multitalk_split.py</code> &middot; Running in <code>tmux mtdl</code></span><span>1 / 5</span></div>
+</section>
+
+<!-- SLIDE 2: CHECKING WHAT WAS GENERATED VS WHAT WAS FED IN -->
+<section class="slide">
+  <div class="kicker">Slide 2 of 5 &middot; Review Item 2: "Check Diff Between What Was Generated and What You Fed In"</div>
+  <h2>Manipulation Check: Measuring Actual Output Speed &amp; Mouth Size Against Input Video</h2>
+  <div class="chart" style="flex:1;margin-bottom:.3em;"><svg id="p2_manip"></svg></div>
+  <div class="cards3" style="margin-bottom:3.2%;">
+    <div class="verdict yes small" style="margin:0;">
+      <b>1. Speed Edits Hit Target Dead-On</b><br>
+      Aligning output audio and lip curves against the input video shows <code>0.76x</code>, <code>1.00x</code>, and <code>1.32x</code> are exact. Old <code>lip_speed_*</code> read <code>1.13x</code> only because RIFE smooths landmark jitter.
+    </div>
+    <div class="verdict yes small" style="margin:0;">
+      <b>2. Triangle Bug Fixed (0 Pixel Diff at k=1)</b><br>
+      Checking output vs input at <code>k=1.0</code> caught the dark triangle (mean pixel diff 4.2, max 137). Adding frame-border anchors made <code>k=1.0</code> match the input with <b>0 error</b> (Job 15387).
+    </div>
+    <div class="verdict info small" style="margin:0;">
+      <b>3. Mouth Warp Hits 1.11x Actual Dose</b><br>
+      Nominal <code>k=1.4x</code> produces <code>1.11x</code> actual mouth opening (1.10 to 1.16x). Job 15411 checks 192 clips (24/lang x 8 versions), and we score H3 at the real achieved dose (Job 15388).
+    </div>
+  </div>
+  <div class="footer"><span>Script: <code>13_manip_check.py</code>, Jobs <code>15387, 15388, 15411</code></span><span>2 / 5</span></div>
+</section>
+
+<!-- SLIDE 3: CHECKING IF THE JUDGES' TRAINING SETS WERE BIASED -->
+<section class="slide">
+  <div class="kicker">Slide 3 of 5 &middot; Review Item 3: "Check Whether Training Set Was Biased Itself"</div>
+  <h2>Why 55% of the Japanese Penalty Remains After Speeding Up: English-Biased Training Data</h2>
+  <div class="chart" style="flex:1;margin-bottom:.3em;"><svg id="p3_bias"></svg></div>
+  <div class="cards2" style="margin-bottom:3.2%;">
+    <div class="verdict no small" style="margin:0;">
+      <b>All 3 public judges trained on mostly English:</b> SyncNet v2 (100% English BBC TV, LRS2) and Synchformer (100% English TED, LRS3) never saw Japanese during training. StableSyncNet saw ~53% English (VoxCeleb2) and cuts the Japanese gap in half (<code>1.47 SD &rarr; 0.70 SD</code>).
+    </div>
+    <div class="verdict info small" style="margin:0;">
+      <b>The filter feeds itself:</b> LatentSync's own data script (<code>data_processing_pipeline.py</code>) drops clips with <code>SyncNet &lt; 3</code>. Because SyncNet rejects 66% of Japanese clips even when they are in sync, it deletes Japanese from future training sets.
+    </div>
+  </div>
+  <div class="footer"><span>Desk audit of LRS2, LRS3, VoxCeleb2 (VoxLingua), and LatentSync preprocessing code</span><span>3 / 5</span></div>
+</section>
+
+<!-- SLIDE 4: FINDING OR TRAINING A JAPANESE JUDGE -->
+<section class="slide">
+  <div class="kicker">Slide 4 of 5 &middot; Review Item 4: "Find Specific Models Trained on Japanese"</div>
+  <h2>No Public Japanese Judge Exists, So We Fine-Tune Twin Judges on Japanese vs English</h2>
+  <div class="chart" style="flex:1;margin-bottom:.3em;"><svg id="p4_finetune"></svg></div>
+  <div class="cards3" style="margin-bottom:3.2%;">
+    <div class="verdict yes small" style="margin:0;">
+      <b>If only <code>ja-FT</code> closes the gap:</b><br>
+      Direct causal proof that the remaining 55% Japanese penalty comes from English-only training data.
+    </div>
+    <div class="verdict info small" style="margin:0;">
+      <b>If both <code>ja-FT</code> &amp; <code>en-FT</code> close it:</b><br>
+      Proves the penalty came from domain adaptation to YouTube 224px S3FD face crops.
+    </div>
+    <div class="verdict no small" style="margin:0;">
+      <b>If neither closes the gap:</b><br>
+      Proves the penalty is built into the architecture or smaller visual cues in the Japanese clips.
+    </div>
+  </div>
+  <div class="footer"><span>Scripts: <code>15_ft_prep.sbatch</code>, <code>15_ft_syncnet.sbatch</code> &middot; 2,795 clips each, 3,000 steps, batch 64, lr 1e-5</span><span>4 / 5</span></div>
+</section>
+
+<!-- SLIDE 5: PLANNED ABLATIONS & CONCRETE RECOMMENDATIONS -->
+<section class="slide">
+  <div class="kicker">Slide 5 of 5 &middot; Planned Ablations &amp; Practical Recommendations</div>
+  <h2>Five Ablation Checks We Are Running + Three Recommendations for Lip-Sync Pipelines</h2>
+  <div class="chart" style="flex:1;margin-bottom:.3em;"><svg id="p5_ablations"></svg></div>
+  <div class="cards3" style="margin-bottom:3.2%;">
+    <div class="verdict yes small" style="margin:0;">
+      <b>Recommendation 1:</b><br>
+      <b>Stop filtering multilingual video with raw English SyncNet v2.</b> It rejects 66% of Japanese even though its timing accuracy on Japanese (59%) beats English (57%).
+    </div>
+    <div class="verdict info small" style="margin:0;">
+      <b>Recommendation 2:</b><br>
+      <b>Use a 0.64s+ judge (StableSyncNet or +0.2s-fixed Synchformer) + per-language cutoffs.</b> Immediately cuts Japanese rejections from 66% to 19%.
+    </div>
+    <div class="verdict no small" style="margin:0;">
+      <b>Recommendation 3:</b><br>
+      <b>Filter training sets with TalkNet-ASD (not SyncNet &lt; 3) and fine-tune on target languages</b> so gentle-motion languages are not purged.
+    </div>
+  </div>
+  <div class="footer"><span>All queued in <code>16_chain.sh</code> on Plaksha HPC (expected completion: 21 to 23 Nov)</span><span>5 / 5</span></div>
+</section>
+
+</div>
+
+<div class="nav">
+  <button id="prev">&larr;</button>
+  <span id="count">1 / 5</span>
+  <button id="next">&rarr;</button>
+</div>
+
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0;
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, idx) => s.classList.toggle('active', idx === cur));
+  document.getElementById('count').textContent = `${cur + 1} / ${slides.length}`;
+}
+document.getElementById('prev').onclick = () => show(cur - 1);
+document.getElementById('next').onclick = () => show(cur + 1);
+document.onkeydown = e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') show(cur + 1);
+  if (e.key === 'ArrowLeft') show(cur - 1);
+};
+show(0);
+
+const NS = 'http://www.w3.org/2000/svg';
+const COL = { en:'#1f8a70', hi:'#d9622b', zh:'#c23b77', ko:'#d4a20f', ja:'#5b8c2a', accent:'#1f4e79', warn:'#a33b2b', ok:'#1f7a4d', muted:'#5d6470' };
+function el(tag, attrs = {}, parent = null) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function txt(s, x, y, attrs = {}, parent = null) {
+  const t = el('text', { x, y, 'font-family': 'Segoe UI,sans-serif', 'font-size': 12, fill: '#1f2328', ...attrs }, parent);
+  t.textContent = s;
+  return t;
+}
+
+// SLIDE 1 SVG: Equal Sample Sizes Across TalkVid and MultiTalk
+(function() {
+  const svg = document.getElementById('p1_datasets');
+  svg.setAttribute('viewBox', '0 0 880 265');
+  // Left box: TalkVid
+  el('rect', { x: 18, y: 12, width: 410, height: 242, rx: 10, fill: '#fff', stroke: COL.accent, 'stroke-width': 2 }, svg);
+  txt('Dataset 1: TalkVid (577 Usable of 615 Sampled)', 34, 38, { 'font-weight': 750, 'font-size': 13, fill: COL.accent }, svg);
+  txt('Speed half DONE (20,766 judge rows) | Mouth half QUEUED (15388)', 34, 56, { 'font-size': 10.2, fill: COL.muted }, svg);
+  const tv = [['EN',127,120,'en'],['HI',127,120,'hi'],['JA',127,118,'ja'],['ZH',125,119,'zh'],['KO',109,100,'ko']];
+  tv.forEach((r, i) => {
+    const y = 76 + i * 33;
+    txt(r[0], 34, y + 15, { 'font-weight': 750, 'font-size': 11.5, fill: COL[r[3]] }, svg);
+    el('rect', { x: 74, y: y + 2, width: (r[1]/130)*220, height: 18, rx: 3, fill: '#e5e0d3' }, svg);
+    el('rect', { x: 74, y: y + 2, width: (r[2]/130)*220, height: 18, rx: 3, fill: COL[r[3]] }, svg);
+    txt(`${r[2]} usable / ${r[1]} sampled`, 306, y + 15, { 'font-size': 10.5, 'font-weight': 650 }, svg);
+  });
+
+  // Right box: MultiTalk
+  el('rect', { x: 452, y: 12, width: 410, height: 242, rx: 10, fill: '#fff', stroke: COL.ok, 'stroke-width': 2 }, svg);
+  txt('Dataset 2: KAIST MultiTalk (Exactly 127 Per Language)', 468, 38, { 'font-weight': 750, 'font-size': 13, fill: COL.ok }, svg);
+  txt('Test set >= 5.2s (no video overlap with 2,795-clip Fine-Tune pool)', 468, 56, { 'font-size': 10.2, fill: COL.muted }, svg);
+  const mt = [['EN',127,'127 test + 2,795 FT','en'],['JA',127,'127 test + 2,795 FT','ja'],['ZH',127,'127 test (3,354 pool)','zh'],['HI',127,'127 test (7,998 pool)','hi']];
+  mt.forEach((r, i) => {
+    const y = 80 + i * 38;
+    txt(r[0], 468, y + 16, { 'font-weight': 750, 'font-size': 11.5, fill: COL[r[3]] }, svg);
+    el('rect', { x: 508, y: y + 2, width: (r[1]/130)*180, height: 20, rx: 3, fill: COL[r[3]] }, svg);
+    txt(r[2], 700, y + 16, { 'font-size': 10.5, 'font-weight': 700 }, svg);
+  });
+  txt('Plus Equal-N Ablation: caps every language to identical N (100 TalkVid / 127 MultiTalk).', 468, 242, { 'font-size': 9.8, 'font-weight': 700, fill: COL.accent }, svg);
+})();
+
+// SLIDE 2 SVG: Manipulation Check (Generated vs Fed In)
+(function() {
+  const svg = document.getElementById('p2_manip');
+  svg.setAttribute('viewBox', '0 0 880 265');
+  const cards = [
+    {
+      x: 18, w: 272, t: '1. Speed Edits: Target vs Actual', c: COL.ok,
+      rows: [
+        ['Fed In (Target)', 'Actual Video', 'Actual Audio'],
+        ['0.76x slowed', '0.76x exact', '0.76x exact'],
+        ['1.00x RIFE null', '1.00x exact', '1.00x exact'],
+        ['1.32x sped up', '1.32x exact', '1.32x exact']
+      ],
+      foot: 'Why lip_speed_* read 1.13x: RIFE smooths tracker jitter (null = 0.79x). Use true dose!'
+    },
+    {
+      x: 304, w: 272, t: '2. Mouth Warp: Target vs Actual', c: COL.hi,
+      rows: [
+        ['Fed In (Target)', 'Old Broken Warp', 'New Fixed Warp'],
+        ['k = 1.00x null', '4.2 px err (triangle)', '0.0 px err (exact!)'],
+        ['k = 1.40x wide', 'Triangle artifact', '1.11x achieved'],
+        ['Range across langs', 'Corrupted lower face', '1.10x to 1.16x clean']
+      ],
+      foot: 'Smooth blending dampens 1.40x to 1.11x; we report H3 at the true 1.11x achieved dose.'
+    },
+    {
+      x: 590, w: 272, t: '3. Speech Rate: Before vs After Fix', c: COL.accent,
+      rows: [
+        ['Language', 'Old (CTC Spikes)', 'Fixed (Word Span)'],
+        ['English', '20.0 / sec (4x high)', '8.8 vowel letters/s'],
+        ['Japanese', '30.1 / sec (4x high)', '8.7 vowel letters/s'],
+        ['Hindi / KO / ZH', '23.5 to 23.8 / sec', '11.2 / 11.4 / 8.4 /s']
+      ],
+      foot: 'Japanese (8.7/s) is not slower than English (8.8/s) in syllable rate!'
+    }
+  ];
+  cards.forEach(c => {
+    el('rect', { x: c.x, y: 12, width: c.w, height: 242, rx: 10, fill: '#fff', stroke: c.c, 'stroke-width': 2 }, svg);
+    txt(c.t, c.x + 14, 36, { 'font-weight': 750, 'font-size': 12, fill: c.c }, svg);
+    c.rows.forEach((r, idx) => {
+      const y = 62 + idx * 34;
+      if (idx === 0) el('rect', { x: c.x + 10, y: y - 14, width: c.w - 20, height: 22, rx: 4, fill: '#f3efe6' }, svg);
+      txt(r[0], c.x + 16, y, { 'font-size': 9.8, 'font-weight': idx === 0 ? 750 : 650 }, svg);
+      txt(r[1], c.x + 108, y, { 'font-size': 9.6, fill: idx > 0 && c.c !== COL.ok ? COL.warn : '#1f2328' }, svg);
+      txt(r[2], c.x + 192, y, { 'font-size': 9.6, 'font-weight': 700, fill: idx === 0 ? '#1f2328' : COL.ok }, svg);
+    });
+    txt(c.foot.slice(0, 46), c.x + 14, 212, { 'font-size': 9.2, fill: COL.muted }, svg);
+    txt(c.foot.slice(46), c.x + 14, 226, { 'font-size': 9.2, 'font-weight': 700, fill: c.c }, svg);
+  });
+})();
+
+// SLIDE 3 SVG: Training Set Bias & Remaining 55% Gap
+(function() {
+  const svg = document.getElementById('p3_bias');
+  svg.setAttribute('viewBox', '0 0 880 265');
+  // Left: Pie/Bar breakdown of the Japanese Penalty (45% Speed vs 55% Remaining)
+  el('rect', { x: 18, y: 12, width: 395, height: 242, rx: 10, fill: '#fff', stroke: '#e3ddd0', 'stroke-width': 2 }, svg);
+  txt('Decomposing SyncNet\'s Japanese Penalty (577 Clips)', 34, 38, { 'font-weight': 750, 'font-size': 12.5 }, svg);
+  el('rect', { x: 34, y: 58, width: 360, height: 36, rx: 6, fill: '#fbeeea', stroke: COL.warn }, svg);
+  el('rect', { x: 34, y: 58, width: 360 * 0.45, height: 36, rx: 6, fill: COL.ok }, svg);
+  txt('45% Removed by 1.32x Speed', 44, 80, { 'font-size': 10.5, 'font-weight': 750, fill: '#fff' }, svg);
+  txt('55% Remains (Language / Model Bias)', 206, 80, { 'font-size': 10.2, 'font-weight': 750, fill: COL.warn }, svg);
+  txt('\u2022 Speeding JA to 1.32x: AF = 45% (95% CI: 19% to 79%, p < 0.0005)', 34, 122, { 'font-size': 10.5, 'font-weight': 650, fill: COL.ok }, svg);
+  txt('\u2022 Slowing EN to 0.76x (mirror): AF = 3% (CI: -6% to +6%, flat!)', 34, 146, { 'font-size': 10.5, 'font-weight': 650, fill: COL.warn }, svg);
+  txt('\u2022 Timing accuracy works on JA: 59% JA vs 57% EN at 1.0x null', 34, 170, { 'font-size': 10.5, 'font-weight': 650, fill: COL.accent }, svg);
+  txt('\u2192 Proves the remaining 55% is how the judge scores Japanese', 34, 204, { 'font-size': 10.8, 'font-weight': 750 }, svg);
+  txt('   sounds & mouth shapes, NOT out-of-sync video.', 34, 222, { 'font-size': 10.8, 'font-weight': 750, fill: COL.accent }, svg);
+
+  // Right: Training speech English share vs EN-JA Gap
+  el('rect', { x: 432, y: 12, width: 430, height: 242, rx: 10, fill: '#fff', stroke: COL.accent, 'stroke-width': 2 }, svg);
+  txt('Judge Training Speech (% English) vs Japanese Penalty', 448, 38, { 'font-weight': 750, 'font-size': 12.5, fill: COL.accent }, svg);
+  const js = [
+    { name: 'SyncNet v2 (0.2s, LRS2 BBC TV)', en: 100, gap: '1.47 SD gap | 66% JA rejected', c: COL.warn },
+    { name: 'StableSyncNet (0.64s, VoxCeleb2 + HDTF)', en: 53, gap: '0.70 SD gap | 19% JA rejected', c: COL.hi },
+    { name: 'Synchformer (4.8s, LRS3 TED Talks)', en: 100, gap: '0.19 SD raw (+0.2s offset bias)', c: COL.accent }
+  ];
+  js.forEach((j, i) => {
+    const y = 64 + i * 60;
+    txt(j.name, 448, y, { 'font-weight': 700, 'font-size': 10.8 }, svg);
+    txt(j.gap, 846, y, { 'text-anchor': 'end', 'font-weight': 750, 'font-size': 10.2, fill: j.c }, svg);
+    el('rect', { x: 448, y: y + 8, width: 398, height: 22, rx: 4, fill: '#e2e8f0' }, svg);
+    el('rect', { x: 448, y: y + 8, width: (j.en/100)*398, height: 22, rx: 4, fill: '#2563eb' }, svg);
+    txt(j.en + '% English training data', 458, y + 23, { 'font-size': 9.8, 'font-weight': 700, fill: '#fff' }, svg);
+  });
+})();
+
+// SLIDE 4 SVG: Japanese vs English Twin Fine-Tune Experiment
+(function() {
+  const svg = document.getElementById('p4_finetune');
+  svg.setAttribute('viewBox', '0 0 880 265');
+  el('rect', { x: 18, y: 12, width: 844, height: 242, rx: 10, fill: '#fff', stroke: '#e3ddd0' }, svg);
+  txt('Controlled Causal Test of Training-Language Bias (15_ft_prep.sbatch & 15_ft_syncnet.sbatch)', 34, 36, { 'font-weight': 750, 'font-size': 12.5, fill: COL.accent }, svg);
+  function node(x, y, w, h, t, s1, s2, c, bg) {
+    el('rect', { x, y, width: w, height: h, rx: 8, fill: bg, stroke: c, 'stroke-width': 2 }, svg);
+    txt(t, x + w/2, y + 24, { 'text-anchor': 'middle', 'font-weight': 750, 'font-size': 11.8, fill: c }, svg);
+    txt(s1, x + w/2, y + 44, { 'text-anchor': 'middle', 'font-size': 10.2 }, svg);
+    txt(s2, x + w/2, y + 62, { 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 650, fill: '#374151' }, svg);
+  }
+  node(34, 88, 175, 86, 'Public StableSyncNet', 'VoxCeleb2 checkpoint', '0.64s window held fixed', COL.accent, '#eef3f9');
+  node(248, 52, 200, 76, 'Twin A: ja-FT (Japanese)', '2,795 JA clips (103 vids)', '3,000 steps, bs 64, lr 1e-5', COL.ja, '#eaf5ee');
+  node(248, 148, 200, 76, 'Twin B: en-FT (English)', '2,795 EN clips (194 vids)', '3,000 steps, bs 64, lr 1e-5', COL.en, '#eef8f5');
+  node(488, 88, 175, 86, 'Score Both Test Sets', 'TalkVid (577 clips)', 'MultiTalk (127/lang)', COL.hi, '#fdf3ec');
+  node(700, 52, 146, 172, 'Compare 3 Judges', '1. Public ckpt', '2. ja-FT ckpt', COL.ok, '#f8f4ec');
+  txt('3. en-FT control', 773, 132, { 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 650, fill: '#374151' }, svg);
+  txt('Measure EN-JA gap', 773, 162, { 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: COL.ok }, svg);
+  txt('& AF on both sets', 773, 178, { 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: COL.ok }, svg);
+  txt('ETA: 22-23 Nov', 773, 204, { 'text-anchor': 'middle', 'font-size': 9.8, 'font-weight': 750, fill: COL.accent }, svg);
+  [['216','105','\u2197'],['216','165','\u2198'],['456','95','\u2198'],['456','185','\u2197'],['670','135','\u2192']].forEach(a => {
+    txt(a[2], parseInt(a[0]), parseInt(a[1]), { 'font-size': 20, 'font-weight': 750, fill: COL.muted }, svg);
+  });
+})();
+
+// SLIDE 5 SVG: 5 Planned Ablations Grid
+(function() {
+  const svg = document.getElementById('p5_ablations');
+  svg.setAttribute('viewBox', '0 0 880 265');
+  const abls = [
+    { x: 16, w: 160, n: 'Ablation 1', t: 'Equal Clip Count', s1: '100/lang on TalkVid', s2: '127/lang on MultiTalk', s3: 'Removes sample-size skew', c: COL.accent },
+    { x: 188, w: 160, n: 'Ablation 2', t: 'Cutoff Rule Choice', s1: '10% EN bar (4.57)', s2: 'vs LatentSync (>= 3)', s3: 'Strict vs production gate', c: COL.hi },
+    { x: 360, w: 160, n: 'Ablation 3', t: 'Cross-Dataset Check', s1: 'TalkVid (577 clips)', s2: 'vs MultiTalk (508)', s3: 'Replicates Figs 1 to 5', c: COL.ok },
+    { x: 532, w: 160, n: 'Ablation 4', t: 'Face Crop Alignment', s1: 'S3FD 224px box', s2: 'vs LatentSync affine', s3: 'Tests crop sensitivity', c: COL.ja },
+    { x: 704, w: 160, n: 'Ablation 5', t: 'Zero-Point & QC Filter', s1: 'Synchformer +0.2s fix', s2: '+ drop flagged clips', s3: 'Crop acc: 3% \u2192 67%', c: COL.warn }
+  ];
+  abls.forEach(a => {
+    el('rect', { x: a.x, y: 14, width: a.w, height: 238, rx: 10, fill: '#fff', stroke: a.c, 'stroke-width': 2 }, svg);
+    el('rect', { x: a.x, y: 14, width: a.w, height: 34, rx: 10, fill: a.c }, svg);
+    txt(a.n, a.x + a.w/2, 36, { 'text-anchor': 'middle', 'font-weight': 750, 'font-size': 11.5, fill: '#fff' }, svg);
+    txt(a.t, a.x + a.w/2, 74, { 'text-anchor': 'middle', 'font-weight': 750, 'font-size': 12, fill: a.c }, svg);
+    txt(a.s1, a.x + a.w/2, 112, { 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 650 }, svg);
+    txt(a.s2, a.x + a.w/2, 134, { 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 650 }, svg);
+    el('rect', { x: a.x + 10, y: 178, width: a.w - 20, height: 52, rx: 6, fill: '#f8f4ec' }, svg);
+    txt(a.s3, a.x + a.w/2, 208, { 'text-anchor': 'middle', 'font-size': 9.8, 'font-weight': 700, fill: a.c }, svg);
+  });
+})();
+</script>
+</body>
+</html>

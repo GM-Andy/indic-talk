@@ -125,6 +125,8 @@ Every step ends with: results file updated, figures saved, commit and push.
 |---|---|
 | `START_HERE.md` | this file |
 | `docs/CAUSAL_STUDY_DECK_21NOV.html` | latest results deck (16 slides) |
+| `docs/DECK_EXPLAINABILITY_HANDOFF.md` | plain-English walkthrough of the 21 Nov 16-slide deck |
+| `docs/FIVE_SLIDE_PLAN.html` | 5-slide action plan (review items, ablations and recommendations, 21 Nov) |
 | `PREREG.md` | pre-registered hypotheses H1 to H5 |
 | `hpc_next/` | all study scripts (HPC copy is newer until Step 0 is done) |
 | `hpc_next/CAUSAL_STUDY_DESIGN.md` | why the intervention design is causal (design still valid) |
