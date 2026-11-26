@@ -1,0 +1,176 @@
+[
+ {
+  "id": "bk-int-syncnet-smoke",
+  "script": "hpc_next/30_internals.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "LIMIT": "3",
+   "BOOT": "50",
+   "INT_ROOT": "{run}/int",
+   "NSHARDS": "1",
+   "VERSIONS": "r100,r132",
+   "GAINS": "0,1"
+  },
+  "gpu_gb": 4,
+  "cpus": 4,
+  "mem_gb": 24,
+  "hours": 0.5,
+  "priority": 84,
+  "gpu": "any",
+  "note": "smoke: SyncNet internals dump + analysis, 3 clips per language"
+ },
+ {
+  "id": "bk-int-syncnet",
+  "script": "hpc_next/30_internals.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "INT_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/internals",
+   "NSHARDS": "3"
+  },
+  "gpu_gb": 6,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 80,
+  "gpu": "any",
+  "note": "PREREG_INTERNALS I1-I5: SyncNet v2 score decomposition, factor interventions, speed route, pixel gain, layerwise CCA; StableSyncNet too if bk-embed dumps exist",
+  "after": [
+   "bk-int-syncnet-smoke",
+   "bk-embed"
+  ]
+ },
+ {
+  "id": "bk-int-synch-smoke",
+  "script": "hpc_next/31_synch_internals.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "LIMIT": "3",
+   "BOOT": "50",
+   "INT_ROOT": "{run}/int",
+   "VERSIONS": "r100"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.5,
+  "priority": 83,
+  "gpu": "any",
+  "note": "smoke: Synchformer LRS3+AS internals, 3 clips per language"
+ },
+ {
+  "id": "bk-int-synch",
+  "script": "hpc_next/31_synch_internals.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "INT_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/internals"
+  },
+  "gpu_gb": 10,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 5,
+  "priority": 79,
+  "gpu": "any",
+  "note": "PREREG_INTERNALS I6-I8: Synchformer all logits, logit lens, OFF attention, token gain/static/shuffle interventions",
+  "after": [
+   "bk-int-synch-smoke"
+  ]
+ },
+ {
+  "id": "bk-int-gain-smoke",
+  "script": "hpc_next/33_gain.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "LIMIT": "3",
+   "BOOT": "50",
+   "INT_ROOT": "{run}/int",
+   "GAIN_DIR": "{run}/gain",
+   "NSHARDS": "1"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 1,
+  "priority": 82,
+  "gpu": "any",
+  "note": "smoke: mouth-motion gain versions + all judges, 3 clips per language"
+ },
+ {
+  "id": "bk-int-gain",
+  "script": "hpc_next/33_gain.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "INT_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/internals",
+   "GAIN_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_gain"
+  },
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 64,
+  "hours": 10,
+  "priority": 77,
+  "gpu": "any",
+  "note": "PREREG_INTERNALS I4: motion-gain transfer function for all nine judges",
+  "after": [
+   "bk-int-gain-smoke",
+   "bk-int-syncnet"
+  ]
+ },
+ {
+  "id": "bk-int-avh-smoke",
+  "script": "hpc_next/32_avh_layers.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "LIMIT": "3",
+   "BOOT": "50",
+   "INT_ROOT": "{run}/int"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.5,
+  "priority": 81,
+  "gpu": "any",
+  "note": "smoke: AV-HuBERT layer sweep, 3 clips per language"
+ },
+ {
+  "id": "bk-int-avh",
+  "script": "hpc_next/32_avh_layers.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "INT_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/internals"
+  },
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 64,
+  "hours": 8,
+  "priority": 76,
+  "gpu": "any",
+  "note": "PREREG_INTERNALS I9: AV-HuBERT (en, vox, ja, large) score, factors and swap AUC at every encoder layer",
+  "after": [
+   "bk-int-avh-smoke"
+  ]
+ }
+]
