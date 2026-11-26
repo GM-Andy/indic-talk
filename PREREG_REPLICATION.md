@@ -83,3 +83,8 @@ Any change after scoring starts is written here with the date and the reason.
 - 26 Nov, before scoring: CPU smoke test on the syncnet_python example clip (true offset
   +3 frames) gave offset +3 for SyncNet and StableSyncNet and +0.2 s (+5 frames, the
   nearest class) for Synchformer, on both crop and full-frame inputs. Pipeline accepted.
+- 26 Nov, before scoring: added a cross-check arm. The HPC already holds an older MultiTalk
+  sample from `11_multitalk.sh` (en, ja, zh, hi, 127 clips each, 8 s full-frame segments;
+  ja from 85 videos). It is scored with the same `rep_judges.py` (first 5.2 s) via
+  `hpc_next/20_rep_judges.sbatch` and analysed with the same `rep_analyse.py`. It is
+  reported separately as a cross-check and never pooled with the preregistered sample.
