@@ -1,8 +1,11 @@
 #!/bin/bash
-# Long-lived worker on one rtx slice (default qos course, 36 h max). Same as worker.sbatch.
+# Long-lived worker on one rtx GPU (account and qos general: 12 h max; the courses account has a
+# GPU-minute budget that refuses long jobs). Same as worker.sbatch.
+#SBATCH --account=general
+#SBATCH --qos=general
 #SBATCH --cpus-per-task=10
 #SBATCH --mem=64G
-#SBATCH --time=36:00:00
+#SBATCH --time=12:00:00
 set -uo pipefail
 T=/scratch/tanmay.mohan.ug24/indicsync_v2
 export BACKLOG=${BACKLOG:-/scratch/$USER/hpcq/backlog} VENV=${VENV:-$T/envs/indicsync2}

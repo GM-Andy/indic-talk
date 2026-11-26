@@ -2,6 +2,7 @@
 # Long-lived CPU worker (no GPU, qos general, 12:00:00): runs backlog tasks with "gpu": "none" side by
 # side (hpcq/worker.py, CPU_WORKER=1): preprocessing for GPU runs, analyses, ablation grids.
 # Works on both accounts; the venv is the account's own indicsync2.
+#SBATCH --account=general
 #SBATCH --qos=general
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=120G
