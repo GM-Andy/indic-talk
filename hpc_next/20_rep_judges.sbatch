@@ -53,6 +53,8 @@ done
 
 # The 11_multitalk.sh table -> the sample format rep_judges.py reads.
 SAMPLE=$OUT/rep_sample_hpc.csv
+OUT_NAME=${OUT_NAME:-judges_hpc_multitalk}   # SAMPLE_IN: a ready rep_judges sample (e.g. the yield audit)
+if [ -n "${SAMPLE_IN:-}" ]; then cp "$SAMPLE_IN" "$SAMPLE"; else
 python - "$CLIP_TABLE" "$SAMPLE" <<'PY'
 import sys, pandas as pd
 t = pd.read_csv(sys.argv[1])
@@ -63,8 +65,9 @@ s["rank"] = s.groupby("lang").cumcount()
 s.to_csv(sys.argv[2], index=False)
 print(s.groupby("lang").size().to_dict())
 PY
+fi
 
 python "$CODE/replication/rep_judges.py" --clips "$CLIPS" --sample "$SAMPLE" \
-    --out "$OUT/judges_hpc_multitalk.csv" --sw "$SOFT" --w "$W" --limit "$LIMIT"
-echo "rows: $(($(wc -l < "$OUT/judges_hpc_multitalk.csv") - 1))"
-grep -c ",timing," "$OUT/judges_hpc_multitalk.csv" | sed 's/^/clips scored: /'
+    --out "$OUT/$OUT_NAME.csv" --sw "$SOFT" --w "$W" --limit "$LIMIT" --shard "${SHARD:-0/1}"
+echo "rows: $(($(wc -l < "$OUT/$OUT_NAME.csv") - 1))"
+grep -c ",timing," "$OUT/$OUT_NAME.csv" | sed 's/^/clips scored: /'
