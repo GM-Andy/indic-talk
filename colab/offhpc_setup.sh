@@ -3,7 +3,7 @@
 # Kaggle datasets written by hpcq/login/kaggle_export.sh, so backlog sbatch scripts run unchanged.
 # Usage: offhpc_setup.sh WORK CODE_TAR [versions,langclips]
 # Needs a Kaggle token at ~/.kaggle/access_token (Colab) or attached datasets under /kaggle/input.
-# Pins follow hpc_next/02_env_uv.sh (torch 2.7.1 here: cu126 wheels run on T4, L4 and A100).
+# Pins follow hpc_next/02_env_uv.sh (python 3.10 as timm 0.6.12 fails on 3.11; torch 2.7.1 here: cu126 wheels run on T4, L4 and A100).
 set -euo pipefail
 WORK=$1 CODE_TAR=$2 WHAT=${3:-versions}
 KUSER=${KUSER:-iztanmaymohan}
@@ -12,7 +12,7 @@ tar -xf "$CODE_TAR" -C "$WORK/code"
 command -v uv >/dev/null || pip install -q uv
 VENV=$WORK/venv
 if [ ! -x "$VENV/bin/python" ]; then
-  uv venv -q --python 3.11 "$VENV"
+  uv venv -q --python 3.10 "$VENV"
   uv pip install -q --python "$VENV/bin/python" --index-url https://download.pytorch.org/whl/cu126 \
     torch==2.7.1 torchvision==0.22.1 torchaudio==2.7.1
   uv pip install -q --python "$VENV/bin/python" numpy==1.26.4 scipy==1.11.4 pandas==2.1.4 \
