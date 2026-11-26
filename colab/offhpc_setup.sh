@@ -39,7 +39,7 @@ fetch() {  # slug -> dir with its files
 # Kaggle unpacks uploaded tars into file trees; handle both forms.
 place() {  # dataset_dir tar_name top_dir dest_parent
   if [ -f "$1/$2" ]; then tar -xf "$1/$2" -C "$4"
-  elif [ -d "$1/$3" ]; then rm -rf "$4/$3"; ln -s "$1/$3" "$4/$3"
+  elif s=$(find "$1" -maxdepth 2 -type d -name "$3" | head -1) && [ -n "$s" ]; then rm -rf "$4/$3"; ln -s "$s" "$4/$3"
   else echo "missing $3 in $1" >&2; return 1; fi
 }
 J=$(fetch indicsync-judgesw)
