@@ -1,0 +1,424 @@
+diff --git a/hpc_next/03_coupling.sbatch b/hpc_next/03_coupling.sbatch
+index fca70fe..2513220 100644
+--- a/hpc_next/03_coupling.sbatch
++++ b/hpc_next/03_coupling.sbatch
+@@ -14,7 +14,7 @@
+ CONDA_SH=${CONDA_SH:-$HOME/miniconda3/etc/profile.d/conda.sh}   # TODO: adjust if conda lives elsewhere
+ ENV_NAME=${ENV_NAME:-indicsync2}
+ 
+-REPO_DIR=$(cd "$(dirname "$0")" && pwd)
++REPO_DIR=${REPO_DIR:-$(cd "$(dirname "$0")" && pwd)}
+ export REPO_DIR CLIP_TABLE=${CLIP_TABLE:-$REPO_DIR/../team_per_clip.csv}
+ export CLIPS=${CLIPS:-/scratch/$USER/indicsync_v2/clips}
+ export RESULTS=${RESULTS:-$REPO_DIR/results}
+diff --git a/hpc_next/06_preprocess.sbatch b/hpc_next/06_preprocess.sbatch
+index a7e144b..4ef1e7b 100644
+--- a/hpc_next/06_preprocess.sbatch
++++ b/hpc_next/06_preprocess.sbatch
+@@ -15,7 +15,7 @@
+ 
+ CONDA_SH=${CONDA_SH:-$HOME/miniconda3/etc/profile.d/conda.sh}   # TODO: adjust if conda lives elsewhere
+ ENV_NAME=${ENV_NAME:-indicsync2}
+-REPO_DIR=$(cd "$(dirname "$0")" && pwd)
++REPO_DIR=${REPO_DIR:-$(cd "$(dirname "$0")" && pwd)}
+ export REPO_DIR
+ export CLIP_TABLE=${CLIP_TABLE:-$REPO_DIR/../team_per_clip.csv}
+ export WORK=${WORK:-/scratch/$USER/indicsync_v2}
+diff --git a/hpc_next/07_interventions.py b/hpc_next/07_interventions.py
+index 071514b..fad5c3a 100644
+--- a/hpc_next/07_interventions.py
++++ b/hpc_next/07_interventions.py
+@@ -152,7 +152,13 @@ def warp_mouth(crops, landmarks, k):
+         mw = np.linalg.norm(lm[61] - lm[291])
+         shift = (k - 1.0) * (a - mean_ap) * mw      # total gap change in pixels
+         midline = (lm[13][1] + lm[14][1]) / 2.0
+-        src = np.vstack([lm[pts], lm[ANCHORS]]).astype(np.float64)
++        # Fixed points on the frame border so the mesh covers every pixel the blend mask
++        # touches. Without them, pixels outside the lip/anchor hull got NaN from the inverse
++        # transform, were remapped to -1 and came out black (the "triangle" artifact).
++        hgt, wid = fr.shape[:2]
++        border = np.array([[x, y] for x in (0, wid / 2, wid - 1) for y in (0, hgt / 2, hgt - 1)
++                           if not (x == wid / 2 and y == hgt / 2)], np.float64)
++        src = np.vstack([lm[pts], lm[ANCHORS], border]).astype(np.float64)
+         dst = src.copy()
+         for j, idx in enumerate(pts):
+             w = 1.0 if idx in LIP_IN else 0.4      # outer lip follows less than inner
+@@ -160,10 +166,11 @@ def warp_mouth(crops, landmarks, k):
+         tf = PiecewiseAffineTransform()
+         tf.estimate(src, dst)
+         inv = tf.inverse(coords).reshape(y1 - y0, x1 - x0, 2)
+-        mx = np.where(np.isfinite(inv[..., 0]), inv[..., 0], -1.0).astype(np.float32)
+-        my = np.where(np.isfinite(inv[..., 1]), inv[..., 1], -1.0).astype(np.float32)
++        idy = coords.reshape(y1 - y0, x1 - x0, 2)  # any pixel still outside the mesh: no motion
++        mx = np.where(np.isfinite(inv[..., 0]), inv[..., 0], idy[..., 0]).astype(np.float32)
++        my = np.where(np.isfinite(inv[..., 1]), inv[..., 1], idy[..., 1]).astype(np.float32)
+         wf_sub = cv2.remap(fr.astype(np.float32), mx, my, cv2.INTER_LINEAR,
+-                           borderMode=cv2.BORDER_CONSTANT, borderValue=(0.0, 0.0, 0.0))
++                           borderMode=cv2.BORDER_REPLICATE)
+         res = fr.copy()
+         res[y0:y1, x0:x1] = (fr[y0:y1, x0:x1].astype(np.float32) * (1.0 - m_sub)
+                              + wf_sub * m_sub).clip(0, 255).round().astype(np.uint8)
+@@ -218,7 +225,8 @@ def main():
+     qc_uids = set(rng.choice(sel.uid.values, size=min(args.qc, len(sel)), replace=False))
+     print(f"shard {args.shard}/{args.nshard}: {len(mine)} clips | QC clips {len(qc_uids)}", flush=True)
+ 
+-    model, rows = load_rife(), []
++    # RIFE is only needed for the r (speed) versions; k-only runs can go on CPU nodes.
++    model, rows = (load_rife() if any(v.startswith("r") for v in VERS) else None), []
+     for n, r in enumerate(mine.itertuples(), 1):
+         pre = common.work_dir() / "preprocessed"
+         npy, wav = pre / f"{r.uid}.npy", pre / f"{r.uid}.wav"
+diff --git a/hpc_next/07_interventions.sbatch b/hpc_next/07_interventions.sbatch
+index 4548186..56dad3f 100644
+--- a/hpc_next/07_interventions.sbatch
++++ b/hpc_next/07_interventions.sbatch
+@@ -15,7 +15,7 @@
+ 
+ CONDA_SH=${CONDA_SH:-$HOME/miniconda3/etc/profile.d/conda.sh}   # TODO: adjust if conda lives elsewhere
+ ENV_NAME=${ENV_NAME:-indicsync2}
+-REPO_DIR=$(cd "$(dirname "$0")" && pwd)
++REPO_DIR=${REPO_DIR:-$(cd "$(dirname "$0")" && pwd)}
+ export REPO_DIR
+ export CLIP_TABLE=${CLIP_TABLE:-$REPO_DIR/../team_per_clip.csv}
+ export WORK=${WORK:-/scratch/$USER/indicsync_v2}
+diff --git a/hpc_next/08_judges.sbatch b/hpc_next/08_judges.sbatch
+index 99fc7af..53dd2bc 100644
+--- a/hpc_next/08_judges.sbatch
++++ b/hpc_next/08_judges.sbatch
+@@ -17,7 +17,7 @@
+ 
+ CONDA_SH=${CONDA_SH:-$HOME/miniconda3/etc/profile.d/conda.sh}   # TODO: adjust if conda lives elsewhere
+ ENV_NAME=${ENV_NAME:-indicsync2}
+-REPO_DIR=$(cd "$(dirname "$0")" && pwd)
++REPO_DIR=${REPO_DIR:-$(cd "$(dirname "$0")" && pwd)}
+ export REPO_DIR
+ export CLIP_TABLE=${CLIP_TABLE:-$REPO_DIR/../team_per_clip.csv}
+ export WORK=${WORK:-/scratch/$USER/indicsync_v2}
+@@ -37,6 +37,9 @@ source "$CONDA_SH"; conda activate "$ENV_NAME"
+ # This script does not reimplement that port.
+ export SYNCNET_PY=${SYNCNET_PY:-}
+ 
++(while true; do nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader; sleep 60; done) \
++    > "$RESULTS/gpumem_${SLURM_JOB_ID:-local}.log" 2>&1 &
++SMI_PID=$!
+ python - <<'PY'
+ import csv, importlib.util, math, os, sys
+ import numpy as np, pandas as pd, torch, torchvision
+@@ -50,7 +53,7 @@ import common
+ WORK, RESULTS, DEV = common.work_dir(), common.results_dir(), "cuda"
+ LS, SY = os.environ["LS_DIR"], os.environ["SY_DIR"]
+ VER, EXP = WORK / "versions", os.environ["SY_CKPT"]
+-OUT = common.res_path("judges")
++OUT = common.res_path(os.environ.get("JUDGES_NAME", "judges"))   # e.g. judges_ft_ja
+ FPS = common.FPS
+ 
+ 
+@@ -67,7 +70,7 @@ def hook():
+ 
+ 
+ # ---- Synchformer: same construction as 04, LRS3 checkpoint
+-sys.path[:0] = [SY, LS]
++sys.path[:0] = [SY, LS, f"{SY}/model/modules/feat_extractors/visual"]   # motionformer_src (Kaggle RUNLOG bug 1)
+ os.chdir(LS)                       # latentsync.utils.audio reads configs/audio.yaml at import
+ from utils.utils import instantiate_from_config
+ from latentsync.models.stable_syncnet import StableSyncNet
+@@ -122,7 +125,9 @@ def synch_score(prep, shift, wav=None):
+ # ---- StableSyncNet: 16-frame windows, 80-mel audio, cosine distance, vshift 15
+ scfg = OmegaConf.load(f"{LS}/configs/syncnet/syncnet_16_pixel_attn.yaml")
+ ssn = StableSyncNet(OmegaConf.to_container(scfg.model)).to(DEV).half().eval()
+-sd = torch.load(f"{LS}/checkpoints/stable_syncnet.pt", map_location="cpu", weights_only=True)
++# STABLE_CKPT: score with a fine-tuned checkpoint (15_ft_syncnet) instead of the public one
++sd = torch.load(os.environ.get("STABLE_CKPT") or f"{LS}/checkpoints/stable_syncnet.pt",
++                map_location="cpu", weights_only=True)
+ ssn.load_state_dict(sd["state_dict"] if "state_dict" in sd else sd)
+ NF, VS, MELW, MEL = int(scfg.data.num_frames), 15, math.ceil(int(scfg.data.num_frames) / 5 * 16), 80
+ RES = int(scfg.data.resolution)
+@@ -191,6 +196,7 @@ def shift_wav(x, samples, dst):
+ 
+ syncnet_score = hook()
+ sel = common.judge_sample(common.select_clips())
++JUDGES = [j for j in os.environ.get("JUDGES", "syncnet_v2,stable_syncnet,synchformer").split(",") if j]
+ cols = ["uid", "version", "audio_shift", "judge", "score", "pred_offset", "p_true",
+         "lip_speed_mp", "coupling_mp", "lip_speed_fan", "coupling_fan", "error"]
+ done, fo = set(), None
+@@ -211,7 +217,7 @@ for n, r in enumerate(sel.itertuples(), 1):
+         if not (video.exists() and wav.exists()):
+             continue
+         if all((r.uid, v, s, j) in done for s in common.SHIFTS
+-               for j in ("syncnet_v2", "stable_syncnet", "synchformer")):
++               for j in JUDGES):
+             continue
+         try:
+             frames = read_frames(video)
+@@ -230,7 +236,7 @@ for n, r in enumerate(sel.itertuples(), 1):
+                          if sp else (np.nan, np.nan, np.nan)),
+                         ("synchformer", lambda: (lambda r: (r[0], r[1], r[0]))(
+                             synch_score(sy, shift)))):
+-                    if (r.uid, v, shift, judge) in done:
++                    if judge not in JUDGES or (r.uid, v, shift, judge) in done:
+                         continue
+                     try:
+                         score, pred, pt = fn()
+@@ -257,4 +263,8 @@ for n, r in enumerate(sel.itertuples(), 1):
+         os.fsync(fo.fileno())
+         print(f"[checkpoint] {n}/{len(sel)} clips", flush=True)
+ print("done; rows:", sum(1 for _ in open(OUT)) - 1, flush=True)
++if torch.cuda.is_available():
++    print(f"peak GPU memory (torch): {torch.cuda.max_memory_reserved() / 2**30:.2f} GiB reserved, "
++          f"{torch.cuda.max_memory_allocated() / 2**30:.2f} GiB allocated", flush=True)
+ PY
++kill $SMI_PID 2>/dev/null
+diff --git a/hpc_next/09_phonetic.sbatch b/hpc_next/09_phonetic.sbatch
+index 510569f..5f60dc9 100644
+--- a/hpc_next/09_phonetic.sbatch
++++ b/hpc_next/09_phonetic.sbatch
+@@ -15,7 +15,7 @@
+ 
+ CONDA_SH=${CONDA_SH:-$HOME/miniconda3/etc/profile.d/conda.sh}   # TODO: adjust if conda lives elsewhere
+ ENV_NAME=${ENV_NAME:-indicsync2}
+-REPO_DIR=$(cd "$(dirname "$0")" && pwd)
++REPO_DIR=${REPO_DIR:-$(cd "$(dirname "$0")" && pwd)}
+ export REPO_DIR
+ export CLIP_TABLE=${CLIP_TABLE:-$REPO_DIR/../team_per_clip.csv}
+ export WORK=${WORK:-/scratch/$USER/indicsync_v2}
+@@ -33,7 +33,7 @@ import numpy as np, pandas as pd, torch, torchaudio
+ sys.path.insert(0, os.environ["REPO_DIR"])
+ import common
+ 
+-DEV = "cuda"
++DEV = "cuda" if torch.cuda.is_available() else "cpu"
+ OUT = common.res_path("phonetic")
+ sel = common.select_clips()
+ bundle = torchaudio.pipelines.MMS_FA
+@@ -96,6 +96,10 @@ def phonetics(wav_path, lang):
+         return dict(align_ok=False, error=f"{type(e).__name__}: {e}"[:120], text=text[:200])
+     dur, lab, rnd, nuclei = 0.0, 0.0, 0.0, 0
+     mora = lang == "ja"
++    # Speaking time = sum of word extents (first letter start to last letter end).
++    # The old `speech_s` summed CTC letter spikes (1-2 frames each), so it was ~4x too
++    # short and inflated syll_rate (bug found 17 Nov 2026; kept as spike_s for reference).
++    word_s = sum((ts[-1].end - ts[0].start) / 50.0 for ts in spans if len(ts))
+     for token_spans in spans:
+         for sp in token_spans:
+             ph = labels[sp.token]
+@@ -110,8 +114,9 @@ def phonetics(wav_path, lang):
+                 nuclei += 1
+     if dur <= 0:
+         return None
+-    return dict(align_ok=True, text=text[:200], speech_s=dur, n_words=len(words),
+-                syll_rate=nuclei / dur, morae_rate=(nuclei / dur) if mora else np.nan,
++    return dict(align_ok=True, text=text[:200], speech_s=word_s, spike_s=dur, n_words=len(words),
++                syll_rate=nuclei / word_s if word_s > 0 else np.nan,
++                morae_rate=(nuclei / word_s) if mora and word_s > 0 else np.nan,
+                 labial_share=lab / dur, rounding_share=rnd / dur, error="")
+ 
+ 
+diff --git a/hpc_next/10_asd.sbatch b/hpc_next/10_asd.sbatch
+index 71bc050..8d51205 100644
+--- a/hpc_next/10_asd.sbatch
++++ b/hpc_next/10_asd.sbatch
+@@ -16,7 +16,7 @@
+ 
+ CONDA_SH=${CONDA_SH:-$HOME/miniconda3/etc/profile.d/conda.sh}   # TODO: adjust if conda lives elsewhere
+ ENV_NAME=${ENV_NAME:-indicsync2}
+-REPO_DIR=$(cd "$(dirname "$0")" && pwd)
++REPO_DIR=${REPO_DIR:-$(cd "$(dirname "$0")" && pwd)}
+ export REPO_DIR
+ export CLIP_TABLE=${CLIP_TABLE:-$REPO_DIR/../team_per_clip.csv}
+ export WORK=${WORK:-/scratch/$USER/indicsync_v2}
+diff --git a/hpc_next/11_multitalk.sh b/hpc_next/11_multitalk.sh
+index 7160578..f390ea2 100644
+--- a/hpc_next/11_multitalk.sh
++++ b/hpc_next/11_multitalk.sh
+@@ -1,6 +1,7 @@
+ #!/usr/bin/env bash
+ # Step 2 replication set: fetch MultiTalk (KAIST / POSTECH, Interspeech 2024) metadata
+-# and download up to 150 clips each of en, ja and zh, 8 s segments, with the same
++# and download N_PER_LANG (127) test clips each of en, ja, zh and hi plus an equal-N
++# fine-tune set (TRAIN_LANGS, default en,ja), exact MultiTalk segments, with the same
+ # yt-dlp settings as 01_download.sh. There is no Korean in MultiTalk (20 languages:
+ # no ko), so ko is skipped and said so in RUNLOG. Run on the login node.
+ # Writes results/multitalk_clips.csv (same columns as team_per_clip.csv, blanks where
+@@ -13,76 +14,35 @@ WORK=${WORK:-/scratch/$USER/indicsync_v2}
+ CLIPS_DIR=${CLIPS_DIR:-$WORK/clips}
+ RESULTS=${RESULTS:-$HERE/results}
+ N_PAR=${N_PAR:-6}
+-N_PER_LANG=${N_PER_LANG:-150}
++N_PER_LANG=${N_PER_LANG:-127}
+ YTDL=${YTDL:-yt-dlp}
+ META=$WORK/multitalk
+ LICENCE_URL="https://github.com/postech-ami/MultiTalk#agreement"
+ mkdir -p "$META" "$CLIPS_DIR" "$RESULTS"
+ 
+ # The paper links kaist-ami/MultiTalk; the dataset currently lives at postech-ami.
+-for org in postech-ami kaist-ami; do
+-    base="https://raw.githubusercontent.com/$org/MultiTalk/main/MultiTalk_dataset/annotations"
+-    if curl -fsSL "$base/english.json" -o "$META/english.json"; then
+-        echo "annotations from $org"; break
+-    fi
+-done
+-for lang in japanese mandarin; do
+-    curl -fsSL "$base/$lang.json" -o "$META/$lang.json" || echo "FAILED metadata: $lang"
++# Already-fetched metadata is reused; curl has a timeout so a stalled fetch cannot hang.
++for lang in english japanese mandarin hindi; do
++    [ -s "$META/$lang.json" ] && continue
++    for org in postech-ami kaist-ami; do
++        base="https://raw.githubusercontent.com/$org/MultiTalk/main/MultiTalk_dataset/annotations"
++        curl -fsSL --max-time 120 "$base/$lang.json" -o "$META/$lang.json" && break
++    done
++    [ -s "$META/$lang.json" ] || echo "FAILED metadata: $lang"
+ done
+ [ -s "$META/english.json" ] || { echo "MultiTalk metadata unreachable. Record this in RUNLOG and skip."; exit 1; }
+ 
+-python - "$META" "$RESULTS/multitalk_clips.csv" "$N_PER_LANG" <<'PY'
+-import json, sys
+-from pathlib import Path
+-import csv, random
+-meta, out, n = Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3])
+-LANGS = {"english": ("en", "English"), "japanese": ("ja", "Japanese"), "mandarin": ("zh", "Chinese")}
+-COLS = ["clip_id", "uid", "language", "group", "speaker_id", "LSE-C", "LSE-D", "offset",
+-        "offset_rel", "rejected", "rejected_raw_offsets", "annotation", "annotation_note",
+-        "annotation_id", "in_annotation_random_sample", "url", "seg_start", "seg_end", "fps",
+-        "gender", "age", "ethnicity", "category", "dover", "face_size_rel", "speech_frac",
+-        "yt_start", "yt_end"]
+-random.seed(0)
+-rows = []
+-for name, (grp, full) in LANGS.items():
+-    p = meta / f"{name}.json"
+-    if not p.exists():
+-        print("no metadata for", name)
+-        continue
+-    d = json.loads(p.read_text())
+-    keys = sorted(d)
+-    random.shuffle(keys)
+-    picked = 0
+-    for k in keys:
+-        v = d[k]
+-        start, end = float(v["duration"]["start_sec"]), float(v["duration"]["end_sec"])
+-        if end - start < 2.0:            # too short to give a usable 8 s window
+-            continue
+-        rows.append(dict(clip_id=k, uid=f"mt_{grp}_{k}", language=full, group=grp,
+-                         speaker_id=v["youtube_id"], annotation="",
+-                         url=f"https://www.youtube.com/watch?v={v['youtube_id']}",
+-                         seg_start=round(start, 2), seg_end=round(start + 8.0, 2),
+-                         yt_start=start, yt_end=end, rejected=False))
+-        picked += 1
+-        if picked >= n:
+-            break
+-    print(f"{full}: {picked}")
+-if not rows:
+-    sys.exit("no MultiTalk rows built")
+-with open(out, "w", newline="") as f:
+-    w = csv.DictWriter(f, fieldnames=COLS)
+-    w.writeheader()
+-    for r in rows:
+-        w.writerow({c: r.get(c, "") for c in COLS})
+-print("wrote", out, len(rows), "clips")
+-PY
++# Test set (N_PER_LANG per language, matching TalkVid) and fine-tune set (equal N per
++# language), split by YouTube video. See 11_multitalk_split.py.
++python "$HERE/11_multitalk_split.py" "$META" "$RESULTS/multitalk_clips.csv" \
++    "$RESULTS/multitalk_train.csv" "$N_PER_LANG" || exit 1
+ 
+ FAIL=$RESULTS/multitalk_download_failures.csv
+ : > "$FAIL"
+ export CLIPS_DIR FAIL YTDL YTCOOKIES="${YTCOOKIES:-}"
+ download_one() {
+-    uid=$1 url=$2 start=$3 end=$4
+-    out="$CLIPS_DIR/$uid.mp4"
++    uid=$1 url=$2 start=$3 end=$4 dest=${5:-$CLIPS_DIR}
++    out="$dest/$uid.mp4"
+     [ -s "$out" ] && [ "$(stat -c%s "$out" 2>/dev/null || echo 0)" -gt 10000 ] && return 0
+     cmd=("$YTDL" -q --no-warnings)
+     [ -n "$YTCOOKIES" ] && cmd+=(--cookies "$YTCOOKIES")
+@@ -98,15 +58,21 @@ download_one() {
+ }
+ export -f download_one
+ 
+-python - "$RESULTS/multitalk_clips.csv" <<'PY' > "$WORK/multitalk/list.tsv"
++TRAIN_LANGS=${TRAIN_LANGS:-en,ja}
++mkdir -p "$WORK/mt_train/clips"
++python - "$RESULTS/multitalk_clips.csv" "$RESULTS/multitalk_train.csv" "$TRAIN_LANGS" \
++    "$CLIPS_DIR" "$WORK/mt_train/clips" <<'PY' > "$WORK/multitalk/list.tsv"
+ import csv, sys
+-with open(sys.argv[1], newline="") as f:
+-    for r in csv.DictReader(f):
+-        print(f"{r['uid']}\t{r['url']}\t{r['seg_start']}\t{r['seg_end']}")
++test, train, langs, d_test, d_train = sys.argv[1:6]
++for path, dest, keep in ((test, d_test, None), (train, d_train, set(langs.split(",")))):
++    with open(path, newline="") as f:
++        for r in csv.DictReader(f):
++            if keep is None or r["group"] in keep:
++                print(f"{r['uid']}\t{r['url']}\t{r['seg_start']}\t{r['seg_end']}\t{dest}")
+ PY
+ echo "clips to download: $(wc -l < "$WORK/multitalk/list.tsv")"
+ xargs -r -P "$N_PAR" -L1 bash -c 'download_one "$@"' _ < "$WORK/multitalk/list.tsv"
+-echo "on disk: $(find "$CLIPS_DIR" -name 'mt_*.mp4' -size +10k | wc -l) | failed: $(wc -l < "$FAIL")"
++echo "on disk: test $(find "$CLIPS_DIR" -name 'mt_*.mp4' -size +10k | wc -l), train $(find "$WORK/mt_train/clips" -name 'mt_*.mp4' -size +10k | wc -l) | failed: $(wc -l < "$FAIL")"
+ 
+ # Licence and provenance note, as required before using the replication set.
+ {
+@@ -116,7 +82,7 @@ echo "on disk: $(find "$CLIPS_DIR" -name 'mt_*.mp4' -size +10k | wc -l) | failed
+     echo "  no redistribution of videos). We download from the original YouTube links for"
+     echo "  internal research use and do not redistribute or commit any video."
+     echo "- Metadata: $META/*.json; clip table: $RESULTS/multitalk_clips.csv"
+-    echo "- Korean: not in MultiTalk (20 languages, no ko). Only en, ja and zh are replicated."
++    echo "- Korean: not in MultiTalk (20 languages, no ko). en, ja, zh and hi are replicated."
+     echo "- Download failures: $FAIL"
+ } >> "$RESULTS/RUNLOG.md"
+ 
+diff --git a/hpc_next/common.py b/hpc_next/common.py
+index 99467b6..5284b1e 100644
+--- a/hpc_next/common.py
++++ b/hpc_next/common.py
+@@ -23,6 +23,12 @@ RATES = (0.76, 0.87, 1.00, 1.15, 1.32)
+ KS = (0.7, 1.0, 1.4)
+ VERSIONS = [f"r{int(round(r * 100)):03d}" for r in RATES] + ["r1null"] \
+            + [f"k{int(round(k * 100)):03d}" for k in KS] + ["k1null"]
++# Run-time overrides (the Kaggle run used VERSIONS=r076,r100,r132,r1null,k070,k100,k140,k1null
++# and SHIFTS=0,-2,2). Comma separated; unset keeps the full pre-registered grid.
++if os.environ.get("VERSIONS"):
++    VERSIONS = [v.strip() for v in os.environ["VERSIONS"].split(",") if v.strip()]
++if os.environ.get("SHIFTS"):
++    SHIFTS = tuple(int(x) for x in os.environ["SHIFTS"].split(",") if x.strip())
+ 
+ 
+ # ---------------------------------------------------------------- paths
+diff --git a/hpc_next/syncnet_kaggle_bridge.py b/hpc_next/syncnet_kaggle_bridge.py
+index 26e5454..9268ddd 100644
+--- a/hpc_next/syncnet_kaggle_bridge.py
++++ b/hpc_next/syncnet_kaggle_bridge.py
+@@ -10,6 +10,7 @@ import cv2
+ import numpy as np
+ 
+ SYNCNET_DIR = os.environ.get("SYNCNET_PY_DIR", "/kaggle/tmp/software/syncnet_python")
++BRIDGE_TMP = os.environ.get("BRIDGE_TMP", "/kaggle/tmp")
+ 
+ _SN_INSTANCE = None
+ _S3FD_PATCHED = False
+@@ -45,7 +46,7 @@ def track_and_crop(path):
+     """Run official syncnet_python S3FD+IoU tracker+224 crop in-process -> (crops BGR uint8 [T,224,224,3], fps, face_rate)."""
+     _patch_s3fd()
+     uid = os.path.splitext(os.path.basename(str(path)))[0]
+-    tmp_dir = f"/kaggle/tmp/sn_pipe_{os.getpid()}/{uid}_{uuid.uuid4().hex[:6]}"
++    tmp_dir = f"{BRIDGE_TMP}/sn_pipe_{os.getpid()}/{uid}_{uuid.uuid4().hex[:6]}"
+     os.makedirs(tmp_dir, exist_ok=True)
+     cap = cv2.VideoCapture(str(path))
+     src_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or 0
+@@ -121,7 +122,7 @@ def _get_syncnet():
+ def syncnet_score_official(video, wav):
+     """Score (video mp4/avi, wav path) with official SyncNetInstance -> (conf LSE-C, dist LSE-D, offset_frames)."""
+     s = _get_syncnet()
+-    tmp_dir = f"/kaggle/tmp/sn_eval_{os.getpid()}_{uuid.uuid4().hex[:8]}"
++    tmp_dir = f"{BRIDGE_TMP}/sn_eval_{os.getpid()}_{uuid.uuid4().hex[:8]}"
+     os.makedirs(tmp_dir, exist_ok=True)
+     mux = f"{tmp_dir}/mux.avi"
+     try:
+@@ -150,6 +151,7 @@ def syncnet_score(video, wav):
+     import torch
+     import python_speech_features
+     from scipy.io import wavfile
++    _ensure_syncnet_path()   # HPC: nothing else has put syncnet_python on sys.path yet
+     import SyncNetInstance
+ 
+     s = _get_syncnet()

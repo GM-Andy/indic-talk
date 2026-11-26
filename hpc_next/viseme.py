@@ -16,6 +16,7 @@ import numpy as np
 
 FPS = 25.0
 WIN = 5                      # SyncNet v2 window: 5 video frames = 0.2 s
+PAUSE_S = 0.25               # a gap this long between aligned phones counts as a pause
 
 # ------------------------------------------------------------------ viseme classes
 # One shared class set for both languages. Classes describe what the lips do.
@@ -156,11 +157,13 @@ def group_spans(words, counts, letter_spans, lang, rate=50.0):
                 continue
             rows.append(dict(phone=ph, cls=phone_class(lang, ph),
                              start_s=seg[0][0] / rate, end_s=seg[-1][1] / rate))
-    # CTC spans leave short blank gaps between letters; a gap under 60 ms is not a pause,
-    # so the earlier phone is held until the next one starts.
+    # CTC spans are peaky (often one 20 ms frame per letter) and leave blank gaps between
+    # phones. A gap under PAUSE_S is not a pause, so it is split at its midpoint between
+    # the two neighbouring phones. Longer gaps stay silence.
     for a, b in zip(rows, rows[1:]):
-        if 0 < b["start_s"] - a["end_s"] < 0.06:
-            a["end_s"] = b["start_s"]
+        if 0 < b["start_s"] - a["end_s"] < PAUSE_S:
+            mid = (a["end_s"] + b["start_s"]) / 2
+            a["end_s"], b["start_s"] = mid, mid
     return rows
 
 
@@ -219,3 +222,42 @@ def motion_features(aperture, i):
         return dict(ap_range=np.nan, ap_speed=np.nan, ap_mean=np.nan)
     return dict(ap_range=float(w.max() - w.min()), ap_speed=float(np.abs(np.diff(w)).mean()),
                 ap_mean=float(w.mean()))
+
+
+# ------------------------------------------------------------------ clip-level controls
+EN_VOWELS = {"AA", "AE", "AH", "AO", "AW", "AY", "EH", "ER", "EY", "IH", "IY", "OW", "OY", "UH", "UW"}
+JA_MORA_NUCLEI = {"a", "i", "u", "e", "o", "N", "cl"}
+
+
+def speech_time(phones):
+    """Time from the first to the last aligned phone, minus pauses >= PAUSE_S."""
+    if not phones:
+        return 0.0
+    p = sorted(phones, key=lambda r: r["start_s"])
+    total = p[-1]["end_s"] - p[0]["start_s"]
+    for a, b in zip(p, p[1:]):
+        gap = b["start_s"] - a["end_s"]
+        if gap >= PAUSE_S:
+            total -= gap
+    return max(total, 0.0)
+
+
+def clip_controls(phones, lang):
+    """Clip-level phonetic controls from phone rows (en and ja only).
+
+    Rates divide by speech time (first to last phone, pauses removed), not by the sum of
+    aligned span lengths, which is what made the old rates two to four times too high.
+    """
+    st = speech_time(phones)
+    if st <= 0:
+        return None
+    dur = lambda cls: sum(r["end_s"] - r["start_s"] for r in phones if r["cls"] in cls)
+    nuclei = (sum(r["phone"] in EN_VOWELS for r in phones) if lang == "en"
+              else sum(r["phone"] in JA_MORA_NUCLEI for r in phones))
+    return dict(speech_s=st, n_phones=len(phones), phone_rate=len(phones) / st,
+                syll_rate=nuclei / st, morae_rate=(nuclei / st) if lang == "ja" else float("nan"),
+                labial_share=dur({"bilabial"}) / st,
+                labiodental_share=dur({"labiodental"}) / st,
+                rounding_share=dur({"rounded"}) / st,
+                rounding_u_share=dur({"rounded", "compressed"}) / st,
+                bilabial_rate=sum(r["cls"] == "bilabial" for r in phones) / st)

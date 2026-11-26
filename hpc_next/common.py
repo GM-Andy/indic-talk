@@ -23,6 +23,12 @@ RATES = (0.76, 0.87, 1.00, 1.15, 1.32)
 KS = (0.7, 1.0, 1.4)
 VERSIONS = [f"r{int(round(r * 100)):03d}" for r in RATES] + ["r1null"] \
            + [f"k{int(round(k * 100)):03d}" for k in KS] + ["k1null"]
+# Run-time overrides (the Kaggle run used VERSIONS=r076,r100,r132,r1null,k070,k100,k140,k1null
+# and SHIFTS=0,-2,2). Comma separated; unset keeps the full pre-registered grid.
+if os.environ.get("VERSIONS"):
+    VERSIONS = [v.strip() for v in os.environ["VERSIONS"].split(",") if v.strip()]
+if os.environ.get("SHIFTS"):
+    SHIFTS = tuple(int(x) for x in os.environ["SHIFTS"].split(",") if x.strip())
 
 
 # ---------------------------------------------------------------- paths

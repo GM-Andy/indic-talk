@@ -1,0 +1,21 @@
+clips to have on disk: 615
+FAIL hi_00006
+ok hi_00067
+ok en_00978
+FAIL en_00981
+FAIL hi_00186
+ok en_00852
+FAIL hi_00287
+FAIL hi_00228
+FAIL ja_01347
+ok ja_01302
+FAIL ja_01401
+ok ja_01369
+FAIL ja_01407
+FAIL ko_01462
+FAIL ko_01440
+FAIL ko_01517
+ok zh_01186
+mp4 files now in /scratch/rohan.gupta.ug24/indicsync_v2/clips: 604
+still failing: 11 (see /scratch/rohan.gupta.ug24/indicsync_v2/download_failures.csv; re-run this script to retry)
+EXIT=0

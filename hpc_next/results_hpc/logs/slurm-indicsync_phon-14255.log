@@ -1,0 +1,10 @@
+CPU run
+Whisper CUDA unavailable (CUDA failed with error no CUDA-capable device is detected); falling back to CPU int8
+selected: 604 | done: 0 | to do: 604
+[checkpoint] 100/604
+[checkpoint] 200/604
+[checkpoint] 300/604
+[checkpoint] 400/604
+[checkpoint] 500/604
+[checkpoint] 600/604
+phonetic rows: 604
