@@ -8,7 +8,7 @@ set -euo pipefail
 WORK=$1 CODE_TAR=$2 WHAT=${3:-versions}
 KUSER=${KUSER:-iztanmaymohan}
 mkdir -p "$WORK"/{software,cache,bin,dl} "$WORK/code"
-tar -xf "$CODE_TAR" -C "$WORK/code"
+if [ -d "$CODE_TAR" ]; then cp -r "$CODE_TAR"/. "$WORK/code"; else tar -xf "$CODE_TAR" -C "$WORK/code"; fi  # Kaggle unpacks tars
 command -v uv >/dev/null || pip install -q uv
 VENV=$WORK/venv
 if [ ! -x "$VENV/bin/python" ]; then
