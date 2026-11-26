@@ -44,7 +44,7 @@ mkdir -p logs "$OUT" "$RESULTS_DIR" "$XDG_CACHE_HOME"
 source "$VENV/bin/activate"
 nvidia-smi -L || true
 python - <<'EOF'
-import importlib, sys
+import importlib, importlib.util, sys
 miss = [m for m in ("torch", "cv2", "scipy", "pandas", "python_speech_features") if importlib.util.find_spec(m) is None]
 if miss:
     sys.exit(f"missing python modules (compute nodes have no internet; install on the login node): {miss}")

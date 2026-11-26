@@ -35,7 +35,9 @@ python -c "import torch; assert torch.cuda.is_available(); print(torch.__version
 srun python "$REPO_DIR/20_more_judges.py"
 python - <<'PY'
 import os, pandas as pd, pathlib
-d = pd.read_csv(pathlib.Path(os.environ["RESULTS"]) / "judges_extra.csv")
+R = pathlib.Path(os.environ["RESULTS"]); p = R / "judges_extra.csv"
+p = p if p.exists() else sorted(R.glob("judges_extra*.csv"))[0]     # _multitalk tag
+d = pd.read_csv(p)
 ok = d[d.error.isna() & d.score.notna()]
 print("valid rows:", len(ok), "of", len(d))
 print(ok.assign(lang=ok.uid.str[:2]).groupby(["judge", "lang"]).uid.nunique().unstack())
