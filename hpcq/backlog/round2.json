@@ -1,0 +1,547 @@
+[
+ {
+  "id": "bk-embed-smoke",
+  "script": "hpc_next/25_embed.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "LIMIT": "3",
+   "EMB_ROOT": "{run}/emb",
+   "RESULTS": "{out}",
+   "BOOT": "50"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.5,
+  "priority": 88,
+  "gpu": "any",
+  "note": "smoke: embeddings for 3 clips per language + analysis"
+ },
+ {
+  "id": "bk-embed",
+  "script": "hpc_next/25_embed.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "EMB_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_emb",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 87,
+  "gpu": "any",
+  "note": "PREREG_EMBED E1 E2 E4: SyncNet + StableSyncNet per-window embeddings r076 r100 r132, decomposition",
+  "after": [
+   "bk-embed-smoke"
+  ]
+ },
+ {
+  "id": "bk-score-grid",
+  "script": "hpc_next/25c_score_grid.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "EMB_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_emb",
+   "RESULTS": "{out}",
+   "NPROC": "3"
+  },
+  "gpu_gb": 0,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 60,
+  "gpu": "none",
+  "note": "PREREG_EMBED E5: CPU grid of 216 confidence rules, chosen on speaker half A, reported on half B",
+  "after": [
+   "bk-embed"
+  ]
+ },
+ {
+  "id": "bk-streams-smoke",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "LIMIT": "2",
+   "CONDS": "a_null,a_pv_null,a_world_null,a_voc8,a_f0_flat,v_null,v_res56,v_rgb",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.5,
+  "priority": 86,
+  "gpu": "any",
+  "note": "smoke: 8 conditions x 2 clips per language",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ]
+ },
+ {
+  "id": "bk-streams-s0",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "0/6",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/streams"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 8,
+  "priority": 85,
+  "gpu": "any",
+  "note": "PREREG_STREAMS shard 0/6: 27 one-stream edits + swap negative, 3 judges",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ],
+  "after": [
+   "bk-streams-smoke"
+  ]
+ },
+ {
+  "id": "bk-streams-s1",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "1/6",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/streams"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 8,
+  "priority": 85,
+  "gpu": "any",
+  "note": "PREREG_STREAMS shard 1/6: 27 one-stream edits + swap negative, 3 judges",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ],
+  "after": [
+   "bk-streams-smoke"
+  ]
+ },
+ {
+  "id": "bk-streams-s2",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "2/6",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/streams"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 8,
+  "priority": 85,
+  "gpu": "any",
+  "note": "PREREG_STREAMS shard 2/6: 27 one-stream edits + swap negative, 3 judges",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ],
+  "after": [
+   "bk-streams-smoke"
+  ]
+ },
+ {
+  "id": "bk-streams-s3",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "3/6",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/streams"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 8,
+  "priority": 85,
+  "gpu": "any",
+  "note": "PREREG_STREAMS shard 3/6: 27 one-stream edits + swap negative, 3 judges",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ],
+  "after": [
+   "bk-streams-smoke"
+  ]
+ },
+ {
+  "id": "bk-streams-s4",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "4/6",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/streams"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 8,
+  "priority": 85,
+  "gpu": "any",
+  "note": "PREREG_STREAMS shard 4/6: 27 one-stream edits + swap negative, 3 judges",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ],
+  "after": [
+   "bk-streams-smoke"
+  ]
+ },
+ {
+  "id": "bk-streams-s5",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "5/6",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/streams"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 8,
+  "priority": 85,
+  "gpu": "any",
+  "note": "PREREG_STREAMS shard 5/6: 27 one-stream edits + swap negative, 3 judges",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ],
+  "after": [
+   "bk-streams-smoke"
+  ]
+ },
+ {
+  "id": "bk-obj-smoke",
+  "script": "hpc_next/27_ft_objective.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "OBJ": "nce_x",
+   "FT_STEPS": "20",
+   "SAVE": "10",
+   "SCORE": "0",
+   "FT_OUT": "{run}/ft",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 0.5,
+  "priority": 84,
+  "gpu": "any",
+  "note": "smoke: 20 training steps, nce_x, no scoring"
+ },
+ {
+  "id": "bk-obj-bce-s42",
+  "script": "hpc_next/27_ft_objective.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "OBJ": "bce",
+   "FT_SEED": "42",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 75,
+  "gpu": "any",
+  "note": "PREREG_OBJECTIVE bce seed 42: train 3000 steps, score TalkVid + swap negatives",
+  "after": [
+   "bk-obj-smoke"
+  ]
+ },
+ {
+  "id": "bk-obj-bce-s43",
+  "script": "hpc_next/27_ft_objective.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "OBJ": "bce",
+   "FT_SEED": "43",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 75,
+  "gpu": "any",
+  "note": "PREREG_OBJECTIVE bce seed 43: train 3000 steps, score TalkVid + swap negatives",
+  "after": [
+   "bk-obj-smoke"
+  ]
+ },
+ {
+  "id": "bk-obj-bce-s44",
+  "script": "hpc_next/27_ft_objective.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "OBJ": "bce",
+   "FT_SEED": "44",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 75,
+  "gpu": "any",
+  "note": "PREREG_OBJECTIVE bce seed 44: train 3000 steps, score TalkVid + swap negatives",
+  "after": [
+   "bk-obj-smoke"
+  ]
+ },
+ {
+  "id": "bk-obj-nce-s42",
+  "script": "hpc_next/27_ft_objective.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "OBJ": "nce",
+   "FT_SEED": "42",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 75,
+  "gpu": "any",
+  "note": "PREREG_OBJECTIVE nce seed 42: train 3000 steps, score TalkVid + swap negatives",
+  "after": [
+   "bk-obj-smoke"
+  ]
+ },
+ {
+  "id": "bk-obj-nce-s43",
+  "script": "hpc_next/27_ft_objective.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "OBJ": "nce",
+   "FT_SEED": "43",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 75,
+  "gpu": "any",
+  "note": "PREREG_OBJECTIVE nce seed 43: train 3000 steps, score TalkVid + swap negatives",
+  "after": [
+   "bk-obj-smoke"
+  ]
+ },
+ {
+  "id": "bk-obj-nce-s44",
+  "script": "hpc_next/27_ft_objective.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "OBJ": "nce",
+   "FT_SEED": "44",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 75,
+  "gpu": "any",
+  "note": "PREREG_OBJECTIVE nce seed 44: train 3000 steps, score TalkVid + swap negatives",
+  "after": [
+   "bk-obj-smoke"
+  ]
+ },
+ {
+  "id": "bk-obj-ncex-s42",
+  "script": "hpc_next/27_ft_objective.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "OBJ": "nce_x",
+   "FT_SEED": "42",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 75,
+  "gpu": "any",
+  "note": "PREREG_OBJECTIVE nce_x seed 42: train 3000 steps, score TalkVid + swap negatives",
+  "after": [
+   "bk-obj-smoke"
+  ]
+ },
+ {
+  "id": "bk-obj-ncex-s43",
+  "script": "hpc_next/27_ft_objective.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "OBJ": "nce_x",
+   "FT_SEED": "43",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 75,
+  "gpu": "any",
+  "note": "PREREG_OBJECTIVE nce_x seed 43: train 3000 steps, score TalkVid + swap negatives",
+  "after": [
+   "bk-obj-smoke"
+  ]
+ },
+ {
+  "id": "bk-obj-ncex-s44",
+  "script": "hpc_next/27_ft_objective.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "OBJ": "nce_x",
+   "FT_SEED": "44",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 75,
+  "gpu": "any",
+  "note": "PREREG_OBJECTIVE nce_x seed 44: train 3000 steps, score TalkVid + swap negatives",
+  "after": [
+   "bk-obj-smoke"
+  ]
+ },
+ {
+  "id": "bk-lang-score-0",
+  "script": "hpc_next/20_rep_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE_IN": "{code}/hpc_next/results_hpc/lang_sample.csv",
+   "CLIPS": "/scratch/tanmay.mohan.ug24/indicsync_v2/lang_clips",
+   "OUT_NAME": "judges_lang_0",
+   "SHARD": "0/2",
+   "LIMIT": "0"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 70,
+  "gpu": "any",
+  "note": "PREREG_LANGS: es pt ru fr ar + en reference, shard 0/2",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/lang_clips/DONE"
+  ]
+ },
+ {
+  "id": "bk-lang-score-1",
+  "script": "hpc_next/20_rep_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE_IN": "{code}/hpc_next/results_hpc/lang_sample.csv",
+   "CLIPS": "/scratch/tanmay.mohan.ug24/indicsync_v2/lang_clips",
+   "OUT_NAME": "judges_lang_1",
+   "SHARD": "1/2",
+   "LIMIT": "0"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 70,
+  "gpu": "any",
+  "note": "PREREG_LANGS shard 1/2",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/lang_clips/DONE"
+  ]
+ },
+ {
+  "id": "bk-crossdub-smoke",
+  "script": "hpc_next/28_crossdub.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "N_PER_LANG": "2",
+   "XD_DIR": "{run}/xd",
+   "RESULTS": "{out}",
+   "BOOT": "50"
+  },
+  "gpu_gb": 24,
+  "cpus": 6,
+  "mem_gb": 64,
+  "hours": 1,
+  "priority": 65,
+  "gpu": "any",
+  "note": "smoke: 8 LatentSync generations + scoring",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/LatentSync_gen/READY"
+  ]
+ },
+ {
+  "id": "bk-crossdub",
+  "script": "hpc_next/28_crossdub.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "N_PER_LANG": "60",
+   "XD_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/crossdub",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 24,
+  "cpus": 6,
+  "mem_gb": 64,
+  "hours": 8,
+  "priority": 64,
+  "gpu": "any",
+  "note": "PREREG_CROSSDUB: 2x2 face x audio language, 240 generations",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/LatentSync_gen/READY"
+  ],
+  "after": [
+   "bk-crossdub-smoke"
+  ]
+ }
+]
