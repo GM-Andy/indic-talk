@@ -219,3 +219,43 @@ def motion_features(aperture, i):
         return dict(ap_range=np.nan, ap_speed=np.nan, ap_mean=np.nan)
     return dict(ap_range=float(w.max() - w.min()), ap_speed=float(np.abs(np.diff(w)).mean()),
                 ap_mean=float(w.mean()))
+
+
+# ------------------------------------------------------------------ clip-level controls
+EN_VOWELS = {"AA", "AE", "AH", "AO", "AW", "AY", "EH", "ER", "EY", "IH", "IY", "OW", "OY", "UH", "UW"}
+JA_MORA_NUCLEI = {"a", "i", "u", "e", "o", "N", "cl"}
+PAUSE_S = 0.25           # a gap this long between aligned phones counts as a pause
+
+
+def speech_time(phones):
+    """Time from the first to the last aligned phone, minus pauses >= PAUSE_S."""
+    if not phones:
+        return 0.0
+    p = sorted(phones, key=lambda r: r["start_s"])
+    total = p[-1]["end_s"] - p[0]["start_s"]
+    for a, b in zip(p, p[1:]):
+        gap = b["start_s"] - a["end_s"]
+        if gap >= PAUSE_S:
+            total -= gap
+    return max(total, 0.0)
+
+
+def clip_controls(phones, lang):
+    """Clip-level phonetic controls from phone rows (en and ja only).
+
+    Rates divide by speech time (first to last phone, pauses removed), not by the sum of
+    aligned span lengths, which is what made the old rates two to four times too high.
+    """
+    st = speech_time(phones)
+    if st <= 0:
+        return None
+    dur = lambda cls: sum(r["end_s"] - r["start_s"] for r in phones if r["cls"] in cls)
+    nuclei = (sum(r["phone"] in EN_VOWELS for r in phones) if lang == "en"
+              else sum(r["phone"] in JA_MORA_NUCLEI for r in phones))
+    return dict(speech_s=st, n_phones=len(phones), phone_rate=len(phones) / st,
+                syll_rate=nuclei / st, morae_rate=(nuclei / st) if lang == "ja" else float("nan"),
+                labial_share=dur({"bilabial"}) / st,
+                labiodental_share=dur({"labiodental"}) / st,
+                rounding_share=dur({"rounded"}) / st,
+                rounding_u_share=dur({"rounded", "compressed"}) / st,
+                bilabial_rate=sum(r["cls"] == "bilabial" for r in phones) / st)
