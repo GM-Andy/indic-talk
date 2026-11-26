@@ -47,8 +47,11 @@ SN = SyncNetInstance(device=DEV)
 SN.loadParameters(str(W / "syncnet_v2.model"))
 SN.__S__.to(DEV).eval()
 _wdst = SW / "syncnet_python/detectors/s3fd/weights/sfd_face.pth"
-if not _wdst.exists():
-    _wdst.parent.mkdir(parents=True, exist_ok=True); os.symlink(W / "sfd_face.pth", _wdst)
+if not (_wdst.exists() and _wdst.stat().st_size > 1_000_000):  # Kaggle turns dangling links into empty files
+    _wdst.parent.mkdir(parents=True, exist_ok=True)
+    if _wdst.exists() or _wdst.is_symlink():
+        _wdst.unlink()
+    os.symlink(W / "sfd_face.pth", _wdst)
 _cwd = os.getcwd(); os.chdir(SW / "syncnet_python"); DET = S3FD(device=DEV); os.chdir(_cwd)
 
 
