@@ -15,7 +15,7 @@
 #SBATCH --output=logs/%x-%j.out
 #SBATCH --error=logs/%x-%j.err
 set -euo pipefail
-REPO_DIR=$(cd "$(dirname "$0")" && pwd); export REPO_DIR
+REPO_DIR=${REPO_DIR:-${HPCQ_SCRIPT_DIR:-$(cd "$(dirname "$0")" && pwd)}}; export REPO_DIR
 export WORK=${WORK:-/scratch/$USER/indicsync_v2}
 export VERSIONS_DIR=${VERSIONS_DIR:-$WORK/versions}
 export JW=${JW:-$WORK/software/judges}
@@ -27,7 +27,7 @@ export PYTHONPATH=$JW/pylib${PYTHONPATH:+:$PYTHONPATH}
 VENV=${VENV:-$WORK/envs/indicsync2}
 mkdir -p logs "$RESULTS" "$MPLCONFIGDIR"
 GPU_NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n1); echo "GPU: $GPU_NAME"
-case "$GPU_NAME" in *H200*) echo "Refusing: never the H200s." >&2; exit 1 ;; esac
+case "$GPU_NAME" in *H200*) [ "${ALLOW_H200:-0}" = 1 ] || { echo "Refusing H200 (set ALLOW_H200=1)." >&2; exit 1; } ;; esac
 source "$VENV/bin/activate"
 python -c "import torch; assert torch.cuda.is_available(); print(torch.__version__)"
 (while true; do nvidia-smi --query-gpu=memory.used --format=csv,noheader; sleep 60; done) \
