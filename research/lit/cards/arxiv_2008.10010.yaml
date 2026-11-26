@@ -1,0 +1,70 @@
+id: arxiv_2008.10010
+title: "A Lip Sync Expert Is All You Need for Speech to Lip Generation In The Wild (Wav2Lip)"
+authors: [K R Prajwal, Rudrabha Mukhopadhyay, Vinay P. Namboodiri, C V Jawahar]
+year: 2020
+venue: "ACM Multimedia 2020"
+code: "https://github.com/Rudrabha/Wav2Lip"
+depth: full   # full text PDF read
+question: >
+  Why do earlier speaker-independent lip-sync generators fail on dynamic unconstrained
+  video, and how should sync be both trained for and measured (Sec 1, 3, 4)?
+hypothesis: >
+  A strong, frozen lip-sync expert discriminator (not fine-tuned on generated faces) forces
+  accurate lip shapes, and the public SyncNet can be used as an automatic benchmark
+  via two new metrics, LSE-D and LSE-C (Sec 3.3, 4.2).
+journey: >
+  They measure that LipGAN's discriminator is only about 56% accurate at detecting off-sync
+  pairs on LRS2 test while a SyncNet-style expert is 91% (Sec 3.2). They retrain a deeper RGB
+  residual SyncNet-like expert on LRS2 (Tv=5 frames), freeze it, and train the generator with
+  a sync penalty plus a visual-quality discriminator. For evaluation they argue the old protocol
+  (random reference frame) is wrong, introduce LSE-D/LSE-C from the public Chung-Zisserman
+  SyncNet, three test sets (LRW 28K pairs, LRS2 14K, LRS3 14K), and ReSyncED (YouTube: dubbed,
+  random, TTS) plus a 14-evaluator human study.
+claims:
+  - text: "LSE-D is the mean distance between lip and audio embeddings (lower = better); LSE-C is the mean confidence (higher = better)."
+    evidence: "Sec 4.2.1; Table 1 (e.g. Wav2Lip LSE-D 6.386 / LSE-C 7.789 on LRS2 vs real videos 6.736 / 7.838)."
+    strength: strong
+    concerns: >
+      Defined via the public SyncNet 'trained on a different, non-public dataset' (their words,
+      Sec 4.2.1), so the metric's training data and language mix is undisclosed in this paper.
+      Per-video averaging; no language breakdown.
+  - text: "The accuracy of SyncNet averaged over a video clip is over 99% [9], so it makes a good automatic evaluation method for unconstrained videos."
+    evidence: "Sec 4.2.1; the 99% is carried over from Chung & Zisserman's own clip-averaged BBC evaluation, not re-measured here."
+    strength: weak
+    concerns: "Imported from an English BBC benchmark; used to justify applying the metric to arbitrary 'wild' video in other languages (the paper's motivating use case is dubbing into other languages, Sec 1, 5). Not re-validated."
+  - text: "The authors' own expert discriminator (Tv=5, trained on LRS2 train, ~29 h) is about 91% accurate at in-sync vs off-sync on LRS2 test; larger temporal window Tv improves discrimination (Tv=1,3,5)."
+    evidence: "Sec 3.3.2 and Table 3 (ablation)."
+    strength: moderate
+    concerns: "Accuracy reported only on LRS2 (English BBC). Window effect studied only up to 5 frames (0.2 s)."
+  - text: "Wav2Lip's synced videos are preferred over existing methods and unsynced versions by human evaluators more than 90% of the time; metrics say generated video is about as good as real."
+    evidence: "Sec 1 contributions; Sec 4.4.2 (14 evaluators), Table 2."
+    strength: moderate
+    concerns: >
+      Small rater pool; later work (arxiv_2511.04520) shows the SyncNet-based metrics anti-correlate
+      with human preference across 17 modern generators because Wav2Lip, trained against SyncNet,
+      games the metric. The 'real videos' scores (LSE-C 6.9-7.8 on LRW/LRS2/LRS3) being below or
+      near generated ones shows the metric is not a ceiling-calibrated measure.
+setup:
+  models: "Wav2Lip generator (2D CNN encoder-decoder, per-frame) + frozen expert SyncNet-like discriminator (residual, RGB, lower half face) + visual quality GAN discriminator."
+  datasets: >
+    Expert and generator trained on LRS2 train (BBC television; language not stated in this
+    paper, English by dataset). Evaluation on LRW, LRS2, LRS3 (TED/TEDx) and ReSyncED
+    (YouTube clips incl. dubbed/live-translated). Metrics use the public SyncNet, whose training
+    data is described only as 'non-public'.
+  window: "Expert: Tv = 5 contiguous frames (0.2 s at 25 fps) (Sec 3.3.2, 3.4.2). Metric SyncNet: 0.2 s window (inherited)."
+  compute: "Not stated in the portions read (batch size 64 for expert, 80 for generator; Adam)."
+skeptic: >
+  (1) The metric inherits all SyncNet limits: English BBC training, 0.2 s window, sensitivity to
+  crop/translation (see arxiv_2405.04327). (2) ReSyncED includes dubbed/translated clips but
+  these serve as naturally out-of-sync material, not as a per-language fairness test; no
+  per-language LSE numbers exist. (3) LSE-C on real videos is not a ceiling, and (4) using the same
+  family of network both as training signal and as test metric (Goodhart) inflates scores
+  (see arxiv_2511.04520). (5) The frozen expert in Wav2Lip is itself trained only on LRS2 (English).
+relevance: >
+  Source of the LSE-C/LSE-D definitions we report. We depend on: LSE-C = mean SyncNet
+  confidence; the 99% accuracy claim is imported, not re-validated, which supports our
+  point that language-wise validity of LSE-C was assumed rather than measured. The paper
+  itself motivates dubbing across languages (Sec 1, 5) yet only validates on English test sets,
+  making a cross-language audit a gap. Also the Tv ablation (window helps) supports the
+  window-length explanation for our StableSyncNet/Synchformer vs SyncNet gap ordering.
+links: [syncnet_accv2016, arxiv_2412.09262, arxiv_2405.04327, arxiv_2511.04520, arxiv_2204.02090]
