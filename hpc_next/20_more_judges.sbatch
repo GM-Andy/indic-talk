@@ -1,0 +1,43 @@
+#!/bin/bash
+# Extra lip-sync judges (prereg: hpc_next/PREREG_JUDGES.md). RTX 24 GB slice only.
+# Weights: run hpcq/login/judges_setup.sh on the login node first (compute nodes are offline).
+# Estimate [estimate]: ~20 s per clip on CPU for 5 base judges in the cloud test, GPU much less;
+#   604 clips x 4 versions ~ 2 to 3 h on one slice. Resumable: resubmit to continue.
+# Smoke: N_CLIPS=3 (3 clips per language). Valid rows per judge are counted at the end.
+#SBATCH --job-name=indicsync_judges_extra
+#SBATCH --account=general
+#SBATCH --qos=general
+#SBATCH --partition=rtx
+#SBATCH --gres=gpu:1g.24gb:1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=48G
+#SBATCH --time=06:00:00
+#SBATCH --output=logs/%x-%j.out
+#SBATCH --error=logs/%x-%j.err
+set -euo pipefail
+REPO_DIR=$(cd "$(dirname "$0")" && pwd); export REPO_DIR
+export WORK=${WORK:-/scratch/$USER/indicsync_v2}
+export VERSIONS_DIR=${VERSIONS_DIR:-$WORK/versions}
+export JW=${JW:-$WORK/software/judges}
+export SY_DIR=${SY_DIR:-$WORK/software/Synchformer}
+export RESULTS=${RESULTS:-${HPCQ_OUT:-$REPO_DIR/results}}
+export MPLCONFIGDIR=$WORK/cache/mpl HF_HOME=$WORK/cache/huggingface XDG_CACHE_HOME=$WORK/cache
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+export PYTHONPATH=$JW/pylib${PYTHONPATH:+:$PYTHONPATH}
+VENV=${VENV:-$WORK/envs/indicsync2}
+mkdir -p logs "$RESULTS" "$MPLCONFIGDIR"
+GPU_NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n1); echo "GPU: $GPU_NAME"
+case "$GPU_NAME" in *H200*) echo "Refusing: never the H200s." >&2; exit 1 ;; esac
+source "$VENV/bin/activate"
+python -c "import torch; assert torch.cuda.is_available(); print(torch.__version__)"
+(while true; do nvidia-smi --query-gpu=memory.used --format=csv,noheader; sleep 60; done) \
+    > "$RESULTS/gpumem_extra_${SLURM_JOB_ID:-local}.log" 2>&1 &
+srun python "$REPO_DIR/20_more_judges.py"
+python - <<'PY'
+import os, pandas as pd, pathlib
+d = pd.read_csv(pathlib.Path(os.environ["RESULTS"]) / "judges_extra.csv")
+ok = d[d.error.isna() & d.score.notna()]
+print("valid rows:", len(ok), "of", len(d))
+print(ok.assign(lang=ok.uid.str[:2]).groupby(["judge", "lang"]).uid.nunique().unstack())
+print(d[d.error.notna()].groupby(["judge", "error"]).size().head(20))
+PY
