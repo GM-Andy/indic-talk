@@ -29,7 +29,8 @@ has_tok "$KAGGLE_CONFIG_DIR" || { echo "NO KAGGLE TOKEN in $KAGGLE_CONFIG_DIR or
 export UV_CACHE_DIR=$WORK/cache/uv UV_PYTHON_INSTALL_DIR=$WORK/software/uv_python
 command -v uv >/dev/null || { curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=$WORK/bin UV_NO_MODIFY_PATH=1 sh >/dev/null || exit 4; }
 KV=$WORK/envs/kaggle_cli
-[ -x "$KV/bin/kaggle" ] || { uv venv -q --python 3.12 "$KV" && uv pip install -q --python "$KV/bin/python" kaggle || exit 4; }
+[ -x "$KV/bin/python" ] || uv venv -q --python 3.12 "$KV" || exit 4
+"$KV/bin/python" -c "import six, kaggle.cli" 2>/dev/null || uv pip install -q --python "$KV/bin/python" kaggle six || exit 4  # kaggle 2.x imports six without declaring it
 kg() { "$KV/bin/kaggle" "$@"; }
 kg --version || exit 4
 
