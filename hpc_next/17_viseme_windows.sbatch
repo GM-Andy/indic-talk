@@ -32,7 +32,7 @@ export VERSION=${VERSION:-r100}
 export N_CLIPS=${N_CLIPS:-0}          # 0 = all en and ja clips in the judge sample
 mkdir -p "$RESULTS"
 GPU_NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n1); echo "GPU: $GPU_NAME"
-case "$GPU_NAME" in *H200*) echo "Refusing: never the H200s." >&2; exit 1 ;; esac
+case "$GPU_NAME" in *H200*) [ "${ALLOW_H200:-0}" = 1 ] || { echo "Refusing H200 (set ALLOW_H200=1)." >&2; exit 1; } ;; esac
 if [ -n "${VENV:-}" ]; then source "$VENV/bin/activate"; else source "$CONDA_SH"; conda activate "$ENV_NAME"; fi
 python -c "import pyopenjtalk, cmudict" 2>/dev/null || pip install -q pyopenjtalk-plus cmudict
 

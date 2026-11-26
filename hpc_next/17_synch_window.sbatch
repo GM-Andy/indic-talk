@@ -28,7 +28,7 @@ export CLIP_TABLE=${CLIP_TABLE:-$REPO_DIR/../team_per_clip.csv}
 VENV=${VENV:-$WORK/envs/indicsync2}
 mkdir -p logs "$RESULTS"
 GPU_NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n1); echo "GPU: $GPU_NAME"
-case "$GPU_NAME" in *H200*) echo "Refusing: never the H200s." >&2; exit 1 ;; esac
+case "$GPU_NAME" in *H200*) [ "${ALLOW_H200:-0}" = 1 ] || { echo "Refusing H200 (set ALLOW_H200=1)." >&2; exit 1; } ;; esac
 source "$VENV/bin/activate"
 python -c "import torch; assert torch.cuda.is_available(); print(torch.__version__)"
 srun python "$REPO_DIR/17_synch_window.py"

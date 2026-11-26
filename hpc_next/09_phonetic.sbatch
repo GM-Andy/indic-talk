@@ -27,7 +27,7 @@ export RESULTS=${RESULTS:-$REPO_DIR/results}
 export WHISPER_MODEL=${WHISPER_MODEL:-large-v3}
 mkdir -p "$RESULTS"
 GPU_NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n1); echo "GPU: $GPU_NAME"
-case "$GPU_NAME" in *H200*) echo "Refusing: never the H200s." >&2; exit 1 ;; esac
+case "$GPU_NAME" in *H200*) [ "${ALLOW_H200:-0}" = 1 ] || { echo "Refusing H200 (set ALLOW_H200=1)." >&2; exit 1; } ;; esac
 source "$CONDA_SH"; conda activate "$ENV_NAME"
 python -c "import pyopenjtalk, cmudict" 2>/dev/null || pip install -q pyopenjtalk-plus cmudict
 

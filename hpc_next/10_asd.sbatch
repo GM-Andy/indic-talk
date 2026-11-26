@@ -24,7 +24,7 @@ export RESULTS=${RESULTS:-$REPO_DIR/results}
 export TALKNET_DIR=${TALKNET_DIR:-$WORK/software/TalkNet-ASD}
 mkdir -p "$RESULTS"
 GPU_NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n1); echo "GPU: $GPU_NAME"
-case "$GPU_NAME" in *H200*) echo "Refusing: never the H200s." >&2; exit 1 ;; esac
+case "$GPU_NAME" in *H200*) [ "${ALLOW_H200:-0}" = 1 ] || { echo "Refusing H200 (set ALLOW_H200=1)." >&2; exit 1; } ;; esac
 source "$CONDA_SH"; conda activate "$ENV_NAME"
 
 python - <<'PY'

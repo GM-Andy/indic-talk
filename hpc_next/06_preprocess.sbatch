@@ -24,7 +24,7 @@ export RESULTS=${RESULTS:-$REPO_DIR/results}
 export PRE=$WORK/preprocessed
 mkdir -p "$RESULTS" "$PRE"
 GPU_NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n1); echo "GPU: $GPU_NAME"
-case "$GPU_NAME" in *H200*) echo "Refusing: never the H200s." >&2; exit 1 ;; esac
+case "$GPU_NAME" in *H200*) [ "${ALLOW_H200:-0}" = 1 ] || { echo "Refusing H200 (set ALLOW_H200=1)." >&2; exit 1; } ;; esac
 source "$CONDA_SH"; conda activate "$ENV_NAME"
 
 # The indic-talk repo already has a faithful syncnet_python port (S3FD, IoU tracking,
