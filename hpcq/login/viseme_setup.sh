@@ -9,6 +9,9 @@ set -euo pipefail
 WORK=${WORK:-/scratch/$USER/indicsync_v2}; DATA=${DATA:-/scratch/rohan.gupta.ug24/indicsync_v2}
 VENV=${VENV:-$WORK/envs/indicsync2}; PY=$VENV/bin/python
 export HF_HOME=${HF_HOME:-$WORK/cache/huggingface}
+# $HOME is over quota on this account: keep every cache on scratch
+export XDG_CACHE_HOME=${XDG_CACHE_HOME:-$WORK/cache/xdg} MPLCONFIGDIR=${MPLCONFIGDIR:-$WORK/cache/mpl} UV_CACHE_DIR=${UV_CACHE_DIR:-$WORK/cache/uv}
+mkdir -p "$XDG_CACHE_HOME" "$MPLCONFIGDIR" "$UV_CACHE_DIR"
 echo "== 1. data links"
 for d in clips versions preprocessed; do
   if [ ! -e "$WORK/$d" ]; then ln -s "$DATA/$d" "$WORK/$d"; fi

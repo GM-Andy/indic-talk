@@ -9,6 +9,7 @@ set -euo pipefail
 export WORK=${WORK:-/scratch/$USER/indicsync_v2}
 export PY=${PY:-$WORK/envs/indicsync2/bin/python}
 export HF_HOME=${HF_HOME:-$WORK/cache/huggingface} HF_HUB_OFFLINE=1
+export XDG_CACHE_HOME=${XDG_CACHE_HOME:-$WORK/cache/xdg} MPLCONFIGDIR=${MPLCONFIGDIR:-$WORK/cache/mpl}
 export NJ=${NJ:-${SLURM_CPUS_PER_TASK:-4}} DEVICE=${DEVICE:-cpu}
 export OUT=${OUT:-$HPCQ_OUT/viseme_mfa}
 mkdir -p "$OUT"
