@@ -63,3 +63,18 @@ CANCELLED or LOST) or `cancelled` (before submit). Re-running a job means a new 
 
 `pollers/<name>.json` on the queue branch shows when each poller last ran. A heartbeat older
 than about 70 minutes means the poller is down; ask the owner to check `poll.log`.
+
+## Workers and the backlog (holding GPUs)
+
+The cluster is usually full, so a GPU we get is worth keeping. `hpcq/jobs/worker.sbatch` (H200,
+24 h) and `hpcq/jobs/worker_rtx.sbatch` (rtx, 36 h) start `hpcq/worker.py`, which keeps the
+allocation and runs tasks from `/scratch/$USER/hpcq/backlog/todo/` side by side, as long as
+each task's `gpu_gb`, `cpus` and `hours` fit what is free. It exits after 90 idle minutes.
+
+1. Add tasks to a JSON list in `hpcq/backlog/` (see `round1.json`; fields in `hpcq/worker.py`)
+   and commit.
+2. Queue `hpcq/login/backlog_publish.sh` as a `--kind login` job. It snapshots the commit and
+   adds tasks it has not seen (`--env REQUEUE=id1,id2` reruns finished ones).
+3. Queue `hpcq/login/backlog_collect.sh` (login) to ship finished task outputs; they land in
+   `results/<collect-id>/<task>/` with `backlog_state.json`.
+Stop a worker from taking new tasks: publish with `--env STOP=<slurm id>` (or `all`).
