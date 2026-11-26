@@ -14,7 +14,8 @@ Runs on a Kaggle GPU. For each clip:
 Usage (URL mode, Kaggle): python extract.py --manifest manifest.csv --out OUT --syncnet_dir DIR
 Usage (local, HPC):       python extract.py --versions_dir $WORK/versions --versions r100 --out OUT ...
                           python extract.py --clips_dir $WORK/clips --out OUT ...
-Inputs that are already 224x224 crops skip face detection. Optional: --shard i --nshards n.
+Inputs that are already 224x224 crops skip face detection. Optional: --shard i --nshards n,
+--weights CKPT (fine-tuned SyncNet), --save_crops DIR (write crops for fix/e2e_syncnet.py).
 """
 import argparse
 import os
@@ -125,6 +126,19 @@ def syncnet_feats(S, crops, audio, device, bs=64):
     return torch.cat(vf).numpy(), torch.cat(af).numpy()
 
 
+def save_crops(crops, wav, stem):
+    """224x224 BGR crops -> stem.mp4 (x264 crf 16, 25 fps) and the 16 kHz wav -> stem.wav."""
+    os.makedirs(os.path.dirname(stem), exist_ok=True)
+    p = subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24",
+                        "-s", "224x224", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "16",
+                        "-pix_fmt", "yuv420p", f"{stem}.tmp.mp4"], input=np.ascontiguousarray(crops).tobytes(),
+                       timeout=300)
+    if p.returncode != 0:
+        raise RuntimeError("crop encode failed")
+    os.replace(f"{stem}.tmp.mp4", f"{stem}.mp4")
+    subprocess.run(["cp", wav, f"{stem}.wav"], check=True)
+
+
 def roi_motion(crops):
     """Mouth-ROI motion: mean |frame diff| / ROI std, grayscale. Rows 0.50-0.70, cols 0.30-0.70."""
     g = crops[:, 112:157, 67:157].mean(-1).astype(np.float32)
@@ -173,6 +187,8 @@ def main():
     ap.add_argument("--nshards", type=int, default=1)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--mp_model", default="face_landmarker.task")
+    ap.add_argument("--weights", default="", help="state dict to use instead of data/syncnet_v2.model")
+    ap.add_argument("--save_crops", default="", help="also write DIR/<uid>.mp4 (224 crop) and .wav")
     a = ap.parse_args()
     sys.path.insert(0, a.syncnet_dir)
     from SyncNetModel import S
@@ -180,7 +196,8 @@ def main():
 
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     net = S(num_layers_in_fc_layers=1024).to(dev).eval()
-    sd = torch.load(f"{a.syncnet_dir}/data/syncnet_v2.model", map_location=dev)
+    sd = torch.load(a.weights or f"{a.syncnet_dir}/data/syncnet_v2.model", map_location=dev)
+    sd = sd.get("model", sd) if isinstance(sd, dict) else sd
     net.load_state_dict(sd if not hasattr(sd, "state_dict") else sd.state_dict())
     cwd = os.getcwd()
     os.chdir(a.syncnet_dir)  # S3FD loads its weights by relative path
@@ -231,6 +248,8 @@ def main():
             rec["face_rate"] = face_rate
             if crops is None:
                 raise RuntimeError(f"face in {face_rate:.2f} of frames")
+            if a.save_crops:
+                save_crops(crops, f"{tmp}/c.wav", f"{a.save_crops}/{key}")
             v, au = syncnet_feats(net, crops, audio, dev)
             mo_mean, mo_med = roi_motion(crops)
             aper = mp_aperture(crops, a.mp_model)
