@@ -51,5 +51,7 @@ tail -n1 "$JUDGE_LIB" | grep -q '^syncnet_score = hook()$' || { echo "could not 
 SMI_PID=$!
 python "$REPO_DIR/24_streams.py"; rc=$?
 kill $SMI_PID 2>/dev/null
+# RESULTS may be a stable scratch dir (resume across task ids); ship a copy to the queue output too
+if [ -n "${HPCQ_OUT:-}" ] && [ "$RESULTS" != "$HPCQ_OUT" ]; then mkdir -p "$HPCQ_OUT"; cp "$RESULTS"/streams*.csv "$HPCQ_OUT/" 2>/dev/null; fi
 rm -rf "$STREAM_TMP"/*.mp4 "$STREAM_TMP"/*.wav "$BRIDGE_TMP" 2>/dev/null
 exit $rc

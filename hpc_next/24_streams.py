@@ -161,6 +161,10 @@ VIDEO = {
     "v_flip": (lambda fr, u: [f[:, ::-1].copy() for f in fr], 18),
     "v_dark": (lambda fr, u: [(f.astype(np.float32) * 0.5).astype(np.uint8) for f in fr], 18),
     "v_jitter4": (_jitter, 18),
+    # channel swap: 08_judges feeds cv2 BGR frames to StableSyncNet, which LatentSync trains on
+    # RGB; this condition shows that judge the RGB order (Synchformer converts itself, so for it
+    # this is a colour swap)
+    "v_rgb": (lambda fr, u: [np.ascontiguousarray(f[:, :, ::-1]) for f in fr], 18),
 }
 ALL = list(AUDIO) + list(VIDEO)
 CONDS = [c for c in os.environ.get("CONDS", ",".join(ALL)).split(",") if c]
