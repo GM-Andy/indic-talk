@@ -4,6 +4,7 @@ can hand the URL to a person and finish later.
   python login.py start           # prints a Google sign-in URL
   python login.py finish CODE     # exchanges the code, writes ~/.colab-auth/adc.json
   python login.py finish CODE --print   # same, and prints the JSON (only on your own machine)
+  python login.py interactive     # start + prompt for the code + finish --print (one shot)
   python login.py restore         # writes ~/.colab-auth/adc.json from $COLAB_ADC_JSON
 
 Then use the CLI with:
@@ -81,6 +82,9 @@ if __name__ == "__main__":
         start()
     elif a[:1] == ["finish"] and len(a) >= 2:
         finish(a[1], show="--print" in a)
+    elif a[:1] == ["interactive"]:
+        start()
+        finish(input("Paste the code: "), show=True)
     elif a[:1] == ["restore"]:
         restore()
     else:

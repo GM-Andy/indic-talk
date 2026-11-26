@@ -9,27 +9,64 @@ Checked 26 Nov 2026 on Tanmay's account.
 - L4: 24 GB, 12 vCPU, 52 GB RAM, 236 GB disk. Worked.
 - H100: refused, not on this plan. A100, G4, T4: "Service Unavailable" at the time of testing (capacity). Retry A100 when a job needs more than 24 GB.
 - Only one GPU runtime at a time: a second L4 was refused while the first ran.
-- YouTube does not work from Colab either: yt-dlp gets "Sign in to confirm you're not a bot". Download clips elsewhere and upload them.
+- YouTube needs cookies on both Colab and the cloud container (see below).
 - Compute nodes have internet (pip, Hugging Face, GitHub work).
 
 Use Tanmay's rule: no T4s. Default to L4 and pack several jobs into one runtime (run them as parallel processes; 24 GB and 12 CPUs usually fit 2 to 4 judge-inference jobs).
 
-## Sign in (once per session, about one minute of the person's time)
+## Save the login project-wide (once, by the person)
+
+Run this in a new notebook at colab.research.google.com (any runtime, CPU is fine):
+
+```python
+!pip -q install google-colab-cli
+import json, importlib.resources as r
+from google_auth_oauthlib.flow import InstalledAppFlow
+from colab_cli.auth import PUBLIC_SCOPES, REMOTE_REDIRECT_URI
+f = InstalledAppFlow.from_client_config(json.loads(r.files("colab_cli").joinpath("oauth_config.json").read_text()), PUBLIC_SCOPES, autogenerate_code_verifier=True)
+f.redirect_uri = REMOTE_REDIRECT_URI
+print(f.authorization_url(prompt="consent", token_usage="remote", access_type="offline")[0])
+f.fetch_token(code=input("Paste the code: ").strip())
+c = f.credentials
+print(json.dumps({"type": "authorized_user", "client_id": c.client_id, "client_secret": c.client_secret, "refresh_token": c.refresh_token}))
+```
+
+Open the printed link, approve ("Google Cloud SDK" is expected), paste the code into the box, and copy the last printed line. In Project settings, Cloud environment, gear icon, add an environment variable `COLAB_ADC_JSON` with that line as the value. New sessions pick it up. To revoke it later, remove "Google Cloud SDK" at myaccount.google.com/permissions.
+
+## Sign in from a session
 
 ```bash
-uv tool install google-colab-cli            # or: pip install google-colab-cli
+uv tool install google-colab-cli
 PY=~/.local/share/uv/tools/google-colab-cli/bin/python
-$PY colab/login.py restore                  # works if COLAB_ADC_JSON is set in the environment
-# otherwise:
-$PY colab/login.py start                    # send this URL to the person
-$PY colab/login.py finish 'CODE_THEY_PASTE' # the code is single use and useless without state.json
+$PY colab/login.py restore                  # uses $COLAB_ADC_JSON
+# if it is not set: $PY colab/login.py start, send the URL to the person,
+# then $PY colab/login.py finish 'CODE_THEY_PASTE'
 export GOOGLE_APPLICATION_CREDENTIALS=~/.colab-auth/adc.json
 colab --auth adc usage
 ```
 
-The consent screen says "Google Cloud SDK": the official CLI reuses that public OAuth client. Never print or commit `~/.colab-auth/adc.json`; it holds a refresh token.
+Never print or commit `~/.colab-auth/adc.json`; it holds a refresh token.
 
-To skip the sign-in in every future session, the person can store the login as an environment variable `COLAB_ADC_JSON` (Project settings, Cloud environment, gear icon). They get the value by running `login.py start` and `login.py finish CODE --print` on their own machine (Linux, macOS or WSL; the CLI does not support plain Windows).
+## YouTube
+
+YouTube blocks anonymous downloads from both the cloud container (HTTP 403 on video data) and Colab ("Sign in to confirm you're not a bot"). The fix is a cookies file from a signed-in browser.
+
+The person, once (use a secondary Google account: YouTube can flag accounts used for bulk downloads):
+
+1. Install the Chrome extension "Get cookies.txt LOCALLY".
+2. Open a private window, allow the extension there, sign in to youtube.com, play any video, export cookies for youtube.com, then close the private window (this stops the cookies from rotating).
+3. In PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\Downloads\www.youtube.com_cookies.txt")) | Set-Clipboard`
+4. Add an environment variable `YTDLP_COOKIES_B64` with the clipboard as its value, then delete the cookies file.
+
+Use in a session (the same lines work inside a Colab runtime):
+
+```bash
+uv tool install "yt-dlp[default]"           # [default] brings the challenge solver
+echo "$YTDLP_COOKIES_B64" | base64 -d > ~/.yt-cookies.txt && chmod 600 ~/.yt-cookies.txt
+yt-dlp --cookies ~/.yt-cookies.txt --js-runtimes node --sleep-requests 1 --sleep-interval 3 URL
+```
+
+Keep the rate low (a few hundred clips a day) so the account is not flagged. Never commit or print the cookies.
 
 ## Use
 
