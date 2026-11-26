@@ -32,7 +32,8 @@ done
 if [ ${#need[@]} -gt 0 ]; then echo "installing: ${need[*]}"; uv pip install -q --python "$PY" "${need[@]}" "protobuf<5"; fi
 "$PY" -c "import torch, torchaudio, faster_whisper, pyopenjtalk, cmudict, mediapipe, cv2, google.protobuf as p; print('imports ok, torch', torch.__version__, 'protobuf', p.__version__)"
 echo "== 3. whisper large-v3 -> $HF_HOME"
-"$PY" -c "from huggingface_hub import snapshot_download as s; print(s('Systran/faster-whisper-large-v3'))"
+if [ "${SKIP_WHISPER:-0}" = 1 ]; then echo "skipped (SKIP_WHISPER=1)"; else
+  "$PY" -c "from huggingface_hub import snapshot_download as s; print(s('Systran/faster-whisper-large-v3'))"; fi
 echo "== 4. MFA"
 MFA_ENV=$WORK/mfa_env; M=$WORK/mfa_models
 if [ ! -x "$MFA_ENV/bin/mfa" ]; then

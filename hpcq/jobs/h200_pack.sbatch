@@ -21,6 +21,10 @@ laneA() {
 }
 laneB() {
   export WORK=$T SYNCNET_PY_DIR=$T/software/syncnet_python RESULTS=$HPCQ_RUN/viseme_results
+  # whisper weights: hpc5's complete HF cache copy (shared read-only), as a local model path
+  WC=${WHISPER_CACHE:-/scratch/rohan.gupta.ug24/hf_cache/hub/models--Systran--faster-whisper-large-v3}
+  export WHISPER_MODEL=${WHISPER_MODEL:-$(ls -d "$WC"/snapshots/*/ | head -1)}
+  echo "whisper: $WHISPER_MODEL"; ls -la "$WHISPER_MODEL"
   mkdir -p "$RESULTS"; cp -n "$H/results_hpc/judge_sample.csv" "$RESULTS/"
   (cd "$H" && HPCQ_SCRIPT_DIR=$H REPO_DIR=$H bash 17_viseme_windows.sbatch) || return 1
   PY=$VENV/bin/python OUT=$HPCQ_OUT/viseme_mfa NJ=12 DEVICE=cpu bash "$HPCQ_CODE/hpcq/jobs/mfa_viseme.sbatch" || return 1
