@@ -24,7 +24,13 @@ laneB() {
   mkdir -p "$RESULTS"; cp -n "$H/results_hpc/judge_sample.csv" "$RESULTS/"
   (cd "$H" && HPCQ_SCRIPT_DIR=$H REPO_DIR=$H bash 17_viseme_windows.sbatch) || return 1
   PY=$VENV/bin/python OUT=$HPCQ_OUT/viseme_mfa NJ=12 DEVICE=cpu bash "$HPCQ_CODE/hpcq/jobs/mfa_viseme.sbatch" || return 1
-  cp "$RESULTS"/viseme_*.csv "$HPCQ_OUT/" 2>/dev/null
+  for f in "$RESULTS"/viseme_*.csv; do          # hpcq returns files up to 5 MB: split bigger ones
+    if [ "$(stat -c %s "$f")" -gt 4000000 ]; then
+      n=$(basename "$f" .csv); head -1 "$f" > "$HPCQ_RUN/hdr"
+      tail -n +2 "$f" | split -C 3900000 -d -a 2 - "$HPCQ_RUN/$n.part"
+      for p in "$HPCQ_RUN/$n".part??; do cat "$HPCQ_RUN/hdr" "$p" > "$HPCQ_OUT/$(basename "$p").csv"; done
+    else cp "$f" "$HPCQ_OUT/"; fi
+  done
 }
 pids=()
 for l in $lanes; do
