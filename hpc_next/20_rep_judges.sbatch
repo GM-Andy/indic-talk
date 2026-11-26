@@ -31,7 +31,8 @@ mkdir -p "$OUT" "$WORK/cache"
 
 GPU_NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n1); echo "GPU: $GPU_NAME"
 case "$GPU_NAME" in *H200*) [ "${ALLOW_H200:-0}" = 1 ] || { echo "Refusing H200 (set ALLOW_H200=1)." >&2; exit 1; } ;; esac
-source "$CONDA_SH"; conda activate "$ENV_NAME"
+if [ -n "${VENV:-}" ]; then source "$VENV/bin/activate"; else source "$CONDA_SH"; conda activate "$ENV_NAME"; fi
+export MPLCONFIGDIR=$WORK/cache/mpl
 
 # Collect weights into one dir, from where 02_env.sh put them.
 W=$WORK/rep_weights; mkdir -p "$W"
