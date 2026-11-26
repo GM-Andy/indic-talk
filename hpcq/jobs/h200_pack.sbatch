@@ -23,6 +23,10 @@ laneB() {
   export WORK=$T SYNCNET_PY_DIR=$T/software/syncnet_python RESULTS=$HPCQ_RUN/viseme_results
   # whisper weights: hpc5's complete HF cache copy (shared read-only), as a local model path
   WC=${WHISPER_CACHE:-/scratch/rohan.gupta.ug24/hf_cache/hub/models--Systran--faster-whisper-large-v3}
+  for i in $(seq 90); do   # setup jobs may still be finishing: wait up to 90 min for weights and MFA
+    ls "$WC"/snapshots/*/model.bin >/dev/null 2>&1 && [ -x "$T/mfa_env/bin/mfa" ] && [ -f "$T/mfa_models/ja_nolang.zip" ] && break
+    echo "waiting for whisper cache and MFA env ($i)"; sleep 60
+  done
   export WHISPER_MODEL=${WHISPER_MODEL:-$(ls -d "$WC"/snapshots/*/ | head -1)}
   echo "whisper: $WHISPER_MODEL"; ls -la "$WHISPER_MODEL"
   mkdir -p "$RESULTS"; cp -n "$H/results_hpc/judge_sample.csv" "$RESULTS/"
