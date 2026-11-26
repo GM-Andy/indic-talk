@@ -18,6 +18,9 @@ nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 mon=$!
 laneC() {
   cd "$H"
+  rc=${JUDGES_SETUP_RC:-/scratch/tanmay.mohan.ug24/hpcq/runs/judges-setup-1/exit_code}
+  for i in $(seq 120); do [ -f "$rc" ] && break; echo "waiting for judges setup ($i)"; sleep 60; done
+  [ "$(cat "$rc" 2>/dev/null)" = 0 ] || { echo "judges setup not finished or failed (rc file $rc)"; return 1; }
   export RESULTS=$HPCQ_RUN/judges_extra_smoke; mkdir -p "$RESULTS"
   N_CLIPS=3 bash 20_more_judges.sbatch || return 1
   cp "$RESULTS/judges_extra.csv" "$HPCQ_OUT/judges_extra_smoke.csv"
