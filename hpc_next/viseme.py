@@ -16,6 +16,7 @@ import numpy as np
 
 FPS = 25.0
 WIN = 5                      # SyncNet v2 window: 5 video frames = 0.2 s
+PAUSE_S = 0.25               # a gap this long between aligned phones counts as a pause
 
 # ------------------------------------------------------------------ viseme classes
 # One shared class set for both languages. Classes describe what the lips do.
@@ -156,11 +157,13 @@ def group_spans(words, counts, letter_spans, lang, rate=50.0):
                 continue
             rows.append(dict(phone=ph, cls=phone_class(lang, ph),
                              start_s=seg[0][0] / rate, end_s=seg[-1][1] / rate))
-    # CTC spans leave short blank gaps between letters; a gap under 60 ms is not a pause,
-    # so the earlier phone is held until the next one starts.
+    # CTC spans are peaky (often one 20 ms frame per letter) and leave blank gaps between
+    # phones. A gap under PAUSE_S is not a pause, so it is split at its midpoint between
+    # the two neighbouring phones. Longer gaps stay silence.
     for a, b in zip(rows, rows[1:]):
-        if 0 < b["start_s"] - a["end_s"] < 0.06:
-            a["end_s"] = b["start_s"]
+        if 0 < b["start_s"] - a["end_s"] < PAUSE_S:
+            mid = (a["end_s"] + b["start_s"]) / 2
+            a["end_s"], b["start_s"] = mid, mid
     return rows
 
 
@@ -224,7 +227,6 @@ def motion_features(aperture, i):
 # ------------------------------------------------------------------ clip-level controls
 EN_VOWELS = {"AA", "AE", "AH", "AO", "AW", "AY", "EH", "ER", "EY", "IH", "IY", "OW", "OY", "UH", "UW"}
 JA_MORA_NUCLEI = {"a", "i", "u", "e", "o", "N", "cl"}
-PAUSE_S = 0.25           # a gap this long between aligned phones counts as a pause
 
 
 def speech_time(phones):

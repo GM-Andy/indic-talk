@@ -49,4 +49,5 @@ One job on a `gpu:1g.24gb:1` slice, smoke on 3 clips per language first. Expecte
 - **Inconclusive:** fix the alignment (validity check) before anything else.
 
 ## 9. Changes after registration
-None yet.
+- 2026-11-26, before any real data: gaps between aligned phones shorter than 0.25 s are split at their midpoint between the two neighbours. Before, gaps were filled only when shorter than 60 ms. Reason: the CPU smoke test showed MMS_FA spans are peaky (often 20 ms per letter), so short blanks were counted as silence. On the test clip, the mean silence share per window fell from 0.47 to 0.28.
+- Smoke test (CPU, `syncnet_python` example clip, English): 309 windows, offset 3 and LSE-C 9.91. This matches the reference output of `syncnet_python` (offset 3, confidence about 10). The validity check passes: mean aperture is 0.046 in lip-contact windows against 0.215 in open-vowel windows. The positive-control direction holds: valley depth is 11.4 in lip-contact windows against 9.2 elsewhere. That is one clip, so it checks the code path only.
