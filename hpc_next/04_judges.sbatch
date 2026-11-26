@@ -19,7 +19,7 @@ export LS_DIR=${LS_DIR:-$WORK/software/LatentSync} SY_DIR=${SY_DIR:-$WORK/softwa
 export CLIPS=${CLIPS:-$WORK/clips} TMP=$WORK/tmp_judges
 export SY_CKPT=${SY_CKPT:-23-12-23T18-33-57}   # LRS3 Full Scene
 
-REPO_DIR=$(cd "$(dirname "$0")" && pwd); export RESULTS=${RESULTS:-$REPO_DIR/results} REPO_DIR WORK
+REPO_DIR=${HPCQ_SCRIPT_DIR:-$(cd "$(dirname "$0")" && pwd)}; export RESULTS=${RESULTS:-$REPO_DIR/results} REPO_DIR WORK
 export CLIP_TABLE=${CLIP_TABLE:-$REPO_DIR/../team_per_clip.csv}
 mkdir -p "$RESULTS" "$TMP"
 GPU_NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n1); echo "GPU: $GPU_NAME"

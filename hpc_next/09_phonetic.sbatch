@@ -15,7 +15,7 @@
 
 CONDA_SH=${CONDA_SH:-$HOME/miniconda3/etc/profile.d/conda.sh}   # TODO: adjust if conda lives elsewhere
 ENV_NAME=${ENV_NAME:-indicsync2}
-REPO_DIR=$(cd "$(dirname "$0")" && pwd)
+REPO_DIR=${HPCQ_SCRIPT_DIR:-$(cd "$(dirname "$0")" && pwd)}
 export REPO_DIR
 export CLIP_TABLE=${CLIP_TABLE:-$REPO_DIR/../team_per_clip.csv}
 export WORK=${WORK:-/scratch/$USER/indicsync_v2}
