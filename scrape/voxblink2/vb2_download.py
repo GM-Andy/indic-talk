@@ -84,7 +84,9 @@ status = out / "_status.csv"
 done = {}
 if status.exists():
     done = {x["uid"]: x for x in csv.DictReader(open(status))}
-todo = [r for r in rows if r["uid"] not in done or done[r["uid"]]["ok"] != "1"]
+PERMANENT = ("private", "no longer available", "removed", "terminated")   # do not retry these
+todo = [r for r in rows if r["uid"] not in done or (done[r["uid"]]["ok"] != "1" and not any(
+    k in done[r["uid"]]["error"] for k in PERMANENT))]
 print(f"{len(rows)} candidates, {len(todo)} to fetch", flush=True)
 t0 = time.time()
 with open(status, "a", newline="") as f, ThreadPoolExecutor(workers) as ex:
