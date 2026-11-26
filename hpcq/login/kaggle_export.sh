@@ -24,11 +24,13 @@ has_tok "$KAGGLE_CONFIG_DIR" || { has_tok "$HOME/.kaggle" && export KAGGLE_CONFI
 has_tok "$KAGGLE_CONFIG_DIR" || { echo "NO KAGGLE TOKEN in $KAGGLE_CONFIG_DIR or ~/.kaggle" >&2; exit 3; }
 # Newer CLIs read KAGGLE_API_TOKEN; export it from the file without echoing it.
 [ -s "$KAGGLE_CONFIG_DIR/access_token" ] && export KAGGLE_API_TOKEN="$(tr -d ' \n\r' < "$KAGGLE_CONFIG_DIR/access_token")"
-KL=$WORK/software/kaggle_cli
-# The login node's python3 is too old for urllib3 2: install and run the CLI with the venv python.
-PYTHONPATH=$KL "$PY" -c "import kaggle.cli" 2>/dev/null || { rm -rf "$KL"; "$PY" -m pip install -q --target "$KL" kaggle six || exit 4; }
-export PYTHONPATH=$KL${PYTHONPATH:+:$PYTHONPATH}
-kg() { "$PY" -m kaggle.cli "$@"; }
+# Kaggle access tokens need kaggle >= 1.8, which needs python >= 3.11 (the venv is 3.10 and the
+# login python3 older): a separate uv venv on scratch (home is over quota, so caches too).
+export UV_CACHE_DIR=$WORK/cache/uv UV_PYTHON_INSTALL_DIR=$WORK/software/uv_python
+command -v uv >/dev/null || { curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=$WORK/bin UV_NO_MODIFY_PATH=1 sh >/dev/null || exit 4; }
+KV=$WORK/envs/kaggle_cli
+[ -x "$KV/bin/kaggle" ] || { uv venv -q --python 3.12 "$KV" && uv pip install -q --python "$KV/bin/python" kaggle || exit 4; }
+kg() { "$KV/bin/kaggle" "$@"; }
 kg --version || exit 4
 
 publish() {  # dir slug title
