@@ -116,6 +116,9 @@ def main():
     name, cap_gb = gpu_info()
     is_h200 = "H200" in name
     cap_cpu = int(os.environ.get("SLURM_CPUS_PER_TASK", os.cpu_count() or 4))
+    # GPU-bound tasks rarely keep all their claimed cores busy: GPU workers may book 1.5x the cores
+    if not (os.environ.get("CPU_WORKER", "0") == "1"):
+        cap_cpu = int(cap_cpu * float(os.environ.get("CPU_OVERCOMMIT", "1.5")))
     cap_gb = float(os.environ.get("GPU_GB", cap_gb * 0.92))      # leave headroom for CUDA contexts
     cpu_only = os.environ.get("CPU_WORKER", "0") == "1" or cap_gb <= 0
     cap_mem = float(os.environ.get("SLURM_MEM_PER_NODE", 0)) / 1024 * 0.9 or 1e9   # GB; unset = no check
