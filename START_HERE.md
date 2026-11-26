@@ -62,6 +62,7 @@ Tool fixes already made (do not redo): mouth-warp triangle bug fixed (border anc
   - If the gap vanishes in matched windows, Japanese simply has fewer visible visemes (a content cause).
   - If it persists, it is judge bias.
 - This is the cleanest test of direction 1.
+- Ready to run (26 Nov): pre-registered in `PREREG_VISEME.md`; run `hpc_next/17_viseme_windows.sbatch` (smoke with `N_CLIPS=3`), then `python hpc_next/19_viseme_match.py`. Do not use `results/phonetic.csv` for viseme content: uroman reads Japanese kanji with Mandarin readings, so its Japanese labial and rounding shares are wrong.
 
 **Step 5. Direction 3: speed as a general judge property, plus a fix (CPU).**
 - Report the per-language dose-response slopes side by side.
