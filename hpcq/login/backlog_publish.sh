@@ -3,6 +3,8 @@
 # Snapshots the code once per commit (no .git) under BACKLOG/code/<sha>, then writes
 # BACKLOG/todo/<id>.json for each task id not seen before (todo, running, done or failed).
 # Env: REQUEUE=id1,id2 moves those tasks (failed or done) back to todo with this commit's code.
+#      REPLACE=id1,id2 overwrites those tasks while still in todo (not yet started).
+# Tasks carry "on": "hpc" (default) or "hpc5"; each account publishes only its own.
 #      STOP=jobid|all writes a stop marker (worker stops taking tasks); START=jobid|all removes it.
 set -euo pipefail
 B=${BACKLOG:-/scratch/$USER/hpcq/backlog}
@@ -15,9 +17,11 @@ fi
 echo "code snapshot: $snap ($(du -sh "$snap" | cut -f1))"
 [ -n "${STOP:-}" ] && touch "$B/stop/$STOP" && echo "stop marker: $STOP"
 [ -n "${START:-}" ] && rm -f "$B/stop/$START" && echo "removed stop marker: $START"
-python3 - "$B" "$snap" "$CODE/hpcq/backlog" "${REQUEUE:-}" <<'PY'
+python3 - "$B" "$snap" "$CODE/hpcq/backlog" "${REQUEUE:-}" "${REPLACE:-}" <<'PY'
 import glob, json, os, sys
-B, snap, src, requeue = sys.argv[1], sys.argv[2], sys.argv[3], [x for x in sys.argv[4].split(",") if x]
+B, snap, src = sys.argv[1:4]
+requeue, replace = ([x for x in a.split(",") if x] for a in sys.argv[4:6])
+on = "hpc5" if os.environ.get("USER") == "rohan.gupta.ug24" else "hpc"
 states = ("todo", "running", "done", "failed")
 def where(i):
     return [s for s in states if os.path.exists(f"{B}/{s}/{i}.json")]
@@ -27,7 +31,9 @@ for f in sorted(glob.glob(f"{src}/*.json")):
     tasks = t if isinstance(t, list) else [t]
     for t in tasks:
         i = t["id"]; w = where(i)
-        if w and not (i in requeue and set(w) <= {"done", "failed"}):
+        if t.get("on", "hpc") != on:
+            continue
+        if w and not (i in requeue and set(w) <= {"done", "failed"}) and not (i in replace and w == ["todo"]):
             print(f"{i}: already {w[0]}"); continue
         for s in w:
             os.remove(f"{B}/{s}/{i}.json")

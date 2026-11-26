@@ -4,8 +4,10 @@
 A task is a JSON file in BACKLOG/todo/ (put there by hpcq/login/backlog_publish.sh):
   {"id": "yield-score-0", "script": "hpc_next/20_rep_judges.sbatch", "args": [],
    "env": {"SHARD": "0/4"}, "gpu_gb": 8, "cpus": 6, "hours": 3.0, "priority": 50,
-   "gpu": "any" | "h200" | "slice", "needs": ["/abs/path/that/must/exist"],
+   "gpu": "any" | "h200" | "slice" | "none", "mem_gb": 16, "on": "hpc" | "hpc5", "needs": ["/abs/path/that/must/exist"],
    "after": ["other-task-id"], "code": "/scratch/.../backlog/code/<sha>"}
+gpu "none" tasks run only on CPU workers (no GPU, or CPU_WORKER=1), and CPU workers run
+nothing else. mem_gb is checked against the allocation (default 4 GB for CPU tasks).
 Env values and args may use {run}, {out} and {code} (task run dir, output dir, code snapshot).
 The worker claims a task with an atomic rename (todo -> running), so several workers can
 share one backlog. A task starts only when its GPU memory, CPUs and hours fit what is free
@@ -115,6 +117,8 @@ def main():
     is_h200 = "H200" in name
     cap_cpu = int(os.environ.get("SLURM_CPUS_PER_TASK", os.cpu_count() or 4))
     cap_gb = float(os.environ.get("GPU_GB", cap_gb * 0.92))      # leave headroom for CUDA contexts
+    cpu_only = os.environ.get("CPU_WORKER", "0") == "1" or cap_gb <= 0
+    cap_mem = float(os.environ.get("SLURM_MEM_PER_NODE", 0)) / 1024 * 0.9 or 1e9   # GB; unset = no check
     log("worker", JOB, "gpu", name, "usable GB %.0f" % cap_gb, "cpus", cap_cpu, "backlog", B)
     lanes, idle_since = {}, time.time()
     wfile = os.path.join(B, "workers", JOB + ".json")
@@ -126,7 +130,7 @@ def main():
                 continue
             fh.close()
             dst = "done" if rc == 0 else "failed"
-            t.update(exit_code=rc, finished=now_iso(), worker=JOB, gpu=name,
+            t.update(exit_code=rc, finished=now_iso(), worker=JOB, gpu_name=name,
                      minutes=round((time.time() - started) / 60, 1))
             write(os.path.join(B, dst, tid + ".json"), t)
             try:
@@ -139,6 +143,7 @@ def main():
         stop = os.path.exists(os.path.join(B, "stop", JOB)) or os.path.exists(os.path.join(B, "stop", "all"))
         used_gb = sum(l[1].get("gpu_gb", 8) for l in lanes.values())
         used_cpu = sum(l[1].get("cpus", 4) for l in lanes.values())
+        used_mem = sum(float(l[1].get("mem_gb", 4 if l[1].get("gpu") == "none" else 0)) for l in lanes.values())
         write(wfile, dict(job=JOB, gpu=name, cap_gb=cap_gb, used_gb=used_gb, cap_cpu=cap_cpu,
                           used_cpu=used_cpu, running=sorted(lanes), hours_left=round(left, 2),
                           stop=stop, updated=now_iso()))
@@ -156,7 +161,11 @@ def main():
                 want = t.get("gpu", "any")
                 if want == "h200" and not is_h200 or want == "slice" and is_h200:
                     continue
-                if used_gb + g > cap_gb or used_cpu + c > cap_cpu or h > left - MARGIN_H:
+                if (want == "none") != cpu_only:          # CPU tasks only on CPU workers, and back
+                    continue
+                m = float(t.get("mem_gb", 4 if want == "none" else 0))
+                if used_gb + g > cap_gb or used_cpu + c > cap_cpu or used_mem + m > cap_mem \
+                        or h > left - MARGIN_H:
                     continue
                 if not all(os.path.exists(n) for n in t.get("needs", [])):
                     continue
@@ -186,10 +195,10 @@ def main():
                 fh = open(os.path.join(out, "task.log"), "w")
                 p = subprocess.Popen(["bash", os.path.join(code, t["script"])] + [sub(a) for a in t.get("args", [])],
                                      cwd=sdir, env=env, stdout=fh, stderr=subprocess.STDOUT, start_new_session=True)
-                t.update(started=now_iso(), worker=JOB, gpu=name)
+                t.update(started=now_iso(), worker=JOB, gpu_name=name)
                 write(run, t)
                 lanes[tid] = (p, t, fh, time.time())
-                used_gb += g; used_cpu += c
+                used_gb += g; used_cpu += c; used_mem += m
                 log("started", tid, "gpu_gb", g, "cpus", c, "now %.0f/%.0f GB" % (used_gb, cap_gb))
         if left <= 5 / 60:
             log("exiting: walltime, requeueing", sorted(lanes))

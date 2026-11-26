@@ -172,11 +172,11 @@
   "cpus": 4,
   "hours": 4,
   "priority": 60,
-  "needs": [
-   "/scratch/tanmay.mohan.ug24/hpcq/runs/yield-dl-1/exit_code"
-  ],
   "note": "filter-yield audit: 3 judges on 3,000 TalkVid clips (600/lang), shard k of 4",
-  "gpu": "any"
+  "gpu": "any",
+  "after": [
+   "yield-convert"
+  ]
  },
  {
   "id": "yield-score-1",
@@ -194,11 +194,11 @@
   "cpus": 4,
   "hours": 4,
   "priority": 60,
-  "needs": [
-   "/scratch/tanmay.mohan.ug24/hpcq/runs/yield-dl-1/exit_code"
-  ],
   "note": "filter-yield audit: 3 judges on 3,000 TalkVid clips (600/lang), shard k of 4",
-  "gpu": "any"
+  "gpu": "any",
+  "after": [
+   "yield-convert"
+  ]
  },
  {
   "id": "yield-score-2",
@@ -216,11 +216,11 @@
   "cpus": 4,
   "hours": 4,
   "priority": 60,
-  "needs": [
-   "/scratch/tanmay.mohan.ug24/hpcq/runs/yield-dl-1/exit_code"
-  ],
   "note": "filter-yield audit: 3 judges on 3,000 TalkVid clips (600/lang), shard k of 4",
-  "gpu": "any"
+  "gpu": "any",
+  "after": [
+   "yield-convert"
+  ]
  },
  {
   "id": "yield-score-3",
@@ -238,10 +238,27 @@
   "cpus": 4,
   "hours": 4,
   "priority": 60,
-  "needs": [
-   "/scratch/tanmay.mohan.ug24/hpcq/runs/yield-dl-1/exit_code"
-  ],
   "note": "filter-yield audit: 3 judges on 3,000 TalkVid clips (600/lang), shard k of 4",
-  "gpu": "any"
+  "gpu": "any",
+  "after": [
+   "yield-convert"
+  ]
+ },
+ {
+  "id": "yield-convert",
+  "script": "hpcq/jobs/yield_convert.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "NPROC": "12",
+   "DL_DONE": "/scratch/tanmay.mohan.ug24/hpcq/runs/yield-dl-2/exit_code"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 12,
+  "mem_gb": 16,
+  "hours": 10,
+  "priority": 60,
+  "note": "25 fps conversion of yield-audit clips while the login download runs (CPU)"
  }
 ]

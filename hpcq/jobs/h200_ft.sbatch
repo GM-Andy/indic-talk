@@ -23,7 +23,7 @@ nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 mon=$!
 score() {  # score <ckpt> <name>: TalkVid r-versions, stable_syncnet only, the 577-clip sample
   local res=$HPCQ_RUN/res_$2; mkdir -p "$res"; cp -n "$H/results_hpc/judge_sample.csv" "$res/"
-  (cd "$H" && RESULTS=$res STABLE_CKPT=$1 JUDGES=stable_syncnet JUDGES_NAME=$2 VERSIONS=r076,r100,r132,r1null \
+  (cd "$H" && SKIP_LIP=1 RESULTS=$res STABLE_CKPT=$1 JUDGES=stable_syncnet JUDGES_NAME=$2 VERSIONS=r076,r100,r132,r1null \
      HPCQ_SCRIPT_DIR=$H REPO_DIR=$H bash 08_judges.sbatch) || return 1
   cp "$res/$2.csv" "$HPCQ_OUT/"
 }
