@@ -1,0 +1,18 @@
+uid,version,audio_shift,judge,etype,error,action
+en_00531,r132,0,synchformer,AssertionError,AssertionError: torch.Size([73600]) 80000 x,structurally unscoreable: Synchformer needs 5.0 s of audio; this r132 version is shorter
+en_00531,r132,-2,synchformer,AssertionError,AssertionError: torch.Size([73600]) 80000 x,structurally unscoreable: Synchformer needs 5.0 s of audio; this r132 version is shorter
+en_00531,r132,2,synchformer,AssertionError,AssertionError: torch.Size([73600]) 80000 x,structurally unscoreable: Synchformer needs 5.0 s of audio; this r132 version is shorter
+en_00575,r132,0,synchformer,AssertionError,AssertionError: torch.Size([62080]) 80000 x,structurally unscoreable: Synchformer needs 5.0 s of audio; this r132 version is shorter
+en_00575,r132,-2,synchformer,AssertionError,AssertionError: torch.Size([62080]) 80000 x,structurally unscoreable: Synchformer needs 5.0 s of audio; this r132 version is shorter
+en_00575,r132,2,synchformer,AssertionError,AssertionError: torch.Size([62080]) 80000 x,structurally unscoreable: Synchformer needs 5.0 s of audio; this r132 version is shorter
+en_00981,all,all,all,not judged,YouTube download failed (logs/01_download_retry.log); no preprocess row,"re-download from a non-blocked network, then preprocess, interventions and judges"
+hi_00006,all,all,all,not judged,YouTube download failed (logs/01_download_retry.log); no preprocess row,"re-download from a non-blocked network, then preprocess, interventions and judges"
+hi_00186,all,all,all,not judged,YouTube download failed (logs/01_download_retry.log); no preprocess row,"re-download from a non-blocked network, then preprocess, interventions and judges"
+hi_00228,all,all,all,not judged,YouTube download failed (logs/01_download_retry.log); no preprocess row,"re-download from a non-blocked network, then preprocess, interventions and judges"
+hi_00287,all,all,all,not judged,YouTube download failed (logs/01_download_retry.log); no preprocess row,"re-download from a non-blocked network, then preprocess, interventions and judges"
+ja_01347,all,all,all,not judged,YouTube download failed (logs/01_download_retry.log); no preprocess row,"re-download from a non-blocked network, then preprocess, interventions and judges"
+ja_01401,all,all,all,not judged,YouTube download failed (logs/01_download_retry.log); no preprocess row,"re-download from a non-blocked network, then preprocess, interventions and judges"
+ja_01407,all,all,all,not judged,YouTube download failed (logs/01_download_retry.log); no preprocess row,"re-download from a non-blocked network, then preprocess, interventions and judges"
+ko_01440,all,all,all,not judged,YouTube download failed (logs/01_download_retry.log); no preprocess row,"re-download from a non-blocked network, then preprocess, interventions and judges"
+ko_01462,all,all,all,not judged,YouTube download failed (logs/01_download_retry.log); no preprocess row,"re-download from a non-blocked network, then preprocess, interventions and judges"
+ko_01517,all,all,all,not judged,YouTube download failed (logs/01_download_retry.log); no preprocess row,"re-download from a non-blocked network, then preprocess, interventions and judges"
