@@ -42,6 +42,7 @@ export SYNCNET_PY=${SYNCNET_PY:-}
 SMI_PID=$!
 python - <<'PY'
 import csv, importlib.util, math, os, sys
+from pathlib import Path
 import numpy as np, pandas as pd, torch, torchvision
 from einops import rearrange
 from omegaconf import OmegaConf
@@ -52,7 +53,7 @@ import common
 
 WORK, RESULTS, DEV = common.work_dir(), common.results_dir(), "cuda"
 LS, SY = os.environ["LS_DIR"], os.environ["SY_DIR"]
-VER, EXP = WORK / "versions", os.environ["SY_CKPT"]
+VER, EXP = (Path(os.environ["VERSIONS_DIR"]) if os.environ.get("VERSIONS_DIR") else WORK / "versions"), os.environ["SY_CKPT"]
 OUT = common.res_path(os.environ.get("JUDGES_NAME", "judges"))   # e.g. judges_ft_ja
 FPS = common.FPS
 
