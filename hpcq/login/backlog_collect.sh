@@ -23,8 +23,8 @@ shipped = []
 for st in ("done", "failed"):
     for i in ld(st):
         mark = f"{B}/collected/{i}"
-        if os.path.exists(mark):
-            continue
+        if os.path.exists(mark) and os.path.getmtime(mark) >= os.path.getmtime(f"{B}/{st}/{i}.json"):
+            continue                 # already shipped since this task last finished (a requeued rerun ships again)
         files = [p for p in glob.glob(f"{B}/out/{i}/**/*", recursive=True) if os.path.isfile(p) and p.endswith(EXT)]
         size = sum(min(os.path.getsize(p), 4.9e6 * 20) for p in files)
         if used + size > budget and shipped:
