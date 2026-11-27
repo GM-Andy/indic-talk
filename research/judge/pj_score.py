@@ -83,8 +83,29 @@ def main():
     uids = [u for u in man.uid if any((u, v) in data for v in vers)]
     if a.limit:
         uids = uids[: a.limit]
-    near = list(range(-SPAN - 1, SPAN + 2))
-    wide = list(range(-SPAN - 1 - max(abs(s) for s in shifts), SPAN + 2 + max(abs(s) for s in shifts)))
+    near = list(range(-SPAN - 6, SPAN + 7))                  # room for a zero point up to +-5 frames
+    wide = list(range(-SPAN - 6 - max(abs(s) for s in shifts), SPAN + 7 + max(abs(s) for s in shifts)))
+    def judge_curves(u, v, taus, coh, cv):
+        d = data[(u, v)]; js = {}
+        cur = syncnet_curve(d["v"], d["a"], taus)
+        nulls = list(syncnet_curves_batch(d["v"], [data[(w, cv)]["a"] for w in coh], near, dev)) if coh else []
+        js["syncnet_emb"] = (cur, nulls, False)
+        for run in runs:
+            xv, uu, yy = d[run["name"]]
+            st = clip_state(run["model"], xv, uu)
+            A, G = curves(run["model"], st, yy, taus)
+            NA, NG = curves_batch(run["model"], st, [data[(w, cv)][run["name"]][2] for w in coh], near) if coh else ([], [])
+            js[f"pjA_{run['name']}"] = (A, list(NA), True); js[f"pjG_{run['name']}"] = (G, list(NG), True)
+        return js
+
+    # zero point per judge (DESIGN rule): median best offset on English true clips at shift 0, never refit per language
+    zp_taus = list(range(-SPAN, SPAN + 1)); best = {}
+    en = [u for u in uids if meta.loc[u, "lang"] == "en" and (u, truev[0]) in data][:200]
+    for u in en:
+        for j, (cur, _, hb) in judge_curves(u, truev[0], zp_taus, [], truev[0]).items():
+            best.setdefault(j, []).append(zp_taus[int(np.nanargmax(cur) if hb else np.nanargmin(cur))])
+    Z = {j: int(np.clip(np.median(b), -5, 5)) for j, b in best.items()}
+    print("zero points (frames, from", len(en), "English clips):", Z, flush=True)
     for i, u in enumerate(uids):
         spk = meta.loc[u, "speaker_id"]
         for v in vers:
@@ -94,33 +115,22 @@ def main():
             rs = np.random.default_rng(int(hashlib.md5(f"{u}{v}".encode()).hexdigest()[:8], 16))
             coh = list(rs.choice(pool, min(a.K, len(pool)), replace=False)) if pool else []
             cv = v if v in truev else truev[0]
-            d = data[(u, v)]
             sh = shifts if v in truev else [0]
             taus = wide if v in truev else near
-            judges = {}
-            # SyncNet embedding distance curves (lower distance = better)
-            cur = syncnet_curve(d["v"], d["a"], taus)
-            nulls = list(syncnet_curves_batch(d["v"], [data[(w, cv)]["a"] for w in coh], near, dev)) if coh else []
-            judges["syncnet_emb"] = (cur, nulls, False)
-            for run in runs:
-                xv, uu, yy = d[run["name"]]
-                st = clip_state(run["model"], xv, uu)
-                A, G = curves(run["model"], st, yy, taus)
-                NA, NG = curves_batch(run["model"], st, [data[(w, cv)][run["name"]][2] for w in coh], near) if coh else ([], [])
-                judges[f"pjA_{run['name']}"] = (A, NA, True); judges[f"pjG_{run['name']}"] = (G, NG, True)
-            for j, (cur, nulls, hb) in judges.items():
-                nr = [stats(c, near, 0, hb) for c in nulls]
+            for j, (cur, nulls, hb) in judge_curves(u, v, taus, coh, cv).items():
+                z0 = Z.get(j, 0)
+                nr = [stats(c, near, z0, hb) for c in nulls]
                 n_raw = np.array([x[0] for x in nr]); n_con = np.array([x[1] for x in nr])
                 for k in sh:
-                    centre = -k                               # audio delayed by k frames: lips[t] pairs audio[t-k]
+                    centre = z0 - k                           # audio delayed by k frames: lips[t] pairs audio[t-k]
                     raw, con = stats(cur, taus, centre, hb)
                     p, z = conformal(raw, n_raw); pc, zc = conformal(con, n_con)
                     sel = [ix for ix, t in enumerate(taus) if abs(t - centre) <= SPAN]
                     c = np.asarray(cur)[sel]
-                    best = sel[int(np.nanargmax(c) if hb else np.nanargmin(c))]
+                    bi = sel[int(np.nanargmax(c) if hb else np.nanargmin(c))]
                     rows.append(dict(uid=u, dataset=meta.loc[u, "dataset"], lang=meta.loc[u, "lang"], speaker_id=spk,
                                      version=v, audio_shift=k, judge=j, raw=raw, contrast=con, z=z, p=p, zc=zc, pc=pc,
-                                     pred=taus[best] - centre, K=len(n_raw),
+                                     pred=taus[bi] - centre, zero_point=z0, K=len(n_raw),
                                      roi_motion=lip.get(u, (np.nan, np.nan))[0], aper_speed=lip.get(u, (np.nan, np.nan))[1]))
         if (i + 1) % 50 == 0:
             print(f"{i + 1}/{len(uids)} clips, {time.time() - t0:.0f} s", flush=True)

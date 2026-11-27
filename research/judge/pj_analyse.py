@@ -129,6 +129,8 @@ def main():
     r = pd.DataFrame(rows); r.to_csv(out / "pj_metrics.csv", index=False)
     # compact table: FRR at 1% FA and AUC per language, raw vs z, every judge
     key = r[r.metric.str.match(r"^(frr|frr10|auc|gap)_(en|ja|ko|zh|hi)$") | r.metric.str.match(r"^frr_art_")]
+    if key.empty:
+        print("no metrics (too few English swaps?)"); return
     key = key.assign(cell=key.apply(lambda x: f"{x.value:.3f} [{x.lo:.3f}, {x.hi:.3f}]" if np.isfinite(x.lo) else f"{x.value:.3f}", axis=1))
     tab = key.pivot_table(index=["judge", "score"], columns="metric", values="cell", aggfunc="first")
     tab.to_csv(out / "pj_table.csv")

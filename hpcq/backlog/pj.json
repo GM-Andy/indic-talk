@@ -41,9 +41,7 @@
   "mem_gb": 16,
   "hours": 4,
   "priority": 94,
-  "after": [
-   "bk-pj-smoke"
-  ],
+  "after": [],
   "needs": [],
   "note": "PJ features: SyncNet v2 window embeddings + MediaPipe aperture + MMS layer 15, design dev r100 and swap"
  },
@@ -65,9 +63,7 @@
   "mem_gb": 16,
   "hours": 4,
   "priority": 94,
-  "after": [
-   "bk-pj-smoke"
-  ],
+  "after": [],
   "needs": [],
   "note": "PJ features: SyncNet v2 + MMS for MultiTalk train tracks (training data, speakers disjoint from design)"
  },
@@ -89,9 +85,7 @@
   "mem_gb": 16,
   "hours": 4,
   "priority": 94,
-  "after": [
-   "bk-pj-smoke"
-  ],
+  "after": [],
   "needs": [],
   "note": "PJ features: SyncNet v2 window embeddings + MediaPipe aperture + MMS layer 15, design dev r100 and swap"
  },
@@ -113,9 +107,7 @@
   "mem_gb": 16,
   "hours": 4,
   "priority": 94,
-  "after": [
-   "bk-pj-smoke"
-  ],
+  "after": [],
   "needs": [],
   "note": "PJ features: SyncNet v2 + MMS for MultiTalk train tracks (training data, speakers disjoint from design)"
  },
@@ -136,9 +128,7 @@
   "mem_gb": 16,
   "hours": 2,
   "priority": 93,
-  "after": [
-   "bk-pj-smoke"
-  ],
+  "after": [],
   "needs": [],
   "note": "PJ features: MMS for TalkVid r076/r100/r132 (speed test; SyncNet embeddings already in backlog_emb)"
  },
