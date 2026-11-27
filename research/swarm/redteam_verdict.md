@@ -11,6 +11,15 @@ Owner's version: "All judges show some bias: they prefer videos with more lip sp
 speech similar to their training data (2)." Tested as two claims, judge by judge and dataset by dataset.
 Scores are in SD of the judge's English in-sync scores.
 
+## Data provenance (checked 28 Nov after the design-clip offset report)
+Every number in this file comes from the original TalkVid 577-clip build (`WORK/versions`, judged in
+`hpc_next/results_hpc/`; offsets fine there: Synchformer offset accuracy ja 76% vs en 75%) or from
+VoxBlink2 split A (`research/backlog/results/vb2_splitA_shards345*`). None rests on the first
+`design_versions` build, whose TalkVid and MultiTalk clips had language-dependent 2 to 10 frame
+offsets. The queued dose ladders also use the original build. Sibling results folded in below
+(fine-tune pair, decision judge, erasure, internals) must each be checked for which build they used;
+any that used the old design build are provisional until rerun on the rebuilt clips.
+
 ## Verdict in one paragraph
 Claim 2 is real and causal, but not for all judges. Claim 1 is real as an observational
 association for most judges, but our causal evidence for it (the speed edit) is weaker than we
