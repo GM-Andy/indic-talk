@@ -119,7 +119,7 @@ def corpus(a):
                 ja_dict[key] = ph
                 toks.append(key)
             lab = " ".join(toks)
-        os.link(src, d / f"{r.uid}.wav") if not (d / f"{r.uid}.wav").exists() else None
+        (d / f"{r.uid}.wav").symlink_to(os.path.realpath(src)) if not (d / f"{r.uid}.wav").exists() else None
         (d / f"{r.uid}.lab").write_text(lab + "\n")
         (d / f"{r.uid}.txt.orig").write_text(text + "\n")
         print(f"{r.uid}: {len(lab.split())} words", flush=True)
