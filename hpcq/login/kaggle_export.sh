@@ -9,7 +9,7 @@
 # Needs a Kaggle token on the HPC, put there by the owner (home is over quota, so on scratch):
 # $KAGGLE_CONFIG_DIR/access_token or kaggle.json, default /scratch/tanmay.mohan.ug24/.kaggle,
 # chmod 600. Falls back to ~/.kaggle. This script never prints it.
-# Env: WORK, WHAT (versions,langclips,judgesw,bkversions,courseemb; BKV picks bk versions), KUSER (iztanmaymohan), VERS (r100,r076,r132).
+# Env: WORK, WHAT (versions,langclips,judgesw,bkversions,courseemb,designlabels; BKV picks bk versions), KUSER (iztanmaymohan), VERS (r100,r076,r132).
 set -uo pipefail
 WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
 CODE=${HPCQ_CODE:-$(cd "$(dirname "$0")/../.." && pwd)}
@@ -123,5 +123,20 @@ if [[ ,$WHAT, == *,courseemb,* ]]; then
   tar -C "$WORK" -chf "$D/course_emb.tar" -T "$D/list.txt" && rm "$D/list.txt"
   du -sh "$D" | tee -a "$OUT/sizes.txt"
   publish "$D" indicsync-course-emb "indicsync course emb"
+fi
+if [[ ,$WHAT, == *,designlabels,* ]]; then
+  # Blind human frame-step check (research/backlog/DESIGN.md section A): 200 design clips muxed to <blind id>.mp4
+  # with sound, plus the sheet and instructions. The blind-id key is NOT included.
+  D=$STAGE/designlabels; rm -rf "$D"; mkdir -p "$D/clips"
+  KEY=$CODE/research/backlog/label_check_key/label_key.csv; VD=${VERSIONS_DIR:-$WORK/design_versions}
+  n=0; while IFS=, read -r blind uid ds lg; do
+    [ "$blind" = blind ] && continue
+    ffmpeg -loglevel error -y -i "$VD/$uid/r100.mp4" -i "$VD/$uid/r100.wav" -c:v copy -c:a aac -shortest "$D/clips/$blind.mp4" && n=$((n+1))
+  done < "$KEY"
+  echo "$n label clips" | tee "$OUT/designlabels_count.txt"
+  cp "$CODE/research/backlog/label_check/label_sheet.csv" "$CODE/research/backlog/label_check/INSTRUCTIONS.md" "$D/"
+  tar -C "$D" -chf "$D/clips.tar" clips && rm -rf "$D/clips"
+  du -sh "$D" | tee -a "$OUT/sizes.txt"
+  publish "$D" indicsync-labelcheck "indicsync labelcheck"
 fi
 echo "export done"
