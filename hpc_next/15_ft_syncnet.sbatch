@@ -56,6 +56,8 @@ PY
 
 cd "$LS"
 # The public checkpoint may carry no global_step; training then counts from 0 to STEPS.
+# insightface needs GLIBCXX_3.4.32; the cluster libstdc++ is older, the mfa_env copy is new enough
+LD_PRELOAD=${NEW_LIBSTDCXX:-${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}/mfa_env/lib/libstdc++.so.6} \
 torchrun --nnodes=1 --nproc_per_node=1 --master_port=$((20000 + RANDOM % 9000)) \
     -m scripts.train_syncnet --config_path "$OUT/config.yaml"
 # train_syncnet writes $OUT/train-<timestamp>/checkpoints/checkpoint-<step>.pt
