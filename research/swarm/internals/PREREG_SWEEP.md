@@ -1,0 +1,37 @@
+# Prereg: wider internals sweep (swarm worker 2, written 27 Nov 2026 before any run)
+
+Code: `hpc_next/probe_lib.py`, `40_probe_conv.py`, `40_probe_synch.py`, `40b_probe_analyse.py`, `41_avh_graft.py`, `42_avh_layer_probe.py`, driver `40_probe.sbatch`, tasks `hpcq/backlog/swarm_internals.json`. CPU test: `python hpc_next/test_probe_sweep.py` (random-weight SyncNet, synthetic clips; passes).
+
+## Question
+Where inside each judge does articulation evidence (mouth motion size, speaking rate) enter the score, where does language (training-language familiarity) enter, and are they the same thing? What must a judge avoid if it is not to carry the bias?
+
+What we already have, and its gaps:
+- Synchformer logit lens: ja margin gap 1.04 SD at block 2, 0.14 SD at the logits (descriptive).
+- SyncNet v2 erasure of 4 "motion" directions cut the ja gap 32%, but the top 4 variance directions cut 40%. Specificity is not shown.
+- AV-HuBERT base en vs base ja: same architecture, swapped training language, gap moves about +2.7 SD. Nobody has located it inside the network.
+
+## Data
+577-clip TalkVid set (`results_hpc/judge_sample.csv` with the headline exclusions), versions r076, r100, r132, plus pixel mouth-gain versions of r100 (alpha 0.5 and 1.5, made in memory by `internals_lib.motion_gain`; audio and timing untouched). Unit of analysis: speaker. Halves by md5 of the speaker id: half A fits every direction, half B reports every geometry number. Interventions are scored on en, ja, ko.
+
+Note from the red team: the speed edits (r076, r132) are double processed (RIFE plus atempo) and r100 is not. So the rate direction is fit only from r132 minus r076, which are processed the same way. Rate results inherit any artefact that scales with the edit size; amplitude results (pixel gain) do not.
+
+## Judges and layers
+SyncNet v2 (plus a random-init copy as the architecture control for probes), StableSyncNet, Wav2Lip expert: up to 6 tapped layers per tower (activations inside each conv stack and the final embedding), pooled per window. Synchformer (both checkpoints): the residual stream of the global transformer after the input and after each of the 3 blocks, visual and audio token positions separately. AV-HuBERT: hidden states already saved by `bk-int-avh`, and whole weight groups for grafting.
+
+## Tests
+S1 Probes (descriptive). Speaker-grouped 5-fold linear probes per layer: log lip speed (all clips, English only, Japanese only), language (en vs ja AUC, en vs all), judge score. Control task: speaker-permuted labels. A layer "encodes" a variable if its probe beats both the control task and the random-init SyncNet at that layer. Lip speed is probed within English as well, because across languages a lip-speed probe could just read language.
+
+S2 Geometry (descriptive, half B). Cosines between the rate, amplitude and language directions. Japanese deficit along the judge's own rate and amplitude axes, also as an equivalent factor ("to this layer, Japanese looks like English slowed to x times"). Share of the en-ja mean difference that lies in span(rate, amp), against 2/C for a random plane.
+
+S3 Erasure (causal for the rest of the network). At each layer, project out a direction at every position (rank-k orthogonal projection centred on the English mean; the textbook INLP or LEACE idea without whitening) and rescore. Real directions: rate, amp, lang, artic = span(rate, amp). Controls, rank matched: random directions (3 seeds), top English principal components.
+Decision rule: a direction carries the gap at a layer if (a) it removes >= 30% of the ja gap with the bootstrap CI above 0, (b) it beats the best rank-matched control by >= 10 points with the paired CI of the difference above 0, and (c) same-language swap AUC drops by <= 0.02. Anything else is reported as "not specific".
+
+S4 Steering (causal). Japanese clips only: add beta d, with beta the English minus Japanese mean projection on half A. Controls: random unit directions at the same beta (2 seeds). Prediction if articulation explains the gap: steering along rate or amp at the earliest layer where (S1) lip speed is encoded closes >= 30% of the gap, and random steering < 10%. Steering along lang is a ceiling: it should close most of the gap by construction, and the interesting number is the layer at which it first does so with swap AUC intact.
+
+G1 to G3 AV-HuBERT grafting (causal, training language). Replace one weight group of the English model with the Japanese model's (front-ends, one encoder layer, a prefix of layers, a suffix) and rescore; also the reverse. Runs only if the two checkpoints share an initialisation (median layer weight cosine >= 0.3; checked and written out first). Sanity: grafting everything must reproduce the donor. G1: which single group moves the gap most. G2: the shortest prefix that carries >= 50% of the full swap. G3: if front-ends alone carry >= 50%, the familiarity effect is perceptual (early); if only late layers do, it is in the readout. CKA between the two models per layer (42) is the descriptive companion.
+
+## Not claimed
+Probe accuracy is not a mechanism. Only S3, S4 and G are interventions, and they are causal for the network downstream of the edit, not for the world. The erase is a known technique. Exploratory: this is a sweep to find where to look; any claim for the paper needs a confirmatory rerun on held-out data (VoxBlink2 split B).
+
+## Budget [estimate]
+SyncNet ~3 GPU-h, StableSyncNet ~8, Wav2Lip ~3, Synchformer ~3, grafting ~3 (24 GB slice or a shared H200 worker), probes on AV-HuBERT ~1 CPU-h. Smoke runs first (3 clips per language).

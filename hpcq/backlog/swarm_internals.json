@@ -1,0 +1,255 @@
+[
+ {
+  "id": "sw-int-syncnet-smoke",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "conv",
+   "JUDGE": "syncnet_v2",
+   "LIMIT": "3",
+   "BOOT": "50",
+   "NSHARDS": "1",
+   "DUMP": "{run}/dump",
+   "ROI_CACHE": "{run}/roi"
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 48,
+  "hours": 0.5,
+  "priority": 88,
+  "gpu": "any",
+  "note": "smoke: swarm sweep SyncNet v2, 3 clips/lang"
+ },
+ {
+  "id": "sw-int-syncnet",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "conv",
+   "JUDGE": "syncnet_v2",
+   "NSHARDS": "3"
+  },
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 8,
+  "priority": 80,
+  "gpu": "any",
+  "note": "research/swarm/internals/PREREG_SWEEP.md: SyncNet v2 layer probes, rate/amp/lang directions, erase+steer with matched controls",
+  "after": [
+   "sw-int-syncnet-smoke"
+  ]
+ },
+ {
+  "id": "sw-int-stable-smoke",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "conv",
+   "JUDGE": "stable_syncnet",
+   "LIMIT": "3",
+   "BOOT": "50",
+   "NSHARDS": "1",
+   "DUMP": "{run}/dump",
+   "ROI_CACHE": "{run}/roi"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 48,
+  "hours": 0.75,
+  "priority": 88,
+  "gpu": "any",
+  "note": "smoke: swarm sweep StableSyncNet"
+ },
+ {
+  "id": "sw-int-stable",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "conv",
+   "JUDGE": "stable_syncnet",
+   "NSHARDS": "2"
+  },
+  "gpu_gb": 18,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 12,
+  "priority": 80,
+  "gpu": "any",
+  "note": "research/swarm/internals/PREREG_SWEEP.md: StableSyncNet layer probes + interventions",
+  "after": [
+   "sw-int-stable-smoke"
+  ]
+ },
+ {
+  "id": "sw-int-w2l-smoke",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "conv",
+   "JUDGE": "wav2lip_expert",
+   "LIMIT": "3",
+   "BOOT": "50",
+   "NSHARDS": "1",
+   "DUMP": "{run}/dump",
+   "ROI_CACHE": "{run}/roi"
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 48,
+  "hours": 0.5,
+  "priority": 88,
+  "gpu": "any",
+  "note": "smoke: swarm sweep Wav2Lip expert"
+ },
+ {
+  "id": "sw-int-w2l",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "conv",
+   "JUDGE": "wav2lip_expert",
+   "NSHARDS": "3"
+  },
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 8,
+  "priority": 79,
+  "gpu": "any",
+  "note": "research/swarm/internals/PREREG_SWEEP.md: Wav2Lip expert layer probes + interventions",
+  "after": [
+   "sw-int-w2l-smoke"
+  ]
+ },
+ {
+  "id": "sw-int-synch-smoke",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "synch",
+   "SY_EXPS": "23-12-23T18-33-57",
+   "LIMIT": "3",
+   "BOOT": "50",
+   "NSHARDS": "1",
+   "DUMP": "{run}/dump",
+   "ROI_CACHE": "{run}/roi"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 48,
+  "hours": 0.5,
+  "priority": 88,
+  "gpu": "any",
+  "note": "smoke: swarm sweep Synchformer residual stream (tokens from bk-int-synch)"
+ },
+ {
+  "id": "sw-int-synch",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "synch",
+   "SY_EXPS": "23-12-23T18-33-57,24-01-04T16-39-21",
+   "NSHARDS": "3"
+  },
+  "gpu_gb": 24,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 79,
+  "gpu": "any",
+  "note": "research/swarm/internals/PREREG_SWEEP.md: Synchformer residual-stream probes + interventions, LRS3 and AudioSet ckpts",
+  "after": [
+   "sw-int-synch-smoke"
+  ]
+ },
+ {
+  "id": "sw-int-graft-smoke",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "avh_graft",
+   "LIMIT": "3",
+   "BOOT": "50",
+   "NSHARDS": "1",
+   "DUMP": "{run}/dump",
+   "ROI_CACHE": "{run}/roi"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 48,
+  "hours": 1,
+  "priority": 88,
+  "gpu": "any",
+  "note": "smoke: AV-HuBERT en/ja weight grafting (also reports weight cosines)"
+ },
+ {
+  "id": "sw-int-graft",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "avh_graft"
+  },
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 8,
+  "priority": 81,
+  "gpu": "any",
+  "note": "research/swarm/internals/PREREG_SWEEP.md G1-G3: AV-HuBERT base en <-> base ja weight grafting, per layer/prefix/suffix",
+  "after": [
+   "sw-int-graft-smoke"
+  ]
+ },
+ {
+  "id": "sw-int-avhprobe",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "avh_probe"
+  },
+  "gpu_gb": 0,
+  "cpus": 4,
+  "mem_gb": 24,
+  "hours": 2,
+  "priority": 78,
+  "gpu": "none",
+  "note": "research/swarm/internals/PREREG_SWEEP.md: CPU layer probes + CKA on bk-int-avh hidden states",
+  "after": [
+   "bk-int-avh"
+  ]
+ }
+]
