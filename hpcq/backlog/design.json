@@ -335,5 +335,78 @@
    "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil/DONE_1"
   ],
   "note": "DESIGN same-speaker control, dev speakers, all judges"
+ },
+ {
+  "id": "bk-design-bil2-vers",
+  "script": "hpc_next/50_design_versions.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_bilingual2_manifest.csv",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2",
+   "SHARD": "0/1",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 2,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/bil2_clips"
+  ],
+  "note": "DESIGN same-speaker control, second pass: en-ko and en-hi bilingual speakers"
+ },
+ {
+  "id": "bk-design-bil2-score-r100",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "UIDS": "{code}/hpc_next/results_hpc/design_bilingual2_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2",
+   "VERSIONS": "r100",
+   "SHIFTS": "0,-2,2,-5,5,-10,10",
+   "OUT_NAME": "design_bil2_r100",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2/DONE_1"
+  ],
+  "note": "DESIGN same-speaker control en-ko, en-hi, dev speakers"
+ },
+ {
+  "id": "bk-design-bil2-score-swap",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "UIDS": "{code}/hpc_next/results_hpc/design_bilingual2_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2",
+   "VERSIONS": "swap",
+   "SHIFTS": "0",
+   "OUT_NAME": "design_bil2_swap",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2/DONE_1"
+  ],
+  "note": "DESIGN same-speaker control en-ko, en-hi, dev speakers"
  }
 ]
