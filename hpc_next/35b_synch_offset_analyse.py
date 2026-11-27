@@ -16,7 +16,7 @@ B = int(args[-1]) if args[-1].isdigit() else 2000
 if args[-1].isdigit():
     args = args[:-1]
 OUT = Path(args[-1]); OUT.mkdir(parents=True, exist_ok=True)
-files = [f for a in args[:-1] for f in (sorted(glob.glob(f"{a}/synchoff*.csv")) if Path(a).is_dir() else [a])]
+files = [f for a in args[:-1] for f in (sorted(glob.glob(f"{a}/*synchoff*.csv")) if Path(a).is_dir() else [a])]
 d = pd.concat([pd.read_csv(f, dtype={"uid": str, "speaker_id": str}) for f in files], ignore_index=True)
 d = d[d.error.isna()].drop_duplicates(["uid", "shift"]).copy()
 P = d[[c for c in d.columns if c.startswith("p") and c[1:].isdigit()]].values
