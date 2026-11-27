@@ -50,11 +50,29 @@ as a fine-tune on that domain) would make the claim general rather than about la
 | Synchformer (English LRS3) | TalkVid prefers Hindi over English (-0.55, sig); VB2 en-ja +0.57 sig; MultiTalk en-ja -0.44 | **No consistent direction** |
 | Synchformer AudioSet, Wav2Lip expert | all cells n.s. after Holm except one (zh 0.46) | **No** |
 
-Reading: the training-language prior is proven for the AV-HuBERT family and present in SyncNet.
+Reading: the training-distribution prior is proven for the AV-HuBERT family and present in SyncNet.
+Correction (internals worker, 28 Nov): the en and ja AV-HuBERT checkpoints share no initialisation
+(median layer weight cosine 0.001). The swap is two independent trainings on different corpora
+(LRS3 TED talks vs Japanese TV/web speech), so it shows dependence on the training *distribution*
+(language plus domain), not language alone. The language-only causal handle is the StableSyncNet
+fine-tune pair from one initialisation: ja-FT vs en-FT moves the en-ja gap by 0.60 SD (fine-tune
+thread, 28 Nov; seeds and CI to be copied here from its results file).
 It is absent or inconsistent in Synchformer and the Wav2Lip expert. Hindi is mostly spared, which
 fits "visual and phonetic similarity to English training data" better than "non-English".
 Caveat: for judges whose training data we cannot change, the language gap is observational, and
 language is confounded with who uploads videos in that language. Only the swap is causal.
+
+## Sibling results folded in (28 Nov, exploratory)
+- Internals: in English AV-HuBERT the ja gap is 1.51 SD at the encoder input and 1.92 at the last
+  layer, so about 80% of the penalty is already present in the front-end output. A front-end
+  stitching test is queued to make that causal. Language is decodable at every layer (AUC 0.86 to 1.00).
+- Internals, Synchformer: no gap on its zero-point margin, but internally Japanese projects like
+  English slowed to about 0.76x to 0.82x along the judge's own rate axis. Editing that direction moves
+  the margin but cuts Japanese swap AUC from 0.83 to 0.71, so it is not a specific fix.
+- Decision judge: the gap at real cutoffs comes from low in-sync Japanese scores, not from a scale
+  shift. This matches the swap test here: swapped-audio scores barely move by language (SyncNet 0.11 SD).
+- Course fix: motion-direction erasure removes the top-4 variance directions, so its gap cut is not
+  specific to motion. Do not present it as a motion fix without a matched random-direction control.
 
 ## Claim 1: preference for more lip speed
 | Evidence | Result | Holds? |
