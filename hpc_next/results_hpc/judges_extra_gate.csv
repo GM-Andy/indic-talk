@@ -1,0 +1,12 @@
+judge,rule,rate,passes,median_pred_at_shift0,clips
+avh_base_en,tracks +-2 frame shift (all langs),0.997,True,2.0,577
+avh_base_en_rz,tracks +-2 frame shift (all langs),0.998,True,2.0,577
+avh_base_ja,tracks +-2 frame shift (all langs),0.991,True,3.0,577
+avh_base_ja_meta,tracks +-2 frame shift (all langs),0.991,True,3.0,577
+avh_base_vox,tracks +-2 frame shift (all langs),0.995,True,2.0,577
+avh_large_vsr,tracks +-2 frame shift (all langs),0.997,True,3.0,577
+stable_syncnet,tracks +-2 frame shift (all langs),0.997,True,1.0,577
+synchformer,en shift 0 within 1 class,0.942,True,5.0,577
+synchformer_as,en shift 0 within 1 class,1.0,True,0.0,577
+syncnet_v2,tracks +-2 frame shift (all langs),0.995,True,1.0,577
+wav2lip_expert,tracks +-2 frame shift (all langs),0.676,True,1.0,577
