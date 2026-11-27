@@ -19,7 +19,7 @@ if ! "$PY" -c "import gdown" 2>/dev/null; then
   export PYTHONPATH=$PIPT${PYTHONPATH:+:$PYTHONPATH}
 fi
 TMP=$(mktemp -d "$WORK/tmp_rife.XXXX")
-"$PY" -m gdown --fuzzy "$RIFE_URL" -O "$TMP/rife.zip" || { echo "download failed" >&2; exit 3; }
+HOME="$TMP" "$PY" -m gdown --no-cookies --fuzzy "$RIFE_URL" -O "$TMP/rife.zip" || { echo "download failed" >&2; exit 3; }
 "$PY" - "$TMP/rife.zip" "$TMP/x" <<'PY'
 import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])
 PY
