@@ -1,4 +1,4 @@
-# Internals sweep: results so far (exploratory, 27 Nov 2026, 23:45 UTC)
+# Internals sweep: results so far (exploratory, 27 Nov 2026, 23:15 UTC)
 
 Prereg: `PREREG_SWEEP.md`. Gap = (English mean minus Japanese mean) / English SD, 577-clip TalkVid set, speaker bootstrap. Everything here is exploratory.
 
@@ -32,5 +32,5 @@ Prereg: `PREREG_SWEEP.md`. Gap = (English mean minus Japanese mean) / English SD
   - None of these passes the prereg specificity rule.
 - Edits after block 3 do nothing by construction (the offset head reads only the OFF token).
 
-## Still running (as of 23:45 UTC)
+## Still running (as of 23:15 UTC)
 SyncNet v2 and StableSyncNet full runs (probes, directions, erase and steer with matched controls), Wav2Lip (requeued after a scoring-call fix), AV-HuBERT front-end stitching (S5).
