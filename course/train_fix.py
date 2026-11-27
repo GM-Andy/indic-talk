@@ -195,7 +195,9 @@ def main():
     lg = pd.concat([pd.read_csv(f) for f in a.log.split(",")])
     lg = lg[lg.ok.astype(str).eq("True")].drop_duplicates("uid", keep="last")
     d = m.merge(lg[["uid", "roi_motion"]], on="uid")
-    d = d[[os.path.exists(f"{a.crops}/{u}.mp4") for u in d.uid]]
+    ok = lambda u: (os.path.exists(f"{a.crops}/{u}.mp4") and os.path.exists(f"{a.crops}/{u}.wav")
+                    and os.path.getsize(f"{a.crops}/{u}.wav") > 2000)
+    d = d[[ok(u) for u in d.uid]]
     n0 = len(d)
     if a.exclude_speakers:
         ex = pd.read_csv(a.exclude_speakers, dtype=str)
