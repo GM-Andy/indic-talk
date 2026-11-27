@@ -5,6 +5,7 @@ For each judge and score column (raw, contrast, z, zc; p is reported via p <= al
   - swap AUC per language (true r100 shift 0 vs swap), speaker-averaged pairs.
   - FRR at 1% FA: threshold = score at which 1% of ENGLISH swaps are accepted; false reject =
     share of in-sync clips (r100, shift 0) below it; speaker-weighted (each speaker weight 1).
+  - FRR and swap FA at the threshold rejecting 10% of English in-sync clips (frr10, fa10).
   - FA of swaps per language at that threshold (does the English threshold transfer?).
   - Conformal check: share of swaps with p <= 0.01 and 0.05 per language (target: alpha).
   - FA of shifted audio (|shift| >= 5) at the threshold.
@@ -45,12 +46,15 @@ def metrics(df, col, terc):
     if len(en_sw) < 20:
         return {}
     thr = np.quantile(en_sw, 1 - ALPHA_FA)
+    thr10 = np.quantile(ins[ins.lang == "en"][col], 0.10)      # rejects 10% of English in-sync clips
     en_sd = ins[ins.lang == "en"][col].std()
     en_mu = ins[ins.lang == "en"][col].mean()
     out = {}
     for l in sorted(ins.lang.unique()):
         i_l, s_l, h_l = ins[ins.lang == l], sw[sw.lang == l], shf[shf.lang == l]
         out[f"frr_{l}"] = spk_mean(i_l.assign(r=(i_l[col] < thr).astype(float)), "r")
+        out[f"frr10_{l}"] = spk_mean(i_l.assign(r=(i_l[col] < thr10).astype(float)), "r")
+        out[f"fa10_swap_{l}"] = spk_mean(s_l.assign(r=(s_l[col] >= thr10).astype(float)), "r")
         out[f"fa_swap_{l}"] = spk_mean(s_l.assign(r=(s_l[col] >= thr).astype(float)), "r")
         out[f"fa_shift_{l}"] = spk_mean(h_l.assign(r=(h_l[col] >= thr).astype(float)), "r")
         out[f"auc_{l}"] = auc(i_l[col], s_l[col])
@@ -110,10 +114,11 @@ def main():
                 rows.append(dict(judge=j, score=col, metric=k, value=v, lo=lo, hi=hi))
             # paired difference ja - en FRR
             for l in ("ja", "ko", "zh", "hi"):
-                if f"frr_{l}" in m and "frr_en" in m and len(bt):
-                    dd = bt[f"frr_{l}"] - bt["frr_en"]
-                    rows.append(dict(judge=j, score=col, metric=f"frr_{l}_minus_en", value=m[f"frr_{l}"] - m["frr_en"],
-                                     lo=np.nanpercentile(dd, 2.5), hi=np.nanpercentile(dd, 97.5)))
+                for pre in ("frr", "frr10"):
+                    if f"{pre}_{l}" in m and f"{pre}_en" in m and len(bt):
+                        dd = bt[f"{pre}_{l}"] - bt[f"{pre}_en"]
+                        rows.append(dict(judge=j, score=col, metric=f"{pre}_{l}_minus_en", value=m[f"{pre}_{l}"] - m[f"{pre}_en"],
+                                         lo=np.nanpercentile(dd, 2.5), hi=np.nanpercentile(dd, 97.5)))
         if "p" in g and g.p.notna().any():
             sw = g[g.version == "swap"]; ins = g[(g.version != "swap") & (g.audio_shift == 0)]
             for l, s in sw.groupby("lang"):
@@ -123,7 +128,7 @@ def main():
                                      value=(ins[ins.lang == l].p > al).mean()))
     r = pd.DataFrame(rows); r.to_csv(out / "pj_metrics.csv", index=False)
     # compact table: FRR at 1% FA and AUC per language, raw vs z, every judge
-    key = r[r.metric.str.match(r"^(frr|auc|gap)_(en|ja|ko|zh|hi)$") | r.metric.str.match(r"^frr_art_")]
+    key = r[r.metric.str.match(r"^(frr|frr10|auc|gap)_(en|ja|ko|zh|hi)$") | r.metric.str.match(r"^frr_art_")]
     key = key.assign(cell=key.apply(lambda x: f"{x.value:.3f} [{x.lo:.3f}, {x.hi:.3f}]" if np.isfinite(x.lo) else f"{x.value:.3f}", axis=1))
     tab = key.pivot_table(index=["judge", "score"], columns="metric", values="cell", aggfunc="first")
     tab.to_csv(out / "pj_table.csv")
