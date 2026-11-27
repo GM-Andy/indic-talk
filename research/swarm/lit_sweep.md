@@ -119,7 +119,39 @@ where training is involved, so a gain on Japanese cannot come from language expo
 - An LLM judge (Align Then Reason style): needs transcripts, heavy compute, and the course and
   paper need a measurable fix, not a new benchmark.
 
-## 5. Sources
+
+## 6. A bolder, more general claim (proposal, 27 Nov after owner guidance)
+
+Claim: **lip-sync judges measure how much visible, familiar evidence a clip carries, not
+whether it is in sync.** Confidence behaves like sync x evidence rate x familiarity, and a
+fixed threshold turns the last two into false rejects. Language and lip speed are two of
+several forms. Each form below has a dose we can set on the same clip, so the cause is
+an intervention, not a correlation.
+
+| Form | Dose on the same clip (true sync unchanged) | Evidence so far | Prediction |
+|---|---|---|---|
+| Training familiarity | none (judge swap) | AV-HuBERT en vs ja flips the gap +1.87 to -0.68 SD, same swap AUC | gap follows the judge's training language |
+| Articulation rate | speed 0.76x / 1.32x | +1.23 SD per log lip speed, all judges and languages | done |
+| Articulation size | mouth warp | +0.18 SD per log lip speed, small | done, weak |
+| Image evidence | downscale, blur, bitrate, frame rate 12.5, face size | THEval: SyncNet unstable vs crop, brightness, quality (no dose curve) | confidence falls with dose while offset accuracy at a fixed cutoff stays; same slope in every language |
+| Occlusion | lower-face patch, beard-like mask on part of the lips | none | same as above |
+| Demographic (observational) | gender, age, facial hair from metadata | gender and F0 do not explain the SyncNet gap on TalkVid | covariates in the pooled mixed model only, no causal claim |
+| Gaming (flip side) | warp k > 1 on real clips; generated clips | THEval and Yaman 2024: generated video outscores ground truth on LSE-C | over-articulated or generated video gets higher confidence than real in-sync video |
+
+Why this is not a strawman: every row uses the judge's own rule (English 10th-percentile
+cutoff, fixed 1% swap false accept) on clips whose sync is fixed by construction, with
+speaker-clustered CIs. The fix is then judged on one number per row: the false-reject
+slope against dose at fixed false accept. A judge that measures sync should have a flat
+slope once there is enough evidence, and should say "insufficient evidence" below that.
+Ideas 1 to 3 in section 3 are built to meet that test; baselines (QMF calibration,
+erasure, per-language thresholds) usually flatten one row only.
+
+Cheapest new runs: image-evidence and occlusion ladders on the 5.0 s design clips
+(4 doses x 2 edit families x 3 core judges, ~1 to 2 GPU-h per judge on s24 [estimate]).
+To read: arXiv 2606.07259 (generalisability of AV speech recognisers, may report
+demographic gaps).
+
+## 7. Sources
 arXiv 2610.09223, 2610.00825 (via opentrain.ai abstract page), 2510.10069, 2511.04520,
 2606.25225, 2607.11772, 2604.16808, 2512.09299, 2609.06788, 2607.16532, 2502.06884,
 2210.15563, 2010.14134; WACV 2025 Voas et al. supplement.
