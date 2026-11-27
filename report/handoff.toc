@@ -1,0 +1,37 @@
+\contentsline {section}{\numberline {1}Executive summary}{2}{section.1}%
+\contentsline {section}{\numberline {2}Background and design}{3}{section.2}%
+\contentsline {subsection}{\numberline {2.1}The problem}{3}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Why the design is causal}{3}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Pipeline}{3}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}The three judges}{3}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}Hypotheses (pre-registered in \texttt {PREREG.md}) and the attributable fraction}{4}{subsection.2.5}%
+\contentsline {section}{\numberline {3}Findings: speed half (T1), 577{} clips}{4}{section.3}%
+\contentsline {subsection}{\numberline {3.1}How often each judge rejects each language}{4}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Speed raises scores in every language (H1)}{4}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}How much of the Japanese penalty is speed (H2)}{5}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}The judges still find the true sync point in Japanese}{5}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}Gap size by judge (H5)}{6}{subsection.3.5}%
+\contentsline {subsection}{\numberline {3.6}Observational model and mediation (H4)}{6}{subsection.3.6}%
+\contentsline {subsection}{\numberline {3.7}Hypothesis scorecard}{7}{subsection.3.7}%
+\contentsline {section}{\numberline {4}Validity audit: what was wrong and what was fixed}{7}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Mouth warp pasted a triangle on every face (fixed)}{7}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Did each edit do what we intended? (manipulation check)}{7}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Synchformer has a constant +0.2 s bias}{8}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Speech-rate control was about 4$\times $ too high (fixed)}{8}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Other defects found and fixed}{9}{subsection.4.5}%
+\contentsline {section}{\numberline {5}Review items from 17 November}{9}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Were the judges' training sets biased?}{9}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Is there a judge trained on Japanese?}{9}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}The fine-tune experiment}{10}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}MultiTalk: what is available}{10}{subsection.5.4}%
+\contentsline {section}{\numberline {6}Compute and operations}{10}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Why the full run took five days}{11}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Resources}{11}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Where things live}{11}{subsection.6.3}%
+\contentsline {section}{\numberline {7}What happens next}{11}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Queue and expected timing}{11}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Analyses to write when the data lands}{11}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Decisions for the owner}{12}{subsection.7.3}%
+\contentsline {section}{\numberline {A}Code changed or added since the Kaggle run}{12}{appendix.A}%
+\contentsline {section}{\numberline {B}Reproduce this document}{12}{appendix.B}%
+\contentsline {section}{\numberline {C}Sources}{12}{appendix.C}%

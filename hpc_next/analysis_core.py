@@ -119,6 +119,9 @@ def boot_af(d, judge, lang="ja", fast="r132", B=2000, seed=0):
     pt, _ = af_point(d, judge, lang, fast)
     by = {s: np.where(spk == s)[0] for s in np.unique(spk)}
     names = list(by)
+    if not names:                       # judge has no scored rows (e.g. it crashed)
+        AF[key] = (np.nan, np.nan, np.nan, np.nan)
+        return AF[key]
     rng, vals = np.random.default_rng(seed), []
     for _ in range(B):
         idx = np.concatenate([by[s] for s in rng.choice(names, len(names))])

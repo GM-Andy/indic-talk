@@ -1,0 +1,367 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,xcolor,hyperref,enumitem,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\sloppy
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+
+\setlist{nosep,leftmargin=1.4em}
+\input{numbers.tex}
+\makeatletter\newcommand\inputrows[1]{\@@input #1 }\makeatother
+\newcommand{\pass}{\textcolor{green!45!black}{\textbf{holds}}}
+\newcommand{\fail}{\textcolor{red!65!black}{\textbf{not supported}}}
+\newcommand{\void}{\textcolor{orange!80!black}{\textbf{not interpretable}}}
+\newcommand{\estimate}{\textsuperscript{[estimate]}}
+
+\title{Does Slow Lip Motion Cause the Japanese Penalty in Lip-Sync Judges?\\[2pt]
+\large Results of the Kaggle causal run, validity audit, and status of the HPC scale-up}
+\author{IndicSync study \quad branch \texttt{causal-study}}
+\date{17 November 2026 (updated 11:30 IST)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Lip-sync judges such as SyncNet reject Japanese clips about three times as often as
+English clips in TalkVid (29.7\% vs 11.5\% under the LatentSync rule). We asked whether this is because
+Japanese speakers move their lips more slowly, by editing each clip against itself: speeding it up
+or slowing it down (audio and video together), and stretching only the mouth with the audio
+untouched. A first run on \nkaggleclips{} clips (Kaggle, 2$\times$T4) found that SyncNet strongly
+rewards faster lips in every language, but this effect is the same size in English and
+Japanese, slowing English to Japanese pace did not make English fail more often, and the share of
+the Japanese penalty that speeding up removes is too uncertain to call (59\%, 95\% CI 0 to 138\%).
+SyncNet still finds the true sync point in Japanese as often as in English, which points to a
+calibration problem in the judge rather than a real sync problem in the videos. A validity audit
+done for this report found three defects that change how the first run must be read: the
+mouth-stretch edit pastes a visible triangle onto every face, Synchformer carries a constant
+0.2\,s offset, and the speech-rate control was about four times too high (now fixed and re-run).
+The 615-clip scale-up on the Plaksha HPC has finished all data steps (\nfinalclips{} usable clips);
+the judge scoring step failed on a missing import, was fixed, and is queued again, so its results
+are not in this report.
+\end{abstract}
+
+\section*{Executive summary}
+\addcontentsline{toc}{section}{Executive summary}
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small
+\textbf{The question.} Automatic ``lip-sync judges'' are used to throw away video clips where the
+voice and lips do not match. They throw away Japanese clips about three times as often as English
+ones. Is something actually wrong with the Japanese videos, or is the judge being unfair to how
+Japanese is spoken? One popular explanation is that Japanese speakers move their lips less and
+more slowly, and the judge mistakes that for bad sync.
+
+\medskip
+\textbf{How we tested it.} Instead of comparing different people, we took each clip and made
+edited copies of it: sped up, slowed down, and (planned) with the mouth movement exaggerated. Same
+person, same camera, same microphone; only one thing changes. If slow lips cause the penalty,
+speeding Japanese up should rescue it, and slowing English down should hurt it.
+
+\medskip
+\textbf{What we found so far (first run, 48 clips, about 10 per language).}
+\begin{enumerate}
+\item \textbf{The judge likes faster speech, in every language equally.} Speeding any clip up raises
+its SyncNet score by about the same amount in English and Japanese. So speed matters to the judge,
+but it does not single out Japanese.
+\item \textbf{Slowing English down did not make English fail.} If slowness were the cause, English
+slowed to Japanese pace should have been rejected more. It was not (0 extra rejections).
+\item \textbf{Speeding Japanese up may help, but we cannot tell yet.} Our best guess is that it removes
+about 60\% of Japanese's extra rejections, but the uncertainty runs from 0\% to all of it. Ten clips
+per language is too few.
+\item \textbf{The Japanese videos are not actually out of sync.} The judge finds the correct
+alignment in Japanese clips as often as in English ones (67\% vs 60\%). It just reports lower
+confidence. This points to the judge's scoring being miscalibrated for Japanese, which can be
+corrected, rather than a problem in the data.
+\end{enumerate}
+
+\medskip
+\textbf{Problems found in our own tools.} Checking the run frame by frame, we found that (a) the
+mouth-exaggeration edit damaged every face with a visible triangle, so that test (H3) has to be
+redone; (b) one of the three judges (Synchformer) is consistently off by 0.2 seconds, so its numbers
+need a correction before use; (c) our speaking-speed measure was about four times too high. That
+one is now fixed and re-run on all 604 clips; the earlier statistical adjustment that used it must
+still be recomputed. None of these affect points 1 to 4
+above, which use the speed edits and SyncNet only.
+
+\medskip
+\textbf{Bottom line so far.} Slow lips alone are unlikely to explain the Japanese penalty; the
+evidence leans towards the judge being miscalibrated, not the Japanese videos being bad. This is a
+lead, not a conclusion.
+
+\medskip
+\textbf{What comes next.} The same test on 577 clips (about 120 per language) is set up on the
+Plaksha HPC; the data preparation is finished. The first scoring attempt stopped within seconds on
+a missing software path (the same bug the Kaggle run hit); it is fixed, a 2-clip test run is queued
+first, and the full scoring follows automatically if the test passes. Results are expected 18 to 19
+November, depending on the queue \estimate. With 12 times more clips, points 2 and 3 should become clear yes-or-no answers.
+}}
+
+\section{Where things stand}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}p{4.3cm}p{2.4cm}p{8.6cm}@{}}
+\toprule
+Item & Status & Note \\
+\midrule
+Kaggle causal run, 48 clips & done & Results in Section~\ref{sec:kaggle}. \\
+Validity audit & done & Three defects found, Section~\ref{sec:audit}. \\
+HPC data steps, 604 clips & done & Face crops, talking check, speed and mouth edits, phonetics. \\
+HPC judge scoring & queued & 14258, 14259 failed on a missing import (fixed). Smoke test 14328, then 14329, 14330 (speed versions only, see Section~\ref{sec:audit}). \\
+HPC phonetics re-run (bug fix) & done & Job 14255, CPU, 58\,min; 604/604 aligned. \\
+Mouth-stretch test (H3) & blocked & Needs the warp fixed and re-rendered. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Plain-language reading so far.}
+SyncNet's penalty on Japanese looks like a property of the judge, not of the videos: it can still
+locate the correct alignment in Japanese clips, it is just less confident. Lip speed affects
+SyncNet's confidence, but it affects every language equally, and making English slower did not
+reproduce the Japanese penalty. So slow lips alone are unlikely to explain the gap. The 48-clip run
+cannot settle this; the 577-clip run is designed to.
+
+\section{Design in brief}
+
+Each clip is compared with edited copies of itself, so speaker, camera, lighting and microphone
+are held fixed. Three judges with different time windows score every version: SyncNet v2 (0.2\,s),
+StableSyncNet (0.64\,s) and Synchformer (4.8\,s). Each judge's rejection bar is set so that 10\% of
+clean English clips fail.
+
+\begin{itemize}
+\item \textbf{T1, speed:} playback rate 0.76$\times$, 1.0$\times$, 1.32$\times$ for both audio and
+video (RIFE frame interpolation, pitch-preserving audio stretch). \texttt{r1null} passes the clip
+through the same interpolation at net rate 1.0 as a processing control.
+\item \textbf{T2, mouth only:} lip-opening deviation scaled by $k=0.7, 1.0, 1.4$ with audio
+untouched; \texttt{k1null} is the $k=1$ warp control.
+\item \textbf{Attributable fraction (AF):} share of the extra Japanese rejections that disappear
+when Japanese is sped up to English pace. The mirror control slows English and should give a
+negative AF if slowness causes rejection.
+\item Five hypotheses H1 to H5 were pre-registered in \texttt{PREREG.md} with Holm correction.
+\end{itemize}
+
+\section{Kaggle run: \nkaggleclips{} clips}\label{sec:kaggle}
+
+Ten clips per language were sampled (seed 0); TalkNet-ASD removed two clips that were not talking
+(\texttt{zh\_01210}, \texttt{ja\_01417}). All numbers in this section come from
+\texttt{hpc\_next/results/summary.md} and \texttt{judges.csv}.
+
+\subsection{Baseline: who gets rejected}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{fig/fig_reject_kaggle.pdf}
+\caption{Share of clips each judge rejects at normal speed, using a bar set so that 10\% of English
+fails (dashed line). Error bars are 95\% Wilson intervals; labels give counts. With 9 or 10 clips per
+language the intervals are wide. SyncNet rejects 6 of 9 Japanese and 8 of 10 Korean clips; the
+longer-window judges reject far fewer.}
+\label{fig:reject}
+\end{figure}
+
+\subsection{Speed changes the score, equally in every language (H1, H2)}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{fig/fig_dose_kaggle.pdf}
+\caption{Mean judge score (standardised within judge) at three playback rates, by language. For
+SyncNet every language rises with speed, and the slopes are similar (2.27 per log-rate unit in
+English, 2.12 in Japanese). The Japanese line sits lower at every rate, so speeding Japanese up does
+not close the gap to English. StableSyncNet and Synchformer show weak or mixed slopes.}
+\label{fig:dose}
+\end{figure}
+
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabular}{@{}p{3.6cm}p{3.3cm}lp{5.6cm}@{}}
+\toprule
+Test & Result & Holm $p$ & Reading \\
+\midrule
+H1 score rises with speed & coef 1.57 (1.32 to 1.81) & $1.6\times10^{-36}$ & \pass{} for SyncNet; not for the other two judges ($p=0.39$, $0.36$). \\
+H2 AF for Japanese $>0$ & 0.59 (0.00 to 1.38) & 0.32 & \fail{}; interval spans 0 to all of the gap. \\
+H2 mirror: English slowed & AF 0.00 ($-0.74$ to 0.78) & n/a & Slowing English to Japanese pace added no rejections. \\
+H3 score rises with mouth size & coef 0.63 (0.41 to 0.84) & $2.6\times10^{-8}$ & \void{}: the edit is broken (Section~\ref{sec:warp}). \\
+H4 edit slope = natural slope & interaction $p=0.36$ & 0.36 & No evidence they differ; low power. \\
+H5 gap SyncNet $\geq$ Stable $\geq$ Synchformer & 1.32, 0.78, $-0.09$ & 0.32 & Order as predicted but not significant; Synchformer is miscalibrated (Section~\ref{sec:synch}). \\
+\bottomrule
+\end{tabular}
+\caption{Pre-registered tests, SyncNet v2 as primary judge. Brackets are 95\% intervals.}
+\label{tab:h}
+\end{table}
+
+\subsection{The judge still finds the right alignment}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.66\linewidth]{fig/fig_offset_kaggle.pdf}
+\caption{How often SyncNet locates the true audio offset to within one frame, at three playback
+rates (light to dark: 0.76$\times$, 1.0$\times$, 1.32$\times$). At normal speed Japanese (0.67) is
+no worse than English (0.60). Slowing clips down hurts accuracy in every language. Together with
+Figure~\ref{fig:reject}, this means SyncNet's low Japanese scores are low confidence, not lost
+information: a fixable calibration issue rather than out-of-sync video.}
+\label{fig:offset}
+\end{figure}
+
+\subsection{The two lip trackers disagree}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{fig/fig_trackers_kaggle.pdf}
+\caption{Lip speed measured by MediaPipe and by FAN on the same clips at normal speed (one point per
+clip). Agreement is high in Hindi ($r=0.89$) and Korean (0.65), but weak in Japanese (0.41), Chinese
+(0.34) and English (0.18). The observational mediation analysis in \texttt{summary.md} (71.6\% of the
+gap mediated by lip speed with MediaPipe; the opposite sign with FAN) depends on which tracker is
+used and should not be cited until the trackers agree.}
+\label{fig:trackers}
+\end{figure}
+
+\section{Validity audit}\label{sec:audit}
+
+\subsection{The mouth-stretch edit pastes a triangle onto the face}\label{sec:warp}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{fig/frames_warp_versions.png}\\[3pt]
+\includegraphics[width=\linewidth]{fig/frames_warp_grid.png}
+\caption{Top: one Japanese clip, same frame, versions \texttt{r1null} (clean), \texttt{k070},
+\texttt{k1null} and \texttt{k140}. Bottom: original (left of each pair) and \texttt{k140} (right)
+for six clips across all five languages at two time points. Every mouth-warped version carries a
+hard-edged triangle from cheek to cheek to chin, including the $k=1$ control. Internal QC only;
+these frames show real people and must not be published.}
+\label{fig:warp}
+\end{figure}
+
+\textbf{Cause.} In \texttt{warp\_mouth} (\texttt{hpc\_next/07\_interventions.py}) the blend mask is
+the convex hull of the outer lips plus the chin (landmark 152) and both cheeks (234, 454), which is
+a large triangle. The piecewise-affine warp is only defined inside the hull of the lip and anchor
+points. Mask pixels outside that mesh get an inverse coordinate of $-1$, which
+\texttt{cv2.remap} fills with black, and the mask blends that black into the face.
+
+\textbf{Consequence.} H3 is not interpretable in the Kaggle run: the judges were scoring a visibly
+corrupted face, and both arms of the \texttt{k140} versus \texttt{k1null} contrast carry the
+artifact. The HPC judge job was resubmitted without the four $k$ versions, which also halves its
+GPU time. The speed edits are clean (Figure~\ref{fig:speed}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.42\linewidth]{fig/frames_speed.png}
+\caption{Original (left) and 1.32$\times$ (right) at the same output time: a different moment of
+speech, no visible artifact.}
+\label{fig:speed}
+\end{figure}
+
+\subsection{Synchformer reads every clip as 0.2\,s early}\label{sec:synch}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\linewidth]{fig/fig_synch_diag.pdf}
+\caption{Synchformer on \nsynchn{} clips (6 English, 6 Japanese) with known audio delays, fed
+full frames (as the checkpoint was trained) and face crops (as the study ran it). In both cases
+the median prediction follows the correct line shifted by +5 frames (0.2\,s, one output class).
+Accuracy within one class is \nsynchaccfull\% (full frame) and \nsynchacccrop\% (crop) as scored,
+but \nsynchaccshiftfull\% and \nsynchaccshiftcrop\% once the constant 0.2\,s is subtracted.}
+\label{fig:synch}
+\end{figure}
+
+The hypothesis going in was that face crops confused a model trained on full frames. The test
+does not support that: crops do as well as full frames once the offset is removed. The problem is a
+constant one-class bias. SyncNet and StableSyncNet place the same clips at about +1 frame
+(0.04\,s), so this is specific to Synchformer and not a property of TalkVid. Until it is corrected,
+Synchformer's ``probability of the true offset'' is read from the wrong class, which explains its
+near-zero rejection threshold ($1.8\times10^{-6}$) and 0\% offset accuracy on clean English in the
+Kaggle run. A fix is to score Synchformer as $p(0) + p(+0.2\,\text{s})$, or to re-define its zero
+on clean English clips; both should be decided before its numbers are used for H5.
+
+\subsection{Speech rate was about four times too high (fixed)}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\linewidth]{fig/fig_phonetic_bug.pdf}
+\caption{Speaking rate on the 604 HPC clips before and after the fix. Before, the median was
+\nsylmed{} per second; normal speech is 3 to 8 syllables per second (shaded) \estimate. After, the
+median is \nsylmedfix{} and median speaking time is \nspeechsfix\,s per 8\,s clip.}
+\label{fig:phon}
+\end{figure}
+
+\textbf{Cause.} Speaking time was the sum of the aligner's per-letter spikes, which are one or two
+frames wide, so it came out near 2\,s for an 8\,s clip. \textbf{Fix:} speaking time is now each
+word's first-letter start to last-letter end (the old value is kept as \texttt{spike\_s}); the
+re-run (job 14255) finished with all 604 clips aligned.
+
+\textbf{Corrected values and a remaining caveat.} Median rates are now English \nsylen, Hindi
+\nsylhi, Japanese \nsylja, Korean \nsylko{} and Chinese \nsylzh{} per second. The measure counts
+vowel letters in the romanised transcript, not syllables. For Japanese, vowel letters map almost
+one-to-one onto morae, so its value is believable. For English, Hindi and Korean, spelling
+conventions (``ea, inherent ``a, ``eo) add extra vowel letters, so those values run high. For
+Japanese and Chinese the transcript has few spaces, so word extents include short pauses and their
+rates run slightly low. The measure is therefore sound for comparing versions of the same clip, but
+not for absolute comparisons across languages; a syllabifier per language would be needed for that.
+
+\textbf{Consequence:} the speech-rate covariate in the Kaggle observational model
+and mediation (Section 8 of \texttt{summary.md}) was wrong; those numbers should be recomputed.
+
+\section{HPC scale-up}
+
+\paragraph{Sample.} Pre-registered rule: keep every eligible Japanese, Korean and Chinese clip and
+cap English and Hindi at the Japanese count (127, seed 0). Table~\ref{tab:flow} shows what survives
+each step.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Language & Sampled & Downloaded & Face on $\geq$60\% of frames & Talking (human or ASD) \\
+\midrule
+\inputrows{fig/flow_rows.tex}
+\bottomrule
+\end{tabular}
+\caption{Clip flow on the HPC. Eleven videos are no longer on YouTube. TalkNet-ASD labelled 21 of
+479 unlabelled clips as not talking; the other 129 clips already had a human ``talking'' label.}
+\label{tab:flow}
+\end{table}
+
+\paragraph{Compute.} Plaksha HPC, \texttt{rtx} partition, one MIG slice (\texttt{1g.24gb}) of an
+RTX PRO 6000 Blackwell, course allocation (one GPU at a time, 12\,h per job). Measured wall times:
+face crops 27\,min, talking check 5\,min, phonetics 8.5\,min, speed and mouth edits
+4 $\times$ about 40\,min. The judge step took 7{,}741\,s for 50 clips on 2$\times$T4 at Kaggle; at
+that rate 577 clips with four versions would need about 12 GPU-hours \estimate. The first two
+scoring jobs (14258, 14259) stopped after 16\,s and 6\,s with \texttt{No module named
+'motionformer\_src'}: the Synchformer path fix made inside the Kaggle notebook had never been
+copied into \texttt{08\_judges.sbatch}. It is now in the script; a 20-minute test on 2 clips
+(14328) runs first, and two chained 12\,h scoring jobs (14329, 14330) start only if it passes.
+
+\paragraph{Changes made to run on the HPC.} \texttt{uv} instead of conda (conda fails on this
+cluster's Lustre with \texttt{OSError: Bad address}); headless OpenCV (no \texttt{libGL} on the
+nodes); environment-variable overrides for the version and shift grid; scripts read
+\texttt{REPO\_DIR} from the environment because Slurm runs a copy of each script from its spool
+directory; results go to \texttt{hpc\_next/results\_hpc} so the Kaggle results stay untouched.
+
+\section{What to do next}
+
+\begin{enumerate}
+\item When jobs 14329 and 14330 finish, run \texttt{05\_analyse.py} on \texttt{results\_hpc} and
+add Sections 3 and 6 numbers for 577 clips. The key outputs are the H2 interval and the mirror
+control for English.
+\item Fix \texttt{warp\_mouth} (mask equal to the warp mesh hull, or fill outside-mesh pixels from the
+original frame), re-render the four $k$ versions, check frames by eye, then score them.
+\item Decide the Synchformer zero-point correction (Section~\ref{sec:synch}) and re-score.
+\item Recompute the observational model and mediation with the fixed speech rate (done for the HPC
+clips; Kaggle clips need the same re-run), and only with a lip measure on which both trackers agree.
+\item Then the external replication (MultiTalk) and the same-speaker bilingual design.
+\end{enumerate}
+
+\appendix
+\section{Reproducibility}
+\small
+\begin{itemize}
+\item Kaggle run: \texttt{anahadsingh3/indicsync-causal-v11} (v6) and \texttt{indicsync-causal-phon}
+(v2); commit \texttt{8bc5401}.
+\item HPC jobs: diagnostic 14051; face crops 14052; talking check 14053; edits 14054 (array 0 to 3);
+phonetics 14055 (buggy), 14255 (fixed, done); judges 14252 to 14254 (cancelled, included broken
+$k$ versions), 14258 and 14259 (failed, missing import), smoke test 14328, then 14329 and 14330
+(queued).
+\item Software commits: LatentSync \texttt{a229c39}, Synchformer \texttt{b66668a}, Practical-RIFE
+\texttt{bbfd2ea}, TalkNet-ASD \texttt{6d68214}; torch 2.11.0+cu128; yt-dlp 2026.10.21.
+\item Figures: \texttt{python3 report/make\_figs.py}. Frame images are not in git.
+\end{itemize}
+
+\end{document}
