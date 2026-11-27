@@ -1,0 +1,242 @@
+[
+ {
+  "id": "bk-design-smoke",
+  "script": "hpc_next/50_design_versions.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_manifest.csv",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_smoke",
+   "LIMIT": "2",
+   "SHARD": "0/1",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 1,
+  "priority": 99,
+  "gpu": "any",
+  "note": "DESIGN smoke: 2 clips per dataset x language through the one pipeline (S3FD crop, 5.0 s, other-speaker swap). Check face_rate, short-track drops and clip paths for the three datasets before the full run."
+ },
+ {
+  "id": "bk-design-vers-0",
+  "script": "hpc_next/50_design_versions.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_manifest.csv",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "SHARD": "0/4",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 98,
+  "gpu": "any",
+  "after": [
+   "bk-design-smoke"
+  ],
+  "note": "DESIGN step 1: all 2,202 clips (dev and test) through the one preprocessing path; only dev is scored until the freeze commit"
+ },
+ {
+  "id": "bk-design-vers-1",
+  "script": "hpc_next/50_design_versions.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_manifest.csv",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "SHARD": "1/4",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 98,
+  "gpu": "any",
+  "after": [
+   "bk-design-smoke"
+  ],
+  "note": "DESIGN step 1: all 2,202 clips (dev and test) through the one preprocessing path; only dev is scored until the freeze commit"
+ },
+ {
+  "id": "bk-design-vers-2",
+  "script": "hpc_next/50_design_versions.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_manifest.csv",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "SHARD": "2/4",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 98,
+  "gpu": "any",
+  "after": [
+   "bk-design-smoke"
+  ],
+  "note": "DESIGN step 1: all 2,202 clips (dev and test) through the one preprocessing path; only dev is scored until the freeze commit"
+ },
+ {
+  "id": "bk-design-vers-3",
+  "script": "hpc_next/50_design_versions.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_manifest.csv",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "SHARD": "3/4",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 98,
+  "gpu": "any",
+  "after": [
+   "bk-design-smoke"
+  ],
+  "note": "DESIGN step 1: all 2,202 clips (dev and test) through the one preprocessing path; only dev is scored until the freeze commit"
+ },
+ {
+  "id": "bk-design-score-r100-0",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "UIDS": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "RESULTS": "{out}",
+   "VERSIONS": "r100",
+   "SHIFTS": "0,-2,2,-5,5,-10,10",
+   "SHARD": "0/2",
+   "OUT_NAME": "design_r100_0"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 10,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+  ],
+  "note": "DESIGN step 2: all judges, true clips with known shifts 0, +-2, +-5, +-10 frames, one scorer"
+ },
+ {
+  "id": "bk-design-score-swap-0",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "UIDS": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "RESULTS": "{out}",
+   "VERSIONS": "swap",
+   "SHIFTS": "0",
+   "SHARD": "0/2",
+   "OUT_NAME": "design_swap_0"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 6,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+  ],
+  "note": "DESIGN step 2: same clips with another speaker's audio (known negatives)"
+ },
+ {
+  "id": "bk-design-score-r100-1",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "UIDS": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "RESULTS": "{out}",
+   "VERSIONS": "r100",
+   "SHIFTS": "0,-2,2,-5,5,-10,10",
+   "SHARD": "1/2",
+   "OUT_NAME": "design_r100_1"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 10,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+  ],
+  "note": "DESIGN step 2: all judges, true clips with known shifts 0, +-2, +-5, +-10 frames, one scorer"
+ },
+ {
+  "id": "bk-design-score-swap-1",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "UIDS": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "RESULTS": "{out}",
+   "VERSIONS": "swap",
+   "SHIFTS": "0",
+   "SHARD": "1/2",
+   "OUT_NAME": "design_swap_1"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 6,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+  ],
+  "note": "DESIGN step 2: same clips with another speaker's audio (known negatives)"
+ },
+ {
+  "id": "bk-design-f0",
+  "script": "hpc_next/39_f0_stats.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions"
+  },
+  "gpu_gb": 0,
+  "cpus": 2,
+  "mem_gb": 8,
+  "hours": 2,
+  "priority": 97,
+  "gpu": "none",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ],
+  "note": "DESIGN covariates for the pooled model: F0 level, F0 spread, voiced share, speech rate for every design clip (CPU)"
+ }
+]
