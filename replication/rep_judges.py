@@ -31,6 +31,7 @@ ap.add_argument("--sw", required=True)
 ap.add_argument("--w", required=True)
 ap.add_argument("--limit", type=int, default=0)
 ap.add_argument("--shard", default="0/1")
+ap.add_argument("--skip", default="", help="judges CSV from an earlier batch; its uids are not rescored")
 A = ap.parse_args()
 SW, W, CLIPS = Path(A.sw), Path(A.w), Path(A.clips)
 DEV = "cuda" if torch.cuda.is_available() else "cpu"
@@ -47,8 +48,14 @@ SN = SyncNetInstance(device=DEV)
 SN.loadParameters(str(W / "syncnet_v2.model"))
 SN.__S__.to(DEV).eval()
 _wdst = SW / "syncnet_python/detectors/s3fd/weights/sfd_face.pth"
-if not _wdst.exists():
-    _wdst.parent.mkdir(parents=True, exist_ok=True); os.symlink(W / "sfd_face.pth", _wdst)
+if not (_wdst.exists() and _wdst.stat().st_size > 1_000_000):  # Kaggle turns dangling links into empty files
+    _wdst.parent.mkdir(parents=True, exist_ok=True)
+    if _wdst.exists() or _wdst.is_symlink():
+        _wdst.unlink()
+    try:
+        os.symlink(W / "sfd_face.pth", _wdst)
+    except FileExistsError:  # another shard got there first
+        pass
 _cwd = os.getcwd(); os.chdir(SW / "syncnet_python"); DET = S3FD(device=DEV); os.chdir(_cwd)
 
 
@@ -274,6 +281,9 @@ for lang, g in S.groupby("lang"):
             if q["youtube_id"] != r["youtube_id"]:
                 partner[r["uid"]] = q["uid"]; break
 si, sk = map(int, A.shard.split("/"))
+if A.skip:
+    _sk = set(pd.read_csv(A.skip).uid)
+    S = S[~S.uid.isin(_sk)].reset_index(drop=True)
 S = S[S.index % sk == si]
 if A.limit:
     S = S.groupby("lang").head(A.limit)
