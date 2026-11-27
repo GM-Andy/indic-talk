@@ -293,5 +293,85 @@
   "after": [
    "sw-int-stitch-smoke"
   ]
+ },
+ {
+  "id": "sw-int-sgraft-smoke",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "stable_graft",
+   "LIMIT": "3",
+   "BOOT": "50",
+   "EN_CKPT": "/scratch/tanmay.mohan.ug24/indicsync_v2/ft/en/final.pt",
+   "JA_CKPT": "/scratch/tanmay.mohan.ug24/indicsync_v2/ft/ja/final.pt"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 1,
+  "priority": 89,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/ft/en/final.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/ft/ja/final.pt"
+  ],
+  "note": "smoke: StableSyncNet en-FT/ja-FT weight grafting (PREREG_SWEEP S6)"
+ },
+ {
+  "id": "sw-int-sgraft-s42",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "stable_graft",
+   "EN_CKPT": "/scratch/tanmay.mohan.ug24/indicsync_v2/ft/en/final.pt",
+   "JA_CKPT": "/scratch/tanmay.mohan.ug24/indicsync_v2/ft/ja/final.pt"
+  },
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 64,
+  "hours": 10,
+  "priority": 85,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/ft/en/final.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/ft/ja/final.pt"
+  ],
+  "after": [
+   "sw-int-sgraft-smoke"
+  ],
+  "note": "PREREG_SWEEP S6: StableSyncNet en-FT/ja-FT weight grafting, seed 42"
+ },
+ {
+  "id": "sw-int-sgraft-s43",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "stable_graft",
+   "EN_CKPT": "/scratch/tanmay.mohan.ug24/indicsync_v2/ft_seeds/en_s43/final.pt",
+   "JA_CKPT": "/scratch/tanmay.mohan.ug24/indicsync_v2/ft_seeds/ja_s43/final.pt"
+  },
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 64,
+  "hours": 10,
+  "priority": 85,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/ft_seeds/en_s43/final.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/ft_seeds/ja_s43/final.pt"
+  ],
+  "after": [
+   "sw-int-sgraft-smoke"
+  ],
+  "note": "PREREG_SWEEP S6: StableSyncNet en-FT/ja-FT weight grafting, seed 43"
  }
 ]

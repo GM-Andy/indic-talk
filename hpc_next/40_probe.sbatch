@@ -77,6 +77,13 @@ avh_stitch)
   python "$REPO_DIR/43_avh_stitch.py" > "$RESULTS/stitch.log" 2>&1 || rc=1; tail -n 30 "$RESULTS/stitch.log"
   STEP=summary JUDGES=avh_stitch_en,avh_stitch_ja python "$REPO_DIR/40b_probe_analyse.py" > "$RESULTS/summary_stitch.log" 2>&1 || rc=1
   tail -n 30 "$RESULTS/summary_stitch.log" ;;
+stable_graft)
+  export JUDGE_LIB=${HPCQ_RUN:-$RESULTS}/judge_lib.py
+  sed -n "/^python - <<'PY'$/,/^syncnet_score = hook()$/p" "$REPO_DIR/08_judges.sbatch" | sed 1d > "$JUDGE_LIB"
+  tail -n1 "$JUDGE_LIB" | grep -q '^syncnet_score = hook()$' || { echo "could not extract judge lib" >&2; exit 2; }
+  python "$REPO_DIR/44_stable_graft.py" > "$RESULTS/stable_graft.log" 2>&1 || rc=1; tail -n 40 "$RESULTS/stable_graft.log"
+  STEP=summary JUDGES=stable_graft_en,stable_graft_ja python "$REPO_DIR/40b_probe_analyse.py" > "$RESULTS/summary_stable_graft.log" 2>&1 || rc=1
+  tail -n 60 "$RESULTS/summary_stable_graft.log" ;;
 avh_probe)
   AVH_EMB=${AVH_EMB:-$INT_ROOT/avh} python "$REPO_DIR/42_avh_layer_probe.py" > "$RESULTS/avh_probe.log" 2>&1 || rc=1; tail -n 5 "$RESULTS/avh_probe.log" ;;
 *) echo "unknown MODE $MODE" >&2; exit 2 ;;
