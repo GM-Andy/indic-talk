@@ -1,0 +1,66 @@
+"""DESIGN: the three core judges (SyncNet v2, StableSyncNet, Synchformer) on the design clips, with the same
+versions and shifts as 20_more_judges.py scores for the six extra judges, so ONE table covers all nine judges.
+Judge code is the 08_judges.sbatch block, verbatim (JUDGE_LIB), so scores are comparable with judges.csv.
+Per clip: version r100 at each of SHIFTS (audio delayed by k frames, as 08), version swap at shift 0.
+Env: JUDGE_LIB, SAMPLE (manifest csv with uid), VERSIONS_DIR, OUT (csv), SHIFTS (default 0,-2,2,-5,5,-10,10),
+     VERSIONS (default r100,swap), SHARD i/n, LIMIT (clips, 0 = all), TMP.
+Output columns: uid, version, audio_shift, judge, score, pred_offset, p_true, error. Resumable.
+"""
+import csv, os
+from pathlib import Path
+exec(open(os.environ["JUDGE_LIB"]).read())      # read_frames, stable_prep/score, synch_prep/score, syncnet_score, shift_wav ...
+import numpy as np, pandas as pd, torch
+from scipy.io import wavfile
+
+VER, OUT, TMP = Path(os.environ["VERSIONS_DIR"]), Path(os.environ["OUT"]), Path(os.environ["TMP"])
+SHIFTS = [int(x) for x in os.environ.get("SHIFTS", "0,-2,2,-5,5,-10,10").split(",")]
+VERSIONS = os.environ.get("VERSIONS", "r100,swap").split(",")
+s = pd.read_csv(os.environ["SAMPLE"], dtype=str).drop_duplicates("uid").reset_index(drop=True)
+if os.environ.get("SHARD"):
+    i, n = (int(t) for t in os.environ["SHARD"].split("/")); s = s[s.index % n == i]
+if int(os.environ.get("LIMIT", "0")):
+    s = s.head(int(os.environ["LIMIT"]))
+TMP.mkdir(parents=True, exist_ok=True); OUT.parent.mkdir(parents=True, exist_ok=True)
+cols = ["uid", "version", "audio_shift", "judge", "score", "pred_offset", "p_true", "error"]
+done = set()
+if OUT.exists():
+    prev = pd.read_csv(OUT, dtype=str, on_bad_lines="skip")
+    done = {(a, b, int(float(c)), d) for a, b, c, d, sc in zip(prev.uid, prev.version, prev.audio_shift, prev.judge, prev.score)
+            if str(sc) not in ("", "nan", "None")}
+    fo = open(OUT, "a", newline="")
+else:
+    fo = open(OUT, "w", newline=""); csv.writer(fo).writerow(cols)
+w = csv.writer(fo)
+JUDGES = [j for j in os.environ.get("JUDGES", "syncnet_v2,stable_syncnet,synchformer").split(",") if j]
+fmt = lambda v, k: f"{v:.{k}g}" if np.isfinite(v) else ""
+for n, r in enumerate(s.itertuples(), 1):
+    for v in VERSIONS:
+        video, wav = VER / r.uid / f"{v}.mp4", VER / r.uid / f"{v}.wav"
+        shifts = SHIFTS if v == "r100" else [0]
+        if not (video.exists() and wav.exists()) or all((r.uid, v, k, j) in done for k in shifts for j in JUDGES):
+            continue
+        try:
+            frames = read_frames(video); sp = stable_prep(frames); sy = synch_prep(frames, wav)
+            _, x = wavfile.read(wav)
+            for shift in shifts:
+                sw = TMP / f"{r.uid}_{v}_{shift}.wav"
+                shift_wav(x, int(round(shift * 16000 / 25)), sw)
+                for judge, fn in (
+                        ("syncnet_v2", lambda: (lambda c, d, o: (c, o, np.nan))(*syncnet_score(str(video), str(sw)))),
+                        ("stable_syncnet", lambda: (*stable_score(sp, sw)[:2], np.nan) if sp else (np.nan,) * 3),
+                        ("synchformer", lambda: (lambda q: (q[0], q[1], q[0]))(synch_score(sy, shift)))):
+                    if judge not in JUDGES or (r.uid, v, shift, judge) in done:
+                        continue
+                    try:
+                        score, pred, pt = fn(); err = "" if np.isfinite(score) else "no score"
+                    except Exception as e:                      # noqa: BLE001
+                        score, pred, pt, err = np.nan, np.nan, np.nan, f"{type(e).__name__}: {e}"[:100]
+                        torch.cuda.empty_cache()
+                    w.writerow([r.uid, v, shift, judge, fmt(score, 6), fmt(pred, 4), fmt(pt, 6), err]); fo.flush()
+                    done.add((r.uid, v, shift, judge))
+                sw.unlink(missing_ok=True)
+        except Exception as e:                                  # noqa: BLE001
+            print("clip failed:", r.uid, v, type(e).__name__, e, flush=True); torch.cuda.empty_cache()
+    if n % 50 == 0:
+        os.fsync(fo.fileno()); print(f"[checkpoint] {n}/{len(s)} clips", flush=True)
+fo.close(); print("done", flush=True)
