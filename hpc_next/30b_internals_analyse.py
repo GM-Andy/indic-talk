@@ -119,7 +119,7 @@ def judge_block(name, E, metric, s, ls):
         # counterfactual column: the intervention is applied to the non-English clips only and English
         # stays raw, so gap and rejection are measured against the unchanged English distribution
         # (applying it to English too would shrink the English SD and hide the effect).
-        df[f"cf_{mode}"] = np.where(df.lang == "en", df["s_raw"], df[col]) if mode != "raw" else df[col]
+        df[f"cf_{mode}"] = np.where(df.lang == "en", df["s_raw"], df[col]) if mode not in ("raw", "ncc") else df[col]  # ncc is a different readout: all clips
         fn = (lambda v, a, mode=mode: L.intervene(v, a, mode, metric, dict(ref, rand=1.0)))
         cfc = f"cf_{mode}"
         I[mode] = {"gap_" + l2: L.fmt(L.boot(df, L.gap(cfc, l2), B)) for l2 in langs}
