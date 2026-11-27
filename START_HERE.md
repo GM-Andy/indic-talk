@@ -29,7 +29,8 @@ Tool fixes already made (do not redo): mouth-warp triangle bug fixed (border anc
 ## 3. In flight as of 21 Nov (status must be checked; results may already exist on the HPC)
 - Job **15388**: H3 mouth-only warp on triangle-free frames.
 - Job **15411**: full 192-clip manipulation check (`13_manip_check.py`).
-- **MultiTalk replication**: equal test split, 127 clips per language (en, ja, zh, hi; MultiTalk has no Korean), clips ≥ 5.2 s, split by source video; download ran in tmux session `mtdl`; `16_chain.sh` auto-launches the fine-tune and replication jobs when the download finishes.
+- **MultiTalk replication on a second dataset (27 Nov, PR from `claude/project-thread-g445eh`)**: preregistered in `PREREG_REPLICATION.md`, results in `results/RESULTS_LATEST.md`. Batch 1 (tier 1 complete): the SyncNet Japanese penalty replicates (ja 57% FRR vs zh 35%, hi 35%), the StableSyncNet penalty does not, and offset accuracy differs (ja 26% vs en 44%), so R3 failed. Batch 2 and the HPC cross-check are still to come.
+- **Older MultiTalk sample**: equal test split, 127 clips per language (en, ja, zh, hi; MultiTalk has no Korean), clips ≥ 5.2 s, split by source video; download ran in tmux session `mtdl`; `16_chain.sh` auto-launches the fine-tune and replication jobs when the download finishes.
 - **Fine-tune test** (`15_ft_prep.sbatch`, `15_ft_syncnet.sbatch`): StableSyncNet fine-tuned on Japanese (ja-FT) vs English (en-FT), 2,795 clips each, no SyncNet filter on the training data. Outcomes: A) only ja-FT shrinks the gap → training-language bias; B) both shrink it → domain mismatch (YouTube crops); C) neither → architecture or genuinely smaller visual cues.
 - **Not committed to GitHub:** all HPC code and results since `8bc5401` (14 Nov): about 12 new or updated scripts in `hpc_next/` and the derived CSVs in `results_hpc/` live only on the HPC working copy.
 
