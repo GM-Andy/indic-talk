@@ -39,9 +39,13 @@ case "$GPU_NAME" in *H200*) [ "${ALLOW_H200:-0}" = 1 ] || { echo "Refusing H200 
 if [ -n "${VENV:-}" ]; then source "$VENV/bin/activate"; else source "$CONDA_SH"; conda activate "$ENV_NAME"; fi
 test -f "$SYNCNET_PY_DIR/data/syncnet_v2.model" || { echo "no syncnet_v2.model in $SYNCNET_PY_DIR/data" >&2; exit 3; }
 
+# Sharding (27 Nov): SHARD=i/k splits both extraction steps by clip; SKIP_ANALYSIS=1 skips step 3 (a shard);
+# ONLY_ANALYSIS=1 runs step 3 alone, after every shard has finished (task bk-embed).
+SHARD=${SHARD:-0/1}; SH_I=${SHARD%%/*}; SH_K=${SHARD##*/}
+if [ "${ONLY_ANALYSIS:-0}" != 1 ]; then
 echo "== step 1: SyncNet v2 embeddings"
 cd "$CODE/fix"
-python extract.py --versions_dir "$VERSIONS_DIR" --versions "$VERSIONS" --manifest "$SAMPLE" \
+python extract.py --shard "$SH_I" --nshards "$SH_K" --versions_dir "$VERSIONS_DIR" --versions "$VERSIONS" --manifest "$SAMPLE" \
   --out "$EMB_ROOT/syncnet" --syncnet_dir "$SYNCNET_PY_DIR" --mp_model /none --resume \
   $( [ "$LIMIT" -gt 0 ] && echo "--limit $((LIMIT * 15))" ) > "$RESULTS/extract_syncnet.log" 2>&1
 rc1=$?; tail -n 3 "$RESULTS/extract_syncnet.log"
@@ -53,8 +57,10 @@ sed -n "/^python - <<'PY'$/,/^syncnet_score = hook()$/p" "$REPO_DIR/08_judges.sb
 tail -n1 "$JUDGE_LIB" | grep -q '^syncnet_score = hook()$' || { echo "could not extract judge lib" >&2; exit 2; }
 python "$REPO_DIR/25_embed_dump.py"; rc2=$?
 
+else rc1=0; rc2=0; fi
 echo "== step 3: analysis (CPU)"
+if [ "${SKIP_ANALYSIS:-0}" = 1 ]; then rc3=0; else
 python "$REPO_DIR/25b_embed_analyse.py" "$EMB_ROOT" "$VERSIONS_DIR" "$SAMPLE" "$REPO_DIR/results_hpc" "$RESULTS" ${BOOT:-2000}
-rc3=$?
+rc3=$?; fi
 echo "exit codes: syncnet $rc1 stable $rc2 analysis $rc3"
 [ $rc1 = 0 ] && [ $rc2 = 0 ] && [ $rc3 = 0 ]
