@@ -251,5 +251,47 @@
   "after": [
    "bk-int-avh"
   ]
+ },
+ {
+  "id": "sw-int-stitch-smoke",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "avh_stitch",
+   "LIMIT": "4",
+   "BOOT": "50",
+   "ROI_CACHE": "{run}/roi"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 1,
+  "priority": 89,
+  "gpu": "any",
+  "note": "smoke: AV-HuBERT en/ja front-end stitching (PREREG_SWEEP S5)"
+ },
+ {
+  "id": "sw-int-stitch",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "avh_stitch"
+  },
+  "gpu_gb": 14,
+  "cpus": 8,
+  "mem_gb": 64,
+  "hours": 8,
+  "priority": 84,
+  "gpu": "any",
+  "note": "PREREG_SWEEP S5: AV-HuBERT en/ja front-end stitching; is the English penalty in the front-ends or the transformer",
+  "after": [
+   "sw-int-stitch-smoke"
+  ]
  }
 ]

@@ -35,3 +35,8 @@ Probe accuracy is not a mechanism. Only S3, S4 and G are interventions, and they
 
 ## Budget [estimate]
 SyncNet ~3 GPU-h, StableSyncNet ~8, Wav2Lip ~3, Synchformer ~3, grafting ~3 (24 GB slice or a shared H200 worker), probes on AV-HuBERT ~1 CPU-h. Smoke runs first (3 clips per language).
+
+## Addendum S5 (27 Nov 2026, 23:40 UTC, after sw-int-graft and sw-int-avhprobe, before any stitching run)
+Grafting was skipped by its own gate: the English and Japanese AV-HuBERT checkpoints do not share an initialisation (median encoder-layer weight cosine 0.001). Layer probes on the bk-int-avh hidden states (descriptive): the English model's ja gap is 1.51 SD already at the encoder input and 1.92 at the last layer; the Japanese model's is 0.73 at the input and falls steadily with depth to -1.04. Language is linearly decodable at every layer of both models (AUC 0.86 to 1.00), so decodability does not separate them.
+S5 front-end stitching (`43_avh_stitch.py`, known technique: Lenc and Vedaldi 2015, Bansal et al. 2021). Map one model's front-end output into the other's with a ridge linear stitch fit only on English clips of speaker half A; score only clips outside the fit set. Conditions per recipient: self stitch (control, must reproduce raw), donor stitch (video, audio, both), random-init front-end stitch (floor).
+Decision rule: the English penalty "lives in the front-ends" if recipient en with donor (Japanese) front-ends removes >= 50% of the raw ja gap (CI above 0.25) while self stitch keeps >= 80% of it and swap AUC stays within 0.02 of self stitch; it "lives in the transformer" if donor stitching removes < 25%. Otherwise mixed. The reverse recipient (ja with English front-ends) is the symmetric check.

@@ -168,7 +168,7 @@ class W2LA:
         return torch.cat([self.J._unit(self.jd.net.audio_encoder(aw[c:c + 512].to(DEV))) for c in range(0, n, 512)]).float()
 
     def score(self, v, a):
-        return float(self.J.lag_sweep(v.cpu().numpy(), a.cpu().numpy())[0])
+        return float(self.J.lag_sweep(v, a)[0])
 
 
 def make(judge):

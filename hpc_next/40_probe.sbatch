@@ -72,6 +72,11 @@ avh_graft)
   NSH=1 par graft python "$REPO_DIR/41_avh_graft.py"
   STEP=summary JUDGES=avh_graft_en,avh_graft_ja python "$REPO_DIR/40b_probe_analyse.py" > "$RESULTS/summary_graft.log" 2>&1 || rc=1
   tail -n 40 "$RESULTS/summary_graft.log" ;;
+avh_stitch)
+  export ROI_CACHE=${ROI_CACHE:-$INT_ROOT/roi_cache}
+  python "$REPO_DIR/43_avh_stitch.py" > "$RESULTS/stitch.log" 2>&1 || rc=1; tail -n 30 "$RESULTS/stitch.log"
+  STEP=summary JUDGES=avh_stitch_en,avh_stitch_ja python "$REPO_DIR/40b_probe_analyse.py" > "$RESULTS/summary_stitch.log" 2>&1 || rc=1
+  tail -n 30 "$RESULTS/summary_stitch.log" ;;
 avh_probe)
   AVH_EMB=${AVH_EMB:-$INT_ROOT/avh} python "$REPO_DIR/42_avh_layer_probe.py" > "$RESULTS/avh_probe.log" 2>&1 || rc=1; tail -n 5 "$RESULTS/avh_probe.log" ;;
 *) echo "unknown MODE $MODE" >&2; exit 2 ;;
