@@ -27,6 +27,9 @@ for x in "$D"/dl/vb2_clips_*; do      # the CLI's --unzip may already have expan
   find "$x" -name '*.mp4' -exec mv -n -t "$D/clips_$l" {} + && rmdir "$x" 2>/dev/null
   echo "$l: $(find "$D/clips_$l" -name '*.mp4' | wc -l) mp4"
 done
+mkdir -p "$D/clips_flat"      # rep_judges wants one flat dir CLIPS/<uid>.mp4: symlink every language into it
+find "$D"/clips_* -path "$D/clips_flat" -prune -o -name '*.mp4' -print | while read -r f; do ln -sfn "$f" "$D/clips_flat/$(basename "$f")"; done
+echo "clips_flat: $(ls "$D/clips_flat" | wc -l) links" && date > "$D/clips_flat/.READY"
 for c in "$D"/dl/*.csv; do [ -e "$c" ] && cp "$c" "${HPCQ_OUT:-$D}/"; done
 for d in "$D"/clips_*; do [ -d "$d" ] && echo "$(basename "$d"): $(find "$d" -name '*.mp4' | wc -l) mp4, $(du -sh "$d" | cut -f1)"; done | tee "${HPCQ_OUT:-$D}/vb2_counts.txt"
 exit 0

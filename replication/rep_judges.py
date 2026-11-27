@@ -234,6 +234,15 @@ def synch_score(frames_bgr, audio_i16):
     """-> (p of zero-offset class, max(p0, p+0.2s), predicted offset in frames, max p)."""
     v = torch.from_numpy(np.asarray(frames_bgr)[..., ::-1].copy()).permute(0, 3, 1, 2)
     a = torch.from_numpy(audio_i16.astype(np.float32) / 32768.0)
+    # Short clips (< 5 s, e.g. a short face track) used to fail Synchformer's length assertion. Same fix as
+    # hpc_next/08_judges.sbatch (c2467d0): crop video and audio to the common duration, loop the pair
+    # together until 5 s. Clips of 5 s or more are untouched.
+    need_s, dur = 5.0, min(len(a) / SR, v.shape[0] / FPS)
+    if dur < need_s - 1e-6:
+        nf, ns = int(dur * FPS), int(dur * SR)
+        reps = int(math.ceil(need_s / dur))
+        v = v[:nf].repeat(reps, 1, 1, 1)[:int(round(need_s * FPS))]
+        a = a[:ns].repeat(reps)[:int(need_s * SR)]
     item = dict(video=v, audio=a, meta={"video": {"fps": [float(FPS)]}, "audio": {"framerate": [float(SR)]}},
                 path="x", split="test", targets={"v_start_i_sec": 0.0, "offset_sec": 0.0})
     b = torch.utils.data.default_collate([tf(item)])

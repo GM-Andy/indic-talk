@@ -1,0 +1,77 @@
+[
+ {
+  "id": "bk-vb2-s0",
+  "script": "hpc_next/20_rep_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE_IN": "{code}/hpc_next/results_hpc/vb2_splitA_sample.csv",
+   "CLIPS": "/scratch/tanmay.mohan.ug24/indicsync_v2/vb2/clips_flat",
+   "SHARD": "0/6",
+   "OUT_NAME": "judges_vb2_0",
+   "LIMIT": "0",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 10,
+  "cpus": 6,
+  "hours": 3,
+  "mem_gb": 4,
+  "priority": 92,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/vb2/clips_flat/.READY"
+  ],
+  "note": "VoxBlink2 split A (PREREG_VOXBLINK2): shard i of 6; shards 3-5 belong to the Kaggle/Colab thread unless handed over"
+ },
+ {
+  "id": "bk-vb2-s1",
+  "script": "hpc_next/20_rep_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE_IN": "{code}/hpc_next/results_hpc/vb2_splitA_sample.csv",
+   "CLIPS": "/scratch/tanmay.mohan.ug24/indicsync_v2/vb2/clips_flat",
+   "SHARD": "1/6",
+   "OUT_NAME": "judges_vb2_1",
+   "LIMIT": "0",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 10,
+  "cpus": 6,
+  "hours": 3,
+  "mem_gb": 4,
+  "priority": 92,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/vb2/clips_flat/.READY"
+  ],
+  "note": "VoxBlink2 split A (PREREG_VOXBLINK2): shard i of 6; shards 3-5 belong to the Kaggle/Colab thread unless handed over"
+ },
+ {
+  "id": "bk-vb2-s2",
+  "script": "hpc_next/20_rep_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE_IN": "{code}/hpc_next/results_hpc/vb2_splitA_sample.csv",
+   "CLIPS": "/scratch/tanmay.mohan.ug24/indicsync_v2/vb2/clips_flat",
+   "SHARD": "2/6",
+   "OUT_NAME": "judges_vb2_2",
+   "LIMIT": "0",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 10,
+  "cpus": 6,
+  "hours": 3,
+  "mem_gb": 4,
+  "priority": 92,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/vb2/clips_flat/.READY"
+  ],
+  "note": "VoxBlink2 split A (PREREG_VOXBLINK2): shard i of 6; shards 3-5 belong to the Kaggle/Colab thread unless handed over"
+ }
+]
