@@ -36,3 +36,38 @@ Reading: SyncNet (gap 1.5 SD) and StableSyncNet (0.7 SD) are detectable in any s
 ## Order of work (tasks in `hpcq/backlog/design.json`)
 1. `bk-design-smoke` (2 clips per dataset and language). 2. `bk-design-vers-0..3`. 3. `bk-design-score-r100-*`, `bk-design-score-swap-*` (dev only). 4. `bk-design-f0`. 5. `50c_design_analyse.py` on dev. 6. Freeze commit, then test and confirmation set.
 Untested on the cluster: the materialiser and the manifest ran only locally on CSVs; the analysis ran on synthetic scores. The smoke task exists to catch path errors.
+
+## A. A judge-independent sync reference (no circularity)
+Problem: "true clip, shift 0" assumes the source video is in sync, and the only thing that told us so was a judge. The fix is a reference that uses no judge.
+- **Reference measure (to build, not built yet).** Per clip: (1) phone times from forced alignment (MFA, already used in `20_mfa_phones.py`) give bilabial closures and releases (/p b m/) in the audio; (2) lip landmarks (already extracted for the lip-speed measure) give the frame where the lips close and open; (3) the native offset is the median over bilabial events of (audio release time minus visible lip opening time), in frames. A plosive-burst detector on the waveform is the fallback where alignment fails. Needs at least 4 bilabial events per clip. Languages with few bilabials (check ja, ko) will have fewer usable clips; report the yield per language.
+- **Validation before use.** Inject known shifts (0, +-3, +-6 frames) into 200 clips; the measure must recover them with median error <= 0.5 frame and no language-dependent bias. If it fails for a language, it is not used for that language.
+- **Use (i):** exclude clips whose native offset is more than 1 frame from 0; rerun every table on the kept clips and on all clips and report both. **Use (ii):** compare native offsets by language. If ja or ko clips are systematically off by a frame or more, that is a finding (the data, not the judge) and it explains part of the zero-point disagreement seen on MultiTalk. The MultiTalk re-cut check (PR #14) already shows the offsets are in the source videos or in SyncNet's zero point; this measure separates the two.
+- **Human check.** 40 clips per language, frame-step review (audio click track against lip closure), scored blind to judge output and to the reference measure. Gives the reference's accuracy and a second opinion on native offset. Cost: about 3 hours of someone's time; nothing else substitutes for it.
+
+## B. How much each test depends on absolute sync
+| Test | Needs clips to be in sync? | If the native offset is nonzero (say 3 frames) |
+|---|---|---|
+| Swap (other speaker's audio) | No. The negative is wrong by construction. | Unaffected. A clip 3 frames off is still far from a swapped one. AUC can only fall a little. |
+| Relative shift curve (score at shift k vs the same clip at 0) and offset hit relative to own shift-0 prediction | No. Uses only differences within a clip. | Unaffected in expectation; each clip is its own zero. |
+| False reject at the English 10th-percentile cutoff | Yes, mildly. | A language whose clips are off by 3 frames looks like a language the judge rejects. This is what the reference measure and the clip exclusion test. |
+| Absolute offset accuracy | Yes. | Biased. We do not report it against 0, only relative to each clip's own shift-0 prediction (change made after the MultiTalk re-cut check). |
+So the headline rates (false reject) are the only ones that assume sync; they are reported both with and without the reference-based exclusion.
+
+## C. Why this design and not the alternatives
+| Choice | Question it answers | Alternative and why it fails |
+|---|---|---|
+| One pipeline, fixed 5.0 s | Is a difference from the data or from our processing? | Keep each dataset's own path: dataset and processing effects stay confounded, which is the flip we saw. |
+| Ground truth by shifts and swaps | Does the judge tell right from wrong, per language, at a fixed cutoff? | Rejection ratios alone: a judge can be low-confidence on Japanese and still discriminate well, and the ratio cannot tell. Human labels: do not exist, and are costly. |
+| Judge-independent reference | Are the "true" clips actually in sync, and does that differ by language? | Trusting a judge to select in-sync clips: circular. |
+| Pooled mixed model | What is the language effect after speaker, video, dataset and voice or lip covariates? | Per-cell tests: 20 to 70 speakers per cell, so chance flips. Pooling without random effects: speakers are 50 to 70% of variance, CIs would be far too narrow. |
+| Bilingual same-speaker | Language, or the speaker and channel? | Between-speaker comparison only: voice, microphone and speaking style travel with language. |
+| Paired edits (pitch, speed, crop) | Which input property causes the shortfall? | Correlational regression (matched covariates) can only suggest; edits are the only causal test, and detect 0.1 SD where speaker comparison cannot. Matched regression is kept as a cheap cross-check, labelled correlational. |
+| Several judges, same clips | Is it SyncNet only, or general? | One judge: cannot separate a judge quirk from a data property. |
+| Held-out confirmation | Does the result survive new data? | Reusing the datasets we explored on: any bias we fit would confirm itself. |
+| Not run: more window sweeps, more stream edits on one dataset | Already covered: clip length does not flip the ja gap; BGR, blur, resolution and formants do nothing. More cells would add noise before they add information. |
+
+## D. Held-out confirmation, preregistered
+- **Source.** VividHead does not fit as planned: no speaker or video ids, and only 595 ja and 1,168 ko clips (checked 27 Nov). It can serve only as a clip-level check on en, zh, ja, ko with clip-bootstrap CIs, which are optimistic because clips from one speaker are not independent. A set with speaker ids is still preferred; the scrape thread is looking.
+- **Prediction, fixed before scoring.** From the pooled dev-split model, for each judge and each language contrast, record the estimate and its 95% prediction interval = estimate +-1.96 sqrt(se^2 + tau^2), where tau^2 is the between-dataset variance of that contrast (Cochran Q). With only three datasets tau^2 is poorly estimated, so the interval is floored at +-0.15 SD.
+- **Pass criterion.** The held-out estimate lies inside the prediction interval for at least 80% of the preregistered contrasts (judge x language), and no contrast with a CI excluding 0 in the pooled model has the opposite sign in the held-out set. If the held-out CI is wider than the interval, the contrast is reported as not tested, not as passed.
+- **What failing means.** A miss is reported as a miss: the effect is dataset-dependent, and the paper's claim shrinks to the datasets where it replicated.
