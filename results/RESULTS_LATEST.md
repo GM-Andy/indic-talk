@@ -51,7 +51,8 @@ SyncNet share of true pairs with |offset| <= 1 frame: ja 26.0%, en 44.0%. Differ
 points, 90% CI -26.8 to -9.1. Equivalence within 10 points is rejected (TOST p = 0.93). The
 red-team review (`results/replication/RED_TEAM.md`) shows offsets are centred at -2 frames
 in en and ja (zh 0, hi -1), so the |offset| <= 1 cut depends on the zero point. Within 1 frame
-of -2, ja is 91% and en 81%. This result does not show that Japanese timing is worse.
+of -2, ja is 91% and en 81%. A re-cut of 160 clips with an exact cut gave the same offsets, so
+the cut is not the cause. This result does not show that Japanese timing is worse.
 
 ### R4: discrimination is intact
 True vs swapped audio AUC. SyncNet is 0.98 to 1.00 in every language except hi (0.94). In
@@ -76,6 +77,5 @@ the highest speed (0.99) and 22% FRR, so lip speed alone does not explain the la
 
 ### Not yet done
 HPC cross-check arm (`hpc_next/20_rep_judges.sbatch`, older 127-clip sample, reported
-separately). StableSyncNet window test and a re-cut with the audio delay removed (see the
-red-team next steps). Causal tests (matched lip speed, ablations) are not part of this
+separately). StableSyncNet window test (queued by the plan thread on the HPC). Causal tests (matched lip speed, ablations) are not part of this
 study.

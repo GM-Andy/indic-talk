@@ -12,9 +12,20 @@ file says how far each can be trusted.
   En has 26 clips at 0 and ja has 1, so ja sits about 0.3 frame lower, and that crosses the
   threshold. Counting within 1 frame of -2 instead, ja is 91% and en is 81%. Counting |offset|
   <= 3, en is 99% and ja 91%. The sign of the ja minus en difference depends on the zero point.
-- A fixed -2 frame (80 ms) delay in en and ja fits the AAC encoder delay added when the clips
-  were cut (about 1.6 frames). Zh and hi do not show it, so a per-language pipeline difference
-  is also possible. I did not test which.
+- Cause checked (27 Nov). I re-cut 40 clips per language (en, ja, zh, hi; 160 clips, 160 distinct
+  videos) from the source videos with `replication/mt_recut.py`: a 3 s padded section, no forced
+  keyframes, and an exact cut after decoding. The raw and cut files have video and audio start
+  times of 0 in every clip. SyncNet offsets on the re-cut clips are within 1 frame of the
+  originals for all 160 clips (identical for 72%). Medians are unchanged (en -2, ja -2, hi -1,
+  zh 0) and so are the SDs. Share within 1 frame of 0, original vs re-cut: en 57% vs 48%, ja 22%
+  vs 10%, hi 60% vs 52%, zh 90% vs 88% (these 40 per language are the first valid clips by rank).
+  SyncNet scores correlate 0.99 between the two cuts, and the FRR at the English 10% cutoff is
+  the same (ja 55% in both; hi 38% vs 32%, zh 38% vs 40%).
+- So the cut recipe is not the cause, and the AAC encoder is not either: encoding a clip's audio
+  to AAC and decoding it again with the same ffmpeg command shifts it by 0 samples. The offsets
+  are in the source videos, or in SyncNet's own zero point for these crops. SyncNet recovers a
+  +3 frame offset exactly on the example clip, which argues against the second. I did not test
+  which source (channel, upload, MultiTalk's own processing) puts them there.
 - Conclusion: R3 failed as preregistered, but it does not show that Japanese timing is worse.
   A zero point per language or per clip source is needed first. The TalkVid "equal timing"
   result is not contradicted either.
@@ -48,7 +59,6 @@ file says how far each can be trusted.
   are not affected by the zero point.
 
 ## What to do next
-1. Re-cut 40 clips per language from the source videos with the audio delay measured and
-   removed, and check the median offset goes to 0 in every language.
-2. Test the StableSyncNet window as in (b).
-3. Add channel ids to the sample and cluster by channel.
+1. Test the StableSyncNet window (the plan thread has this queued on the HPC).
+2. Add channel ids to the sample and cluster by channel.
+3. Score offset accuracy against each language's own median offset, not against 0.

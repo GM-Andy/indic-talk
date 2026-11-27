@@ -31,6 +31,7 @@ ap.add_argument("--sw", required=True)
 ap.add_argument("--w", required=True)
 ap.add_argument("--limit", type=int, default=0)
 ap.add_argument("--shard", default="0/1")
+ap.add_argument("--only-syncnet", action="store_true", help="skip StableSyncNet and Synchformer (offset checks on CPU)")
 ap.add_argument("--skip", default="", help="judges CSV from an earlier batch; its uids are not rescored")
 A = ap.parse_args()
 SW, W, CLIPS = Path(A.sw), Path(A.w), Path(A.clips)
@@ -321,7 +322,7 @@ for n, r in enumerate(S.itertuples(), 1):
         if aud_s is not None and len(aud_s) < len(aud_t):
             aud_s = np.pad(aud_s, (0, len(aud_t) - len(aud_s)))
         feats = syncnet_feats(crops)
-        sp = stable_prep(crops)
+        sp = None if A.only_syncnet else stable_prep(crops)
         full = [cv2.resize(f, (256, 256), interpolation=cv2.INTER_AREA) for f in fr]
         for pair, aud, pid in (("true", aud_t, ""), ("swap", aud_s, pu)):
             if aud is None:
@@ -331,8 +332,9 @@ for n, r in enumerate(S.itertuples(), 1):
             if sp is not None:
                 c, d, o = stable_score(sp, aud)
                 w.writerow([r.uid, r.lang, pair, pid, "stable_syncnet", fmt(c), fmt(d), fmt(o), "", fmt(rate), len(crops), "", ""])
-            for name, frames, audx in (("synchformer", crops, aud),
-                                       ("synchformer_full", full, (au if pair == "true" else load_clip(pu)[1]))):
+            sy_jobs = [("synchformer", crops, aud),
+                       ("synchformer_full", full, (au if pair == "true" else load_clip(pu)[1]))]
+            for name, frames, audx in ([] if A.only_syncnet else sy_jobs):
                 try:
                     p0, p01, o, pm = synch_score(frames, audx)
                     w.writerow([r.uid, r.lang, pair, pid, name, fmt(p0), fmt(pm), fmt(o), fmt(p01), fmt(rate), len(frames), "", ""])
