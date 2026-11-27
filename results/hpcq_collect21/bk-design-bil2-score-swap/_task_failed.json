@@ -1,0 +1,32 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/545666b84213",
+ "cpus": 4,
+ "env": {
+  "OUT_NAME": "design_bil2_swap",
+  "RESULTS": "{out}",
+  "SHIFTS": "0",
+  "UIDS": "{code}/hpc_next/results_hpc/design_bilingual2_manifest_dev.csv",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "VERSIONS": "swap",
+  "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 1,
+ "finished": "2026-11-27T23:17:48+0530",
+ "gpu": "any",
+ "gpu_gb": 12,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "hours": 4,
+ "id": "bk-design-bil2-score-swap",
+ "mem_gb": 2,
+ "minutes": 10.5,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2/DONE_1"
+ ],
+ "note": "DESIGN same-speaker control en-ko, en-hi, dev speakers",
+ "priority": 98,
+ "script": "hpc_next/20_more_judges.sbatch",
+ "started": "2026-11-27T23:07:17+0530",
+ "worker": "17631"
+}
