@@ -12,6 +12,7 @@
 #SBATCH --array=0-7
 #SBATCH --time=02:00:00
 #SBATCH --output=slurm-%x-%A_%a.log
+export PATH="${FFMPEG_BIN:-/scratch/tanmay.mohan.ug24/indicsync_v2/bin}:$PATH"   # static ffmpeg lives here; compute nodes have none
 
 CONDA_SH=${CONDA_SH:-$HOME/miniconda3/etc/profile.d/conda.sh}   # TODO: adjust if conda lives elsewhere
 ENV_NAME=${ENV_NAME:-indicsync2}

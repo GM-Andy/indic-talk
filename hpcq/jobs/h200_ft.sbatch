@@ -10,6 +10,7 @@
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=200G
 #SBATCH --time=10:00:00
+export PATH="${FFMPEG_BIN:-/scratch/tanmay.mohan.ug24/indicsync_v2/bin}:$PATH"   # static ffmpeg lives here; compute nodes have none
 set -uo pipefail
 lanes=${*:-E42 ja43 ja44 en43 en44}
 H=$HPCQ_CODE/hpc_next; T=/scratch/tanmay.mohan.ug24/indicsync_v2; R=/scratch/rohan.gupta.ug24/indicsync_v2

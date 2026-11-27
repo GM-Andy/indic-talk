@@ -14,6 +14,7 @@
 #SBATCH --mem=48G
 #SBATCH --time=04:00:00
 #SBATCH --output=slurm-%x-%j.log
+export PATH="${FFMPEG_BIN:-/scratch/tanmay.mohan.ug24/indicsync_v2/bin}:$PATH"   # static ffmpeg lives here; compute nodes have none
 set -uo pipefail
 CONDA_SH=${CONDA_SH:-$HOME/miniconda3/etc/profile.d/conda.sh}
 ENV_NAME=${ENV_NAME:-indicsync2}

@@ -5,6 +5,7 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=32G
 #SBATCH --time=04:00:00
+export PATH="${FFMPEG_BIN:-/scratch/tanmay.mohan.ug24/indicsync_v2/bin}:$PATH"   # static ffmpeg lives here; compute nodes have none
 set -euo pipefail
 export WORK=${WORK:-/scratch/$USER/indicsync_v2}
 export PY=${PY:-$WORK/envs/indicsync2/bin/python}
