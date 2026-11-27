@@ -408,5 +408,148 @@
    "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2/DONE_1"
   ],
   "note": "DESIGN same-speaker control en-ko, en-hi, dev speakers"
+ },
+ {
+  "id": "bk-design-core-smoke",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "RESULTS": "{out}",
+   "LIMIT": "3",
+   "OUT_NAME": "design_core_smoke",
+   "SHIFTS": "0,5"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 1,
+  "priority": 99,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+  ],
+  "note": "DESIGN core judges smoke: 3 clips, shifts 0 and 5"
+ },
+ {
+  "id": "bk-design-core-0",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "RESULTS": "{out}",
+   "SHARD": "0/3",
+   "OUT_NAME": "design_core_0"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 10,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+  ],
+  "note": "DESIGN: SyncNet, StableSyncNet, Synchformer on all dev clips, shifts 0,+-2,+-5,+-10 and swap (the extra judges are scored by bk-design-score-*)"
+ },
+ {
+  "id": "bk-design-core-1",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "RESULTS": "{out}",
+   "SHARD": "1/3",
+   "OUT_NAME": "design_core_1"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 10,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+  ],
+  "note": "DESIGN: SyncNet, StableSyncNet, Synchformer on all dev clips, shifts 0,+-2,+-5,+-10 and swap (the extra judges are scored by bk-design-score-*)"
+ },
+ {
+  "id": "bk-design-core-2",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "RESULTS": "{out}",
+   "SHARD": "2/3",
+   "OUT_NAME": "design_core_2"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 10,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+  ],
+  "note": "DESIGN: SyncNet, StableSyncNet, Synchformer on all dev clips, shifts 0,+-2,+-5,+-10 and swap (the extra judges are scored by bk-design-score-*)"
+ },
+ {
+  "id": "bk-design-core-bil",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_bilingual_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil",
+   "RESULTS": "{out}",
+   "OUT_NAME": "design_core_bil"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil/DONE_1"
+  ],
+  "note": "DESIGN core judges, bilingual en-ja en-zh dev speakers"
+ },
+ {
+  "id": "bk-design-core-bil2",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_bilingual2_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2",
+   "RESULTS": "{out}",
+   "OUT_NAME": "design_core_bil2"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2/DONE_1"
+  ],
+  "note": "DESIGN core judges, bilingual en-ko en-hi dev speakers"
  }
 ]
