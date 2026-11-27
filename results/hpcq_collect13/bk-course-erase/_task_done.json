@@ -1,0 +1,29 @@
+{
+ "after": [
+  "bk-course-eval-pre"
+ ],
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/7237165d396e",
+ "cpus": 8,
+ "env": {
+  "RESULTS": "{out}",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WHAT": "erase",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-27T19:38:12+0530",
+ "gpu": "none",
+ "gpu_gb": 0,
+ "gpu_name": "none",
+ "hours": 1,
+ "id": "bk-course-erase",
+ "mem_gb": 32,
+ "minutes": 13.0,
+ "needs": [],
+ "note": "centrepiece 2: motion-direction erasure (LEACE + controls), CPU",
+ "priority": 86,
+ "script": "hpc_next/42_course_cpu.sbatch",
+ "started": "2026-11-27T19:25:11+0530",
+ "worker": "17958"
+}
