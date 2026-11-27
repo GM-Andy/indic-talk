@@ -85,3 +85,12 @@ the judge then says the data cannot be judged, which is a finding about evidence
 
 ## 7. Budget
 CPU only. Embeddings about 1 h on 4 cores (done in the cloud session); judge about 10 min.
+
+## Amendment 1 (27 Nov, 22:25 UTC, after a partial run)
+A smoke run on the first 316 clips (all English and Hindi, 9 Japanese evaluation clips) showed the
+per-look reject rule of section 2.4 (z_beta = 1.645 at every 0.2 s look) rejects 8% of English and
+12% of Hindi true pairs, because about 40 looks are tested without correction. This was seen on
+evaluation-half clips, so the change is disclosed here. New rule, symmetric with the accept
+boundary: the reject boundary on (Z_n - g_n) / r is the 5th percentile, over English calibration
+true pairs, of the minimum over looks. The original rule stays in the code (`--seq_rej 0`) and its
+numbers are reported next to the amended ones. Nothing else changes.
