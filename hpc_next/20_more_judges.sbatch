@@ -1,5 +1,8 @@
 #!/bin/bash
-# Extra lip-sync judges (prereg: hpc_next/PREREG_JUDGES.md). RTX 24 GB slice only.
+# Extra lip-sync judges (prereg: hpc_next/PREREG_JUDGES.md). Any rtx slice (pass --gres gpu:1);
+# H200 only with ALLOW_H200=1 (use 20_more_judges_h200.sbatch, which sets the account).
+# NSHARDS=n runs n scoring processes side by side on the one GPU (the work is mostly CPU:
+# decode and landmarks), then merges them into judges_extra.csv. Results do not depend on n.
 # Weights: run hpcq/login/judges_setup.sh on the login node first (compute nodes are offline).
 # Estimate [estimate]: ~20 s per clip on CPU for 5 base judges in the cloud test, GPU much less;
 #   604 clips x 4 versions ~ 2 to 3 h on one slice. Resumable: resubmit to continue.
@@ -33,7 +36,25 @@ source "$VENV/bin/activate"
 python -c "import torch; assert torch.cuda.is_available(); print(torch.__version__)"
 (while true; do nvidia-smi --query-gpu=memory.used --format=csv,noheader; sleep 60; done) \
     > "$RESULTS/gpumem_extra_${SLURM_JOB_ID:-local}.log" 2>&1 &
-srun python "$REPO_DIR/20_more_judges.py"
+NSHARDS=${NSHARDS:-1}
+if [ "$NSHARDS" -le 1 ]; then
+  python "$REPO_DIR/20_more_judges.py"
+else
+  pids=()
+  for i in $(seq 0 $((NSHARDS - 1))); do
+    SHARD=$i/$NSHARDS OUT_NAME=judges_extra_s$i OMP_NUM_THREADS=2 \
+      python "$REPO_DIR/20_more_judges.py" > "$RESULTS/shard_$i.log" 2>&1 & pids+=($!)
+  done
+  rc=0; for p in "${pids[@]}"; do wait "$p" || rc=1; done
+  for i in $(seq 0 $((NSHARDS - 1))); do echo "== shard $i"; tail -n 3 "$RESULTS/shard_$i.log"; done
+  python - <<'PY'
+import os, glob, pandas as pd
+r = os.environ["RESULTS"]
+parts = [pd.read_csv(f, dtype=str) for f in sorted(glob.glob(f"{r}/judges_extra_s*.csv"))]
+pd.concat(parts).to_csv(f"{r}/judges_extra.csv", index=False)
+PY
+  [ $rc = 0 ] || echo "WARNING: a shard failed; see shard_*.log"
+fi
 python - <<'PY'
 import os, pandas as pd, pathlib
 R = pathlib.Path(os.environ["RESULTS"]); p = R / "judges_extra.csv"
