@@ -20,7 +20,7 @@ if [ -z "${CLIPS:-}" ]; then
     ls "$c"/*.mp4 >/dev/null 2>&1 && { CLIPS=$c; break; }
   done
 fi
-export CLIPS=${CLIPS:-$WORK/clips}; export CLIP_DIRS=${CLIP_DIRS:-$WORK/clips:$WORK/vb2/clips_flat:/scratch/rohan.gupta.ug24/indicsync_v2/clips:$WORK/multitalk}; echo "CLIPS=$CLIPS (CLIP_DIRS=${CLIP_DIRS:-$CLIPS})"
+export CLIPS=${CLIPS:-$WORK/clips}; export CLIP_DIRS=${CLIP_DIRS:-$WORK/clips:$WORK/vb2/clips_flat:/scratch/rohan.gupta.ug24/indicsync_v2/clips:$WORK/multitalk:$WORK/bil1_clips:$WORK/bil2_clips}; echo "CLIPS=$CLIPS (CLIP_DIRS=${CLIP_DIRS:-$CLIPS})"
 for f in "$SW/syncnet_python/detectors/s3fd/weights/sfd_face.pth" "$WORK/sfd_face.pth"; do [ -s "$f" ] && export SFD=$f && break; done
 export PATH=$WORK/bin:$PATH OMP_NUM_THREADS=${OMP_NUM_THREADS:-4} MPLCONFIGDIR=$WORK/cache/mpl
 command -v ffmpeg >/dev/null || { echo "ffmpeg not on PATH" >&2; exit 2; }
