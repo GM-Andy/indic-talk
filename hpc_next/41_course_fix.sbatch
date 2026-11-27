@@ -5,6 +5,9 @@
 #   run dir $WORK/course/runs/<NORM>_s<SEED>. ~10 GB GPU [estimate], 3,000 steps ~1.5 h [estimate].
 # MODE=eval RUNS=comma list: course/eval_fix.py on the 577 r100 crops (true, swap, motion gain
 #   0.5 and 2); per-window embeddings of DUMP runs go to $WORK/course/emb (never to HPCQ_OUT).
+# MODE=mtprep: fix 2 data from $WORK/mt_train (course/mt_prep.py). Then MODE=train with
+#   CROPS_DIR=$WORK/course/mt/crops LOG_FILES=$WORK/course/mt/log.csv MANIFEST=$WORK/course/mt/mt_en.csv|mt_enja.csv
+#   NORM=run SEED=0..2 TAG=_mt_en|_mt_enja (fine-tune, same steps, same total tracks per arm).
 # Smoke: MODE=train STEPS=20 SAVE=10 TAG=_smoke, then MODE=eval LIMIT=2.
 #SBATCH --job-name=course_fix
 #SBATCH --partition=rtx
@@ -13,6 +16,7 @@
 #SBATCH --mem=32G
 #SBATCH --time=06:00:00
 #SBATCH --output=slurm-%x-%j.log
+export PATH="${FFMPEG_BIN:-/scratch/tanmay.mohan.ug24/indicsync_v2/bin}:$PATH"
 set -uo pipefail
 CODE=${HPCQ_CODE:-$(cd "$(dirname "$0")/.." && pwd)}
 export WORK=${WORK:-/scratch/$USER/indicsync_v2}
@@ -24,10 +28,17 @@ mkdir -p "$RESULTS" "$CW/runs" "$MPLCONFIGDIR"
 source "$VENV/bin/activate"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader | head -1
 cd "$CODE"
+if [ "${MODE:-train}" = mtprep ]; then  # fix 2 data: MultiTalk tracks -> crops + manifests (no GPU needed)
+  python course/mt_prep.py --tracks "$WORK/mt_train/tracks" --lists "$WORK/mt_train/lists" \
+    --meta hpc_next/results_hpc/multitalk_train.csv --out "$CW/mt" --limit "${LIMIT:-0}"
+  exit $?
+fi
 if [ "${MODE:-train}" = train ]; then
   RUN=$CW/runs/${NORM:?}_s${SEED:?}${TAG:-}
-  [ -s "$RUN/final.pt" ] || python course/train_fix.py --crops "$FIXW/train_crops" \
-    --log "$(ls "$FIXW"/train_feats/extract_log_*.csv | paste -sd,)" --manifest fix/manifest_train.csv \
+  CROPS=${CROPS_DIR:-$FIXW/train_crops}
+  LOGS=${LOG_FILES:-$(ls "$FIXW"/train_feats/extract_log_*.csv | paste -sd,)}
+  [ -s "$RUN/final.pt" ] || python course/train_fix.py --crops "$CROPS" \
+    --log "$LOGS" --manifest "${MANIFEST:-fix/manifest_train.csv}" \
     --exclude_speakers hpc_next/results_hpc/judge_sample.csv --syncnet_dir "$SN" --arm softmax --norm "$NORM" \
     --seed "$SEED" --L "${WIN_L:-24}" --steps "${STEPS:-3000}" --save_every "${SAVE:-250}" --workers "${NUM_WORKERS:-3}" \
     --out "$RUN" 2>&1 | grep -E "val|resumed|final|clips|Error|diverged|autocast|peak"
