@@ -191,6 +191,10 @@ def main():
                 sub = lambda v: str(v).replace("{run}", rd).replace("{out}", out).replace("{code}", code)
                 env = dict(os.environ)
                 env.update({k: sub(v) for k, v in t.get("env", {}).items()})
+                for k in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS", "TORCH_NUM_THREADS"):
+                    env.setdefault(k, str(c))       # a job may not spawn more math threads than the CPUs it booked
+                    if k not in t.get("env", {}):
+                        env[k] = str(c)
                 env.update(HPCQ_ID=tid, HPCQ_CODE=code, HPCQ_OUT=out, HPCQ_RUN=rd, HPCQ_SCRIPT_DIR=sdir,
                            REPO_DIR=sdir, SLURM_OVERLAP="1", WORKER_JOB=JOB)
                 if is_h200:
