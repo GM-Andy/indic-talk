@@ -1,0 +1,68 @@
+id: arxiv_2412.09262
+title: "LatentSync: Taming Audio-Conditioned Latent Diffusion Models for Lip Sync with SyncNet Supervision"
+authors: [Chunyu Li, Chao Zhang, Weikai Xu, Jingyu Lin, Jinghui Xie, Weiguo Feng, Bingyue Peng, Cunjian Chen, Weiwei Xing]
+year: 2024
+venue: "arXiv preprint (v2 March 2025 read); ByteDance"
+code: "https://github.com/bytedance/LatentSync"
+depth: full   # full text PDF of v2 read; appendix partly skimmed
+question: >
+  Why do audio-conditioned latent diffusion models lip-sync poorly, and how can SyncNet
+  supervision be made to work (convergence of SyncNet itself)?
+hypothesis: >
+  Mask-based lip-sync inpainting suffers 'shortcut learning' (model infers mouth from visible
+  face cues, ignoring audio); adding pixel-space SyncNet loss through the decoded frames, with a
+  SyncNet that actually converges (StableSyncNet), fixes this (Sec 1, Fig 2).
+journey: >
+  They find SyncNet fails to converge in latent space or at 256x256 and run ablations on batch
+  size, number of input frames, architecture, embedding dimension and data preprocessing
+  (Sec 4, Figs 6-10). Winning recipe: batch 1024, 16 frames, SD U-Net encoders, dim 2048, and
+  correcting audio-visual offset in the training data with the official pretrained SyncNet, dropping
+  videos with SyncNet confidence below 3, applied after affine alignment. StableSyncNet
+  trained on VoxCeleb2 reaches 94% on HDTF vs 91% previous SOTA.
+claims:
+  - text: "StableSyncNet reaches 94% accuracy on HDTF (out-of-distribution test) vs previous SOTA 91% [Wav2Lip-style / VocaLiST-like experts]; validation loss about 0.18 on VoxCeleb2."
+    evidence: "Sec 4 'Discussions'; Table 2 (ablation of SyncNets, HDTF)."
+    strength: moderate
+    concerns: >
+      Accuracy protocol, offset tolerance and negatives definition not stated in the passages
+      read (not stated); HDTF is 362 English-dominated studio-quality videos; no non-English test.
+  - text: "Training-data audio-visual offset must be corrected to zero before training SyncNet, or convergence is significantly impaired. They use the official pretrained SyncNet to estimate the offset and remove videos with Sync-conf below 3."
+    evidence: "Sec 4 'Data preprocessing'; Fig 10 training curves (VoxCeleb2, 16 frames)."
+    strength: moderate
+    concerns: >
+      The filtering judge is the original English-trained 0.2 s SyncNet. If it assigns lower
+      confidence to languages like Japanese (our finding), clips in those languages are
+      disproportionately dropped or mis-offset before StableSyncNet is trained, creating a
+      language-biased training set for the second judge and, via supervision, for LatentSync.
+      Paper does not report what fraction was removed, or by language.
+  - text: "16 input frames works better than 5 or 25; larger batch (1024) and embedding dim 2048 help convergence."
+    evidence: "Sec 4, Figs 6, 8, 9 (all VoxCeleb2)."
+    strength: moderate
+    concerns: "Convergence curves from single runs; frames-vs-window effect confounded with other settings."
+  - text: "SyncNet confidence ('Syncconf') aligns closely with visual assessment of lip-sync, so it is used as the main lip-sync metric alongside LMD."
+    evidence: "Sec 5.1 'Evaluation metrics' (statement only; no human study reported)."
+    strength: weak
+    concerns: "Assertion without quantitative human-correlation evidence; contradicted for generators by arxiv_2511.04520."
+setup:
+  models: "StableSyncNet (SD U-Net encoders for audio mel and visual, embedding 2048, contrastive/BCE sync loss) used as supervision inside an SD-based latent diffusion U-Net with Whisper audio cross-attention; TREPA temporal loss."
+  datasets: >
+    VoxCeleb2 (over 1M utterances, over 6,000 speakers; 'wide range of ethnicities, accents,
+    backgrounds' per paper Sec 5.1; language mix not stated in this paper) + HDTF (362 HD videos);
+    visual quality filtered with HyperIQA; test: 30 random videos each from HDTF / VoxCeleb2 test.
+  window: "16 frames at 25 FPS (videos converted to 25 FPS in Sec 5.1 implementation) = 0.64 s (derived: 16/25; the paper states 16 frames, the 25 FPS is stated separately). Whisper audio window spans several surrounding frames (Sec 3)."
+  compute: "Training GPU count/time not stated in the portions read; SyncNet needs large batches (1024)."
+skeptic: >
+  (1) The offset-correction/filtering step uses the English-trained SyncNet, a circular
+  dependency between judges (see skeptic in syncnet_accv2016); (2) 'VoxCeleb2 has many accents'
+  is not language balance: VoxCeleb2 is celebrity interview video, English-majority (external
+  knowledge, not from this paper); (3) 94% accuracy measured on in-distribution-ish English
+  HDTF; (4) no analysis of how many clips were removed, so we cannot tell how much of our
+  StableSyncNet-vs-SyncNet gap difference (19% vs 66% below cutoff) is due to the larger 0.64 s window vs training mix;
+  (5) accuracy improvement from 91 to 94 is within what protocol details could move.
+relevance: >
+  Second judge. We depend on: 16-frame / 0.64 s window (derived), VoxCeleb2+HDTF training,
+  the Syncconf<3 filter by original SyncNet on training clips (a mechanism by which SyncNet's bias
+  propagates to StableSyncNet and LatentSync-trained generators), and the claim that Syncconf
+  tracks visual judgements (unsupported). Strong lead for a paper section: bias in the judge used
+  to clean data used to train the next judge.
+links: [syncnet_accv2016, arxiv_2008.10010, arxiv_2401.16423, arxiv_2405.04327, arxiv_2511.04520, arxiv_2204.02090]

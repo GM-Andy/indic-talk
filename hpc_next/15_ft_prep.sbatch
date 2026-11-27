@@ -17,6 +17,7 @@
 #SBATCH --mem=32G
 #SBATCH --time=10:00:00
 #SBATCH --output=slurm-%x-%j.log
+export PATH="${FFMPEG_BIN:-/scratch/tanmay.mohan.ug24/indicsync_v2/bin}:$PATH"   # static ffmpeg lives here; compute nodes have none
 set -uo pipefail
 REPO_DIR=${REPO_DIR:-$(cd "$(dirname "$0")" && pwd)}
 export REPO_DIR WORK=${WORK:-/scratch/$USER/indicsync_v2}

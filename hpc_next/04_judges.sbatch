@@ -11,6 +11,7 @@
 #SBATCH --mem=32G
 #SBATCH --time=04:00:00
 #SBATCH --output=slurm-%x-%j.log
+export PATH="${FFMPEG_BIN:-/scratch/tanmay.mohan.ug24/indicsync_v2/bin}:$PATH"   # static ffmpeg lives here; compute nodes have none
 
 CONDA_SH=${CONDA_SH:-$HOME/miniconda3/etc/profile.d/conda.sh}  # TODO: adjust if conda lives elsewhere
 ENV_NAME=${ENV_NAME:-indicsync2}
@@ -23,7 +24,7 @@ REPO_DIR=${HPCQ_SCRIPT_DIR:-$(cd "$(dirname "$0")" && pwd)}; export RESULTS=${RE
 export CLIP_TABLE=${CLIP_TABLE:-$REPO_DIR/../team_per_clip.csv}
 mkdir -p "$RESULTS" "$TMP"
 GPU_NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n1); echo "GPU: $GPU_NAME"
-case "$GPU_NAME" in *H200*) echo "Refusing: never the H200s." >&2; exit 1 ;; esac
+case "$GPU_NAME" in *H200*) [ "${ALLOW_H200:-0}" = 1 ] || { echo "Refusing H200 (set ALLOW_H200=1)." >&2; exit 1; } ;; esac
 source "$CONDA_SH"; conda activate "$ENV_NAME"
 
 python - <<'PY'

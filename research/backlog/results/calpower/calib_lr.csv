@@ -1,0 +1,9 @@
+judge,lang,logodds_vs_en,lo,hi,n_boot
+stable_syncnet,ja,0.2001,-0.3154,0.6889,300
+stable_syncnet,hi,-0.4915,-1.0366,0.0510,300
+stable_syncnet,ko,-0.4285,-1.0421,0.1961,300
+stable_syncnet,zh,-0.1469,-0.6644,0.3759,300
+syncnet_v2,ja,0.3748,-0.2129,0.9581,300
+syncnet_v2,hi,-0.3959,-0.8980,0.1683,300
+syncnet_v2,ko,-0.3679,-1.0646,0.2828,300
+syncnet_v2,zh,-0.1218,-0.6397,0.4003,300

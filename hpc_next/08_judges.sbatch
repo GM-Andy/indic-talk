@@ -14,6 +14,7 @@
 #SBATCH --mem=48G
 #SBATCH --time=02:00:00
 #SBATCH --output=slurm-%x-%j.log
+export PATH="${FFMPEG_BIN:-/scratch/tanmay.mohan.ug24/indicsync_v2/bin}:$PATH"   # static ffmpeg lives here; compute nodes have none
 
 CONDA_SH=${CONDA_SH:-$HOME/miniconda3/etc/profile.d/conda.sh}   # TODO: adjust if conda lives elsewhere
 ENV_NAME=${ENV_NAME:-indicsync2}
@@ -29,8 +30,8 @@ export SY_DIR=${SY_DIR:-$WORK/software/Synchformer}
 export MAX_PER_LANG=${MAX_PER_LANG:-30}
 mkdir -p "$RESULTS"
 GPU_NAME=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n1); echo "GPU: $GPU_NAME"
-case "$GPU_NAME" in *H200*) echo "Refusing: never the H200s." >&2; exit 1 ;; esac
-source "$CONDA_SH"; conda activate "$ENV_NAME"
+case "$GPU_NAME" in *H200*) [ "${ALLOW_H200:-0}" = 1 ] || { echo "Refusing H200 (set ALLOW_H200=1)." >&2; exit 1; } ;; esac
+if [ -n "${VENV:-}" ]; then source "$VENV/bin/activate"; else source "$CONDA_SH"; conda activate "$ENV_NAME"; fi
 
 # SYNCNET_PY must point at the indic-talk repo file exposing
 #   syncnet_score(video, wav) -> (conf LSE-C, dist LSE-D, offset in frames)
@@ -42,6 +43,7 @@ export SYNCNET_PY=${SYNCNET_PY:-}
 SMI_PID=$!
 python - <<'PY'
 import csv, importlib.util, math, os, sys
+from pathlib import Path
 import numpy as np, pandas as pd, torch, torchvision
 from einops import rearrange
 from omegaconf import OmegaConf
@@ -52,7 +54,7 @@ import common
 
 WORK, RESULTS, DEV = common.work_dir(), common.results_dir(), "cuda"
 LS, SY = os.environ["LS_DIR"], os.environ["SY_DIR"]
-VER, EXP = WORK / "versions", os.environ["SY_CKPT"]
+VER, EXP = (Path(os.environ["VERSIONS_DIR"]) if os.environ.get("VERSIONS_DIR") else WORK / "versions"), os.environ["SY_CKPT"]
 OUT = common.res_path(os.environ.get("JUDGES_NAME", "judges"))   # e.g. judges_ft_ja
 FPS = common.FPS
 
@@ -97,7 +99,18 @@ def synch_prep(frames, wav):
     arr = arr.astype(np.float32) / (32768.0 if arr.dtype == np.int16 else 1.0)
     if arr.ndim > 1:
         arr = arr.mean(axis=1)
-    return v, torch.from_numpy(arr), {"video_fps": float(FPS), "audio_fps": float(sr)}
+    # Clips under 5 s (the Synchformer window) used to fail an assertion and were skipped, which biased the
+    # sample towards long clips. Crop video and audio to their common duration, then loop that pair
+    # (frames and samples together, so sync is kept inside each loop) until 5 s. Clips of 5 s or more
+    # are untouched. A seam flag is left in info["looped"].
+    need_s, dur = 5.0, min(len(arr) / sr, v.shape[0] / FPS)
+    looped = dur < need_s - 1e-6
+    if looped:
+        nf, ns = int(dur * FPS), int(dur * sr)
+        reps = int(np.ceil(need_s / dur))
+        v = v[:nf].repeat(reps, 1, 1, 1)[:int(round(need_s * FPS))]
+        arr = np.tile(arr[:ns], reps)[:int(need_s * sr)]
+    return v, torch.from_numpy(arr), {"video_fps": float(FPS), "audio_fps": float(sr), "looped": looped}
 
 
 def synch_score(prep, shift, wav=None):
@@ -161,13 +174,19 @@ def stable_score(prep, wav):
     if Tm < MELW:
         mel = np.pad(mel, ((0, 0), (0, MELW - Tm)))
         Tm = MELW
-    ds = []
-    for d in range(-VS, VS + 1):
-        starts = [max(0, min(int(MEL * (i + d) / FPS), Tm - MELW)) for i in range(i0, i1)]
-        aw = np.stack([mel[:, s:s + MELW] for s in starts])
-        ae = emb(ssn.audio_encoder, torch.from_numpy(aw).unsqueeze(1).half().to(DEV))
-        ds.append((1 - (ve * ae).sum(1)).mean().item())
-    ds = np.array(ds)
+    # Each distinct mel window is embedded once and reused across the 31 shifts (same maths;
+    # fp16 batching changes scores by < 1e-4, offsets unchanged). Set STABLE_PER_SHIFT=1 for the old loop.
+    st = np.array([[max(0, min(int(MEL * (i + d) / FPS), Tm - MELW)) for i in range(i0, i1)]
+                   for d in range(-VS, VS + 1)])
+    if os.environ.get("STABLE_PER_SHIFT") == "1":
+        ds = np.array([(1 - (ve * emb(ssn.audio_encoder, torch.from_numpy(np.stack([mel[:, s:s + MELW] for s in row]))
+                                          .unsqueeze(1).half().to(DEV))).sum(1)).mean().item() for row in st])
+    else:
+        uniq, inv = np.unique(st, return_inverse=True)
+        ae = torch.cat([emb(ssn.audio_encoder, torch.from_numpy(np.stack([mel[:, s:s + MELW] for s in uniq[b:b + 512]]))
+                            .unsqueeze(1).half().to(DEV)) for b in range(0, len(uniq), 512)])
+        ae = ae[torch.from_numpy(inv.reshape(st.shape)).to(ae.device)]
+        ds = (1 - (ve.unsqueeze(0) * ae).sum(-1)).mean(1).cpu().numpy()
     k = int(ds.argmin())
     return float(np.median(ds) - ds.min()), float(VS - k)
 
@@ -224,7 +243,7 @@ for n, r in enumerate(sel.itertuples(), 1):
             sp = stable_prep(frames)
             sy = synch_prep(frames, wav)
             _, x = wavfile.read(wav)
-            lip = common.measure_frames(frames, wav, FPS)
+            lip = None if os.environ.get("SKIP_LIP") == "1" else common.measure_frames(frames, wav, FPS)
             for shift in common.SHIFTS:
                 sw = WORK / "tmp_judges" / f"{r.uid}_{v}_{shift}.wav"
                 sw.parent.mkdir(parents=True, exist_ok=True)

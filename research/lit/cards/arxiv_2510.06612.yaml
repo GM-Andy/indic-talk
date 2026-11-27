@@ -1,0 +1,37 @@
+id: arxiv_2510.06612
+title: "A Bridge from Audio to Video: Phoneme-Viseme Alignment Allows Every Face to Speak Multiple Languages (MuEx)"
+authors: [Zibo Su, Kun Wei, Jiahua Li, Jing Kong, Xu Yang, Cheng Deng]
+year: 2025
+venue: "arXiv (v2 dated Aug 2026 in the PDF header); venue not stated"
+code: null   # project page https://tking-su.github.io/MuEx/ ; repo not checked
+depth: skim   # read intro, method outline, metrics, results tables; not a close read
+question: "Why do speech-driven talking-face models degrade on non-English speech, and can phoneme-viseme alignment fix it?"
+hypothesis: "English-dominated training data (VoxCeleb, CelebV-HQ, HDTF) yields English-specific audio-visual alignment; language-agnostic phoneme-viseme prototypes with MoE routing transfer across languages."
+journey: >
+  Build MTFD, a multilingual talking-face dataset from news broadcasts (12 in-dataset languages
+  incl. Japanese, Arabic, Thai; 3 held out: Korean, Burmese, Hindi), train PV-Align + PG-MoE, compare to 7 baselines,
+  evaluate with FVD, SyncNet confidence (Sync-C), their own landmark-based LSE-D and TMDC, and a 300-participant, 15-language-group human study.
+claims:
+  - text: "Existing TFS models trained on English-dominated data show phoneme-viseme mismatches on non-English speech."
+    evidence: "Intro, Fig 1 (qualitative), asserted from model behaviour."
+    strength: weak
+    concerns: "Qualitative; per-language metric table and human results are the quantitative support (not fully read)."
+  - text: "Sync-C (SyncNet confidence) is used as primary automatic lip-sync metric even though English-centric pretrained models are said not to generalise to multilingual settings; they add a human study to compensate."
+    evidence: "Sec 4.2 metrics; Sec 4.3.2 human evaluation (300 participants / 15 language groups, 20 per group)."
+    strength: moderate
+    concerns: "The paper does not test whether Sync-C itself is language-biased; it uses it as is. Best Sync-C reported is 7.536 overall (Table 1); per-language Sync-C not seen in portions read."
+setup:
+  models: "MuEx (phoneme-guided MoE over a diffusion-based talking-face backbone) vs AniTalker, SadTalker, EchoMimic, AniPortrait, MEMO, Hallo2, DICE-Talker; Sync-C from SyncNet."
+  datasets: "Stage 1: HDTF (15+ h English). Stage 2: MTFD multilingual news broadcast data. Test: 12 in-MTFD + 3 out-of-MTFD languages."
+  window: "SyncNet 0.2 s for Sync-C (inherited); generator details not read."
+  compute: "Not stated in portions read."
+skeptic: >
+  Author-built dataset and metrics; the 'LSE-D' in this paper is a different landmark metric
+  with the same name as Wav2Lip's LSE-D (naming collision, must not be confused). Human scores
+  are by 20 raters per language group, a small panel. The paper presents a language gap in
+  generators and treats the judge as valid, which our work questions.
+relevance: >
+  Motivating citation: community already suspects English-centric audio-visual models degrade on
+  other languages but still reports SyncNet confidence for multilingual results without checking
+  it. Our contribution (judge-side language gap on real in-sync clips) directly fills that gap.
+links: [arxiv_2008.10010, syncnet_accv2016, arxiv_2511.04520]

@@ -1,0 +1,42 @@
+id: dh_facevid1k
+title: "DH-FaceVid-1K: A Large-Scale High-Quality Dataset for Face Video Generation"
+authors: [Donglin Di, He Feng, Wenzhang Sun, Yongjia Ma, Hao Li, Wei Chen, Lei Fan, Tonghua Su, Xun Yang]
+year: 2024   # arXiv v1 23 Sep 2024; v2 13 Jul 2025 (arXiv page lists no venue)
+venue: "arXiv:2410.07151 (cs.CV); venue not stated on arXiv page"
+code: "not checked"
+depth: partial   # full PDF downloaded and the audio-filtering paragraph read; rest skimmed
+question: >
+  How to build a large, high-quality Chinese-centric face-video dataset, including audio
+  filtering for audio-driven talking-head training (Sec 2.3).
+hypothesis: >
+  Not a hypothesis about SyncNet; the SyncNet remark is a data-pipeline design justification.
+journey: >
+  In Sec 2.3 "Audio Filtering" they state that the SyncNet pre-trained on LRW "showed
+  significant scoring deviations for non-English speech", so they retrained a new SyncNet
+  (following their ref [33]) and used its scores to drop poorly synchronised samples.
+claims:
+  - text: "SyncNet pretrained on LRW shows significant scoring deviations for non-English speech."
+    evidence: "One sentence in Sec 2.3; no numbers, table, per-language breakdown, or figure in the text I read."
+    strength: weak
+    concerns: >
+      Anecdotal/asserted, not measured; 'deviation' direction and size unspecified; LRW (not the
+      LatentSync/StableSyncNet or Synchformer judges) is the model named. No window, confidence-vs-offset,
+      or motion-rate analysis.
+  - text: "Remedy: retrain SyncNet on their (mostly Chinese) data and filter with it."
+    evidence: "Sec 2.3; no ablation of the retrained vs original SyncNet."
+    strength: weak
+    concerns: "Retrained judge never validated; no evidence the fix removes the gap."
+setup:
+  models: "SyncNet (LRW-pretrained, then retrained per their ref [33])"
+  datasets: "DH-FaceVid-1K (their own, mostly Chinese-language talking faces)"
+  window: "not stated"
+  compute: "not stated"
+skeptic: >
+  The claim is a single unquantified sentence. It does establish that (a) the observation
+  'English-trained SyncNet mis-scores non-English' and (b) the fix 'retrain on target-language data'
+  are already published in a dataset paper, so we cannot claim first-mention of either.
+relevance: >
+  Closest prior statement of the core idea (language bias in the SyncNet score used for data
+  filtering). Our novelty must lie in measurement (controlled, per-language, per-judge,
+  calibration vs offset, window scaling, motion mediation, filter-yield audit), not in the idea.
+links: [arxiv_2410.07151, https://arxiv.org/abs/2410.07151, talkvid, nayak2022_syncnet]
