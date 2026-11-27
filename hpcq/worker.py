@@ -15,7 +15,9 @@ in this allocation, its `needs` paths exist and its `after` tasks are done. Same
 the poller: script must match hpc_next/*.sbatch or hpcq/jobs/*.sbatch inside the snapshot,
 args and env values use the safe character set, env keys avoid the deny list.
 Finished tasks move to done/ or failed/ with a status record; outputs stay in BACKLOG/out/<id>/
-until hpcq/login/backlog_collect.sh ships them. Create BACKLOG/stop/<SLURM_JOB_ID> (or
+until hpcq/login/backlog_collect.sh ships them. A task that fails with CUDA out of memory goes
+back to todo with 1.5x its gpu_gb (at most OOM_RETRIES times). On a MIG slice the capacity is the
+slice size from `nvidia-smi -L`, not the whole card. Create BACKLOG/stop/<SLURM_JOB_ID> (or
 BACKLOG/stop/all) to stop taking new tasks. The worker exits after IDLE_MIN minutes with
 nothing running and nothing runnable, or when the walltime left is under 10 minutes.
 Stdlib only, Python 3.6+.
@@ -29,6 +31,8 @@ ENV_DENY = {"PATH", "HOME", "USER", "SHELL", "ENV", "BASH_ENV", "PROMPT_COMMAND"
 ENV_DENY_PREFIX = ("LD_", "BASH_FUNC", "SLURM_", "SBATCH_", "HPCQ_", "GIT_")
 ALLOWED = ("hpc_next/*.sbatch", "hpcq/jobs/*.sbatch")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{2,63}$")
+MIG_RE = re.compile(r"MIG\s+(\d+)g\.(\d+)gb")
+OOM_RETRIES = int(os.environ.get("OOM_RETRIES", "2"))
 
 B = os.environ.get("BACKLOG", "/scratch/%s/hpcq/backlog" % os.environ.get("USER", "me"))
 JOB = os.environ.get("SLURM_JOB_ID", "local")
@@ -47,13 +51,36 @@ def now_iso():
 
 
 def gpu_info():
+    """(name, GB) of the GPU this job sees. On a MIG slice nvidia-smi --query-gpu reports the whole
+    card (96 GB on an RTX PRO 6000), so read the slice size from `nvidia-smi -L` (MIG 1g.24gb ...)."""
     try:
         out = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"],
                              stdout=subprocess.PIPE, universal_newlines=True, timeout=60).stdout
         name, mem = out.strip().splitlines()[0].rsplit(",", 1)
-        return name.strip(), float(mem) / 1024
+        name, gb = name.strip(), float(mem) / 1024
     except Exception:
         return "none", 0.0
+    try:
+        lst = subprocess.run(["nvidia-smi", "-L"], stdout=subprocess.PIPE, universal_newlines=True, timeout=60).stdout
+        m = MIG_RE.search(lst)
+        if m:
+            return "%s MIG %sg.%sgb" % (name, m.group(1), m.group(2)), float(m.group(2))
+    except Exception:
+        pass
+    return name, gb
+
+
+OOM_RE = re.compile(r"CUDA out of memory|OutOfMemoryError|CUBLAS_STATUS_ALLOC_FAILED|CUDNN_STATUS_ALLOC_FAILED|"
+                    r"cudaErrorMemoryAllocation|out of memory on device")
+
+
+def oom_in_log(path, nbytes=65536):
+    try:
+        with open(path, "rb") as f:
+            f.seek(0, 2); f.seek(max(0, f.tell() - nbytes))
+            return bool(OOM_RE.search(f.read().decode("utf-8", "replace")))
+    except Exception:
+        return False
 
 
 def walltime_left_h():
@@ -135,12 +162,24 @@ def main():
             dst = "done" if rc == 0 else "failed"
             t.update(exit_code=rc, finished=now_iso(), worker=JOB, gpu_name=name,
                      minutes=round((time.time() - started) / 60, 1))
+            g0 = float(t.get("gpu_gb", 8))
+            if rc != 0 and g0 > 0 and int(t.get("oom_retries", 0)) < OOM_RETRIES \
+                    and oom_in_log(os.path.join(B, "out", tid, "task.log")):
+                # CUDA OOM: the booking was too small. Requeue once or twice with 1.5x the booking
+                # (scripts resume from their outputs), and keep the history on the task.
+                for k in ("exit_code", "finished", "started", "minutes"):
+                    t.pop(k, None)
+                t.setdefault("gpu_gb_history", []).append(g0)
+                t["gpu_gb"] = float(min(-(-g0 * 1.5 // 2) * 2, 130))     # round up to an even GB
+                t["oom_retries"] = int(t.get("oom_retries", 0)) + 1
+                dst = "todo"
+                log("oom", tid, "rebooked %.0f -> %.0f GB" % (g0, t["gpu_gb"]))
             write(os.path.join(B, dst, tid + ".json"), t)
             try:
                 os.remove(os.path.join(B, "running", tid + ".json"))
             except FileNotFoundError:
                 pass
-            log("finished", tid, "rc", rc, "after %.1f min" % t["minutes"])
+            log("finished", tid, "rc", rc, "after %.1f min" % t.get("minutes", 0))
             del lanes[tid]
         left = walltime_left_h()
         stop = os.path.exists(os.path.join(B, "stop", JOB)) or os.path.exists(os.path.join(B, "stop", "all"))
