@@ -161,5 +161,31 @@
    "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
   ],
   "note": "Red-team of PR #11, item b: does clip length (MultiTalk 5.2 s vs TalkVid full) explain StableSyncNet's gap 0.70 vs -0.06? TalkVid r100 clips cut to 2.6, 3.9, 5.2 s and full"
+ },
+ {
+  "id": "bk-mt-stable",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/mt_versions",
+   "VERSION": "r100",
+   "SAMPLE": "{code}/hpc_next/results_hpc/multitalk_clips.csv",
+   "CONDS": "a_null",
+   "JUDGES": "stable_syncnet,syncnet_v2,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/mt_stable"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 2,
+  "priority": 92,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/mt_versions/DONE_1"
+  ],
+  "note": "Scorer check for PR #14 item b: MultiTalk crops (same crops as rep_judges) scored with the 08/TalkVid StableSyncNet scorer, plus swap negatives. If the gap is ~0.7 SD the rep_judges scorer differs from 08; if ~0 the data differs"
  }
 ]
