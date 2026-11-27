@@ -124,12 +124,20 @@ def crop(frames_bgr, fi, bi, cs=0.4):                                   # = rep_
         return read_frames(p)
 
 
-def load_clip(uid):                                                     # = rep_judges.load_clip
+def load_clip(uid):
+    """First SEG seconds of video (25 fps) and audio (16 kHz mono) on the container's common clock.
+    ffmpeg puts the earliest stream start at 0 and `fps=start_time=0` / `aresample first_pts=0` pad the later stream,
+    so a stream that starts late is not silently shifted onto the other one. (The 34_mt_versions loader read frames
+    with cv2 and audio from the stream start, which mis-aligned TalkVid and MultiTalk clips by 2 to 10 frames,
+    language-dependently; found 27 Nov by comparing SyncNet offsets with the 06_preprocess versions.)"""
     p = src(uid)
-    fr = read_frames(p)
-    raw = subprocess.run(["ffmpeg", "-v", "quiet", "-i", str(p), "-ac", "1", "-ar", str(SR), "-f", "s16le", "-"],
-                         capture_output=True).stdout
-    return fr[:int(round(SEG * FPS))], np.frombuffer(raw, dtype=np.int16).copy()[:int(SEG * SR)]
+    cap = cv2.VideoCapture(str(p)); w, h = int(cap.get(3)), int(cap.get(4)); cap.release()
+    raw = subprocess.run(["ffmpeg", "-v", "quiet", "-i", str(p), "-t", str(SEG), "-vf", f"fps={int(FPS)}:start_time=0",
+                          "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], capture_output=True).stdout
+    fr = list(np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3))
+    au = subprocess.run(["ffmpeg", "-v", "quiet", "-i", str(p), "-t", str(SEG), "-af", f"aresample={SR}:async=1:first_pts=0",
+                         "-ac", "1", "-f", "s16le", "-"], capture_output=True).stdout
+    return fr[:int(round(SEG * FPS))], np.frombuffer(au, dtype=np.int16).copy()[:int(SEG * SR)]
 
 
 def write_mp4(frames, dst, crf=18):
