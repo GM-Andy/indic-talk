@@ -26,6 +26,10 @@ with open(out, "a", newline="") as f:
         a = np.frombuffer(subprocess.run(["ffmpeg", "-loglevel", "error", "-i", os.path.join(clips, fn), "-f", "s16le",
                                           "-ac", "1", "-ar", "16000", "-"], capture_output=True).stdout,
                           np.int16).astype(np.float32) / 32768
-        lang, p, allp = m.detect_language(a)
+        if hasattr(m, "detect_language"):                  # faster-whisper >= 1.1
+            lang, p, allp = m.detect_language(a)
+        else:                                              # 1.0.x: detection runs inside transcribe(), before any segment
+            _, info = m.transcribe(a, language=None, beam_size=1, without_timestamps=True)
+            lang, p, allp = info.language, info.language_probability, info.all_language_probs
         pt = dict(allp).get(target[uid], 0.0)
         w.writerow([uid, lang, round(p, 3), round(pt, 3)]); f.flush()
