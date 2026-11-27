@@ -1,0 +1,37 @@
+# Preregistration: dose ladders for "confidence = sync x evidence x familiarity"
+
+Written 28 Nov 2026 before any ladder score exists. Tasks: `hpcq/backlog/swarm_redteam.json`.
+Data: TalkVid 577 / 604-clip judge sample (exploratory set; claims need a replication on the design
+dev clips or VoxBlink2 before the paper).
+
+## Ladders (same clip, timing unchanged by construction)
+- Speed, processing-matched: r087, r099, r101, r115 (new, single RIFE pass + single atempo) plus
+  existing r076, r132 (also single pass). r100 (untouched) and r1null (double-processed) are reported
+  but not used in the slope.
+- Mouth amplitude: k140 (exists), k170, k200 (new); null k1null.
+- Image evidence: resolution 160/112/80/56/40 px, Gaussian blur sigma 1 to 4, x264 crf 28/34/40/46,
+  frame rate 12.5/8.3/6.25 (frame hold); null v_null (crf 18 re-encode).
+- Occlusion: grey patch over 25/50/75/100% of a fixed lower-face box; control v_occfh50 removes the
+  same pixel count from the forehead.
+
+## Primary quantities, per judge (11 judges) and ladder
+1. Confidence slope: in-sync score (English-SD units) against dose, speaker-level mixed model or
+   speaker-bootstrap OLS, B = 2000.
+2. Discrimination at each dose: AUC of in-sync vs same-language swap (core judges) or vs +-5 frame
+   shift (extra judges, speed ladder).
+3. Calibration gap: change in confidence minus the change that would keep false rejects constant at
+   the dose's own 1% false-accept threshold. Reported as false rejects at the fixed English r100/v_null
+   1% FA threshold vs at the dose's own 1% FA threshold.
+
+## Decision rules
+- Evidence bias (per ladder, per judge) is supported if the confidence slope CI excludes 0 (Holm over
+  judges x ladders) AND false rejects at the fixed threshold rise while AUC drops by less than 0.02 at
+  the dose where false rejects first double. If AUC falls in step, report honest uncertainty, not bias.
+- Speed causal claim: slope over r076 to r132 excluding r100 and r1null; r099 and r101 must agree
+  with each other within 0.1 SD (processing null check), otherwise the ladder is read only for doses
+  at least 13% away from 1.0.
+- Occlusion: mouth-patch effect must exceed the forehead control at the same pixel count.
+- Language interaction: the slope is compared between en and ja speakers; "same slope in every
+  language" is supported if the en-ja slope difference CI lies within +-0.1 SD per unit dose.
+- Kill: if no ladder shows bias for more than 2 judges, the general "evidence" claim is dropped and
+  the paper stays with the training-language prior plus lip-speed association.

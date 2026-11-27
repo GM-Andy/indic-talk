@@ -157,6 +157,54 @@ VIDEO = {
     "v_rgb": (lambda fr, u: [np.ascontiguousarray(f[:, :, ::-1]) for f in fr], 18),
 }
 
+# Dose ladders for the evidence claim (research/swarm/redteam_verdict.md, PREREG_DOSE.md).
+# Every edit keeps timing; v_null (same crf 18 re-encode) is the matched null for all of them.
+# Occlusion: mid-grey patch over the left fraction f of a fixed lower-face box on the aligned
+# 224 crop (x 0.28 to 0.72, y 0.60 to 0.92 of the frame). v_occfh50 removes the same number of
+# pixels from the forehead (y 0.04 to 0.36) as a control for "fewer pixels" versus "less mouth".
+_MOUTH, _BROW = (0.28, 0.72, 0.60, 0.92), (0.28, 0.72, 0.04, 0.36)
+
+
+def _occ(fr, f, box=_MOUTH):
+    h, w = fr[0].shape[:2]
+    x0, x1, y0, y1 = int(box[0] * w), int(box[1] * w), int(box[2] * h), int(box[3] * h)
+    xe = x0 + int(round(f * (x1 - x0)))
+    out = []
+    for g in fr:
+        g = g.copy()
+        g[y0:y1, x0:xe] = 128
+        out.append(g)
+    return out
+
+
+def _hold(fr, k):                               # frame rate 25/k by holding every k-th frame
+    return [fr[i - (i % k)] for i in range(len(fr))]
+
+
+VIDEO.update({
+    "v_res160": (lambda fr, u: _res(fr, 160), 18),
+    "v_res80": (lambda fr, u: _res(fr, 80), 18),
+    "v_res40": (lambda fr, u: _res(fr, 40), 18),
+    "v_blur1": (lambda fr, u: [cv2.GaussianBlur(f, (0, 0), 1.0) for f in fr], 18),
+    "v_blur3": (lambda fr, u: [cv2.GaussianBlur(f, (0, 0), 3.0) for f in fr], 18),
+    "v_blur4": (lambda fr, u: [cv2.GaussianBlur(f, (0, 0), 4.0) for f in fr], 18),
+    "v_crf28": (lambda fr, u: fr, 28),
+    "v_crf34": (lambda fr, u: fr, 34),
+    "v_crf46": (lambda fr, u: fr, 46),
+    "v_fps8": (lambda fr, u: _hold(fr, 3), 18),
+    "v_fps6": (lambda fr, u: _hold(fr, 4), 18),
+    "v_occ25": (lambda fr, u: _occ(fr, 0.25), 18),
+    "v_occ50": (lambda fr, u: _occ(fr, 0.50), 18),
+    "v_occ75": (lambda fr, u: _occ(fr, 0.75), 18),
+    "v_occ100": (lambda fr, u: _occ(fr, 1.00), 18),
+    "v_occfh50": (lambda fr, u: _occ(fr, 0.50, _BROW), 18),
+})
+DOSE_NEW = {"v_res160", "v_res80", "v_res40", "v_blur1", "v_blur3", "v_blur4", "v_crf28", "v_crf34",
+            "v_crf46", "v_fps8", "v_fps6", "v_occ25", "v_occ50", "v_occ75", "v_occ100", "v_occfh50"}  # not in default runs
+DOSE_VIDEO = ["v_null", "v_res160", "v_res112", "v_res80", "v_res56", "v_res40",
+              "v_blur1", "v_blur2", "v_blur3", "v_blur4", "v_crf28", "v_crf34", "v_crf40", "v_crf46",
+              "v_fps12", "v_fps8", "v_fps6", "v_occ25", "v_occ50", "v_occ75", "v_occ100", "v_occfh50"]
+
 
 def write_mp4(frames, dst, crf):
     h, w = frames[0].shape[:2]

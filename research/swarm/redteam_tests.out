@@ -19,3 +19,53 @@ ja | +0.65 [+0.397, +0.924] | +0.02 [-0.011, +0.060] | 0.113 d=+0.073 [+0.001, +
 ko | +0.11 [-0.151, +0.393] | -0.03 [-0.081, +0.012] | 0.066 d=+0.026 [-0.051, +0.083] | 0.031 | 0.123 d=+0.083 [-0.054, +0.309] | nan | nan
 zh | +0.26 [+0.010, +0.503] | +0.00 [-0.031, +0.032] | 0.121 d=+0.081 [-0.010, +0.141] | 0.013 | 0.121 d=+0.081 [-0.017, +0.141] | nan | nan
 
+## synchformer
+lang | gap_pos SD | gap_neg SD | FRR@en1%FA | FA@en-thr | FRR@own1%FA | pass LSE-C>=3 | FA LSE-C>=3
+en | +0.00 [+0.000, +0.000] | +0.00 [+0.000, +0.000] | 0.762 d=+0.000 [+0.000, +0.000] | 0.011 | 0.762 d=+0.000 [+0.000, +0.000] | nan | nan
+hi | -0.56 [-0.984, -0.211] | -0.01 [-0.031, +0.015] | 0.516 d=-0.246 [-0.372, -0.102] | 0.025 | 0.574 d=-0.189 [-0.354, -0.043] | nan | nan
+ja | +0.13 [-0.104, +0.356] | -0.02 [-0.050, +0.004] | 0.782 d=+0.020 [-0.103, +0.141] | 0.022 | 0.871 d=+0.109 [-0.055, +0.223] | nan | nan
+ko | -0.34 [-0.782, +0.035] | -0.02 [-0.049, -0.002] | 0.588 d=-0.174 [-0.325, -0.010] | 0.036 | 0.676 d=-0.086 [-0.300, +0.071] | nan | nan
+zh | -0.25 [-0.560, +0.005] | -0.02 [-0.046, +0.003] | 0.669 d=-0.093 [-0.214, +0.007] | 0.030 | 0.702 d=-0.061 [-0.197, +0.056] | nan | nan
+
+## Articulation within language (SyncNet v2, StableSyncNet): slope of score (English SD) on log lip speed
+syncnet_v2 pos: +0.68 [+0.523, +0.838]
+syncnet_v2 same: +0.06 [+0.039, +0.088]
+syncnet_v2 en_pos: +0.99 [+0.604, +1.405]
+stable_syncnet pos: +0.27 [+0.091, +0.439]
+stable_syncnet same: +0.02 [-0.010, +0.042]
+stable_syncnet en_pos: +0.44 [+0.069, +0.846]
+
+## Language gap after adjusting for lip speed (pos, English SD; OLS with language dummies + log lip)
+syncnet_v2 en-hi: raw +0.32 [+0.064, +0.551]  adjusted +0.30 [+0.082, +0.506]
+syncnet_v2 en-ja: raw +1.49 [+1.253, +1.726]  adjusted +1.23 [+1.015, +1.458]
+syncnet_v2 en-ko: raw +0.78 [+0.536, +1.036]  adjusted +0.59 [+0.340, +0.843]
+syncnet_v2 en-zh: raw +0.65 [+0.430, +0.876]  adjusted +0.49 [+0.269, +0.699]
+stable_syncnet en-hi: raw +0.49 [+0.234, +0.773]  adjusted +0.49 [+0.234, +0.764]
+stable_syncnet en-ja: raw +0.65 [+0.432, +0.884]  adjusted +0.55 [+0.322, +0.784]
+stable_syncnet en-ko: raw +0.11 [-0.158, +0.391]  adjusted +0.04 [-0.237, +0.316]
+stable_syncnet en-zh: raw +0.26 [+0.027, +0.500]  adjusted +0.19 [-0.042, +0.427]
+
+## Lip-speed terciles (English cut points), SyncNet v2 pass rates by tercile and language
+English lip-speed cut points [0.488 0.697], en 1% FA threshold 1.94
+            n  pass3  pass_1fa
+lang band                     
+en   0     42  0.905     0.952
+     1     42  1.000     1.000
+     2     42  0.976     0.976
+hi   0     44  0.977     1.000
+     1     45  0.978     1.000
+     2     34  1.000     1.000
+ja   0     90  0.733     0.933
+     1     27  0.889     0.963
+     2      7  1.000     1.000
+ko   0     63  0.921     0.968
+     1     26  0.962     1.000
+     2     17  0.941     1.000
+zh   0     72  0.944     0.972
+     1     31  0.968     1.000
+     2     22  0.955     0.955
+
+## Per-clip margin: in-sync score minus the same video's swapped-audio mean (English SD of margin)
+syncnet_v2 | en-hi raw +0.32 margin +0.31; en-ja raw +1.49 margin +1.43; en-ko raw +0.78 margin +0.78; en-zh raw +0.65 margin +0.63
+stable_syncnet | en-hi raw +0.49 margin +0.47; en-ja raw +0.65 margin +0.66; en-ko raw +0.11 margin +0.16; en-zh raw +0.26 margin +0.27
+synchformer | en-hi raw -0.56 margin -0.55; en-ja raw +0.13 margin +0.15; en-ko raw -0.34 margin -0.31; en-zh raw -0.25 margin -0.23
