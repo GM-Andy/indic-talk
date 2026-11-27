@@ -84,6 +84,8 @@ for lang, g in S.groupby("lang"):
     sp = np.sort(g.speaker.unique())
     calib |= {(lang, s) for s in rng.choice(sp, len(sp) // 2, replace=False)}
 S["calib"] = [int((l, s) in calib) for l, s in zip(S.lang, S.speaker)]
+if not ((S.lang == "en") & (S.calib == 1)).any():  # tiny smoke: one English speaker
+    S.loc[S.lang == "en", "calib"] = 1
 partner = {}
 for lang, g in S.groupby("lang"):
     rows = g.to_dict("records")
