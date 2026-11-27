@@ -22,6 +22,8 @@ ap.add_argument("--n_cross", type=int, default=100); ap.add_argument("--n_shift"
 ap.add_argument("--fa", type=float, default=0.01); ap.add_argument("--beta", type=float, default=0.05)
 ap.add_argument("--step", type=int, default=5); ap.add_argument("--min_n", type=int, default=25)
 ap.add_argument("--boot", type=int, default=2000); ap.add_argument("--k_fc", type=int, default=8)
+ap.add_argument("--cos", type=int, default=0, help="1: distance 1 - cosine (StableSyncNet embeddings)")
+ap.add_argument("--tag", default="")
 ap.add_argument("--seq_rej", type=int, default=1, help="1: amendment 1 reject boundary; 0: per-look z_beta (original)")
 A = ap.parse_args()
 os.makedirs(A.out, exist_ok=True)
@@ -34,6 +36,13 @@ LS = pd.read_csv(A.lipspeed, dtype={"uid": str})
 S = S.merge(LS[["uid", "lip_speed_mp"]], on="uid", how="left")
 
 
+def fit_tracks(x, T):
+    """Tile or trim an audio track to length T (impostor audio from another clip)."""
+    if len(x) >= T:
+        return x[:T]
+    return np.concatenate([x] * (T // len(x) + 1))[:T]
+
+
 def load(uid, ver):
     f = f"{A.emb}/{uid}__{ver}.npz"
     if not os.path.exists(f):
@@ -43,6 +52,15 @@ def load(uid, ver):
 
 
 E = {r.uid: load(r.uid, "r100") for r in S.itertuples()}
+for r in S.itertuples():  # swapped audio = the partner's own audio embedding (audio tower ignores the video)
+    if E[r.uid] is not None and "a_swap" not in E[r.uid] and isinstance(r.partner, str) and E.get(r.partner) is not None:
+        E[r.uid]["a_swap"] = fit_tracks(E[r.partner]["a"], len(E[r.uid]["a"]))
+if A.cos:
+    for x in E.values():
+        if x is not None:
+            for k in ("v", "a", "a_swap"):
+                if k in x:
+                    x[k] = x[k] / (np.linalg.norm(x[k], axis=1, keepdims=True) + 1e-6)
 S = S[[E[u] is not None and "a_swap" in E[u] for u in S.uid]].reset_index(drop=True)
 EV = E if A.ver == "r100" else {r.uid: load(r.uid, A.ver) for r in S.itertuples()}
 print("clips", len(S), S.groupby(["calib", "lang"]).size().to_dict(), flush=True)
@@ -59,6 +77,8 @@ def lag_dists(v, B):
     idx = np.arange(T)[:, None] + np.arange(2 * VS + 1)[None]  # T,31 into padded
     g = np.take_along_axis(G, np.broadcast_to(idx, (J, T, 2 * VS + 1)), 2)
     d2 = vv[None, :, None] + bb[:, idx] - 2 * g
+    if A.cos:  # unit vectors: 1 - cos = d2 / 2 (zero padding gives distance 1)
+        return np.where(bb[:, idx] > 0, d2 / 2, 1.0).astype(np.float32)
     return np.sqrt(np.maximum(d2, 0) + 1e-12)
 
 
@@ -72,19 +92,13 @@ def lse_curve(D, ns):
     return np.stack(out, 1)
 
 
-def fit_tracks(x, T):
-    """Tile or trim an audio track to length T (impostor audio from another clip)."""
-    if len(x) >= T:
-        return x[:T]
-    return np.concatenate([x] * (T // len(x) + 1))[:T]
-
-
+CACHE = f"{A.out}/scored_cos{A.cos}_{A.ver}_{A.null}.pkl"
 rng = np.random.default_rng(0)
 CAL = S[S.calib == 1]
 cross_pool = CAL.uid.tolist()
 spk = dict(zip(S.uid, S.speaker))
 rows = []
-for r in S.itertuples():
+for r in (S.itertuples() if not os.path.exists(CACHE) else []):
     xv = EV[r.uid]
     if xv is None:
         continue
@@ -109,6 +123,8 @@ for r in S.itertuples():
             nulls.append(np.stack([np.roll(aud, s, 0) for s in sh]))
         if A.null in ("both", "cross"):
             nulls.append(cross)
+        if not nulls:  # clip too short for shifts beyond 1 s: fall back to the cross-speaker bank
+            nulls.append(cross)
         NB = np.concatenate(nulls)
         c_test = lse_curve(lag_dists(v, aud[None]), ns)[0]
         c_null = lse_curve(lag_dists(v, NB), ns)
@@ -123,9 +139,13 @@ for r in S.itertuples():
                          mot=json.dumps([round(float(motc[n - 1] / n), 4) for n in ns])))
     if len(rows) % 100 == 0:
         print("scored", len(rows), flush=True)
-D = pd.DataFrame(rows)
-for c in ("ns", "z", "logsd", "mot"):
-    D[c] = D[c].apply(json.loads)
+if os.path.exists(CACHE):
+    D = pd.read_pickle(CACHE)
+else:
+    D = pd.DataFrame(rows)
+    for c in ("ns", "z", "logsd", "mot"):
+        D[c] = D[c].apply(json.loads)
+    D.to_pickle(CACHE)
 
 # ------------------------------------------------------------------ calibration (calib == 1, chosen languages)
 cl = A.calib_langs.split(",")
@@ -178,7 +198,27 @@ for l in D.lang.unique():
 # baseline 2 (label-free, FairCal-style, Salvador et al. 2022): k-means on the clip's mean video
 # embedding (calibration half, all languages), per-cluster z-normalisation of LSE-C by that cluster's
 # calibration swap scores, then one threshold at 1% FA on the English calibration swaps.
-from sklearn.cluster import KMeans  # noqa: E402
+try:
+    from sklearn.cluster import KMeans  # noqa: E402
+except ImportError:  # minimal Lloyd's k-means with the same interface
+    class KMeans:
+        def __init__(self, k, n_init=10, random_state=0):
+            self.k, self.n_init, self.rs = k, n_init, random_state
+
+        def fit(self, X):
+            g = np.random.default_rng(self.rs); best = None
+            for _ in range(self.n_init):
+                C = X[g.choice(len(X), self.k, replace=False)]
+                for _ in range(100):
+                    lab = ((X[:, None] - C[None]) ** 2).sum(2).argmin(1)
+                    C = np.stack([X[lab == j].mean(0) if (lab == j).any() else C[j] for j in range(self.k)])
+                inert = ((X - C[lab]) ** 2).sum()
+                if best is None or inert < best[0]:
+                    best = (inert, C)
+            self.C = best[1]; return self
+
+        def predict(self, X):
+            return ((X[:, None] - self.C[None]) ** 2).sum(2).argmin(1)
 emb_mean = np.stack([EV[u]["v"].mean(0) if EV[u] is not None else E[u]["v"].mean(0) for u in D.uid])
 calm = (D.calib == 1).values & (D.pair == "true").values
 km = KMeans(A.k_fc, n_init=10, random_state=0).fit(emb_mean[calm])
@@ -189,23 +229,40 @@ t_fc = float(np.quantile(D[(D.calib == 1) & D.lang.isin(cl) & (D.pair == "swap")
 D["faircal"] = np.where(D.fc >= t_fc, "accept", "reject")
 cuts = np.quantile(D[(D.calib == 1) & (D.pair == "true")].lip.dropna(), [1 / 3, 2 / 3])
 D["band"] = pd.cut(D.lip, [-np.inf, *cuts, np.inf], labels=["low", "mid", "high"]).astype(str)
-D.drop(columns=["z", "logsd", "mot", "ns"]).to_csv(f"{A.out}/clips_{A.ver}_{A.null}_{A.calib_langs.replace(',', '')}.csv", index=False)
+D.drop(columns=["z", "logsd", "mot", "ns"]).to_csv(f"{A.out}/clips_{A.tag}{A.ver}_{A.null}_{A.calib_langs.replace(',', '')}.csv", index=False)
 
 # ------------------------------------------------------------------ evaluation half
 ev = D[D.calib == 0]
 B = np.random.default_rng(1)
 
 
-def boot_rate(df, fn):
-    """Point estimate and speaker-bootstrap CI (resample speakers within the subset)."""
-    sp = df.speaker.unique()
-    g = {s: df[df.speaker == s] for s in sp}
+def boot_rate(df, fn, n_boot=None):
+    """Point estimate and speaker-bootstrap CI (resample speakers within the subset).
+    Rates of a 0/1 column use per-speaker sums (exact, fast); other statistics resample rows by index."""
+    n_boot = n_boot or A.boot
+    if not len(df):
+        return [float("nan")] * 3
     pt = fn(df)
-    bs = []
-    for _ in range(A.boot):
-        dd = pd.concat([g[s] for s in B.choice(sp, len(sp))])
-        bs.append(fn(dd))
-    return [round(pt, 4), round(float(np.nanpercentile(bs, 2.5)), 4), round(float(np.nanpercentile(bs, 97.5)), 4)]
+    codes, sp = pd.factorize(df.speaker)
+    W = B.multinomial(len(sp), np.full(len(sp), 1 / len(sp)), size=n_boot)  # draws x speakers
+    try:
+        x = fn(df, per_row=True)
+        sums = np.bincount(codes, weights=x, minlength=len(sp)); cnt = np.bincount(codes, minlength=len(sp))
+        bs = (W @ sums) / np.maximum(W @ cnt, 1)
+    except TypeError:
+        idx = [np.where(codes == i)[0] for i in range(len(sp))]
+        bs = []
+        for w in W[:min(n_boot, 500)]:
+            take = np.concatenate([np.repeat(idx[i], k) for i, k in enumerate(w) if k])
+            bs.append(fn(df.iloc[take]))
+    return [round(float(pt), 4), round(float(np.nanpercentile(bs, 2.5)), 4), round(float(np.nanpercentile(bs, 97.5)), 4)]
+
+
+def rate(col, val):
+    def f(d, per_row=False):
+        x = (d[col] == val).values.astype(float)
+        return x if per_row else x.mean()
+    return f
 
 
 def auc(df, col):
@@ -221,25 +278,25 @@ for key, sub in [("all", ev)] + [(l, ev[ev.lang == l]) for l in sorted(ev.lang.u
         [(f"band_{b}", ev[ev.band == b]) for b in ("low", "mid", "high")]:
     t, s = sub[sub.pair == "true"], sub[sub.pair == "swap"]
     g = dict(n_true=len(t), n_swap=len(s))
-    g["stock_FA"] = boot_rate(s, lambda d: (d.stock == "accept").mean())
-    g["stock_FR"] = boot_rate(t, lambda d: (d.stock == "reject").mean())
-    g["zfix_FA"] = boot_rate(s, lambda d: (d.zfix == "accept").mean())
-    g["zfix_FR"] = boot_rate(t, lambda d: (d.zfix == "reject").mean())
+    g["stock_FA"] = boot_rate(s, rate("stock", "accept"))
+    g["stock_FR"] = boot_rate(t, rate("stock", "reject"))
+    g["zfix_FA"] = boot_rate(s, rate("zfix", "accept"))
+    g["zfix_FR"] = boot_rate(t, rate("zfix", "reject"))
     for b in ("perlang", "faircal"):
-        g[f"{b}_FA"] = boot_rate(s, lambda d, b=b: (d[b] == "accept").mean())
-        g[f"{b}_FR"] = boot_rate(t, lambda d, b=b: (d[b] == "reject").mean())
+        g[f"{b}_FA"] = boot_rate(s, rate(b, "accept"))
+        g[f"{b}_FR"] = boot_rate(t, rate(b, "reject"))
     g["auc_faircal"] = boot_rate(sub, lambda d: auc(d, "fc"))
-    g["easj_FA"] = boot_rate(s, lambda d: (d.easj == "accept").mean())
-    g["easj_hardFR"] = boot_rate(t, lambda d: (d.easj == "reject").mean())
-    g["easj_abstain_true"] = boot_rate(t, lambda d: (d.easj == "abstain").mean())
-    g["easj_abstain_swap"] = boot_rate(s, lambda d: (d.easj == "abstain").mean())
-    g["easj_swap_rejected"] = boot_rate(s, lambda d: (d.easj == "reject").mean())
+    g["easj_FA"] = boot_rate(s, rate("easj", "accept"))
+    g["easj_hardFR"] = boot_rate(t, rate("easj", "reject"))
+    g["easj_abstain_true"] = boot_rate(t, rate("easj", "abstain"))
+    g["easj_abstain_swap"] = boot_rate(s, rate("easj", "abstain"))
+    g["easj_swap_rejected"] = boot_rate(s, rate("easj", "reject"))
     g["auc_stock"] = boot_rate(sub, lambda d: auc(d, "lse"))
     g["auc_zfix"] = boot_rate(sub, lambda d: auc(d, "z_end"))
     g["windows_read_frac"] = round(float((sub.n_read / sub["T"]).mean()), 4)
     g["windows_read_mean"] = round(float(sub.n_read.mean()), 1)
     R["groups"][key] = g
-tag = f"{A.ver}_{A.null}_{A.calib_langs.replace(',', '')}"
+tag = f"{A.tag}{A.ver}_{A.null}_{A.calib_langs.replace(',', '')}"
 json.dump(R, open(f"{A.out}/summary_{tag}.json", "w"), indent=1)
 lines = [f"# EASJ {tag}: evaluation half, {R['n_eval']} clips", "",
          "Rates: point [95% speaker-bootstrap CI]. FA = swapped audio accepted. FR = true pair rejected.", "",

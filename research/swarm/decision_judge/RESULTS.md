@@ -1,0 +1,54 @@
+# Evidence-aware sequential judge: first result (27 Nov 2026, 23:10 UTC)
+
+Prereg: `PREREG_EASJ.md` (with amendment 1). Code: `embed.py`, `easj.py`. Tables: `results/`.
+SyncNet v2, frozen, 604 TalkVid clips, evaluation half 305 clips (en 64, hi 58, ja 66, ko 56,
+zh 61). Thresholds from English calibration clips only. Rates with 95% speaker-bootstrap CIs.
+FR = in-sync true pair rejected. FA = swapped audio (another speaker, same language) accepted.
+
+## Headline
+At 1% English false accepts:
+
+| judge | en FR | ja FR | ja minus en | max FA in any language | swap AUC (all) |
+|---|---|---|---|---|---|
+| stock LSE-C | 5% [0, 11] | 15% [7, 24] | +10 pts | 2% | 0.98 |
+| per-language threshold (uses labels) | 5% | 5% | 0 | **16% (zh)** | 0.98 |
+| FairCal-style cluster calibration | 5% | 5% [0, 10] | 0 | 2% | 0.98 |
+| **Z judge** (video-conditional null, fixed length) | 5% [0, 11] | 5% [0, 10] | 0 | 2% | 0.98 |
+| **EASJ** (sequential, accept / reject / abstain) | 5% [0, 10] | 15% [7, 25] | +10 pts | 5% | n/a |
+
+- Z judge rescues 7 of the 10 Japanese clips stock rejects and newly rejects none of them
+  (paired sign test on clips, p = 0.016). It passes the preregistered rule (i) to (iii) for the
+  fixed-length variant. But it ties the FairCal-style baseline, and it is cohort score
+  normalisation (a known idea), so it is not a contribution on its own.
+- **The preregistered sequential three-way judge fails rule (i).** Japanese hard rejects stay at
+  15%, and almost nothing goes to "insufficient evidence" (abstain 0 to 2%). The capacity model
+  (predicts the Z an in-sync clip should reach from video-only quantities) does not predict the
+  lower Japanese Z, so Japanese clips are rejected as "had the evidence and showed no sync".
+  The original per-look reject rule is worse (ja 29%).
+- The sequential reader decides after 30% of the windows on average (compute saving), but at the
+  cost above.
+- Shift-only null (own audio shifted by >= 1 s, no external data): ja FR 12%. The gain comes from
+  scoring the video against other speakers' audio, not from the clip's own audio.
+
+## The finding that matters for the paper
+The Z judge helps only at a lenient operating point. At stricter points the gap is untouched:
+
+| operating point | stock en / ja FR | Z judge en / ja FR |
+|---|---|---|
+| 1% English false accepts | 5% / 15% | 5% / 5% |
+| LatentSync filter LSE-C >= 3 (Z matched to the same English pass rate) | 6% / 23% | 8% / 18% |
+| 10% English false rejects (prior-work convention) | 12% / 45% | 14% / 47% |
+
+Swapped audio is accepted 0% of the time at the two strict points in every language, for both.
+So at the thresholds people use, Japanese in-sync clips are rejected because their true-pair
+scores are low, not because the null scale differs. Per-clip normalisation fixes false-accept
+uniformity, but the gap lives in the in-sync score distribution (agreement quality). This
+matches the internals sweep (signal size explains about 18% of the gap) and the red team's
+"familiarity first" verdict. A fix has to change how well the judge matches Japanese audio to
+Japanese lips, not how its score is scaled.
+
+## What runs next
+- StableSyncNet copy of this test on the HPC backlog (`sw-easj-stable`, CPU).
+- Slowed (r076) and sped (r132) versions, S1 (extracting now).
+- Exploratory: a learned per-window evidence head trained on balanced multilingual calibration
+  speakers, scored at the LSE-C >= 3 matched point. This targets agreement quality directly.
