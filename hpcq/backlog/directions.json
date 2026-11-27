@@ -119,5 +119,47 @@
    "bk-embed"
   ],
   "note": "D3: windows needed per language until a judge is confident (from the 25_embed per-window embeddings)"
+ },
+ {
+  "id": "bk-stablewin-s0",
+  "script": "hpc_next/38_stable_window.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "0/2",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/stablewin"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 2,
+  "priority": 93,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ],
+  "note": "Red-team of PR #11, item b: does clip length (MultiTalk 5.2 s vs TalkVid full) explain StableSyncNet's gap 0.70 vs -0.06? TalkVid r100 clips cut to 2.6, 3.9, 5.2 s and full"
+ },
+ {
+  "id": "bk-stablewin-s1",
+  "script": "hpc_next/38_stable_window.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "1/2",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/stablewin"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 2,
+  "priority": 93,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ],
+  "note": "Red-team of PR #11, item b: does clip length (MultiTalk 5.2 s vs TalkVid full) explain StableSyncNet's gap 0.70 vs -0.06? TalkVid r100 clips cut to 2.6, 3.9, 5.2 s and full"
  }
 ]
