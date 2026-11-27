@@ -1,5 +1,7 @@
 # Latest results
 
+Summary of everything that landed 21 to 27 Nov: `results/UPDATE_27NOV.md`.
+
 ## MultiTalk replication (27 Nov 2026, full preregistered sample)
 
 Preregistered in `PREREG_REPLICATION.md`. Code in `replication/`. Tables in
