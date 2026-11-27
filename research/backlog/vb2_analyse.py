@@ -16,7 +16,8 @@ import numpy as np, pandas as pd
 J, S, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 B = int(sys.argv[4]) if len(sys.argv) > 4 else 2000
 OUT.mkdir(parents=True, exist_ok=True)
-JUDGES = ["syncnet_v2", "stable_syncnet", "synchformer", "synchformer_full"]
+import os
+JUDGES = os.environ.get("JUDGES", "syncnet_v2,stable_syncnet,synchformer,synchformer_full").split(",")
 LANGS = ["en", "ja", "ko", "zh"]
 rng = np.random.default_rng(0)
 
