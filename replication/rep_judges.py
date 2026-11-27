@@ -201,12 +201,16 @@ def stable_score(prep, audio_i16):
     Tm = mel.shape[1]
     if Tm < MELW:
         mel = np.pad(mel, ((0, 0), (0, MELW - Tm))); Tm = MELW
-    ds = []
-    for d in range(-VS, VS + 1):
-        st = [max(0, min(int(MEL * (i + d) / FPS), Tm - MELW)) for i in range(i0, i1)]
-        ae = emb(ssn.audio_encoder, torch.from_numpy(np.stack([mel[:, s:s + MELW] for s in st])).unsqueeze(1).to(DEV, DT))
-        ds.append((1 - (ve * ae).sum(1)).mean().item())
-    ds = np.array(ds); k = int(ds.argmin())
+    # Each distinct mel window is embedded once and reused across the 31 shifts (same maths as
+    # embedding per shift; fp16 batching changes scores by < 1e-4, offsets unchanged).
+    st = np.array([[max(0, min(int(MEL * (i + d) / FPS), Tm - MELW)) for i in range(i0, i1)]
+                   for d in range(-VS, VS + 1)])
+    uniq, inv = np.unique(st, return_inverse=True)
+    ae = torch.cat([emb(ssn.audio_encoder, torch.from_numpy(np.stack([mel[:, s:s + MELW] for s in uniq[b:b + 512]]))
+                        .unsqueeze(1).to(DEV, DT)) for b in range(0, len(uniq), 512)])
+    ae = ae[torch.from_numpy(inv.reshape(st.shape)).to(ae.device)]          # [shifts, T, D]
+    ds = (1 - (ve.unsqueeze(0) * ae).sum(-1)).mean(1).cpu().numpy()
+    k = int(ds.argmin())
     return float(np.median(ds) - ds.min()), float(ds.min()), float(VS - k)
 
 
@@ -230,6 +234,15 @@ def synch_score(frames_bgr, audio_i16):
     """-> (p of zero-offset class, max(p0, p+0.2s), predicted offset in frames, max p)."""
     v = torch.from_numpy(np.asarray(frames_bgr)[..., ::-1].copy()).permute(0, 3, 1, 2)
     a = torch.from_numpy(audio_i16.astype(np.float32) / 32768.0)
+    # Short clips (< 5 s, e.g. a short face track) used to fail Synchformer's length assertion. Same fix as
+    # hpc_next/08_judges.sbatch (c2467d0): crop video and audio to the common duration, loop the pair
+    # together until 5 s. Clips of 5 s or more are untouched.
+    need_s, dur = 5.0, min(len(a) / SR, v.shape[0] / FPS)
+    if dur < need_s - 1e-6:
+        nf, ns = int(dur * FPS), int(dur * SR)
+        reps = int(math.ceil(need_s / dur))
+        v = v[:nf].repeat(reps, 1, 1, 1)[:int(round(need_s * FPS))]
+        a = a[:ns].repeat(reps)[:int(need_s * SR)]
     item = dict(video=v, audio=a, meta={"video": {"fps": [float(FPS)]}, "audio": {"framerate": [float(SR)]}},
                 path="x", split="test", targets={"v_start_i_sec": 0.0, "offset_sec": 0.0})
     b = torch.utils.data.default_collate([tf(item)])

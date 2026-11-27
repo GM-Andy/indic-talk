@@ -51,6 +51,7 @@ for r in syncnet_python LatentSync Synchformer; do place "$J" software.tar "$r" 
 [ -f "$J/torch_cache.tar" ] && tar -xf "$J/torch_cache.tar" -C "$WORK/cache"; [ -d "$J/torch" ] && ln -sfn "$J/torch" "$WORK/cache/torch"
 if [[ ,$WHAT, == *,versions,* ]]; then V=$(fetch indicsync-versions); place "$V" versions.tar versions "$WORK"; fi
 if [[ ,$WHAT, == *,langclips,* ]]; then L=$(fetch indicsync-langclips); place "$L" lang_clips.tar lang_clips "$WORK"; fi
+if [[ ,$WHAT, == *,vb2,* ]]; then ln -sfn "$(fetch indicsync-voxblink2-clips)" "$WORK/vb2_ds"; fi
 if [[ ,$WHAT, == *,bkversions,* ]]; then B=$(fetch indicsync-bkversions); place "$B" bk_versions.tar bk_versions "$WORK"; fi
 # rep_judges.sbatch weights dir, as on the HPC
 SY=${SY_CKPT:-23-12-23T18-33-57}
