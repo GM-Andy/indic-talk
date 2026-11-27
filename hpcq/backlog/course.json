@@ -103,9 +103,7 @@
   "hours": 3,
   "priority": 86,
   "gpu": "any",
-  "after": [
-   "bk-course-download"
-  ],
+  "after": [],
   "needs": [
    "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/train_raw/DONE"
   ],
@@ -130,9 +128,7 @@
   "hours": 3,
   "priority": 86,
   "gpu": "any",
-  "after": [
-   "bk-course-download"
-  ],
+  "after": [],
   "needs": [
    "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/train_raw/DONE"
   ],
