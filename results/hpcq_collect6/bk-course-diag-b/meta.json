@@ -1,0 +1,6 @@
+{
+ "device": "cuda",
+ "synch_fidelity_max": 0.013346672058105469,
+ "synch_fidelity_median": 0.003973722457885742,
+ "t_synch": 770.4213173389435
+}
