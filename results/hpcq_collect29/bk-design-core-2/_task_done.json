@@ -1,0 +1,32 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/b8f73db48921",
+ "cpus": 4,
+ "env": {
+  "OUT_NAME": "design_core_2",
+  "RESULTS": "{out}",
+  "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+  "SHARD": "2/3",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-28T04:14:53+0530",
+ "gpu": "any",
+ "gpu_gb": 10,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "hours": 3,
+ "id": "bk-design-core-2",
+ "mem_gb": 2,
+ "minutes": 2.0,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+ ],
+ "note": "DESIGN: SyncNet, StableSyncNet, Synchformer on all dev clips, shifts 0,+-2,+-5,+-10 and swap (the extra judges are scored by bk-design-score-*)",
+ "priority": 98,
+ "requeued_by": "17629",
+ "script": "hpc_next/54_design_core.sbatch",
+ "started": "2026-11-28T04:12:53+0530",
+ "worker": "18001"
+}
