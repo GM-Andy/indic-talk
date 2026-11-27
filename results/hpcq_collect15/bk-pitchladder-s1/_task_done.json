@@ -1,0 +1,30 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/99ad81b67ca8",
+ "cpus": 4,
+ "env": {
+  "CONDS": "a_pl_dn6,a_pl_dn2,a_pl_up2,a_pl_up6,a_pitch_dn4,a_pitch_up4,a_null",
+  "JUDGES": "syncnet_v2,stable_syncnet",
+  "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/pitchladder",
+  "SHARD": "1/2",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-27T20:38:07+0530",
+ "gpu": "any",
+ "gpu_gb": 8,
+ "gpu_name": "NVIDIA H200 NVL",
+ "hours": 4,
+ "id": "bk-pitchladder-s1",
+ "mem_gb": 2,
+ "minutes": 107.8,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+ ],
+ "note": "Pitch ladder -6,-4,-2,+2,+4,+6 semitones on all 577 clips, SyncNet and StableSyncNet, swap negatives: is SyncNet's ja gap tied to pitch level? (pitch -4 cut it by 0.5 SD in ja only)",
+ "priority": 95,
+ "script": "hpc_next/24_streams.sbatch",
+ "started": "2026-11-27T18:50:20+0530",
+ "worker": "17630"
+}
