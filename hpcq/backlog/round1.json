@@ -36,13 +36,16 @@
   "args": [
    "E42"
   ],
-  "env": {},
-  "gpu_gb": 6,
-  "cpus": 4,
-  "hours": 2.5,
-  "priority": 92,
-  "note": "StableSyncNet fine-tune seeds: en-FT rescore (15428) or a new seed, then TalkVid scoring",
-  "gpu": "any"
+  "env": {
+   "FT_VERSIONS": "r100",
+   "SHIFTS": "0"
+  },
+  "gpu_gb": 8,
+  "cpus": 8,
+  "hours": 3,
+  "priority": 95,
+  "note": "D1 training-language pair: score-only resume (final.pt exists), r100 shift 0 first; rows resume from runs/<id>/res_*",
+  "gpu": "slice"
  },
  {
   "id": "ft-ja43",
@@ -50,13 +53,16 @@
   "args": [
    "ja43"
   ],
-  "env": {},
-  "gpu_gb": 20,
-  "cpus": 7,
-  "hours": 4,
-  "priority": 91,
-  "note": "StableSyncNet fine-tune seeds: en-FT rescore (15428) or a new seed, then TalkVid scoring",
-  "gpu": "any"
+  "env": {
+   "FT_VERSIONS": "r100",
+   "SHIFTS": "0"
+  },
+  "gpu_gb": 8,
+  "cpus": 8,
+  "hours": 3,
+  "priority": 95,
+  "note": "D1 training-language pair: score-only resume (final.pt exists), r100 shift 0 first; rows resume from runs/<id>/res_*",
+  "gpu": "slice"
  },
  {
   "id": "ft-ja44",
@@ -64,13 +70,16 @@
   "args": [
    "ja44"
   ],
-  "env": {},
-  "gpu_gb": 20,
-  "cpus": 7,
-  "hours": 4,
-  "priority": 91,
-  "note": "StableSyncNet fine-tune seeds: en-FT rescore (15428) or a new seed, then TalkVid scoring",
-  "gpu": "any"
+  "env": {
+   "FT_VERSIONS": "r100",
+   "SHIFTS": "0"
+  },
+  "gpu_gb": 8,
+  "cpus": 8,
+  "hours": 3,
+  "priority": 95,
+  "note": "D1 training-language pair: score-only resume (final.pt exists), r100 shift 0 first; rows resume from runs/<id>/res_*",
+  "gpu": "slice"
  },
  {
   "id": "ft-en43",
@@ -78,13 +87,16 @@
   "args": [
    "en43"
   ],
-  "env": {},
-  "gpu_gb": 20,
-  "cpus": 7,
-  "hours": 4,
-  "priority": 91,
-  "note": "StableSyncNet fine-tune seeds: en-FT rescore (15428) or a new seed, then TalkVid scoring",
-  "gpu": "any"
+  "env": {
+   "FT_VERSIONS": "r100",
+   "SHIFTS": "0"
+  },
+  "gpu_gb": 8,
+  "cpus": 8,
+  "hours": 3,
+  "priority": 95,
+  "note": "D1 training-language pair: score-only resume (final.pt exists), r100 shift 0 first; rows resume from runs/<id>/res_*",
+  "gpu": "slice"
  },
  {
   "id": "ft-en44",
@@ -92,13 +104,16 @@
   "args": [
    "en44"
   ],
-  "env": {},
-  "gpu_gb": 20,
-  "cpus": 7,
-  "hours": 4,
-  "priority": 91,
-  "note": "StableSyncNet fine-tune seeds: en-FT rescore (15428) or a new seed, then TalkVid scoring",
-  "gpu": "any"
+  "env": {
+   "FT_VERSIONS": "r100",
+   "SHIFTS": "0"
+  },
+  "gpu_gb": 8,
+  "cpus": 8,
+  "hours": 3,
+  "priority": 95,
+  "note": "D1 training-language pair: score-only resume (final.pt exists), r100 shift 0 first; rows resume from runs/<id>/res_*",
+  "gpu": "slice"
  },
  {
   "id": "synchwin-a",
