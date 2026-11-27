@@ -99,7 +99,18 @@ def synch_prep(frames, wav):
     arr = arr.astype(np.float32) / (32768.0 if arr.dtype == np.int16 else 1.0)
     if arr.ndim > 1:
         arr = arr.mean(axis=1)
-    return v, torch.from_numpy(arr), {"video_fps": float(FPS), "audio_fps": float(sr)}
+    # Clips under 5 s (the Synchformer window) used to fail an assertion and were skipped, which biased the
+    # sample towards long clips. Crop video and audio to their common duration, then loop that pair
+    # (frames and samples together, so sync is kept inside each loop) until 5 s. Clips of 5 s or more
+    # are untouched. A seam flag is left in info["looped"].
+    need_s, dur = 5.0, min(len(arr) / sr, v.shape[0] / FPS)
+    looped = dur < need_s - 1e-6
+    if looped:
+        nf, ns = int(dur * FPS), int(dur * sr)
+        reps = int(np.ceil(need_s / dur))
+        v = v[:nf].repeat(reps, 1, 1, 1)[:int(round(need_s * FPS))]
+        arr = np.tile(arr[:ns], reps)[:int(need_s * sr)]
+    return v, torch.from_numpy(arr), {"video_fps": float(FPS), "audio_fps": float(sr), "looped": looped}
 
 
 def synch_score(prep, shift, wav=None):
