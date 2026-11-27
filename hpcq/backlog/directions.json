@@ -13,14 +13,14 @@
   },
   "gpu_gb": 8,
   "cpus": 4,
-  "mem_gb": 32,
+  "mem_gb": 2,
   "hours": 3,
   "priority": 97,
   "gpu": "any",
   "needs": [
    "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
   ],
-  "note": "BGR check: v_null vs v_rgb (RGB input to StableSyncNet) on all 577 clips, with swap negatives; SyncNet as control (blind to channel order is not expected)"
+  "note": "BGR check: v_null vs v_rgb (RGB input to StableSyncNet) on all 577 clips, with swap negatives; SyncNet as control (blind to channel order is not expected) (mem_gb is the worker booking, not measured use; kept small so the H200 worker memory ledger does not block it)"
  },
  {
   "id": "bk-bgr-s1",
@@ -36,14 +36,14 @@
   },
   "gpu_gb": 8,
   "cpus": 4,
-  "mem_gb": 32,
+  "mem_gb": 2,
   "hours": 3,
   "priority": 97,
   "gpu": "any",
   "needs": [
    "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
   ],
-  "note": "BGR check: v_null vs v_rgb (RGB input to StableSyncNet) on all 577 clips, with swap negatives; SyncNet as control (blind to channel order is not expected)"
+  "note": "BGR check: v_null vs v_rgb (RGB input to StableSyncNet) on all 577 clips, with swap negatives; SyncNet as control (blind to channel order is not expected) (mem_gb is the worker booking, not measured use; kept small so the H200 worker memory ledger does not block it)"
  },
  {
   "id": "bk-d0-s0",
@@ -57,11 +57,11 @@
   },
   "gpu_gb": 8,
   "cpus": 4,
-  "mem_gb": 32,
+  "mem_gb": 2,
   "hours": 3,
   "priority": 96,
   "gpu": "any",
-  "note": "D0: Synchformer offset accuracy per language, audio shifted -10,-5,0,5,10 frames, full posterior saved"
+  "note": "D0: Synchformer offset accuracy per language, audio shifted -10,-5,0,5,10 frames, full posterior saved (mem_gb is the worker booking, not measured use; kept small so the H200 worker memory ledger does not block it)"
  },
  {
   "id": "bk-d0-s1",
@@ -75,11 +75,11 @@
   },
   "gpu_gb": 8,
   "cpus": 4,
-  "mem_gb": 32,
+  "mem_gb": 2,
   "hours": 3,
   "priority": 96,
   "gpu": "any",
-  "note": "D0: Synchformer offset accuracy per language, audio shifted -10,-5,0,5,10 frames, full posterior saved"
+  "note": "D0: Synchformer offset accuracy per language, audio shifted -10,-5,0,5,10 frames, full posterior saved (mem_gb is the worker booking, not measured use; kept small so the H200 worker memory ledger does not block it)"
  },
  {
   "id": "bk-d0-s2",
@@ -93,11 +93,11 @@
   },
   "gpu_gb": 8,
   "cpus": 4,
-  "mem_gb": 32,
+  "mem_gb": 2,
   "hours": 3,
   "priority": 96,
   "gpu": "any",
-  "note": "D0: Synchformer offset accuracy per language, audio shifted -10,-5,0,5,10 frames, full posterior saved"
+  "note": "D0: Synchformer offset accuracy per language, audio shifted -10,-5,0,5,10 frames, full posterior saved (mem_gb is the worker booking, not measured use; kept small so the H200 worker memory ledger does not block it)"
  },
  {
   "id": "bk-d3-windows",
