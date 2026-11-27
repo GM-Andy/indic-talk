@@ -149,7 +149,7 @@
    "SAVE": "10",
    "TAG": "_smoke"
   },
-  "gpu_gb": 10,
+  "gpu_gb": 80,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 0.5,
