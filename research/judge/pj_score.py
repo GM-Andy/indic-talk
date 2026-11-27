@@ -1,0 +1,133 @@
+"""Score clips with the predictive judge heads and with SyncNet embeddings, raw and calibrated.
+
+python pj_score.py --syncnet_dir EMB --mms_dir MMS --manifest design_manifest_dev.csv \
+    --versions r100,swap --shifts 0,-2,2,-5,5,-10,10 --runs RUN1,RUN2 --out scores.csv
+Per clip and version (true audio of version 'r100'-like at each shift; 'swap' at shift 0) and judge:
+  raw      in-sync statistic: best curve value within +-1 frame of the nominal offset
+  contrast raw minus the curve median over +-15 frames (LSE-C style)
+  z, p     raw against the clip's own null: the same statistic with the audio of K cohort clips
+           (other speakers, same version), as z-score and rank p-value (conformal test)
+  zc, pc   the same for contrast
+  pred     the judge's estimate of the audio delay in frames (argmax over +-15 around nominal); a
+           perfect judge returns audio_shift
+Judges: syncnet_emb (SyncNet v2 embeddings, distance curve), pjA_<run>, pjG_<run>.
+Speed mode: --versions r076,r100,r132 --shifts 0 (every version is a true clip; cohort same version).
+"""
+import argparse, glob, hashlib, os, sys, time
+
+import numpy as np
+import pandas as pd
+import torch
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pj_lib import PJ, PCAW, prep_stream, clip_state, curves, curves_batch, syncnet_curve, syncnet_curves_batch, in_sync_stat, contrast, conformal  # noqa: E402
+
+SPAN = 15
+
+
+def stats(curve, taus, centre, hb):
+    return in_sync_stat(curve, taus, centre, 1, hb), contrast(curve, taus, centre, 1, SPAN, hb)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--syncnet_dir", required=True); ap.add_argument("--mms_dir", required=True)
+    ap.add_argument("--manifest", required=True); ap.add_argument("--versions", default="r100,swap")
+    ap.add_argument("--true_versions", default="", help="versions whose audio is the clip's own (default: all but swap)")
+    ap.add_argument("--shifts", default="0,-2,2,-5,5,-10,10"); ap.add_argument("--runs", default="")
+    ap.add_argument("--K", type=int, default=300); ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--lipfeat", default="", help="comma list of extract_log csvs (roi_motion, aper_speed)")
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    vers = a.versions.split(","); shifts = [int(s) for s in a.shifts.split(",")]
+    truev = a.true_versions.split(",") if a.true_versions else [v for v in vers if v != "swap"]
+    man = pd.read_csv(a.manifest, dtype=str).drop_duplicates("uid")
+    if "speaker_id" not in man:
+        man["speaker_id"] = man.get("speaker", man.uid)
+    if "lang" not in man:
+        man["lang"] = man.get("group", "?")
+    if "dataset" not in man:
+        man["dataset"] = "talkvid"
+    runs = []
+    for r in [x for x in a.runs.split(",") if x]:
+        ck = torch.load(os.path.join(r, "model.pt"), map_location="cpu", weights_only=False)
+        ar = ck["args"]; m = PJ(dv=1024, dy=ar["dy"], du=128, h=ar["h"]); m.load_state_dict(ck["state"])
+        runs.append(dict(name=os.path.basename(r.rstrip("/")), model=m.to(dev).eval(), args=ar,
+                         py=PCAW.load(ck["pca_y"]), pu=PCAW.load(ck["pca_u"])))
+    # load everything
+    data = {}
+    for r in man.itertuples():
+        for v in vers:
+            f, g = (os.path.join(a.syncnet_dir, f"{r.uid}__{v}.npz"), os.path.join(a.mms_dir, f"{r.uid}__{v}.npz"))
+            if os.path.exists(f) and os.path.exists(g):
+                s = np.load(f); mm = np.load(g)["m"]
+                data[(r.uid, v)] = dict(v=s["v"].astype(np.float32), a=s["a"].astype(np.float32), m=mm.astype(np.float32))
+    print(f"loaded {len(data)} clip-versions of {len(man) * len(vers)}; runs {[r['name'] for r in runs]}", flush=True)
+    meta = man.set_index("uid")
+    for run in runs:                                           # per-run audio targets and lip latents
+        cs = bool(run["args"].get("clip_scale", 1)); tgt = run["args"]["target"]
+        for k, d in data.items():
+            n = min(len(d["v"]), len(d["m"]) if tgt == "mms" else len(d["a"]))
+            y = prep_stream(d["m"][:n], cs, l2=False) if tgt == "mms" else prep_stream(d["a"][:n], cs)
+            xv = prep_stream(d["v"][:n], cs)
+            d[run["name"]] = (torch.from_numpy(xv).float().to(dev), torch.from_numpy(run["pu"](xv)).float().to(dev),
+                              torch.from_numpy(run["py"](y)).float().to(dev))
+    lip = {}
+    for f in [x for x in a.lipfeat.split(",") if x]:
+        for p in glob.glob(f):
+            for _, r in pd.read_csv(p).iterrows():
+                if r.get("ok") in (True, "True"):
+                    lip[str(r.get("src_uid", r["uid"]).split("__")[0])] = (r.get("roi_motion", np.nan), r.get("aper_speed", np.nan))
+    rows = []; t0 = time.time()
+    uids = [u for u in man.uid if any((u, v) in data for v in vers)]
+    if a.limit:
+        uids = uids[: a.limit]
+    near = list(range(-SPAN - 1, SPAN + 2))
+    wide = list(range(-SPAN - 1 - max(abs(s) for s in shifts), SPAN + 2 + max(abs(s) for s in shifts)))
+    for i, u in enumerate(uids):
+        spk = meta.loc[u, "speaker_id"]
+        for v in vers:
+            if (u, v) not in data:
+                continue
+            pool = [w for w in uids if meta.loc[w, "speaker_id"] != spk and (w, v if v in truev else truev[0]) in data]
+            rs = np.random.default_rng(int(hashlib.md5(f"{u}{v}".encode()).hexdigest()[:8], 16))
+            coh = list(rs.choice(pool, min(a.K, len(pool)), replace=False)) if pool else []
+            cv = v if v in truev else truev[0]
+            d = data[(u, v)]
+            sh = shifts if v in truev else [0]
+            taus = wide if v in truev else near
+            judges = {}
+            # SyncNet embedding distance curves (lower distance = better)
+            cur = syncnet_curve(d["v"], d["a"], taus)
+            nulls = list(syncnet_curves_batch(d["v"], [data[(w, cv)]["a"] for w in coh], near, dev)) if coh else []
+            judges["syncnet_emb"] = (cur, nulls, False)
+            for run in runs:
+                xv, uu, yy = d[run["name"]]
+                st = clip_state(run["model"], xv, uu)
+                A, G = curves(run["model"], st, yy, taus)
+                NA, NG = curves_batch(run["model"], st, [data[(w, cv)][run["name"]][2] for w in coh], near) if coh else ([], [])
+                judges[f"pjA_{run['name']}"] = (A, NA, True); judges[f"pjG_{run['name']}"] = (G, NG, True)
+            for j, (cur, nulls, hb) in judges.items():
+                nr = [stats(c, near, 0, hb) for c in nulls]
+                n_raw = np.array([x[0] for x in nr]); n_con = np.array([x[1] for x in nr])
+                for k in sh:
+                    centre = -k                               # audio delayed by k frames: lips[t] pairs audio[t-k]
+                    raw, con = stats(cur, taus, centre, hb)
+                    p, z = conformal(raw, n_raw); pc, zc = conformal(con, n_con)
+                    sel = [ix for ix, t in enumerate(taus) if abs(t - centre) <= SPAN]
+                    c = np.asarray(cur)[sel]
+                    best = sel[int(np.nanargmax(c) if hb else np.nanargmin(c))]
+                    rows.append(dict(uid=u, dataset=meta.loc[u, "dataset"], lang=meta.loc[u, "lang"], speaker_id=spk,
+                                     version=v, audio_shift=k, judge=j, raw=raw, contrast=con, z=z, p=p, zc=zc, pc=pc,
+                                     pred=taus[best] - centre, K=len(n_raw),
+                                     roi_motion=lip.get(u, (np.nan, np.nan))[0], aper_speed=lip.get(u, (np.nan, np.nan))[1]))
+        if (i + 1) % 50 == 0:
+            print(f"{i + 1}/{len(uids)} clips, {time.time() - t0:.0f} s", flush=True)
+            pd.DataFrame(rows).to_csv(a.out, index=False)
+    pd.DataFrame(rows).to_csv(a.out, index=False)
+    print(f"done: {len(rows)} rows, {len(uids)} clips, {time.time() - t0:.0f} s", flush=True)
+
+
+if __name__ == "__main__":
+    main()

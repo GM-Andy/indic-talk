@@ -1,0 +1,195 @@
+[
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "id": "bk-pj-smoke",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "smoke"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 16,
+  "hours": 1,
+  "priority": 96,
+  "after": [],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/mt_train/tracks",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions"
+  ],
+  "note": "predictive judge smoke: 12 design clips, 80 MT tracks, TalkVid speed MMS, 200-step training, scoring and analysis; checks every path"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "id": "bk-pj-feat-design-0",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat_design",
+   "SHARD": "0/2"
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 16,
+  "hours": 4,
+  "priority": 94,
+  "after": [
+   "bk-pj-smoke"
+  ],
+  "needs": [],
+  "note": "PJ features: SyncNet v2 window embeddings + MediaPipe aperture + MMS layer 15, design dev r100 and swap"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "id": "bk-pj-feat-mt-0",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat_mt",
+   "SHARD": "0/2"
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 16,
+  "hours": 4,
+  "priority": 94,
+  "after": [
+   "bk-pj-smoke"
+  ],
+  "needs": [],
+  "note": "PJ features: SyncNet v2 + MMS for MultiTalk train tracks (training data, speakers disjoint from design)"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "id": "bk-pj-feat-design-1",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat_design",
+   "SHARD": "1/2"
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 16,
+  "hours": 4,
+  "priority": 94,
+  "after": [
+   "bk-pj-smoke"
+  ],
+  "needs": [],
+  "note": "PJ features: SyncNet v2 window embeddings + MediaPipe aperture + MMS layer 15, design dev r100 and swap"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "id": "bk-pj-feat-mt-1",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat_mt",
+   "SHARD": "1/2"
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 16,
+  "hours": 4,
+  "priority": 94,
+  "after": [
+   "bk-pj-smoke"
+  ],
+  "needs": [],
+  "note": "PJ features: SyncNet v2 + MMS for MultiTalk train tracks (training data, speakers disjoint from design)"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "id": "bk-pj-feat-tv",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat_tv"
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 16,
+  "hours": 2,
+  "priority": 93,
+  "after": [
+   "bk-pj-smoke"
+  ],
+  "needs": [],
+  "note": "PJ features: MMS for TalkVid r076/r100/r132 (speed test; SyncNet embeddings already in backlog_emb)"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "id": "bk-pj-train",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train"
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 24,
+  "hours": 4,
+  "priority": 94,
+  "after": [
+   "bk-pj-feat-mt-0",
+   "bk-pj-feat-mt-1"
+  ],
+  "needs": [],
+  "note": "PJ: 3 primary seeds (MMS target, English-only training) + 4 ablation arms, PREREG_PJ.md"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "id": "bk-pj-score",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "score"
+  },
+  "gpu_gb": 16,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 10,
+  "priority": 94,
+  "after": [
+   "bk-pj-train",
+   "bk-pj-feat-design-0",
+   "bk-pj-feat-design-1",
+   "bk-pj-feat-tv"
+  ],
+  "needs": [],
+  "note": "PJ: score design dev (shifts, swap, 300-clip cohort null) and TalkVid speed versions; analysis with speaker bootstrap"
+ }
+]
