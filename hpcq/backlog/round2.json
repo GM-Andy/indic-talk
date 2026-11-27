@@ -20,27 +20,6 @@
   "note": "smoke: embeddings for 3 clips per language + analysis"
  },
  {
-  "id": "bk-embed",
-  "script": "hpc_next/25_embed.sbatch",
-  "args": [],
-  "env": {
-   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
-   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
-   "EMB_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_emb",
-   "RESULTS": "{out}"
-  },
-  "gpu_gb": 8,
-  "cpus": 4,
-  "mem_gb": 16,
-  "hours": 3,
-  "priority": 95,
-  "gpu": "any",
-  "note": "PREREG_EMBED E1 E2 E4: SyncNet + StableSyncNet per-window embeddings r076 r100 r132, decomposition",
-  "after": [
-   "bk-embed-smoke"
-  ]
- },
- {
   "id": "bk-score-grid",
   "script": "hpc_next/25c_score_grid.sbatch",
   "args": [],
