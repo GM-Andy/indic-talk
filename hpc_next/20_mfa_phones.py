@@ -17,6 +17,14 @@ import argparse
 import os
 import re
 import sys
+
+
+def _link(src, dst):
+    try:
+        os.link(src, dst)
+    except OSError:           # hard links to another user's files are refused: symlink instead
+        os.symlink(os.path.abspath(src), dst)
+
 from pathlib import Path
 
 import numpy as np
@@ -119,7 +127,7 @@ def corpus(a):
                 ja_dict[key] = ph
                 toks.append(key)
             lab = " ".join(toks)
-        os.link(src, d / f"{r.uid}.wav") if not (d / f"{r.uid}.wav").exists() else None
+        (d / f"{r.uid}.wav").exists() or _link(src, d / f"{r.uid}.wav")
         (d / f"{r.uid}.lab").write_text(lab + "\n")
         (d / f"{r.uid}.txt.orig").write_text(text + "\n")
         print(f"{r.uid}: {len(lab.split())} words", flush=True)

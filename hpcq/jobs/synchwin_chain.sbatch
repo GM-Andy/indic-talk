@@ -21,5 +21,5 @@ step full; INPUT=full bash 17_synch_window.sbatch
 step r1null; INPUT=r1null bash 17_synch_window.sbatch
 step analysis
 "${VENV}/bin/python" 17b_analyse_window.py results/synch_window.csv | tee "$HPCQ_OUT/window_analysis_full.txt"
-[ -f results/synch_window_r1null.csv ] && "${VENV}/bin/python" 17b_analyse_window.py results/synch_window_r1null.csv | tee "$HPCQ_OUT/window_analysis_r1null.txt"
+{ [ -f results/synch_window_r1null.csv ] && "${VENV}/bin/python" 17b_analyse_window.py results/synch_window_r1null.csv | tee "$HPCQ_OUT/window_analysis_r1null.txt"; } || echo "r1null analysis skipped (no valid rows)"
 step done
