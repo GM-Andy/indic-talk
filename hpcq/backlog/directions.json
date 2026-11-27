@@ -178,7 +178,7 @@
   },
   "gpu_gb": 8,
   "cpus": 4,
-  "mem_gb": 32,
+  "mem_gb": 16,
   "hours": 2,
   "priority": 92,
   "gpu": "any",
