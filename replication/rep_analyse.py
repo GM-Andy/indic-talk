@@ -143,6 +143,16 @@ lines += [f"- SyncNet minus StableSyncNet: {G['syncnet_v2'] - G['stable_syncnet'
 for jd in G:
     a = AU[AU.judge == jd].set_index("lang")
     lines.append(f"| {jd} | " + " | ".join(f"{a.auc.get(l, np.nan):.2f}" for l in LANGS) + " |")
+# Holm across R1 to R3 (bootstrap p values, floor 1/B)
+_p = {"R1": max(R1[2], 1 / B),
+      "R2": max(float(np.mean(o1 <= 0)), float(np.mean(o2 <= 0)), 1 / B),
+      "R3 (TOST)": max(float(np.mean(a_bs <= -0.10)), float(np.mean(a_bs >= 0.10)), 1 / B)}
+_o = sorted(_p, key=_p.get); _run = 0.0; _h = {}
+for _i, _k in enumerate(_o):
+    _run = max(_run, min(1.0, _p[_k] * (len(_o) - _i))); _h[_k] = _run
+lines += ["", "## Holm across R1 to R3 (bootstrap p values; the smallest possible is 1/B)"]
+for _k in _p:
+    lines.append(f"- {_k}: p = {_p[_k]:.4f}, Holm-adjusted {_h[_k]:.4f}, {'reject' if _h[_k] < 0.05 else 'not rejected'} at 0.05")
 # R6: within-language slope of SyncNet z on log lip speed (video random intercept)
 LIPS = J.parent / "lips.csv"
 if LIPS.exists():

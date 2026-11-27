@@ -94,3 +94,7 @@ Any change after scoring starts is written here with the date and the reason.
   few batch-1 partners differ from what the final set would give. Any different-video partner
   is a valid negative, so this does not change the test. A 21-clip smoke test (3 per language)
   ran on Kaggle at about 13 s per clip per T4 after a 3 minute load.
+- 27 Nov, after scoring: added Holm-adjusted bootstrap p values for R1 to R3 to the analysis
+  script (the prereg named Holm but not the p value definition). R2 uses the larger of the two
+  one-sided bootstrap p values; R3 uses the TOST p value (larger of the two one-sided). Their
+  floor is 1/B. The 4 Synchformer-style pseudo-judges (p01, pmax, full_pmax) are exploratory.

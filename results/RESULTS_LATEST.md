@@ -1,71 +1,75 @@
 # Latest results
 
-## MultiTalk replication, batch 1 (27 Nov 2026)
+## MultiTalk replication (27 Nov 2026, full preregistered sample)
 
-Preregistered in `PREREG_REPLICATION.md`. Code in `replication/`. Full tables in
-`results/replication_b1/`. Clips were downloaded from YouTube and scored on Kaggle T4 GPUs.
+Preregistered in `PREREG_REPLICATION.md`. Code in `replication/`. Tables in
+`results/replication/` (`summary.md`, `frr_by_language.csv`, `auc_by_language.csv`).
+Clips came from YouTube and were scored on Kaggle T4 GPUs.
 
-Scope. Batch 1 holds 917 clips. Tier 1 (en, ja, zh, hi) is complete at N = 150 each, so R1 to R3
-are final for the preregistered sample. Tier 2 is incomplete (ar 50, ca 50, hr 43; the other 13
-languages are missing because YouTube rate-limited the download). R4 to R6 and R5's "top 3 of
-20" claim wait for batch 2. R5 below ranks among 7 languages only.
+Sample. 1,756 clips scored in two batches with identical code. Valid clips: en, ja, zh, hi 150
+each; 15 other languages 50 each; pt 42 (the download found only 42 usable clips). No clip
+failed face tracking. All CIs are 95% bootstrap over YouTube video ids, with the English cutoff
+re-estimated in each resample. Holm correction covers R1 to R3.
 
-All CIs are 95% bootstrap over YouTube video ids, with the English cutoff re-estimated in each
-resample.
-
-### R1 (primary): supported, but the effect is smaller than on TalkVid
+### R1 (primary): supported, smaller than on TalkVid
 SyncNet FRR at the cutoff that rejects 10% of English:
 
 | en | ja | zh | hi |
 |---|---|---|---|
-| 10% | 57% (37 to 67) | 35% (20 to 52) | 35% (19 to 55) |
+| 10% | 57% (36 to 66) | 35% (20 to 51) | 35% (19 to 54) |
 
-FRR(ja) minus max(FRR(zh), FRR(hi)) = +22 points, one-sided lower bound +6 points.
-Japanese has the highest SyncNet FRR of the 7 languages present. Japanese is 57% here against
-66% on TalkVid. But zh and hi are 35% here against 15 to 20% on TalkVid, so the gap to the
-other languages is much narrower. Hindi and Chinese also fail often.
+FRR(ja) minus max(FRR(zh), FRR(hi)) = +22 points, one-sided lower bound +5.7 points, Holm
+adjusted p = 0.020. On TalkVid zh and hi were 15 to 20%. So the Japanese penalty is real on a
+second dataset, but Chinese and Hindi also fail often here.
 
-### R2: SyncNet gap replicates; the other two judges do not behave as on TalkVid
+### R5: Japanese is first of 20, but not alone
+Japanese has the highest SyncNet FRR of all 20 languages. The next ones are Ukrainian 50%
+(32 to 76), French 42% (24 to 60), Russian 36%, Hindi 35% and Chinese 35%. Their CIs overlap
+with Japanese. Ukrainian has the lowest median lip speed (0.56). Many languages are at or
+below 15%: en, ar, ca, cs, nl, pt, th, tr.
+
+### R2: the SyncNet gap replicates; the other judges do not
 en minus ja gap in pooled z (SD):
 
 | judge | MultiTalk | TalkVid |
 |---|---|---|
-| SyncNet v2 | 1.07 (0.84 to 1.28) | 1.47 |
-| StableSyncNet | -0.07 (-0.27 to 0.15) | 0.70 |
-| Synchformer (p0) | -0.42 (-0.63 to -0.22) | 0.19 |
+| SyncNet v2 | 1.11 (0.88 to 1.34) | 1.47 |
+| StableSyncNet | -0.06 (-0.28 to 0.15) | 0.70 |
+| Synchformer (p0) | -0.44 (-0.65 to -0.22) | 0.19 |
 
-The prespecified ordering (SyncNet > StableSyncNet > Synchformer) holds numerically, and both
-one-sided bounds are above 0. But the StableSyncNet gap is about zero here and the Synchformer
-gap has the opposite sign for p0 (Japanese scores higher than English). So the TalkVid
-StableSyncNet penalty (0.70 SD, 19% FRR for ja) did not replicate: ja FRR is 6% here.
-Synchformer variants that use the class near zero (p01, pmax) show a small positive gap
-(0.37 to 0.40 SD), so the Synchformer sign depends on how the score is defined [exploratory].
+The preregistered ordering holds numerically and passes both one-sided bounds (Holm adjusted
+p = 0.024). But the StableSyncNet gap is zero here and the Synchformer p0 gap has the opposite
+sign. StableSyncNet rejects 6% of Japanese. Synchformer variants that use the classes near zero
+(p01, pmax) show a small positive gap, 0.40 to 0.44 SD [exploratory]. So the TalkVid
+StableSyncNet penalty did not replicate, and the Synchformer sign depends on the score used.
 
-### R3: failed. Offset accuracy is not equal in Japanese and English
+### R3: failed
 SyncNet share of true pairs with |offset| <= 1 frame: ja 26.0%, en 44.0%. Difference -18.0
-points (90% CI -26.7 to -8.8). Equivalence within 10 points is rejected. On TalkVid the two
-were equal (59% vs 57%). So on MultiTalk, Japanese confidence is lower AND offsets are less
-often right. The "timing is fine, only confidence is off" reading does not hold here.
+points, 90% CI -26.8 to -9.1. Equivalence within 10 points is rejected (TOST p = 0.93). On
+TalkVid the two were equal (59% vs 57%). Here Japanese confidence is lower and offsets are
+also less often right, so "timing is fine, only confidence is off" does not hold on MultiTalk.
 
-### R4 (batch 1 only): discrimination is intact
-True vs swapped-audio AUC for ja is at least as high as for en for every judge except
-synchformer_pmax and synchformer_full_pmax (en 0.87 and 0.89, ja 0.85 and 0.84). SyncNet AUC is
-1.00 in en and ja. The predicted ja within 0.05 of en for StableSyncNet (0.85 vs 0.80) and
-Synchformer (0.99 vs 0.91) holds.
+### R4: discrimination is intact
+True vs swapped audio AUC. SyncNet is 0.98 to 1.00 in every language except hi (0.94). In
+ja versus en: SyncNet 1.00 vs 1.00, StableSyncNet 0.85 vs 0.80, Synchformer 0.99 vs 0.91. The
+prediction (ja within 0.05 of en for StableSyncNet and Synchformer) is not met in the strict
+sense for Synchformer because ja is higher by 0.08. Ja is never lower than en by more than 0.05
+for these two judges. The offset-free Synchformer pmax scores give ja 0.85 vs en 0.87.
 
-### R6 (batch 1): supported
-Within language, SyncNet z rises with log lip speed: slope 0.86 SD per log unit (SE 0.08,
-p = 2.8e-26, n = 743 clips). Median lip speed is lower in ja (0.70), zh (0.69) and hr (0.68)
-than en (0.90) and hi (0.89). Hindi has en-like lip speed (0.89) but a 35% SyncNet FRR, so lip speed alone does not explain it.
+### R6: supported
+Within language, SyncNet z rises with log lip speed: slope 0.95 SD per log unit (SE 0.06,
+p = 5e-53, n = 1,391). Median lip speed is lower in ja (0.70), zh (0.69), uk (0.56), pl (0.65)
+and hr (0.66) than en (0.90). Hindi has en-like speed (0.89) and a 35% FRR, and Spanish has
+the highest speed (0.99) and 22% FRR, so lip speed alone does not explain the language spread.
 
 ### What this means
-- The Japanese SyncNet penalty is not a TalkVid artefact. It replicates in rank and size.
-- The "ja is far worse than every other language" story is weaker: hi and zh are also bad.
-- The StableSyncNet language penalty did not replicate. Treat it as TalkVid-specific until
-  the cross-check arm and batch 2 are in.
-- Offset accuracy differs between ja and en on this dataset. R3 failed as preregistered.
-- Holm correction across R1 to R3 is not computed yet: the analysis script reports bootstrap bounds, not p values, for R2 and R3. R1 has P(diff <= 0) = 0.007. R3 failed regardless.
+- The Japanese SyncNet penalty is not a TalkVid artefact.
+- It is not unique to Japanese. Ukrainian, French, Russian, Hindi and Chinese are also high.
+- The StableSyncNet and Synchformer language effects did not replicate on this dataset.
+- Offset accuracy differs between ja and en here. R3 failed as preregistered.
+- Lip speed is a strong within-language predictor of SyncNet confidence.
 
 ### Not yet done
-Batch 2 (remaining tier 2 languages), the HPC cross-check arm (`hpc_next/20_rep_judges.sbatch`,
-older 127-clip sample, reported separately), and the red-team review.
+HPC cross-check arm (`hpc_next/20_rep_judges.sbatch`, older 127-clip sample, reported
+separately). Red-team review. Causal tests (matched lip speed, ablations) are not part of this
+study.
