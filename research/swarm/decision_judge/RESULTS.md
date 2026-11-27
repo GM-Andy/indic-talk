@@ -75,5 +75,5 @@ an intervention.
 ## What runs next
 - StableSyncNet copy of this test on the HPC backlog (`sw-easj-stable`, CPU).
 - Slowed (r076) and sped (r132) versions, S1 (extracting now).
-- Exploratory: a learned per-window evidence head trained on balanced multilingual calibration
-  speakers, scored at the LSE-C >= 3 matched point. This targets agreement quality directly.
+- The same window decomposition on StableSyncNet embeddings, and on the slowed and sped
+  versions (does slowing a clip cut informative windows, strength, or both).
