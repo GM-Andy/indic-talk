@@ -201,12 +201,16 @@ def stable_score(prep, audio_i16):
     Tm = mel.shape[1]
     if Tm < MELW:
         mel = np.pad(mel, ((0, 0), (0, MELW - Tm))); Tm = MELW
-    ds = []
-    for d in range(-VS, VS + 1):
-        st = [max(0, min(int(MEL * (i + d) / FPS), Tm - MELW)) for i in range(i0, i1)]
-        ae = emb(ssn.audio_encoder, torch.from_numpy(np.stack([mel[:, s:s + MELW] for s in st])).unsqueeze(1).to(DEV, DT))
-        ds.append((1 - (ve * ae).sum(1)).mean().item())
-    ds = np.array(ds); k = int(ds.argmin())
+    # Each distinct mel window is embedded once and reused across the 31 shifts (same maths as
+    # embedding per shift; fp16 batching changes scores by < 1e-4, offsets unchanged).
+    st = np.array([[max(0, min(int(MEL * (i + d) / FPS), Tm - MELW)) for i in range(i0, i1)]
+                   for d in range(-VS, VS + 1)])
+    uniq, inv = np.unique(st, return_inverse=True)
+    ae = torch.cat([emb(ssn.audio_encoder, torch.from_numpy(np.stack([mel[:, s:s + MELW] for s in uniq[b:b + 512]]))
+                        .unsqueeze(1).to(DEV, DT)) for b in range(0, len(uniq), 512)])
+    ae = ae[torch.from_numpy(inv.reshape(st.shape)).to(ae.device)]          # [shifts, T, D]
+    ds = (1 - (ve.unsqueeze(0) * ae).sum(-1)).mean(1).cpu().numpy()
+    k = int(ds.argmin())
     return float(np.median(ds) - ds.min()), float(ds.min()), float(VS - k)
 
 

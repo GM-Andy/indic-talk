@@ -1,0 +1,338 @@
+[
+ {
+  "id": "bk-e2e-download",
+  "kind": "login",
+  "script": "hpcq/login/syncfix_train_download.sh",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "N_PAR": "8"
+  },
+  "gpu_gb": 0,
+  "cpus": 2,
+  "mem_gb": 4,
+  "hours": 1,
+  "priority": 15,
+  "gpu": "none",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
+  ],
+  "after": [],
+  "note": "research/fix/PREREG_E2E.md: 2,766 English ID-LoRA clips from Hugging Face to $WORK/fix/train_raw (~8 GB). Login script must be in allowed_login_scripts."
+ },
+ {
+  "id": "bk-e2e-prep",
+  "script": "hpc_next/29_e2e_syncnet.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "prep"
+  },
+  "gpu_gb": 8,
+  "cpus": 6,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 14,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/train_raw/DONE"
+  ],
+  "after": [
+   "bk-e2e-download"
+  ],
+  "note": "research/fix/PREREG_E2E.md: S3FD 224 crops of the training clips (resumable)"
+ },
+ {
+  "id": "bk-e2e-smoke",
+  "script": "hpc_next/29_e2e_syncnet.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "run",
+   "ARM": "softmax_decor",
+   "SEED": "0",
+   "STEPS": "20",
+   "SAVE": "10",
+   "LIMIT": "3",
+   "SCORE": "0",
+   "SMOKE_TAG": "_smoke"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 0.5,
+  "priority": 14,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
+  ],
+  "after": [
+   "bk-e2e-prep"
+  ],
+  "note": "smoke: 20 steps, peak_gb and step time in train_log.csv, 3 eval clips per rate"
+ },
+ {
+  "id": "bk-e2e-pretrained",
+  "script": "hpc_next/29_e2e_syncnet.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "run",
+   "ARM": "pretrained"
+  },
+  "gpu_gb": 8,
+  "cpus": 6,
+  "mem_gb": 32,
+  "hours": 2,
+  "priority": 13,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
+  ],
+  "after": [
+   "bk-e2e-smoke"
+  ],
+  "note": "research/fix/PREREG_E2E.md: reference arm, no training; also the HPC confirmatory run of fix pilot F1-F3"
+ },
+ {
+  "id": "bk-e2e-contrastive-s0",
+  "script": "hpc_next/29_e2e_syncnet.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "run",
+   "ARM": "contrastive",
+   "SEED": "0"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 12,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
+  ],
+  "after": [
+   "bk-e2e-smoke"
+  ],
+  "note": "research/fix/PREREG_E2E.md contrastive seed 0: 3,000 steps, eval r076 r100 r132, resumable"
+ },
+ {
+  "id": "bk-e2e-contrastive-s1",
+  "script": "hpc_next/29_e2e_syncnet.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "run",
+   "ARM": "contrastive",
+   "SEED": "1"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 12,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
+  ],
+  "after": [
+   "bk-e2e-smoke"
+  ],
+  "note": "research/fix/PREREG_E2E.md contrastive seed 1: 3,000 steps, eval r076 r100 r132, resumable"
+ },
+ {
+  "id": "bk-e2e-contrastive-s2",
+  "script": "hpc_next/29_e2e_syncnet.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "run",
+   "ARM": "contrastive",
+   "SEED": "2"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 12,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
+  ],
+  "after": [
+   "bk-e2e-smoke"
+  ],
+  "note": "research/fix/PREREG_E2E.md contrastive seed 2: 3,000 steps, eval r076 r100 r132, resumable"
+ },
+ {
+  "id": "bk-e2e-softmax-s0",
+  "script": "hpc_next/29_e2e_syncnet.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "run",
+   "ARM": "softmax",
+   "SEED": "0"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 12,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
+  ],
+  "after": [
+   "bk-e2e-smoke"
+  ],
+  "note": "research/fix/PREREG_E2E.md softmax seed 0: 3,000 steps, eval r076 r100 r132, resumable"
+ },
+ {
+  "id": "bk-e2e-softmax-s1",
+  "script": "hpc_next/29_e2e_syncnet.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "run",
+   "ARM": "softmax",
+   "SEED": "1"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 12,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
+  ],
+  "after": [
+   "bk-e2e-smoke"
+  ],
+  "note": "research/fix/PREREG_E2E.md softmax seed 1: 3,000 steps, eval r076 r100 r132, resumable"
+ },
+ {
+  "id": "bk-e2e-softmax-s2",
+  "script": "hpc_next/29_e2e_syncnet.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "run",
+   "ARM": "softmax",
+   "SEED": "2"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 12,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
+  ],
+  "after": [
+   "bk-e2e-smoke"
+  ],
+  "note": "research/fix/PREREG_E2E.md softmax seed 2: 3,000 steps, eval r076 r100 r132, resumable"
+ },
+ {
+  "id": "bk-e2e-softmaxdecor-s0",
+  "script": "hpc_next/29_e2e_syncnet.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "run",
+   "ARM": "softmax_decor",
+   "SEED": "0"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 12,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
+  ],
+  "after": [
+   "bk-e2e-smoke"
+  ],
+  "note": "research/fix/PREREG_E2E.md softmax_decor seed 0: 3,000 steps, eval r076 r100 r132, resumable"
+ },
+ {
+  "id": "bk-e2e-softmaxdecor-s1",
+  "script": "hpc_next/29_e2e_syncnet.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "run",
+   "ARM": "softmax_decor",
+   "SEED": "1"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 12,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
+  ],
+  "after": [
+   "bk-e2e-smoke"
+  ],
+  "note": "research/fix/PREREG_E2E.md softmax_decor seed 1: 3,000 steps, eval r076 r100 r132, resumable"
+ },
+ {
+  "id": "bk-e2e-softmaxdecor-s2",
+  "script": "hpc_next/29_e2e_syncnet.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "run",
+   "ARM": "softmax_decor",
+   "SEED": "2"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 12,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
+  ],
+  "after": [
+   "bk-e2e-smoke"
+  ],
+  "note": "research/fix/PREREG_E2E.md softmax_decor seed 2: 3,000 steps, eval r076 r100 r132, resumable"
+ }
+]

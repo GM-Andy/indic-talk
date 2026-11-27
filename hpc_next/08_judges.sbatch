@@ -162,13 +162,19 @@ def stable_score(prep, wav):
     if Tm < MELW:
         mel = np.pad(mel, ((0, 0), (0, MELW - Tm)))
         Tm = MELW
-    ds = []
-    for d in range(-VS, VS + 1):
-        starts = [max(0, min(int(MEL * (i + d) / FPS), Tm - MELW)) for i in range(i0, i1)]
-        aw = np.stack([mel[:, s:s + MELW] for s in starts])
-        ae = emb(ssn.audio_encoder, torch.from_numpy(aw).unsqueeze(1).half().to(DEV))
-        ds.append((1 - (ve * ae).sum(1)).mean().item())
-    ds = np.array(ds)
+    # Each distinct mel window is embedded once and reused across the 31 shifts (same maths;
+    # fp16 batching changes scores by < 1e-4, offsets unchanged). Set STABLE_PER_SHIFT=1 for the old loop.
+    st = np.array([[max(0, min(int(MEL * (i + d) / FPS), Tm - MELW)) for i in range(i0, i1)]
+                   for d in range(-VS, VS + 1)])
+    if os.environ.get("STABLE_PER_SHIFT") == "1":
+        ds = np.array([(1 - (ve * emb(ssn.audio_encoder, torch.from_numpy(np.stack([mel[:, s:s + MELW] for s in row]))
+                                          .unsqueeze(1).half().to(DEV))).sum(1)).mean().item() for row in st])
+    else:
+        uniq, inv = np.unique(st, return_inverse=True)
+        ae = torch.cat([emb(ssn.audio_encoder, torch.from_numpy(np.stack([mel[:, s:s + MELW] for s in uniq[b:b + 512]]))
+                            .unsqueeze(1).half().to(DEV)) for b in range(0, len(uniq), 512)])
+        ae = ae[torch.from_numpy(inv.reshape(st.shape)).to(ae.device)]
+        ds = (1 - (ve.unsqueeze(0) * ae).sum(-1)).mean(1).cpu().numpy()
     k = int(ds.argmin())
     return float(np.median(ds) - ds.min()), float(VS - k)
 
@@ -225,7 +231,7 @@ for n, r in enumerate(sel.itertuples(), 1):
             sp = stable_prep(frames)
             sy = synch_prep(frames, wav)
             _, x = wavfile.read(wav)
-            lip = common.measure_frames(frames, wav, FPS)
+            lip = None if os.environ.get("SKIP_LIP") == "1" else common.measure_frames(frames, wav, FPS)
             for shift in common.SHIFTS:
                 sw = WORK / "tmp_judges" / f"{r.uid}_{v}_{shift}.wav"
                 sw.parent.mkdir(parents=True, exist_ok=True)

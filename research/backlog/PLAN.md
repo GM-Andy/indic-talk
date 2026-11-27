@@ -5,7 +5,7 @@ Written 26 Nov 2026. Target: Interspeech 2027 main track (deadline usually early
 ## 0. Where we are, honestly
 - One solid fact: SyncNet v2 rejects 66% of in-sync Japanese clips at the cutoff that rejects 10% of English (TalkVid, 73 ja speakers). StableSyncNet 19%, Synchformer about 3%. SyncNet also penalises Korean and Chinese.
 - Not yet shown: that the newer judges are biased. The StableSyncNet gap (0.68 SD) is real, but its rejection excess is underpowered. The Synchformer gap (about 0.1 SD) cannot be detected by comparing speakers at any sample size we can reach.
-- Until now, diagnosis and fixing ran in parallel (Z-norm pilot, trained heads, ja fine-tune, objective fine-tune). That was a mistake of ordering. From here, fix work is frozen at low priority until Phase 2 names a cause. The only fine-tunes that stay high priority are ja-FT vs en-FT, because they are a diagnostic: they test whether the cause is training language.
+- Gates apply to claims, not to compute. No fix is claimed before Phase 2 names a cause, but architecture prototypes run now on a development split, so Phase 3 starts with working code the day Phase 2 closes. Selection uses validation speakers only; the held-out test speakers are scored once, at the end.
 
 ## 1. Three gated phases
 
@@ -16,7 +16,7 @@ Evidence needed, for each of the nine judges:
 - swap AUC per language (true vs other-clip audio), so a low score is not just a broken clip;
 - a paired within-clip test (speed or stream edits), which can detect 0.13 SD where comparing speakers cannot.
 Go: P1 holds for at least 2 of the 6 non-SyncNet judges on both datasets (CI excludes 0). No-go: if only SyncNet shows it, the paper becomes "the most-used filter (SyncNet) is biased; modern judges mostly are not", and Phase 2 explains why the newer ones are robust.
-Status: TalkVid core 3 judges done; six extra judges, swap negatives and MultiTalk are queued (round 1); paired stream edits on all nine judges are queued (round 2). ETA: results in about 2 to 4 days of queue time; write-up 1 day.
+Status: TalkVid core 3 judges done; six extra judges, swap negatives and MultiTalk are queued (round 1); paired stream edits on all nine judges are queued (round 2). Target: tables by 29 Nov.
 
 ### Phase 2. Diagnose (why, on every judge where P1 holds)
 Candidate causes, each with the experiment that can kill it:
@@ -30,10 +30,16 @@ Candidate causes, each with the experiment that can kill it:
 | C6 window length or architecture | Synchformer window sweep (queued); judge ranking by window (0.2 s, 0.64 s, 4.8 s) | gap does not scale with window inside one architecture |
 | C7 pipeline artefacts (BGR input, zero point, crop) | v_rgb edit; Synchformer zero-point rerun; full-frame vs crop | the artefact moves ja and en the same |
 Qualitative evidence: per-window distance curves for matched ja and en windows, attention or saliency on mouth crops for 10 clips per language, and a small listening and viewing panel of low-scoring ja clips (team only, no paid raters) to confirm they look in sync.
-Go: at least one cause explains at least 50% of the gap (mediation share or causal dgap) in at least 2 judges, with the others ruled out or bounded. ETA: about 2 to 3 weeks after Phase 1.
+Internals tests I1 to I9 (`research/internals/PREREG_INTERNALS.md`) decompose each score into energy, static and evidence factors and run gain and layer interventions; they run alongside C1 to C7, not after.
+Go: at least one cause explains at least 50% of the gap (mediation share or causal dgap) in at least 2 judges, with the others ruled out or bounded. Target: written by 6 Dec.
 
-### Phase 3. Fix (only once Phase 2 names a cause)
-Candidate fixes keyed to the cause: C1 or C2, a relative (offset-contrastive) objective or per-clip normalisation (cohort Z-norm already gives a partial fix); C3, audio augmentation (pitch and formant) in training; C4, balanced multilingual fine-tuning; C6, longer temporal context. Every fix is judged on three things together: the ja gap, swap AUC (it must not drop by more than 0.02), and the filter decision at a fixed false-accept rate. 3 seeds, held-out speakers, both datasets. ETA: about 3 to 4 weeks.
+### Phase 3. Fix: a judge with no room for the bias
+The paper needs new DL work, not only an audit. The track starts now on the development split and is selected on validation only.
+- A1 salience-invariant score (zero training): normalised cross-correlation of per-clip whitened streams, a CCA readout. Provably unchanged when either stream's dynamics are rescaled. Tested with the I4 gain sweep.
+- A2 trained invariant judge: the A1 readout trained end to end with an offset-contrastive multilingual loss, so agreement, not size, carries the decision. Built on the StableSyncNet encoders (fast, 20x speedup already in hand).
+- A3 amplitude-normalised temporal front end (divisive normalisation over time) replacing the single linear temporal kernel, if I4 shows the front end carries the gap.
+- Baselines: cohort Z-norm, balanced multilingual fine-tune (ja-FT), the 25c rule grid winner.
+Which of A1 to A3 goes in the paper depends on the Phase 2 cause; all three are cheap enough to prototype in parallel. Every fix is judged on the ja gap, swap AUC (no drop over 0.02) and the filter decision at a fixed false-accept rate, 3 seeds, held-out speakers, both datasets. Target: test-set numbers by 14 Dec.
 
 ## 2. Judge by experiment matrix
 D done, Q1 queued round 1, Q2 queued round 2, G gap (planned round 3), n/a does not apply.
@@ -64,16 +70,21 @@ From `results/calpower` (simulated studies resampling the observed speakers; exp
 | Paired change in the gap (stream edits, speed) | design target 0.15 SD | 73 speakers detect 0.12 to 0.15 SD | enough |
 Recommendation: pool Japanese across TalkVid (89 speakers in all of TalkVid) and MultiTalk (about 85 videos as speakers) for about 170, and collect about 100 more Japanese speakers so between-speaker claims reach 200 or more. Source: the login node's yt-dlp route (it works), a seed list of Japanese interview, vlog and lecture channels, Whisper language ID, S3FD face check and TalkNet active speaker, one clip per speaker. English is not the bottleneck (TalkVid has 4,834 English speakers); match English to 200 speakers. Do not collect more before Phase 1 says which judges need it.
 
-## 4. Milestones
+## 4. Milestones (compressed 26 Nov)
 | By | Milestone | Gate |
 |---|---|---|
-| 30 Nov | Phase 1 tables for all nine judges on TalkVid and MultiTalk, swap AUC per language | go/no-go P1 |
-| 3 Dec | Stream edits and embedding decomposition in, first cause ranking | |
-| 10 Dec | ja-FT vs en-FT (3 seeds), viseme full run, cross-dub | |
-| 17 Dec | Phase 2 written: causes ranked with effect sizes; red-team review | go/no-go Phase 3 |
-| mid Jan | Phase 3 fix, 3 seeds, both datasets | |
-| Feb | Paper draft, red team, internal review | submit early March [estimate] |
-Dates are estimates that assume the queue keeps both H200s and the rtx slices busy.
+| 29 Nov | Phase 1 tables for all nine judges on TalkVid and MultiTalk, swap AUC per language | go/no-go P1 |
+| 1 Dec | Stream edits, embedding decomposition, internals I1 to I9 in; first cause ranking. A1 scored on dev | |
+| 4 Dec | ja-FT vs en-FT (3 seeds), cross-dub, new languages, VoxBlink2 Japanese speakers scored | |
+| 6 Dec | Phase 2 written: causes ranked with effect sizes; red-team review | go/no-go Phase 3 |
+| 11 Dec | A2/A3 trained, 3 seeds, chosen on validation | |
+| 14 Dec | Test set scored once, both datasets; claims ledger locked | |
+| 21 Dec | Full paper draft; red team; then internal review and buffer until the March deadline | |
+How we hit these dates:
+- Parallel compute: HPC (both H200s plus the rtx slices, held by long-lived backlog workers), Kaggle (2 GPU sessions) and Colab (one L4) via `colab/offhpc_*.sh`, plus free HPC CPUs for materialising versions, rule grids and analysis.
+- Packing: one job scores many conditions per decoded video (frames, landmarks and judge states cached per file; StableSyncNet batched, about 20x faster). Smoke tests gate every full run, so failures cost minutes.
+- Analysis scripts are written before data lands (24b, 25b, 26b, 28b), so a result is a table within an hour of collection.
+- Speaker count: VoxBlink2 Japanese (other thread) and new scraped speakers raise ja toward 200 for the between-speaker claims.
 
 ## 5. Paper outline and what feeds each part
 1. Introduction: sync judges filter training data and score talking-head models; claim that their confidence depends on language.
