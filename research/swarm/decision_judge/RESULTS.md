@@ -72,6 +72,14 @@ language swap. Korean and Chinese show the same pattern at about half the size (
 13% and 17%; articulation share of strength 23% and 24%). Lip speed here is observational, not
 an intervention.
 
+**Independent agreement from the course arm** (`course/decide.py`, branch claude/project-thread-kcymlm,
+`results/course_decide/`, 305 held-out clips, 3 seeds, its own English-trained evidence model):
+evidence per window on true pairs is en 3.64 nats vs ja 0.75; SPRT accepts 52% of ja true pairs
+vs 94% en at alpha 0.01; learned halting (PonderNet) closes the gap at the 10%-English bar
+(ja 8% vs stock 44%) only by losing discrimination (ja swap AUC 0.994 to 0.96; seed 2 accepts 30%
+of ja swaps). Two independent sequential designs fail the same way: a sequential reader cannot
+add evidence the per-window features do not carry.
+
 ## What runs next
 - StableSyncNet copy of this test on the HPC backlog (`sw-easj-stable`, CPU).
 - Slowed (r076) and sped (r132) versions, S1 (extracting now).
