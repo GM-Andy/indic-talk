@@ -71,16 +71,23 @@ train() {
   done
 }
 score() {
+  # DESIGN_DATASETS: the first design build had language-dependent AV offsets in TalkVid and MultiTalk clips
+  # (D2 thread, 28 Nov); score only VoxBlink2 design clips until the rebuild lands, then rerun with all three.
   local runs; runs=$(for arm in $ARMS; do d=$PJ/runs/${arm%%:*}; [ -s "$d/model.pt" ] && echo "$d"; done | paste -sd,)
   echo "runs: $runs"
-  python "$J/pj_score.py" --syncnet_dir "$PJ/emb_design" --mms_dir "$PJ/mms_design" --manifest "$DMAN" \
-    --versions r100,swap --runs "$runs" --K "${K:-300}" --lipfeat "$PJ/emb_design/extract_log_*.csv" \
-    --out "$RESULTS/pj_scores_design.csv" $(lim 12) || rc=1
-  python "$J/pj_analyse.py" "$RESULTS/pj_scores_design.csv" "$RESULTS/analysis" "${BOOT:-1000}" > "$RESULTS/analysis.log" 2>&1 || rc=1
-  tail -n 5 "$RESULTS/analysis.log"
   python "$J/pj_score.py" --syncnet_dir "$TVEMB" --mms_dir "$PJ/mms_tv" --manifest "$CODE/hpc_next/results_hpc/judge_sample.csv" \
     --versions r076,r100,r132 --true_versions r076,r100,r132 --shifts 0 --runs "$runs" --K "${K:-300}" \
     --out "$RESULTS/pj_scores_speed.csv" $(lim 6) || rc=1
+  NEG=cohort_swap TRUEV=r100 python "$J/pj_analyse.py" "$RESULTS/pj_scores_speed.csv" "$RESULTS/analysis_tv577" "${BOOT:-1000}" \
+    > "$RESULTS/analysis_tv577.log" 2>&1 || rc=1
+  tail -n 3 "$RESULTS/analysis_tv577.log"
+  local ds=${DESIGN_DATASETS:-voxblink2}
+  python "$J/pj_score.py" --syncnet_dir "$PJ/emb_design" --mms_dir "$PJ/mms_design" --manifest "$DMAN" --datasets "$ds" \
+    --versions r100,swap --runs "$runs" --K "${K:-300}" --lipfeat "$PJ/emb_design/extract_log_*.csv" \
+    --out "$RESULTS/pj_scores_design_${ds//,/_}.csv" $(lim 12) || rc=1
+  python "$J/pj_analyse.py" "$RESULTS/pj_scores_design_${ds//,/_}.csv" "$RESULTS/analysis_design_${ds//,/_}" "${BOOT:-1000}" \
+    > "$RESULTS/analysis_design.log" 2>&1 || rc=1
+  tail -n 3 "$RESULTS/analysis_design.log"
 }
 case "$MODE" in
   feat_design) feat_design || rc=1 ;;

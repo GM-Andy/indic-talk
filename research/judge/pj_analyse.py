@@ -15,6 +15,7 @@ Speaker-clustered bootstrap within language (B draws), English threshold re-esti
 Optional core_scores.csv (54_design_core / 20_more_judges format: uid, version, audio_shift, judge,
 score) adds the published judges with their native score as 'raw'.
 """
+import os
 import sys
 from pathlib import Path
 
@@ -22,6 +23,8 @@ import numpy as np
 import pandas as pd
 
 ALPHA_FA = 0.01
+TRUEV = os.environ.get("TRUEV", "")      # in-sync version to use (default: every non-swap version)
+NEG = os.environ.get("NEG", "swap")      # negatives: design 'swap' versions, or 'cohort_swap' (another speaker's audio)
 
 
 def auc(pos, neg):
@@ -39,9 +42,10 @@ def spk_mean(df, col):
 
 def metrics(df, col, terc):
     """df rows of one judge. Returns dict of metrics for score column col (higher = in sync)."""
-    ins = df[(df.version != "swap") & (df.audio_shift == 0)].dropna(subset=[col])
-    sw = df[df.version == "swap"].dropna(subset=[col])
-    shf = df[(df.version != "swap") & (df.audio_shift.abs() >= 5)].dropna(subset=[col])
+    true = ~df.version.astype(str).str.contains("swap")
+    ins = df[true & (df.audio_shift == 0) & (df.version.isin([TRUEV]) if TRUEV else True)].dropna(subset=[col])
+    sw = df[df.version == NEG].dropna(subset=[col])
+    shf = df[true & (df.audio_shift.abs() >= 5)].dropna(subset=[col])
     en_sw = sw[sw.lang == "en"][col]
     if len(en_sw) < 20:
         return {}
@@ -120,7 +124,7 @@ def main():
                         rows.append(dict(judge=j, score=col, metric=f"{pre}_{l}_minus_en", value=m[f"{pre}_{l}"] - m[f"{pre}_en"],
                                          lo=np.nanpercentile(dd, 2.5), hi=np.nanpercentile(dd, 97.5)))
         if "p" in g and g.p.notna().any():
-            sw = g[g.version == "swap"]; ins = g[(g.version != "swap") & (g.audio_shift == 0)]
+            sw = g[g.version == NEG]; ins = g[~g.version.astype(str).str.contains("swap") & (g.audio_shift == 0)]
             for l, s in sw.groupby("lang"):
                 for al in (0.01, 0.05):
                     rows.append(dict(judge=j, score="p", metric=f"swap_p_le_{al}_{l}", value=(s.p <= al).mean()))

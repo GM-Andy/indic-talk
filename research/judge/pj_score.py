@@ -37,6 +37,7 @@ def main():
     ap.add_argument("--shifts", default="0,-2,2,-5,5,-10,10"); ap.add_argument("--runs", default="")
     ap.add_argument("--K", type=int, default=300); ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--lipfeat", default="", help="comma list of extract_log csvs (roi_motion, aper_speed)")
+    ap.add_argument("--datasets", default="", help="comma list: keep only these manifest datasets")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     dev = "cuda" if torch.cuda.is_available() else "cpu"
@@ -49,6 +50,8 @@ def main():
         man["lang"] = man.get("group", "?")
     if "dataset" not in man:
         man["dataset"] = "talkvid"
+    if a.datasets:
+        man = man[man.dataset.isin(a.datasets.split(","))]
     runs = []
     for r in [x for x in a.runs.split(",") if x]:
         ck = torch.load(os.path.join(r, "model.pt"), map_location="cpu", weights_only=False)
@@ -121,6 +124,13 @@ def main():
                 z0 = Z.get(j, 0)
                 nr = [stats(c, near, z0, hb) for c in nulls]
                 n_raw = np.array([x[0] for x in nr]); n_con = np.array([x[1] for x in nr])
+                if v in truev and len(n_raw) > 6:            # pseudo-swap: first cohort audio, tested against the rest
+                    p, z = conformal(n_raw[0], n_raw[1:]); pc, zc = conformal(n_con[0], n_con[1:])
+                    rows.append(dict(uid=u, dataset=meta.loc[u, "dataset"], lang=meta.loc[u, "lang"], speaker_id=spk,
+                                     version="cohort_swap" if v == truev[0] else f"cohort_swap_{v}", audio_shift=0, judge=j,
+                                     raw=n_raw[0], contrast=n_con[0], z=z, p=p, zc=zc, pc=pc, pred=np.nan, zero_point=z0,
+                                     K=len(n_raw) - 1, roi_motion=lip.get(u, (np.nan, np.nan))[0],
+                                     aper_speed=lip.get(u, (np.nan, np.nan))[1]))
                 for k in sh:
                     centre = z0 - k                           # audio delayed by k frames: lips[t] pairs audio[t-k]
                     raw, con = stats(cur, taus, centre, hb)

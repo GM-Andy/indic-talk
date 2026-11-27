@@ -180,6 +180,6 @@
    "bk-pj-feat-tv"
   ],
   "needs": [],
-  "note": "PJ: score design dev (shifts, swap, 300-clip cohort null) and TalkVid speed versions; analysis with speaker bootstrap"
+  "note": "PJ: score TalkVid 577 (r076/r100/r132, cohort pseudo-swaps) then VoxBlink2 design dev (shifts, swap); design TalkVid/MultiTalk wait for the offset-fixed rebuild"
  }
 ]
