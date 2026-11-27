@@ -2,7 +2,7 @@
 # Score VoxBlink2 split A shards 3-5 (753 clips) with the six extra judges (PREREG_JUDGES.md) on a
 # Judge code (20_more_judges.py, judges_extra.py, judges_setup.sh, PREREG_JUDGES.md) is NOT in this repo branch: copy it from commit baf1327 of claude/project-thread-t11g1y into WORK/code before running.
 # Colab GPU. Run after: offhpc_setup.sh WORK CODE vb2 (software, weights, vb2_ds).
-# Usage: vb2_extra_run.sh WORK OUT     Env: SHARDS (default 3,4,5), NPROC (default 3), JUDGES
+# Usage: vb2_extra_run.sh WORK OUT     Env: VB2_SPLIT (A default; B = confirmation split), SHARDS (default 3,4,5; B: 0,1,2,3,4,5), NPROC (default 3), JUDGES
 set -uo pipefail
 WORK=$1 OUT=$2 SHARDS=${SHARDS:-3,4,5} NPROC=${NPROC:-3}
 CODE=$WORK/code VENV=$WORK/venv PY=$VENV/bin/python
@@ -16,7 +16,7 @@ uv pip install -q --python "$PY" opencv-contrib-python-headless==4.9.0.80 numpy=
 bash "$CODE/hpcq/login/judges_setup.sh" > "$OUT/judges_setup.log" 2>&1 || { echo "judges_setup failed"; tail -20 "$OUT/judges_setup.log"; exit 1; }
 # VB2 clips (flat dir) and the fixed sample, then versions (crops, swap audio)
 [ -d "$WORK/vb2_clips" ] || "$PY" "$CODE/colab/vb2_prep.py" "$WORK/vb2_ds" "$CODE/colab/vb2_wave1_sample.csv" "$WORK/vb2_clips" "$WORK/vb2_sample.csv" "$CODE/hpc_next/results_hpc/vb2_splitA_sample.csv" > "$OUT/vb2_prep.log" 2>&1
-CLIP_TABLE=$CODE/hpc_next/results_hpc/vb2_splitA_sample.csv CLIPS=$WORK/vb2_clips SW=$WORK/software \
+CLIP_TABLE=$CODE/hpc_next/results_hpc/vb2_split${VB2_SPLIT:-A}_sample.csv CLIPS=$WORK/vb2_clips SW=$WORK/software \
   SFD=$WORK/software/syncnet_python/detectors/s3fd/weights/sfd_face.pth OUT_VERSIONS=$WORK/vb2_versions SHARDS=$SHARDS \
   "$PY" "$CODE/colab/vb2_versions.py" > "$OUT/versions.log" 2>&1
 echo VERSIONS_DONE
