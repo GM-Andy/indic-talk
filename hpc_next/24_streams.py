@@ -32,7 +32,7 @@ OUTF = Path(os.environ["RESULTS"]) / f"streams{'' if sk == 1 else f'_{si}of{sk}'
 from stream_edits import AUDIO, VIDEO, write_mp4, seed_of, librosa, pyworld  # noqa: E402
 
 ALL = list(AUDIO) + list(VIDEO)
-CONDS = [c for c in os.environ.get("CONDS", ",".join(ALL)).split(",") if c]
+CONDS = [c for c in os.environ.get("CONDS", ",".join(c for c in ALL if not c.startswith("a_pl_"))).split(",") if c]
 bad = [c for c in CONDS if c not in ALL]
 assert not bad, f"unknown conditions: {bad}"
 

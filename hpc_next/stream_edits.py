@@ -102,6 +102,10 @@ AUDIO = {
     "a_null": lambda x, u: x.copy(),
     "a_pitch_dn4": lambda x, u: a_lib_pitch(x, -4),        # pitch and formants together
     "a_pitch_up4": lambda x, u: a_lib_pitch(x, 4),
+    "a_pl_dn2": lambda x, u: a_lib_pitch(x, -2),          # pitch ladder (not in the default condition list)
+    "a_pl_dn6": lambda x, u: a_lib_pitch(x, -6),
+    "a_pl_up2": lambda x, u: a_lib_pitch(x, 2),
+    "a_pl_up6": lambda x, u: a_lib_pitch(x, 6),
     "a_pv_null": lambda x, u: a_lib_pitch(x, 0.01),        # phase-vocoder round trip control
     "a_world_null": lambda x, u: _world(x),               # WORLD analysis-resynthesis control
     "a_f0_dn4": lambda x, u: _world(x, lambda f: f * 2 ** (-4 / 12)),   # F0 only
