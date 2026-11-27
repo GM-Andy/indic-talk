@@ -1,6 +1,6 @@
 # Prereg: predictive sync judge (PJ)
 
-Written 27 Nov 2026, 23:00 UTC, before any PJ feature or score exists on real clips. Design and reasoning: `research/swarm/pj_judge.md`. Code: `research/judge/`, `hpc_next/60_pj.sbatch`, tasks `hpcq/backlog/pj.json`.
+Written 27 Nov 2026, 22:15 UTC, before any PJ feature or score exists on real clips. Design and reasoning: `research/swarm/pj_judge.md`. Code: `research/judge/`, `hpc_next/60_pj.sbatch`, tasks `hpcq/backlog/pj.json`.
 
 ## Question
 Can a judge built to separate "in sync" from "how much evidence the clip carries" and "how familiar the language is" match existing judges on discrimination while removing the language and articulation penalty at a fixed false-accept rate?
