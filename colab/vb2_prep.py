@@ -13,16 +13,20 @@ ds, wave1, clips, out = sys.argv[1:5]
 s = pd.read_csv(wave1)
 st = pd.read_csv(glob.glob(f"{ds}/**/download_status.csv", recursive=True)[0])
 lid = pd.read_csv(glob.glob(f"{ds}/**/lid.csv", recursive=True)[0])
-s = s[s.split == "A"].merge(st[["uid", "ok", "oob"]], on="uid", how="left").merge(lid[["uid", "p_target"]], on="uid", how="left")
+# the status file is appended to across retries: one row per clip, a success wins over earlier failures
+st = st.sort_values(["uid", "ok"]).drop_duplicates("uid", keep="last")
+lid = lid.drop_duplicates("uid", keep="last")
+s = s[s.split == "A"].drop_duplicates("uid").merge(st[["uid", "ok", "oob"]], on="uid", how="left").merge(lid[["uid", "p_target"]], on="uid", how="left")
 n0 = s.groupby("lang").size()
 s = s[(s.ok == 1) & (s.p_target >= 0.5) & (s.oob == 0)].sort_values(["lang", "spk_rank", "clip_k"]).reset_index(drop=True)
 path = {os.path.basename(p)[:-4]: p for p in glob.glob(f"{ds}/**/vb2_*.mp4", recursive=True)}
-s = s[s.uid.isin(path)].reset_index(drop=True)
-os.makedirs(clips, exist_ok=True)
-for u in s.uid:
-    d = f"{clips}/{u}.mp4"
-    if not os.path.lexists(d):
-        os.symlink(path[u], d)
+if os.environ.get("VB2_NO_FILE_CHECK") != "1":      # =1: list only (no clips on this machine)
+    s = s[s.uid.isin(path)].reset_index(drop=True)
+    os.makedirs(clips, exist_ok=True)
+    for u in s.uid:
+        d = f"{clips}/{u}.mp4"
+        if not os.path.lexists(d):
+            os.symlink(path[u], d)
 r = pd.DataFrame(dict(uid=s.uid, lang=s.lang, tier=1, n_target=9999, youtube_id=s.spk))
 r["rank"] = r.groupby("lang").cumcount()
 r.to_csv(out, index=False)
