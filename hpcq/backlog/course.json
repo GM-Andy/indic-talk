@@ -147,9 +147,10 @@
    "SEED": "0",
    "STEPS": "20",
    "SAVE": "10",
-   "TAG": "_smoke"
+   "TAG": "_smoke",
+   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
   },
-  "gpu_gb": 10,
+  "gpu_gb": 16,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 0.5,
@@ -172,9 +173,10 @@
    "RESULTS": "{out}",
    "MODE": "train",
    "NORM": "run",
-   "SEED": "0"
+   "SEED": "0",
+   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
   },
-  "gpu_gb": 12,
+  "gpu_gb": 16,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
@@ -196,9 +198,10 @@
    "RESULTS": "{out}",
    "MODE": "train",
    "NORM": "run",
-   "SEED": "1"
+   "SEED": "1",
+   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
   },
-  "gpu_gb": 12,
+  "gpu_gb": 16,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
@@ -220,9 +223,10 @@
    "RESULTS": "{out}",
    "MODE": "train",
    "NORM": "run",
-   "SEED": "2"
+   "SEED": "2",
+   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
   },
-  "gpu_gb": 12,
+  "gpu_gb": 16,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
@@ -244,9 +248,10 @@
    "RESULTS": "{out}",
    "MODE": "train",
    "NORM": "clip_conv",
-   "SEED": "0"
+   "SEED": "0",
+   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
   },
-  "gpu_gb": 12,
+  "gpu_gb": 16,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
@@ -268,9 +273,10 @@
    "RESULTS": "{out}",
    "MODE": "train",
    "NORM": "clip_conv",
-   "SEED": "1"
+   "SEED": "1",
+   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
   },
-  "gpu_gb": 12,
+  "gpu_gb": 16,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
@@ -292,9 +298,10 @@
    "RESULTS": "{out}",
    "MODE": "train",
    "NORM": "clip_conv",
-   "SEED": "2"
+   "SEED": "2",
+   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
   },
-  "gpu_gb": 12,
+  "gpu_gb": 16,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
@@ -467,9 +474,10 @@
    "TAG": "_mt_en",
    "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
    "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
-   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv",
+   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
   },
-  "gpu_gb": 12,
+  "gpu_gb": 16,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
@@ -496,9 +504,10 @@
    "TAG": "_mt_en",
    "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
    "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
-   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv",
+   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
   },
-  "gpu_gb": 12,
+  "gpu_gb": 16,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
@@ -525,9 +534,10 @@
    "TAG": "_mt_en",
    "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
    "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
-   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv",
+   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
   },
-  "gpu_gb": 12,
+  "gpu_gb": 16,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
@@ -554,9 +564,10 @@
    "TAG": "_mt_enja",
    "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
    "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
-   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv",
+   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
   },
-  "gpu_gb": 12,
+  "gpu_gb": 16,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
@@ -583,9 +594,10 @@
    "TAG": "_mt_enja",
    "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
    "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
-   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv",
+   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
   },
-  "gpu_gb": 12,
+  "gpu_gb": 16,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
@@ -612,9 +624,10 @@
    "TAG": "_mt_enja",
    "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
    "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
-   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv",
+   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
   },
-  "gpu_gb": 12,
+  "gpu_gb": 16,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
