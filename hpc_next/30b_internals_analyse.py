@@ -116,9 +116,14 @@ def judge_block(name, E, metric, s, ls):
             ref["rand"] = float(rng.choice(en.sv.values) / ref["sv"])
             vals.append(L.intervene(E[(u, "r100", 1.0)]["v"], E[(u, "r100", 1.0)]["a"], mode, metric, ref))
         df[col] = vals
+        # counterfactual column: the intervention is applied to the non-English clips only and English
+        # stays raw, so gap and rejection are measured against the unchanged English distribution
+        # (applying it to English too would shrink the English SD and hide the effect).
+        df[f"cf_{mode}"] = np.where(df.lang == "en", df["s_raw"], df[col]) if mode != "raw" else df[col]
         fn = (lambda v, a, mode=mode: L.intervene(v, a, mode, metric, dict(ref, rand=1.0)))
-        I[mode] = {"gap_" + l2: L.fmt(L.boot(df, L.gap(col, l2), B)) for l2 in langs}
-        I[mode].update({"rej10_" + l2: L.fmt(L.boot(df, L.rej10(col, l2), B)) for l2 in langs})
+        cfc = f"cf_{mode}"
+        I[mode] = {"gap_" + l2: L.fmt(L.boot(df, L.gap(cfc, l2), B)) for l2 in langs}
+        I[mode].update({"rej10_" + l2: L.fmt(L.boot(df, L.rej10(cfc, l2), B)) for l2 in langs})
         I[mode]["swap_auc"] = swap_auc(df, E, fn)
         I[mode]["spearman_lip_speed"] = {l: float(spearmanr(d[col], d.lip_speed, nan_policy="omit")[0])
                                          for l, d in df.groupby("lang")}
@@ -126,7 +131,7 @@ def judge_block(name, E, metric, s, ls):
     R["interventions"] = I
     # share of the gap removed by each intervention, paired within bootstrap draws
     for l2 in langs:
-        R[f"gap_share_removed_{l2}"] = {mode: L.fmt(L.boot(df, lambda d, mode=mode, l2=l2: 1 - L.gap(f"s_{mode}", l2)(d) / L.gap("s_raw", l2)(d), B))
+        R[f"gap_share_removed_{l2}"] = {mode: L.fmt(L.boot(df, lambda d, mode=mode, l2=l2: 1 - L.gap(f"cf_{mode}", l2)(d) / L.gap("s_raw", l2)(d), B))
                                         for mode in I if mode != "raw"}
     return R, df
 
