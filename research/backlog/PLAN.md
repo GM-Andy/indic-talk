@@ -33,6 +33,10 @@ Qualitative evidence: per-window distance curves for matched ja and en windows, 
 Internals tests I1 to I9 (`research/internals/PREREG_INTERNALS.md`) decompose each score into energy, static and evidence factors and run gain and layer interventions; they run alongside C1 to C7, not after.
 Go: at least one cause explains at least 50% of the gap (mediation share or causal dgap) in at least 2 judges, with the others ruled out or bounded. Target: written by 6 Dec.
 
+### What the second dataset adds (27 Nov)
+VoxBlink2 split A (1,509 clips; PR thread 3fu7o5, commit 9c93cb5): ja and ko are both rejected at the English-10% cutoff, SyncNet 40% and 41%, StableSyncNet 20% and 19%, Synchformer not (+3 points, n.s.). MultiTalk (red team, PR #14): SyncNet's ja penalty replicates; the other apparent failures are zero-point artefacts. D0 on TalkVid: Synchformer's offsets are as accurate in ja as in en but 18 points worse in hi and up to 17 in ko.
+Reading: the bias is not "Japanese only" and not one judge's. Each judge has its own weak languages: SyncNet ja and ko, StableSyncNet ja and ko, Synchformer hi and ko. Korean is the one language weak in all three. New diagnosis tests that follow: (1) pair ja and ko against hi and zh on the same judge with the lip-motion and viseme measures already computed (are ja and ko the low-articulation languages?), (2) the stream-edit table per language, not only ja (the current 24b prints ja only; add ko and hi), (3) rerun the Synchformer per-language offset test on VoxBlink2 (queued for Kaggle). A cause that fits "ja and ko for SyncNet and StableSyncNet, hi and ko for Synchformer" must be shared across languages, so a pure training-language story is unlikely (Synchformer's training data differs).
+
 ### Is Synchformer the answer? (26 Nov, for the viva)
 Not yet established, and not enough for a paper by itself.
 - Its gap is small and does not replicate in sign: about 0.1 SD on TalkVid, reversed (-0.42 SD [estimate, one run]) on MultiTalk. Between-speaker tests cannot resolve 0.1 SD at any sample size we can reach (calpower). A "no bias" statement is therefore unproven, not shown.
