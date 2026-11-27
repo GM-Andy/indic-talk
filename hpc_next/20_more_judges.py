@@ -111,6 +111,7 @@ def main():
 
     with open(OUT, "a", newline="") as fo:
         w = csv.writer(fo)
+        cache = {}
         for k, uid in enumerate(uids["uid"], 1):
             t0 = time.time()
             for v in common.VERSIONS:
@@ -120,14 +121,22 @@ def main():
                 todo = [j for j in NAMES if any((uid, v, s, j) not in done for s in common.SHIFTS)]
                 if not todo:
                     continue
-                frames = read_frames(video)
+                # Versions that are symlinks to the same video (audio-only edits, swap negatives)
+                # share frames, landmarks and per-judge video states: computed once per real file.
+                key = os.path.realpath(video)
+                if cache.get("key") != key:
+                    frames = read_frames(video)
+                    lm = common.mp_landmarks(frames) if need_lm else None
+                    cache.clear(); cache.update(key=key, frames=frames, lm=lm, st={})
+                frames, lm = cache["frames"], cache["lm"]
                 _, x = wavfile.read(str(wavp))
-                lm = common.mp_landmarks(frames) if need_lm else None
                 fr = np.mean([l is not None for l in lm]) if lm is not None else np.nan
                 for name in todo:
                     jd = judges[name]
                     try:
-                        st = jd.prep_video(frames, lm)
+                        if name not in cache["st"]:
+                            cache["st"][name] = jd.prep_video(frames, lm)
+                        st = cache["st"][name]
                         perr = "" if st is not None else "no video state (too short or no face)"
                     except Exception as e:                                   # noqa: BLE001
                         st, perr = None, f"prep {type(e).__name__}: {e}"[:120]

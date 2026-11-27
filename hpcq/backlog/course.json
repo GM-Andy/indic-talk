@@ -1,0 +1,391 @@
+[
+ {
+  "id": "bk-course-diag-smoke",
+  "script": "hpc_next/40_course_diag.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "LIMIT": "2"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.5,
+  "priority": 90,
+  "gpu": "any",
+  "after": [],
+  "needs": [],
+  "note": "course smoke: all three judges, 2 clips per language"
+ },
+ {
+  "id": "bk-course-diag-a",
+  "script": "hpc_next/40_course_diag.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "JUDGES": "syncnet,stable"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4,
+  "priority": 88,
+  "gpu": "any",
+  "after": [
+   "bk-course-diag-smoke"
+  ],
+  "needs": [],
+  "note": "PREREG_COURSE N1,N2,P1,P2,P4: SyncNet BatchNorm/patching, StableSyncNet GroupNorm/attention, 577 clips"
+ },
+ {
+  "id": "bk-course-diag-b",
+  "script": "hpc_next/40_course_diag.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "JUDGES": "synch"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 88,
+  "gpu": "any",
+  "after": [
+   "bk-course-diag-smoke"
+  ],
+  "needs": [],
+  "note": "PREREG_COURSE N3,P3: Synchformer LayerNorm, block and head ablation, logit lens, 577 clips"
+ },
+ {
+  "id": "bk-course-download",
+  "script": "hpcq/login/syncfix_train_download.sh",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "N_PAR": "8"
+  },
+  "gpu_gb": 0,
+  "cpus": 2,
+  "mem_gb": 4,
+  "hours": 1.5,
+  "priority": 87,
+  "gpu": "none",
+  "after": [],
+  "needs": [],
+  "note": "English ID-LoRA TalkVid training clips (fix/manifest_train.csv, 2,766, public HF) to $WORK/fix/train_raw; same files as bk-e2e-download but not gated on GO_FIX (course fix arm). Needs the script in allowed_login_scripts.",
+  "kind": "login"
+ },
+ {
+  "id": "bk-course-prep-0",
+  "script": "hpc_next/29_e2e_syncnet.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "prep",
+   "SHARD": "0",
+   "NSHARDS": "2",
+   "ALLOW_H200": "1"
+  },
+  "gpu_gb": 6,
+  "cpus": 6,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 86,
+  "gpu": "any",
+  "after": [
+   "bk-course-download"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/train_raw/DONE"
+  ],
+  "note": "S3FD crops + pretrained SyncNet embeddings of the training clips (shared with the e2e arm)"
+ },
+ {
+  "id": "bk-course-prep-1",
+  "script": "hpc_next/29_e2e_syncnet.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "prep",
+   "SHARD": "1",
+   "NSHARDS": "2",
+   "ALLOW_H200": "1"
+  },
+  "gpu_gb": 6,
+  "cpus": 6,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 86,
+  "gpu": "any",
+  "after": [
+   "bk-course-download"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/train_raw/DONE"
+  ],
+  "note": "S3FD crops + pretrained SyncNet embeddings of the training clips (shared with the e2e arm)"
+ },
+ {
+  "id": "bk-course-fix-smoke",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "clip_conv",
+   "SEED": "0",
+   "STEPS": "20",
+   "SAVE": "10",
+   "TAG": "_smoke"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.5,
+  "priority": 85,
+  "gpu": "any",
+  "after": [
+   "bk-course-prep-0",
+   "bk-course-prep-1"
+  ],
+  "needs": [],
+  "note": "train_fix smoke (records step time and peak memory)"
+ },
+ {
+  "id": "bk-course-train-run-s0",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "0"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4,
+  "priority": 84,
+  "gpu": "any",
+  "after": [
+   "bk-course-fix-smoke"
+  ],
+  "needs": [],
+  "note": "PREREG_COURSE fix arm: SyncNet v2 fine-tune, norm=run, seed 0, softmax, English only, 3,000 steps"
+ },
+ {
+  "id": "bk-course-train-run-s1",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "1"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4,
+  "priority": 84,
+  "gpu": "any",
+  "after": [
+   "bk-course-fix-smoke"
+  ],
+  "needs": [],
+  "note": "PREREG_COURSE fix arm: SyncNet v2 fine-tune, norm=run, seed 1, softmax, English only, 3,000 steps"
+ },
+ {
+  "id": "bk-course-train-run-s2",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "2"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4,
+  "priority": 84,
+  "gpu": "any",
+  "after": [
+   "bk-course-fix-smoke"
+  ],
+  "needs": [],
+  "note": "PREREG_COURSE fix arm: SyncNet v2 fine-tune, norm=run, seed 2, softmax, English only, 3,000 steps"
+ },
+ {
+  "id": "bk-course-train-clip_conv-s0",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "clip_conv",
+   "SEED": "0"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4,
+  "priority": 84,
+  "gpu": "any",
+  "after": [
+   "bk-course-fix-smoke"
+  ],
+  "needs": [],
+  "note": "PREREG_COURSE fix arm: SyncNet v2 fine-tune, norm=clip_conv, seed 0, softmax, English only, 3,000 steps"
+ },
+ {
+  "id": "bk-course-train-clip_conv-s1",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "clip_conv",
+   "SEED": "1"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4,
+  "priority": 84,
+  "gpu": "any",
+  "after": [
+   "bk-course-fix-smoke"
+  ],
+  "needs": [],
+  "note": "PREREG_COURSE fix arm: SyncNet v2 fine-tune, norm=clip_conv, seed 1, softmax, English only, 3,000 steps"
+ },
+ {
+  "id": "bk-course-train-clip_conv-s2",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "clip_conv",
+   "SEED": "2"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4,
+  "priority": 84,
+  "gpu": "any",
+  "after": [
+   "bk-course-fix-smoke"
+  ],
+  "needs": [],
+  "note": "PREREG_COURSE fix arm: SyncNet v2 fine-tune, norm=clip_conv, seed 2, softmax, English only, 3,000 steps"
+ },
+ {
+  "id": "bk-course-eval",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "eval",
+   "RUNS": "pretrained:run,pretrained:clip_conv,run_s0,run_s1,run_s2,clip_conv_s0,clip_conv_s1,clip_conv_s2",
+   "DUMP": "pretrained_run"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 84,
+  "gpu": "any",
+  "after": [
+   "bk-course-train-run-s0",
+   "bk-course-train-run-s1",
+   "bk-course-train-run-s2",
+   "bk-course-train-clip_conv-s0",
+   "bk-course-train-clip_conv-s1",
+   "bk-course-train-clip_conv-s2"
+  ],
+  "needs": [],
+  "note": "score all fix runs on 577 clips (true, swap, motion gain 0.5/2); dump pretrained per-window embeddings for the decision-judge and erasure work"
+ },
+ {
+  "id": "bk-course-eval-pre",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "eval",
+   "RUNS": "pretrained:run,pretrained:clip_conv",
+   "DUMP": "pretrained_run"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 2,
+  "priority": 87,
+  "gpu": "any",
+  "after": [
+   "bk-course-diag-smoke"
+  ],
+  "needs": [],
+  "note": "early: pretrained references + embedding dump, so the CPU decision-judge work can start before training ends"
+ },
+ {
+  "id": "bk-course-export",
+  "script": "hpcq/login/kaggle_export.sh",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "WHAT": "courseemb"
+  },
+  "gpu_gb": 0,
+  "cpus": 2,
+  "mem_gb": 8,
+  "hours": 1,
+  "priority": 83,
+  "gpu": "none",
+  "after": [
+   "bk-course-eval-pre",
+   "bk-course-prep-0",
+   "bk-course-prep-1"
+  ],
+  "needs": [],
+  "note": "publish course embeddings (no media) as private Kaggle dataset iztanmaymohan/indicsync-course-emb for CPU work in cloud sessions",
+  "kind": "login"
+ }
+]
