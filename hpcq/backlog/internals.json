@@ -124,7 +124,7 @@
   "cpus": 8,
   "mem_gb": 32,
   "hours": 10,
-  "priority": 77,
+  "priority": 95,
   "gpu": "any",
   "note": "PREREG_INTERNALS I4: motion-gain transfer function for all nine judges",
   "after": [
@@ -166,7 +166,7 @@
   "cpus": 8,
   "mem_gb": 32,
   "hours": 8,
-  "priority": 76,
+  "priority": 95,
   "gpu": "any",
   "note": "PREREG_INTERNALS I9: AV-HuBERT (en, vox, ja, large) score, factors and swap AUC at every encoder layer",
   "after": [

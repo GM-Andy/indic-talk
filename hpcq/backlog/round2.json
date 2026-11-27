@@ -33,7 +33,7 @@
   "cpus": 4,
   "mem_gb": 16,
   "hours": 3,
-  "priority": 93,
+  "priority": 95,
   "gpu": "any",
   "note": "PREREG_EMBED E1 E2 E4: SyncNet + StableSyncNet per-window embeddings r076 r100 r132, decomposition",
   "after": [
@@ -170,7 +170,7 @@
   "cpus": 4,
   "mem_gb": 16,
   "hours": 8,
-  "priority": 85,
+  "priority": 95,
   "gpu": "any",
   "note": "PREREG_STREAMS shard 3/6: 27 one-stream edits + swap negative, 3 judges",
   "needs": [
@@ -194,7 +194,7 @@
   "cpus": 4,
   "mem_gb": 16,
   "hours": 8,
-  "priority": 85,
+  "priority": 95,
   "gpu": "any",
   "note": "PREREG_STREAMS shard 4/6: 27 one-stream edits + swap negative, 3 judges",
   "needs": [
@@ -218,7 +218,7 @@
   "cpus": 4,
   "mem_gb": 16,
   "hours": 8,
-  "priority": 85,
+  "priority": 95,
   "gpu": "any",
   "note": "PREREG_STREAMS shard 5/6: 27 one-stream edits + swap negative, 3 judges",
   "needs": [

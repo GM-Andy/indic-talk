@@ -40,7 +40,7 @@
   "gpu_gb": 6,
   "cpus": 4,
   "hours": 2.5,
-  "priority": 92,
+  "priority": 95,
   "note": "StableSyncNet fine-tune seeds: en-FT rescore (15428) or a new seed, then TalkVid scoring",
   "gpu": "any"
  },
@@ -54,7 +54,7 @@
   "gpu_gb": 20,
   "cpus": 7,
   "hours": 4,
-  "priority": 91,
+  "priority": 95,
   "note": "StableSyncNet fine-tune seeds: en-FT rescore (15428) or a new seed, then TalkVid scoring",
   "gpu": "any"
  },
@@ -68,7 +68,7 @@
   "gpu_gb": 20,
   "cpus": 7,
   "hours": 4,
-  "priority": 91,
+  "priority": 95,
   "note": "StableSyncNet fine-tune seeds: en-FT rescore (15428) or a new seed, then TalkVid scoring",
   "gpu": "any"
  },
@@ -82,7 +82,7 @@
   "gpu_gb": 20,
   "cpus": 7,
   "hours": 4,
-  "priority": 91,
+  "priority": 95,
   "note": "StableSyncNet fine-tune seeds: en-FT rescore (15428) or a new seed, then TalkVid scoring",
   "gpu": "any"
  },
@@ -96,7 +96,7 @@
   "gpu_gb": 20,
   "cpus": 7,
   "hours": 4,
-  "priority": 91,
+  "priority": 95,
   "note": "StableSyncNet fine-tune seeds: en-FT rescore (15428) or a new seed, then TalkVid scoring",
   "gpu": "any"
  },
