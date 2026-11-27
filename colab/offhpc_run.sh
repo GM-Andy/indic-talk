@@ -19,7 +19,7 @@ for t in "$@"; do
                bash "$R/20_rep_judges.sbatch" > "$OUT/$tag.log" 2>&1; echo $? > "$OUT/$tag.rc" ) & ;;
     embed)   ( export EMB_ROOT=$WORK/backlog_emb RESULTS=$OUT/embed HPCQ_OUT=$OUT/embed LIMIT=${LIMIT:-0} BOOT=${BOOT:-2000} OMP_NUM_THREADS=${OMP:-4}
                bash "$R/25_embed.sbatch" > "$OUT/$tag.log" 2>&1; echo $? > "$OUT/$tag.rc" ) & ;;
-    vb2)     ( "$WORK/venv/bin/python" "$WORK/code/colab/vb2_prep.py" "$WORK/vb2_ds" "$WORK/code/colab/vb2_wave1_sample.csv" "$WORK/vb2_clips" "$WORK/vb2_sample.csv" > "$OUT/vb2_prep.log" 2>&1
+    vb2)     ( "$WORK/venv/bin/python" "$WORK/code/colab/vb2_prep.py" "$WORK/vb2_ds" "$WORK/code/colab/vb2_wave1_sample.csv" "$WORK/vb2_clips" "$WORK/vb2_sample.csv" "$WORK/code/hpc_next/results_hpc/vb2_splitA_sample.csv" > "$OUT/vb2_prep.log" 2>&1
                mkdir -p "$OUT/vb2"; export OMP_NUM_THREADS=${OMP:-2} HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 XDG_CACHE_HOME=$WORK/cache TORCH_HOME=$WORK/cache/torch
                "$WORK/venv/bin/python" "$WORK/code/replication/rep_judges.py" --clips "$WORK/vb2_clips" --sample "$WORK/vb2_sample.csv" \
                  --out "$OUT/vb2/judges_vb2_${shard%%/*}.csv" --sw "$WORK/software" --w "$WORK/rep_weights" --shard "$shard" > "$OUT/$tag.log" 2>&1

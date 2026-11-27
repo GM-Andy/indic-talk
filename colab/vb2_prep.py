@@ -1,7 +1,8 @@
 """Build the rep_judges inputs for the VoxBlink2 sample (PREREG_VOXBLINK2.md), split A only.
 
-usage: vb2_prep.py DATASET_DIR WAVE1_SAMPLE.csv CLIPS_OUT SAMPLE_OUT
-Keeps split A clips that downloaded (ok = 1), pass the language check (p_target >= 0.5) and have the face
+usage: vb2_prep.py DATASET_DIR WAVE1_SAMPLE.csv CLIPS_OUT SAMPLE_OUT [FIXED_SAMPLE.csv]
+With FIXED_SAMPLE (the committed hpc_next/results_hpc/vb2_splitA_sample.csv) the sample is taken as is, so
+shards match the HPC's; clips are only linked. Keeps split A clips that downloaded (ok = 1), pass the language check (p_target >= 0.5) and have the face
 box in frame (oob = 0). Split B clips are never read, linked or listed. youtube_id is set to the speaker id,
 so rep_judges' swapped-audio partner is the next clip of the same language from a different speaker
 (the prereg's "next speaker of the same language"). Rows are ordered by (lang, spk_rank, clip_k).
@@ -10,6 +11,18 @@ import glob, os, sys
 import pandas as pd
 
 ds, wave1, clips, out = sys.argv[1:5]
+if len(sys.argv) > 5:
+    fx = pd.read_csv(sys.argv[5])
+    assert fx.uid.str.startswith("vb2_").all()
+    path = {os.path.basename(p)[:-4]: p for p in glob.glob(f"{ds}/**/vb2_*.mp4", recursive=True)}
+    miss = [u for u in fx.uid if u not in path]
+    os.makedirs(clips, exist_ok=True)
+    for u in fx.uid:
+        if u in path and not os.path.lexists(f"{clips}/{u}.mp4"):
+            os.symlink(path[u], f"{clips}/{u}.mp4")
+    fx[~fx.uid.isin(miss)].to_csv(out, index=False)   # rep_judges also skips missing files, but partners must exist
+    print("fixed sample:", len(fx), "missing clips:", len(miss), "per language:", fx.groupby("lang").size().to_dict())
+    sys.exit(0)
 s = pd.read_csv(wave1)
 st = pd.read_csv(glob.glob(f"{ds}/**/download_status.csv", recursive=True)[0])
 lid = pd.read_csv(glob.glob(f"{ds}/**/lid.csv", recursive=True)[0])
