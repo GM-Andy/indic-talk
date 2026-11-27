@@ -9,7 +9,7 @@
 # Needs a Kaggle token on the HPC, put there by the owner (home is over quota, so on scratch):
 # $KAGGLE_CONFIG_DIR/access_token or kaggle.json, default /scratch/tanmay.mohan.ug24/.kaggle,
 # chmod 600. Falls back to ~/.kaggle. This script never prints it.
-# Env: WORK, WHAT (versions,langclips,judgesw,bkversions; BKV picks bk versions), KUSER (iztanmaymohan), VERS (r100,r076,r132).
+# Env: WORK, WHAT (versions,langclips,judgesw,bkversions,courseemb; BKV picks bk versions), KUSER (iztanmaymohan), VERS (r100,r076,r132).
 set -uo pipefail
 WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
 CODE=${HPCQ_CODE:-$(cd "$(dirname "$0")/../.." && pwd)}
@@ -112,5 +112,16 @@ if [[ ,$WHAT, == *,bkversions,* ]]; then
   tar -C "$WORK" -chf "$D/bk_versions.tar" -T "$D/list.txt" && rm "$D/list.txt"
   du -sh "$D" | tee -a "$OUT/sizes.txt"
   publish "$D" indicsync-bkversions "indicsync bkversions"
+fi
+if [[ ,$WHAT, == *,courseemb,* ]]; then
+  # Course arm (research/course/PREREG_COURSE.md): per-window SyncNet embeddings only (no media):
+  # course/eval/emb (577 study clips: v, a, a_swap, v_gain0.5, v_gain2) and fix/train_feats (English
+  # training clips, pretrained SyncNet, with extract logs).
+  D=$STAGE/courseemb; rm -rf "$D"; mkdir -p "$D"
+  ( cd "$WORK" && ls course/eval/emb/*/*.npz course/sample_used.csv fix/train_feats/*.npz fix/train_feats/extract_log_*.csv 2>/dev/null ) > "$D/list.txt"
+  wc -l < "$D/list.txt" > "$OUT/courseemb_count.txt"
+  tar -C "$WORK" -chf "$D/course_emb.tar" -T "$D/list.txt" && rm "$D/list.txt"
+  du -sh "$D" | tee -a "$OUT/sizes.txt"
+  publish "$D" indicsync-course-emb "indicsync course emb"
 fi
 echo "export done"
