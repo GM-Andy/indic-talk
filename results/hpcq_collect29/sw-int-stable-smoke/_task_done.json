@@ -1,0 +1,31 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/4ca1eec70112",
+ "cpus": 4,
+ "env": {
+  "BOOT": "50",
+  "DUMP": "{run}/dump",
+  "JUDGE": "stable_syncnet",
+  "LIMIT": "3",
+  "MODE": "conv",
+  "NSHARDS": "1",
+  "RESULTS": "{out}",
+  "ROI_CACHE": "{run}/roi",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-28T04:02:27+0530",
+ "gpu": "any",
+ "gpu_gb": 10,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "hours": 0.75,
+ "id": "sw-int-stable-smoke",
+ "mem_gb": 48,
+ "minutes": 7.0,
+ "note": "smoke: swarm sweep StableSyncNet",
+ "priority": 88,
+ "script": "hpc_next/40_probe.sbatch",
+ "started": "2026-11-28T03:55:27+0530",
+ "worker": "18004"
+}

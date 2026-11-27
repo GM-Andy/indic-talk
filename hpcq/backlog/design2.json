@@ -1,0 +1,394 @@
+[
+ {
+  "id": "bk-design2-vers-0",
+  "script": "hpc_next/50_design_versions.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_manifest_tvmt.csv",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "SHARD": "0/6",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 6,
+  "hours": 3,
+  "priority": 99,
+  "gpu": "any",
+  "note": "DESIGN rebuild for TalkVid and MultiTalk with audio/video aligned on the container clock (the first build was 2 to 10 frames misaligned, language-dependently). VoxBlink2 was fine and is not rebuilt."
+ },
+ {
+  "id": "bk-design2-vers-1",
+  "script": "hpc_next/50_design_versions.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_manifest_tvmt.csv",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "SHARD": "1/6",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 6,
+  "hours": 3,
+  "priority": 99,
+  "gpu": "any",
+  "note": "DESIGN rebuild for TalkVid and MultiTalk with audio/video aligned on the container clock (the first build was 2 to 10 frames misaligned, language-dependently). VoxBlink2 was fine and is not rebuilt."
+ },
+ {
+  "id": "bk-design2-vers-2",
+  "script": "hpc_next/50_design_versions.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_manifest_tvmt.csv",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "SHARD": "2/6",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 6,
+  "hours": 3,
+  "priority": 99,
+  "gpu": "any",
+  "note": "DESIGN rebuild for TalkVid and MultiTalk with audio/video aligned on the container clock (the first build was 2 to 10 frames misaligned, language-dependently). VoxBlink2 was fine and is not rebuilt."
+ },
+ {
+  "id": "bk-design2-vers-3",
+  "script": "hpc_next/50_design_versions.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_manifest_tvmt.csv",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "SHARD": "3/6",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 6,
+  "hours": 3,
+  "priority": 99,
+  "gpu": "any",
+  "note": "DESIGN rebuild for TalkVid and MultiTalk with audio/video aligned on the container clock (the first build was 2 to 10 frames misaligned, language-dependently). VoxBlink2 was fine and is not rebuilt."
+ },
+ {
+  "id": "bk-design2-vers-4",
+  "script": "hpc_next/50_design_versions.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_manifest_tvmt.csv",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "SHARD": "4/6",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 6,
+  "hours": 3,
+  "priority": 99,
+  "gpu": "any",
+  "note": "DESIGN rebuild for TalkVid and MultiTalk with audio/video aligned on the container clock (the first build was 2 to 10 frames misaligned, language-dependently). VoxBlink2 was fine and is not rebuilt."
+ },
+ {
+  "id": "bk-design2-vers-5",
+  "script": "hpc_next/50_design_versions.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_manifest_tvmt.csv",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "SHARD": "5/6",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 6,
+  "hours": 3,
+  "priority": 99,
+  "gpu": "any",
+  "note": "DESIGN rebuild for TalkVid and MultiTalk with audio/video aligned on the container clock (the first build was 2 to 10 frames misaligned, language-dependently). VoxBlink2 was fine and is not rebuilt."
+ },
+ {
+  "id": "bk-design2-score-r100-0",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "UIDS": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "VERSIONS": "r100",
+   "SHIFTS": "0,-2,2,-5,5,-10,10",
+   "SHARD": "0/2",
+   "OUT_NAME": "design2_r100_0",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 99,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6"
+  ],
+  "note": "DESIGN v2: six extra judges, TalkVid and MultiTalk dev clips, aligned versions"
+ },
+ {
+  "id": "bk-design2-score-swap-0",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "UIDS": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "VERSIONS": "swap",
+   "SHIFTS": "0",
+   "SHARD": "0/2",
+   "OUT_NAME": "design2_swap_0",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 99,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6"
+  ],
+  "note": "DESIGN v2 swaps"
+ },
+ {
+  "id": "bk-design2-score-r100-1",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "UIDS": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "VERSIONS": "r100",
+   "SHIFTS": "0,-2,2,-5,5,-10,10",
+   "SHARD": "1/2",
+   "OUT_NAME": "design2_r100_1",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 99,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6"
+  ],
+  "note": "DESIGN v2: six extra judges, TalkVid and MultiTalk dev clips, aligned versions"
+ },
+ {
+  "id": "bk-design2-score-swap-1",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "UIDS": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "VERSIONS": "swap",
+   "SHIFTS": "0",
+   "SHARD": "1/2",
+   "OUT_NAME": "design2_swap_1",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 99,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6"
+  ],
+  "note": "DESIGN v2 swaps"
+ },
+ {
+  "id": "bk-design2-core-0",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "SHARD": "0/4",
+   "OUT_NAME": "design2_core_0",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 99,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6"
+  ],
+  "note": "DESIGN v2: SyncNet, StableSyncNet, Synchformer (primary p_corr score) on aligned TalkVid and MultiTalk dev clips"
+ },
+ {
+  "id": "bk-design2-core-1",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "SHARD": "1/4",
+   "OUT_NAME": "design2_core_1",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 99,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6"
+  ],
+  "note": "DESIGN v2: SyncNet, StableSyncNet, Synchformer (primary p_corr score) on aligned TalkVid and MultiTalk dev clips"
+ },
+ {
+  "id": "bk-design2-core-2",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "SHARD": "2/4",
+   "OUT_NAME": "design2_core_2",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 99,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6"
+  ],
+  "note": "DESIGN v2: SyncNet, StableSyncNet, Synchformer (primary p_corr score) on aligned TalkVid and MultiTalk dev clips"
+ },
+ {
+  "id": "bk-design2-core-3",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "SHARD": "3/4",
+   "OUT_NAME": "design2_core_3",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 99,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6"
+  ],
+  "note": "DESIGN v2: SyncNet, StableSyncNet, Synchformer (primary p_corr score) on aligned TalkVid and MultiTalk dev clips"
+ },
+ {
+  "id": "bk-design2-synch-vb2",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_vb2_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "JUDGES": "synchformer",
+   "OUT_NAME": "design2_synch_vb2",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+  ],
+  "note": "Synchformer primary score on VoxBlink2 dev design clips (first run wrote the secondary score)"
+ },
+ {
+  "id": "bk-design2-synch-bil",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_bilingual_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil",
+   "JUDGES": "synchformer",
+   "OUT_NAME": "design2_synch_bil",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 2,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil/DONE_1"
+  ],
+  "note": "Synchformer primary score on bilingual dev clips"
+ },
+ {
+  "id": "bk-design2-synch-bil2",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_bilingual2_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2",
+   "JUDGES": "synchformer",
+   "OUT_NAME": "design2_synch_bil2",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 2,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2/DONE_1"
+  ],
+  "note": "Synchformer primary score on bilingual dev clips"
+ }
+]

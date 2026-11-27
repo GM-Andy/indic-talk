@@ -4,6 +4,7 @@ Judge code is the 08_judges.sbatch block, verbatim (JUDGE_LIB), so scores are co
 Per clip: version r100 at each of SHIFTS (audio delayed by k frames, as 08), version swap at shift 0.
 Env: JUDGE_LIB, SAMPLE (manifest csv with uid), VERSIONS_DIR, OUT (csv), SHIFTS (default 0,-2,2,-5,5,-10,10),
      VERSIONS (default r100,swap), SHARD i/n, LIMIT (clips, 0 = all), TMP.
+Synchformer score = p at the zero-point-corrected class (primary, as 24_streams p_corr); p_true column = 08_judges' class.
 Output columns: uid, version, audio_shift, judge, score, pred_offset, p_true, error. Resumable.
 """
 import csv, os
@@ -32,6 +33,30 @@ else:
     fo = open(OUT, "w", newline=""); csv.writer(fo).writerow(cols)
 w = csv.writer(fo)
 JUDGES = [j for j in os.environ.get("JUDGES", "syncnet_v2,stable_syncnet,synchformer").split(",") if j]
+ZP_FRAMES = 5                                           # Synchformer zero point on our inputs (+0.2 s), 35b/D0
+
+
+def synch_primary(prep, shift):
+    """Synchformer p at the class that is correct for this clip and shift once the +5 frame zero point is
+    included (24_streams' p_corr, the primary score), the predicted offset in frames, and p at the class 08_judges
+    calls true (secondary, wrong by the zero point). Audio delayed by `shift` frames moves the prediction by -shift."""
+    v, a, info = prep
+    n = int(round(shift / FPS * info["audio_fps"]))
+    if n > 0:
+        a = torch.cat([torch.zeros(min(n, a.shape[0]), *a.shape[1:], dtype=a.dtype), a])[:len(a)]
+    elif n < 0:
+        a = torch.cat([a[-n:], torch.zeros(min(-n, a.shape[0]), *a.shape[1:], dtype=a.dtype)])[:len(a)]
+    item = dict(video=v, audio=a, meta={"video": {"fps": [info["video_fps"]]}, "audio": {"framerate": [info["audio_fps"]]}},
+                path="x", split="test", targets={"v_start_i_sec": 0.0, "offset_sec": 0.0})
+    b = torch.utils.data.default_collate([tf(item)])
+    with torch.no_grad(), torch.autocast("cuda", enabled=bool(cfg.training.use_half_precision)):
+        _, logits = synch(b["video"].to(DEV), b["audio"].to(DEV))
+    p = torch.softmax(logits[0].float(), -1).cpu().numpy()
+    corr = int(np.clip(np.argmin(np.abs(GRID - (ZP_FRAMES - shift) / FPS)), 0, LAST))
+    truth = int(np.clip(np.argmin(np.abs(GRID + shift / FPS)), 0, LAST))
+    return float(p[corr]), float(GRID[int(logits[0].argmax())]) * FPS, float(p[truth])
+
+
 fmt = lambda v, k: f"{v:.{k}g}" if np.isfinite(v) else ""
 for n, r in enumerate(s.itertuples(), 1):
     for v in VERSIONS:
@@ -48,7 +73,7 @@ for n, r in enumerate(s.itertuples(), 1):
                 for judge, fn in (
                         ("syncnet_v2", lambda: (lambda c, d, o: (c, o, np.nan))(*syncnet_score(str(video), str(sw)))),
                         ("stable_syncnet", lambda: (*stable_score(sp, sw)[:2], np.nan) if sp else (np.nan,) * 3),
-                        ("synchformer", lambda: (lambda q: (q[0], q[1], q[0]))(synch_score(sy, shift)))):
+                        ("synchformer", lambda: synch_primary(sy, shift))):
                     if judge not in JUDGES or (r.uid, v, shift, judge) in done:
                         continue
                     try:

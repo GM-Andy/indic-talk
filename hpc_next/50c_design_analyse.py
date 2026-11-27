@@ -6,7 +6,7 @@ SCORES: rows uid, version, audio_shift, judge, score, pred_offset (20_more_judge
 Fixed rules (written before any score was looked at, see DESIGN.md section 4):
   cutoff per judge = 10th percentile of ENGLISH true clips at shift 0, pooled over datasets, dev split;
   zero point per judge c = median English pred_offset at shift 0; expected prediction = c - shift;
-  false reject = true clip below cutoff; false accept = swap clip, or r100 at |shift| >= 5, at/above cutoff;
+  false reject = true clip below cutoff; false accept = swap clip at/above cutoff; for r100 at |shift| >= 5 two versions: confidence only (SyncNet confidence ignores a shift inside its search range, so this is expected to be high) and confidence plus predicted offset within 1 frame of the zero point;
   offset hit = |(pred - own shift-0 pred) + shift| <= 1 frame (per clip, so source-video offsets cancel).
 Outputs: rates.csv (judge x dataset x lang, speaker-clustered bootstrap 95% CI), roc.csv (AUC true vs swap),
   mixed.csv (language effects per judge, dataset fixed effect, speaker and video random effects, Holm p),
@@ -29,6 +29,7 @@ rng = np.random.default_rng(0)
 man = pd.read_csv(a.manifest, dtype=str)
 man = man[man.split == a.split] if a.split != "all" else man
 sc = pd.concat([pd.read_csv(f, dtype={"uid": str}) for f in a.scores.split(",")])
+sc = sc.drop_duplicates(["uid", "version", "audio_shift", "judge"], keep="last")   # later files override earlier ones (reruns)
 for c in ("score", "pred_offset", "audio_shift"):
     sc[c] = pd.to_numeric(sc[c], errors="coerce")
 d = sc.dropna(subset=["score"]).merge(man, on="uid")
@@ -65,7 +66,8 @@ rows = []
 for (j, ds, lg), g in d.groupby(["judge", "dataset", "lang"]):
     for name, role, f in [("false_reject", "true", lambda x: x.below.mean()),
                           ("false_accept_swap", "swap", lambda x: 1 - x.below.mean()),
-                          ("false_accept_shift5", "shifted", lambda x: 1 - x.below.mean()),
+                          ("false_accept_shift5_conf", "shifted", lambda x: 1 - x.below.mean()),
+                          ("false_accept_shift5_conf_and_offset", "shifted", lambda x: (~x.below & (x.pred_offset - x.zp).abs().le(1)).mean()),
                           ("offset_hit_shift0", "true", lambda x: x.hit.mean()),
                           ("offset_hit_shifted", "shifted", lambda x: x.hit.mean())]:
         x = g[g.role == role]

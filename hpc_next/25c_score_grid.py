@@ -67,6 +67,8 @@ def curves(judge, v, a, metric):
 def conf(D, idx, r, pool, win, norm, act):
     if D is None:
         return np.nan
+    if act is not None and len(act) != len(D):          # donor audio can be one window shorter or longer
+        act = act[:len(D)] if len(act) > len(D) else np.r_[act, np.ones(len(D) - len(act), bool)]
     m = act if win == "active" and act is not None and act.sum() >= 5 else np.ones(len(D), bool)
     c = D[m][:, VS - r:VS + r + 1].mean(0)
     if norm == "z":

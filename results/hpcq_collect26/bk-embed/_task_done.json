@@ -1,0 +1,36 @@
+{
+ "after": [
+  "bk-embed-sh0",
+  "bk-embed-sh1",
+  "bk-embed-sh2",
+  "bk-embed-sh3",
+  "bk-embed-sh4",
+  "bk-embed-sh5",
+  "bk-embed-sh6",
+  "bk-embed-sh7"
+ ],
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/ae881f24ea08",
+ "cpus": 4,
+ "env": {
+  "EMB_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_emb",
+  "ONLY_ANALYSIS": "1",
+  "RESULTS": "{out}",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-28T01:51:44+0530",
+ "gpu": "none",
+ "gpu_gb": 0,
+ "gpu_name": "none",
+ "hours": 3,
+ "id": "bk-embed",
+ "mem_gb": 16,
+ "minutes": 1.5,
+ "note": "25b embedding decomposition after all shards; REPLACES the single 20 h bk-embed. d3-windows, int-syncnet, int-gain, score-grid depend on this id",
+ "priority": 96,
+ "script": "hpc_next/25_embed.sbatch",
+ "started": "2026-11-28T01:50:14+0530",
+ "worker": "17997"
+}

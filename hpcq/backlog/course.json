@@ -147,10 +147,9 @@
    "SEED": "0",
    "STEPS": "20",
    "SAVE": "10",
-   "TAG": "_smoke",
-   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+   "TAG": "_smoke"
   },
-  "gpu_gb": 16,
+  "gpu_gb": 80,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 0.5,
@@ -173,10 +172,9 @@
    "RESULTS": "{out}",
    "MODE": "train",
    "NORM": "run",
-   "SEED": "0",
-   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+   "SEED": "0"
   },
-  "gpu_gb": 16,
+  "gpu_gb": 12,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
@@ -198,10 +196,9 @@
    "RESULTS": "{out}",
    "MODE": "train",
    "NORM": "run",
-   "SEED": "1",
-   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+   "SEED": "1"
   },
-  "gpu_gb": 16,
+  "gpu_gb": 12,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
@@ -223,10 +220,9 @@
    "RESULTS": "{out}",
    "MODE": "train",
    "NORM": "run",
-   "SEED": "2",
-   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+   "SEED": "2"
   },
-  "gpu_gb": 16,
+  "gpu_gb": 12,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
@@ -248,10 +244,9 @@
    "RESULTS": "{out}",
    "MODE": "train",
    "NORM": "clip_conv",
-   "SEED": "0",
-   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+   "SEED": "0"
   },
-  "gpu_gb": 16,
+  "gpu_gb": 12,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
@@ -273,10 +268,9 @@
    "RESULTS": "{out}",
    "MODE": "train",
    "NORM": "clip_conv",
-   "SEED": "1",
-   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+   "SEED": "1"
   },
-  "gpu_gb": 16,
+  "gpu_gb": 12,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
@@ -298,10 +292,9 @@
    "RESULTS": "{out}",
    "MODE": "train",
    "NORM": "clip_conv",
-   "SEED": "2",
-   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+   "SEED": "2"
   },
-  "gpu_gb": 16,
+  "gpu_gb": 12,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
@@ -474,18 +467,16 @@
    "TAG": "_mt_en",
    "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
    "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
-   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv",
-   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
   },
-  "gpu_gb": 16,
+  "gpu_gb": 12,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
-  "priority": 83,
+  "priority": 90,
   "gpu": "any",
   "after": [
-   "bk-course-mtprep",
-   "bk-course-fix-smoke"
+   "bk-course-mtprep"
   ],
   "needs": [],
   "note": "PLAN_FIX fix 2: SyncNet fine-tune on MultiTalk, arm en, seed 0, softmax, 3,000 steps"
@@ -504,18 +495,16 @@
    "TAG": "_mt_en",
    "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
    "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
-   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv",
-   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
   },
-  "gpu_gb": 16,
+  "gpu_gb": 12,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
-  "priority": 83,
+  "priority": 90,
   "gpu": "any",
   "after": [
-   "bk-course-mtprep",
-   "bk-course-fix-smoke"
+   "bk-course-mtprep"
   ],
   "needs": [],
   "note": "PLAN_FIX fix 2: SyncNet fine-tune on MultiTalk, arm en, seed 1, softmax, 3,000 steps"
@@ -534,18 +523,16 @@
    "TAG": "_mt_en",
    "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
    "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
-   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv",
-   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
   },
-  "gpu_gb": 16,
+  "gpu_gb": 12,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
-  "priority": 83,
+  "priority": 90,
   "gpu": "any",
   "after": [
-   "bk-course-mtprep",
-   "bk-course-fix-smoke"
+   "bk-course-mtprep"
   ],
   "needs": [],
   "note": "PLAN_FIX fix 2: SyncNet fine-tune on MultiTalk, arm en, seed 2, softmax, 3,000 steps"
@@ -564,18 +551,16 @@
    "TAG": "_mt_enja",
    "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
    "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
-   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv",
-   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
   },
-  "gpu_gb": 16,
+  "gpu_gb": 12,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
-  "priority": 83,
+  "priority": 90,
   "gpu": "any",
   "after": [
-   "bk-course-mtprep",
-   "bk-course-fix-smoke"
+   "bk-course-mtprep"
   ],
   "needs": [],
   "note": "PLAN_FIX fix 2: SyncNet fine-tune on MultiTalk, arm enja, seed 0, softmax, 3,000 steps"
@@ -594,18 +579,16 @@
    "TAG": "_mt_enja",
    "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
    "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
-   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv",
-   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
   },
-  "gpu_gb": 16,
+  "gpu_gb": 12,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
-  "priority": 83,
+  "priority": 90,
   "gpu": "any",
   "after": [
-   "bk-course-mtprep",
-   "bk-course-fix-smoke"
+   "bk-course-mtprep"
   ],
   "needs": [],
   "note": "PLAN_FIX fix 2: SyncNet fine-tune on MultiTalk, arm enja, seed 1, softmax, 3,000 steps"
@@ -624,18 +607,16 @@
    "TAG": "_mt_enja",
    "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
    "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
-   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv",
-   "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
   },
-  "gpu_gb": 16,
+  "gpu_gb": 12,
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
-  "priority": 83,
+  "priority": 90,
   "gpu": "any",
   "after": [
-   "bk-course-mtprep",
-   "bk-course-fix-smoke"
+   "bk-course-mtprep"
   ],
   "needs": [],
   "note": "PLAN_FIX fix 2: SyncNet fine-tune on MultiTalk, arm enja, seed 2, softmax, 3,000 steps"

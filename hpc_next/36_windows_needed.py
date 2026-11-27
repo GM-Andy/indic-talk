@@ -75,7 +75,8 @@ for judge, metric in (("syncnet", "euc"), ("stable", "cos")):
         if r.uid not in pos:
             continue
         conf, ok0 = pos[r.uid]
-        hit = np.where((conf[:M] > tau) & ok0[:M])[0]
+        L = min(len(conf), M, len(ok0))        # clips shorter than M windows are scored on the windows they have
+        hit = np.where((conf[:L] > tau[:L]) & ok0[:L])[0]
         all_rows.append(dict(judge=judge, uid=r.uid, lang=r.group, speaker_id=r.speaker_id,
                              stopped=len(hit) > 0, m_stop=int(hit[0]) + 1 if len(hit) else np.nan, M=M))
     print(judge, "M =", M, "windows; tau range", tau.min().round(3), tau.max().round(3))

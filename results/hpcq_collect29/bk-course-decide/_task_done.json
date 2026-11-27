@@ -1,0 +1,31 @@
+{
+ "after": [
+  "bk-course-eval-pre",
+  "bk-course-prep-0",
+  "bk-course-prep-1"
+ ],
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/6f4da9f72314",
+ "cpus": 16,
+ "env": {
+  "RESULTS": "{out}",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WHAT": "decide",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-28T04:01:25+0530",
+ "gpu": "none",
+ "gpu_gb": 0,
+ "gpu_name": "none",
+ "hours": 4,
+ "id": "bk-course-decide",
+ "mem_gb": 48,
+ "minutes": 17.0,
+ "needs": [],
+ "note": "centrepiece 1: sequential decision judge (SPRT, PonderNet halting), 3 seeds, CPU",
+ "priority": 86,
+ "script": "hpc_next/42_course_cpu.sbatch",
+ "started": "2026-11-28T03:44:23+0530",
+ "worker": "17997"
+}

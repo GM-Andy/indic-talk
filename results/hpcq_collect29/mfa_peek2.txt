@@ -1,0 +1,87 @@
+######## spec (failed)
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/92353f2f403e",
+ "cpus": 8,
+ "env": {
+  "LANGS": "en,ja",
+  "MANIFEST": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+  "RESULTS": "{out}",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 1,
+ "finished": "2026-11-28T03:31:16+0530",
+ "gpu": "any",
+ "gpu_gb": 8,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "hours": 8,
+ "id": "bk-design-mfa",
+ "mem_gb": 8,
+ "minutes": 5.5,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4",
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/mfa_env/bin/mfa",
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/software/face_landmarker.task",
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/cache/huggingface/whisper_large_v3.ok"
+ ],
+ "note": "DESIGN judge-free reference, en and ja: whisper -> MFA phones -> bilabial closures vs lip aperture, with injected shifts 0,+-3,+-6 (51_native_offset). Output native_offset.csv Dev clips only (D2). Then lipspeed.csv for all dev clips. Waits for the sha256-checked whisper marker (rerun of vi
+ "priority": 97,
+ "script": "hpc_next/53_design_mfa.sbatch",
+ "started": "2026-11-28T03:25:45+0530",
+ "worker": "17999"
+}
+######## out dir
+drwxr-xr-x   2 tanmay.mohan.ug24 course  4096 Nov 28 03:25 bk-design-mfa
+drwxr-xr-x   2 tanmay.mohan.ug24 course  4096 Nov 28 01:40 bk-design-mfa.old1795813819
+drwxr-xr-x   2 tanmay.mohan.ug24 course  4096 Nov 28 02:41 bk-design-mfa.old1795815914
+drwxr-xr-x   3 tanmay.mohan.ug24 course  4096 Nov 27 04:49 viseme-b
+/scratch/tanmay.mohan.ug24/hpcq/backlog/out/bk-design-mfa:
+total 536
+drwxr-xr-x   2 tanmay.mohan.ug24 course   4096 Nov 28 03:25 .
+drwxr-xr-x 229 tanmay.mohan.ug24 course  20480 Nov 28 04:57 ..
+-rw-r--r--   1 tanmay.mohan.ug24 course  77472 Nov 28 03:30 lipspeed.csv
+-rw-r--r--   1 tanmay.mohan.ug24 course      1 Nov 28 03:25 native_offset.csv
+-rw-r--r--   1 tanmay.mohan.ug24 course 429036 Nov 28 03:30 task.log
+-rw-r--r--   1 tanmay.mohan.ug24 course     13 Nov 28 03:25 textgrid_count.txt
+
+/scratch/tanmay.mohan.ug24/hpcq/backlog/out/bk-design-mfa.old1795813819:
+total 64
+drwxr-xr-x   2 tanmay.mohan.ug24 course  4096 Nov 28 01:40 .
+drwxr-xr-x 229 tanmay.mohan.ug24 course 20480 Nov 28 04:57 ..
+-rw-r--r--   1 tanmay.mohan.ug24 course     1 Nov 28 01:40 native_offset.csv
+-rw-r--r--   1 tanmay.mohan.ug24 course 32432 Nov 28 01:40 task.log
+-rw-r--r--   1 tanmay.mohan.ug24 course    13 Nov 28 01:40 textgrid_count.txt
+
+/scratch/tanmay.mohan.ug24/hpcq/backlog/out/bk-design-mfa.old1795815914:
+total 532
+drwxr-xr-x   2 tanmay.mohan.ug24 course   4096 Nov 28 02:41 .
+drwxr-xr-x 229 tanmay.mohan.ug24 course  20480 Nov 28 04:57 ..
+-rw-r--r--   1 tanmay.mohan.ug24 course  77472 Nov 28 02:46 lipspeed.csv
+-rw-r--r--   1 tanmay.mohan.ug24 course      1 Nov 28 02:41 native_offset.csv
+-rw-r--r--   1 tanmay.mohan.ug24 course 423698 Nov 28 02:46 task.log
+-rw-r--r--   1 tanmay.mohan.ug24 course     13 Nov 28 02:41 textgrid_count.txt
+######## log head
+509 clips for alignment
+######## other tasks defining the id or writing lipspeed
+/scratch/tanmay.mohan.ug24/hpcq/backlog/failed/bk-design-mfa.json
+/scratch/tanmay.mohan.ug24/hpcq/backlog/todo/bk-design-mfa2.json
+/scratch/tanmay.mohan.ug24/hpcq/backlog/code/92353f2f403e/hpc_next/53_design_mfa.sbatch
+/scratch/tanmay.mohan.ug24/hpcq/backlog/code/ba25ab7a70cb/hpc_next/53_design_mfa.sbatch
+/scratch/tanmay.mohan.ug24/hpcq/backlog/code/bcd0ee9e9ef6/hpc_next/43_easj.sbatch
+/scratch/tanmay.mohan.ug24/hpcq/backlog/code/14ecc1b81e54/hpc_next/40b_probe_analyse.py
+/scratch/tanmay.mohan.ug24/hpcq/backlog/code/14ecc1b81e54/hpc_next/42_avh_layer_probe.py
+/scratch/tanmay.mohan.ug24/hpcq/backlog/code/4ca1eec70112/hpc_next/40b_probe_analyse.py
+/scratch/tanmay.mohan.ug24/hpcq/backlog/code/4ca1eec70112/hpc_next/42_avh_layer_probe.py
+/scratch/tanmay.mohan.ug24/hpcq/backlog/code/7f8ec13e9466/hpc_next/40b_probe_analyse.py
+/scratch/tanmay.mohan.ug24/hpcq/backlog/code/7f8ec13e9466/hpc_next/42_avh_layer_probe.py
+/scratch/tanmay.mohan.ug24/hpcq/backlog/code/92353f2f403e/hpc_next/51_native_offset.py
+######## snapshots
+total 256
+drwxr-xr-x 18 tanmay.mohan.ug24 course 4096 Nov 28 05:00 ced6aa17bc07
+drwxr-xr-x 18 tanmay.mohan.ug24 course 4096 Nov 28 04:50 b9bd1b0dc3d0
+drwxr-xr-x 18 tanmay.mohan.ug24 course 4096 Nov 28 04:50 14ecc1b81e54
+drwxr-xr-x 18 tanmay.mohan.ug24 course 4096 Nov 28 04:50 144e19588914
+drwxr-xr-x 18 tanmay.mohan.ug24 course 4096 Nov 28 04:50 27be4a27c98b
+drwxr-xr-x 18 tanmay.mohan.ug24 course 4096 Nov 28 04:45 7f8ec13e9466
+drwxr-xr-x 18 tanmay.mohan.ug24 course 4096 Nov 28 04:45 396f69cf088d
