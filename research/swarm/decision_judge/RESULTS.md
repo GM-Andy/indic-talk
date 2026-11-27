@@ -47,6 +47,31 @@ matches the internals sweep (signal size explains about 18% of the gap) and the 
 "familiarity first" verdict. A fix has to change how well the judge matches Japanese audio to
 Japanese lips, not how its score is scaled.
 
+## Exploratory diagnostics (not preregistered; hypotheses only)
+
+**Re-reading frozen SyncNet features with a multilingual head does not close the gap.**
+`evhead.py`: per-window evidence head on frozen embeddings, trained on 60 English calibration
+clips vs 60 clips balanced over five languages vs all calibration clips, 3 seeds each.
+Japanese minus English FR at 10% English FR: stock 33 pts; English head 33 (30 to 36 over seeds);
+balanced head 29 (27 to 33); all-language head 30 (27 to 33). Swap AUC unchanged (0.99 ja).
+The seed ranges overlap, so a readout trained on Japanese speakers recovers little. Reading: the
+deficit sits in the encoder's features, not in how they are read out. A fix must retrain or adapt
+the encoder (the fine-tune arms), not add a head on top.
+
+**Where the Japanese in-sync deficit sits, window by window** (`window_decomp.py`, all 604
+clips, true pairs). Per window, margin = median distance over lags minus distance at the clip's
+best lag. The en minus ja gap in mean margin (2.60) splits into:
+- 27% [24, 30] fewer informative windows (81% of Japanese windows have a positive margin vs 91%
+  of English),
+- 73% weaker evidence in the informative windows (mean margin 4.9 vs 7.0).
+Of the per-window strength deficit, 44% [31, 59] is predicted by articulation (English-only fit on
+MediaPipe lip speed and embedding motion, applied to Japanese clips). The rest, roughly 40% of
+the whole gap [estimate, combines two observational splits], is not predicted by how much the
+lips move. That residual is the candidate familiarity effect, consistent with the AV-HuBERT
+language swap. Korean and Chinese show the same pattern at about half the size (count share
+13% and 17%; articulation share of strength 23% and 24%). Lip speed here is observational, not
+an intervention.
+
 ## What runs next
 - StableSyncNet copy of this test on the HPC backlog (`sw-easj-stable`, CPU).
 - Slowed (r076) and sped (r132) versions, S1 (extracting now).
