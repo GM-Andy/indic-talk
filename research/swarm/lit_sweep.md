@@ -131,12 +131,40 @@ an intervention, not a correlation.
 | Form | Dose on the same clip (true sync unchanged) | Evidence so far | Prediction |
 |---|---|---|---|
 | Training familiarity | none (judge swap) | AV-HuBERT en vs ja flips the gap +1.87 to -0.68 SD, same swap AUC | gap follows the judge's training language |
-| Articulation rate | speed 0.76x / 1.32x | +1.23 SD per log lip speed, all judges and languages | done |
+| Articulation rate | speed 0.76x / 1.32x | +1.23 SD per log lip speed was measured against r1null; red team (redteam_verdict.md) reports r1null itself costs SyncNet -0.51 SD and 1.32x vs clean r100 changes SyncNet by 0.00 | **in doubt**; matched speed ladder queued by the verdict worker |
 | Articulation size | mouth warp | +0.18 SD per log lip speed, small | done, weak |
 | Image evidence | downscale, blur, bitrate, frame rate 12.5, face size | THEval: SyncNet unstable vs crop, brightness, quality (no dose curve) | confidence falls with dose while offset accuracy at a fixed cutoff stays; same slope in every language |
 | Occlusion | lower-face patch, beard-like mask on part of the lips | none | same as above |
 | Demographic (observational) | gender, age, facial hair from metadata | gender and F0 do not explain the SyncNet gap on TalkVid | covariates in the pooled mixed model only, no causal claim |
 | Gaming (flip side) | warp k > 1 on real clips; generated clips | THEval and Yaman 2024: generated video outscores ground truth on LSE-C | over-articulated or generated video gets higher confidence than real in-sync video |
+
+
+Guards from the red team (all required, else "of course blur lowers confidence" kills it):
+1. Less evidence lowering confidence is correct Bayesian behaviour. Bias = confidence falls
+   more than discrimination does. Every dose row reports swap AUC and offset accuracy at that
+   dose next to the confidence change. Confidence down with AUC flat = miscalibration (bias);
+   both down together = honest uncertainty.
+2. Every ladder has a processing-matched null (same decode, resample and re-encode chain).
+3. Report per judge. Familiarity is causal for SyncNet and AV-HuBERT, absent in Synchformer and
+   Wav2Lip; "judges" means "these judges", and Synchformer is the counterexample that says
+   what protects.
+Gaming (k > 1 warp, generated beats real) is the strongest form, an exploit not only a
+calibration gap: one table.
+
+## 6b. Which known idea each fix applies (name it in the paper)
+| Fix | Known idea | Prior work |
+|---|---|---|
+| Per-clip cohort / swap normalisation (G1) | Z-norm, AS-norm | Auckenthaler 2000; Matejka 2017 |
+| Language-aware score shift | cross-lingual score-shift compensation | Thienpondt et al., arXiv 2110.09150; AMECxSV 2607.16532 (needs language labels) |
+| Evidence-covariate calibration | quality measure functions, duration-aware calibration | Mandasari et al. 2013; IDLAB VoxSRC-20 (2010.11255) |
+| Group-free calibration by clustering embeddings | FairCal (cluster-wise calibration without group labels) | Salvador et al., ICLR 2022 (2106.03761); score norm for demographic fairness 2407.14087; regularised score calibration (Kotwal, WACVW 2024) |
+| Fixed threshold harms low-confidence groups | selective classification disparity | Jones et al., ICLR 2021 |
+| Familiarity drives similarity in contrastive models | pretraining frequency governs zero-shot performance | Udandarao et al., NeurIPS 2024 (2404.04125) |
+| Subspace erasure | LEACE / INLP | Belrose 2023; Ravfogel 2020 |
+| SPRT three-way decision | sequential testing; selective prediction | Wald 1945; Geifman and El-Yaniv 2017 |
+| Predictive-information judge | Granger causality / transfer entropy with a JEPA predictor | Granger 1969; Schreiber 2000; V-JEPA |
+FairCal is the closest analogue of a label-free fix: it calibrates per embedding cluster so no
+language label is needed. Our G1 must beat a FairCal-style baseline, not only per-language thresholds.
 
 Why this is not a strawman: every row uses the judge's own rule (English 10th-percentile
 cutoff, fixed 1% swap false accept) on clips whose sync is fixed by construction, with
