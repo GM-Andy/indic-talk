@@ -551,5 +551,29 @@
    "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2/DONE_1"
   ],
   "note": "DESIGN core judges, bilingual en-ko en-hi dev speakers"
+ },
+ {
+  "id": "bk-design-mfa2",
+  "script": "hpc_next/53_design_mfa.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "MANIFEST": "{code}/hpc_next/results_hpc/design_manifest.csv",
+   "LANGS": "en,ja",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 8,
+  "hours": 3,
+  "priority": 97,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/mfa_env/bin/mfa",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/face_landmarker.task"
+  ],
+  "note": "DESIGN judge-free reference, en and ja: whisper -> MFA phones -> bilabial closures vs lip aperture, with injected shifts 0,+-3,+-6 (51_native_offset). Output native_offset.csv"
  }
 ]
