@@ -36,9 +36,7 @@
   "needs": [
    "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/train_raw/DONE"
   ],
-  "after": [
-   "bk-e2e-download"
-  ],
+  "after": [],
   "note": "research/fix/PREREG_E2E.md: S3FD 224 crops of the training clips (resumable) [dev split: eval on speaker half A only; half B is the test split, untouched; all eval speakers excluded from training]"
  },
  {
