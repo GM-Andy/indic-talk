@@ -387,5 +387,51 @@
   "needs": [],
   "note": "publish course embeddings (no media) as private Kaggle dataset iztanmaymohan/indicsync-course-emb for CPU work in cloud sessions",
   "kind": "login"
+ },
+ {
+  "id": "bk-course-erase",
+  "script": "hpc_next/42_course_cpu.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "WHAT": "erase"
+  },
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 1,
+  "priority": 86,
+  "gpu": "none",
+  "after": [
+   "bk-course-eval-pre"
+  ],
+  "needs": [],
+  "note": "centrepiece 2: motion-direction erasure (LEACE + controls), CPU"
+ },
+ {
+  "id": "bk-course-decide",
+  "script": "hpc_next/42_course_cpu.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "WHAT": "decide"
+  },
+  "gpu_gb": 0,
+  "cpus": 16,
+  "mem_gb": 48,
+  "hours": 4,
+  "priority": 86,
+  "gpu": "none",
+  "after": [
+   "bk-course-eval-pre",
+   "bk-course-prep-0",
+   "bk-course-prep-1"
+  ],
+  "needs": [],
+  "note": "centrepiece 1: sequential decision judge (SPRT, PonderNet halting), 3 seeds, CPU"
  }
 ]
