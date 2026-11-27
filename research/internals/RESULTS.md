@@ -36,5 +36,24 @@ Block 2 carries the largest margin gap (mzp lens gap ja 1.08 [0.86, 1.42] on A, 
 Static patching does nothing, so identity and recording statistics do not carry the Synchformer gap. Margins move with visual amplitude (mean mzp change at gain 0.5 is -2.2 on A for English, so the judge is amplitude sensitive in spite of the input LayerNorm). The prediction that gain 0.5 and 2 would change mzp little failed on A.
 The positive controls disagree in sign across checkpoints (shuffle and gain 0 widen the ja gap on B, narrow it on A). I do not read a mechanism from the dgap values yet; only the mean margin changes are clean controls.
 
+## AV-HuBERT layer sweep, I9 (`bk-int-avh`)
+
+Gap on the 577-clip headline set, recomputed from the per-clip CSVs (the HPC run itself used 602 clips; its gaps differ by under 0.15 SD and none of the conclusions change). Swap AUC is from the 602-clip run. Output: `collect-ft-1/out/bk-int-avh/` in the queue branch.
+Ja gap (SD of English, layer 0 is the encoder input, last layer is what the judge reads):
+
+| judge | layer 0 | layer 6 | layer 8 | last layer |
+|---|---|---|---|---|
+| base, English-trained (LRS3) | 1.50 [1.17, 1.93] | 1.65 [1.30, 2.13] | 1.82 [1.49, 2.27] | 1.92 [1.65, 2.28] |
+| base, VoxCeleb2-trained | 1.42 [1.08, 1.88] | 1.76 [1.39, 2.30] | 1.86 [1.50, 2.37] | 2.25 [1.92, 2.72] |
+| large VSR (25 layers) | 1.42 [1.08, 1.86] | 1.48 [1.13, 1.93] | 1.54 [1.19, 2.01] | 2.15 [1.84, 2.62] |
+| base, Japanese-trained (ReazonSpeech) | 0.72 [0.43, 1.03] | 0.25 [-0.06, 0.60] | -0.12 [-0.49, 0.26] | -1.04 [-1.60, -0.58] |
+
+Decision rule (ja gap CI includes 0 and swap AUC within 0.02 of the last layer's): met by the Japanese-trained model at layers 6 to 8 (swap AUC for ja 0.980, 0.978, 0.979 against 0.972 at the last layer; en 0.982 to 0.992 against 0.983). Met by no layer of the three other judges.
+Reading, in plain words:
+- The English-trained and VoxCeleb-trained judges already show a 1.4 to 1.5 SD Japanese gap at the encoder input and the transformer layers widen it. Nothing in the stack is language-robust.
+- The same architecture trained on Japanese flips the sign: by the last layer Japanese clips score 1.0 SD above English. So training language, not architecture, sets the direction, at least for this family. This is correlational across checkpoints (different data, one training run each), not a controlled intervention.
+- The gap exists at the input to the transformer, so some of it comes from the front ends (visual ResNet and audio filterbank features), not from the deep layers alone. The preregistered energy and amplitude factors (I1 to I4) are the next place to look.
+- The Japanese-trained model has a robust middle depth and loses it by the last layer, which suggests the layer a judge reads is a free choice that was never tuned for sync.
+
 ## Still to land
-`bk-int-syncnet` (I1 to I5), `bk-int-avh` (I9), `bk-int-gain` (I4), `bk-int-synch-excl` (577-clip rerun). Pilot SyncNet numbers are in `PILOT.md` and are pilot only.
+`bk-int-syncnet` (I1 to I5, running), `bk-int-gain` (I4, waits on syncnet), `bk-int-synch-excl` (577-clip rerun). Pilot SyncNet numbers are in `PILOT.md` and are pilot only.
