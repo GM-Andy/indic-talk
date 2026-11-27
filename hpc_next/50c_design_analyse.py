@@ -7,7 +7,7 @@ Fixed rules (written before any score was looked at, see DESIGN.md section 4):
   cutoff per judge = 10th percentile of ENGLISH true clips at shift 0, pooled over datasets, dev split;
   zero point per judge c = median English pred_offset at shift 0; expected prediction = c - shift;
   false reject = true clip below cutoff; false accept = swap clip, or r100 at |shift| >= 5, at/above cutoff;
-  offset hit = |pred - (c - shift)| <= 1 frame.
+  offset hit = |(pred - own shift-0 pred) + shift| <= 1 frame (per clip, so source-video offsets cancel).
 Outputs: rates.csv (judge x dataset x lang, speaker-clustered bootstrap 95% CI), roc.csv (AUC true vs swap),
   mixed.csv (language effects per judge, dataset fixed effect, speaker and video random effects, Holm p),
   hetero.csv (per-dataset language effects and Cochran Q across datasets).
@@ -45,7 +45,11 @@ d["cut"], d["zp"] = d.judge.map(cut), d.judge.map(zp)
 d["role"] = np.select([(d.version == "r100") & (d.audio_shift == 0), (d.version == "swap") & (d.audio_shift == 0),
                        (d.version == "r100") & (d.audio_shift.abs() >= 5)], ["true", "swap", "shifted"], "other")
 d["below"] = d.score < d.cut
-d["hit"] = ((d.pred_offset - (d.zp - d.audio_shift)).abs() <= 1).astype(float)
+p0 = true0.set_index(["uid", "judge"]).pred_offset.rename("pred0")
+d = d.merge(p0, left_on=["uid", "judge"], right_index=True, how="left")
+# offset hit is relative to the clip's own shift-0 prediction, so a per-dataset or per-language zero point cannot bias it
+d["hit"] = ((d.pred_offset - d.pred0 + d.audio_shift).abs() <= 1).astype(float)
+d.loc[d.pred0.isna() | d.pred_offset.isna(), "hit"] = np.nan
 
 
 def boot(g, f, B):
