@@ -473,11 +473,10 @@
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
-  "priority": 83,
+  "priority": 90,
   "gpu": "any",
   "after": [
-   "bk-course-mtprep",
-   "bk-course-fix-smoke"
+   "bk-course-mtprep"
   ],
   "needs": [],
   "note": "PLAN_FIX fix 2: SyncNet fine-tune on MultiTalk, arm en, seed 0, softmax, 3,000 steps"
@@ -502,11 +501,10 @@
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
-  "priority": 83,
+  "priority": 90,
   "gpu": "any",
   "after": [
-   "bk-course-mtprep",
-   "bk-course-fix-smoke"
+   "bk-course-mtprep"
   ],
   "needs": [],
   "note": "PLAN_FIX fix 2: SyncNet fine-tune on MultiTalk, arm en, seed 1, softmax, 3,000 steps"
@@ -531,11 +529,10 @@
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
-  "priority": 83,
+  "priority": 90,
   "gpu": "any",
   "after": [
-   "bk-course-mtprep",
-   "bk-course-fix-smoke"
+   "bk-course-mtprep"
   ],
   "needs": [],
   "note": "PLAN_FIX fix 2: SyncNet fine-tune on MultiTalk, arm en, seed 2, softmax, 3,000 steps"
@@ -560,11 +557,10 @@
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
-  "priority": 83,
+  "priority": 90,
   "gpu": "any",
   "after": [
-   "bk-course-mtprep",
-   "bk-course-fix-smoke"
+   "bk-course-mtprep"
   ],
   "needs": [],
   "note": "PLAN_FIX fix 2: SyncNet fine-tune on MultiTalk, arm enja, seed 0, softmax, 3,000 steps"
@@ -589,11 +585,10 @@
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
-  "priority": 83,
+  "priority": 90,
   "gpu": "any",
   "after": [
-   "bk-course-mtprep",
-   "bk-course-fix-smoke"
+   "bk-course-mtprep"
   ],
   "needs": [],
   "note": "PLAN_FIX fix 2: SyncNet fine-tune on MultiTalk, arm enja, seed 1, softmax, 3,000 steps"
@@ -618,11 +613,10 @@
   "cpus": 4,
   "mem_gb": 16,
   "hours": 4,
-  "priority": 83,
+  "priority": 90,
   "gpu": "any",
   "after": [
-   "bk-course-mtprep",
-   "bk-course-fix-smoke"
+   "bk-course-mtprep"
   ],
   "needs": [],
   "note": "PLAN_FIX fix 2: SyncNet fine-tune on MultiTalk, arm enja, seed 2, softmax, 3,000 steps"
