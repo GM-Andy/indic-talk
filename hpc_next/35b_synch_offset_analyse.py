@@ -2,7 +2,7 @@
 
 usage: python 35b_synch_offset_analyse.py SYNCHOFF_DIR_OR_CSV... OUT [B=2000]
 Per language and shift h (frames): accuracy = share of clips whose argmax class is the class of
-(h + c), c = the English modal argmax at shift 0 (the zero point on our inputs); also the language's own
+(c - h), c = the English modal argmax at shift 0 (the zero point on our inputs); also the language's own
 zero point c_L, the probability mass on the correct class, and for ja minus en (and each language minus en)
 the difference with a 95% CI that resamples speakers. "within1" counts the neighbouring class as correct.
 Writes OUT/synchoff_summary.csv and prints it.
@@ -28,8 +28,8 @@ en0 = d[(d.lang == "en") & (d["shift"] == 0)].pred
 c = float(en0.median())
 d["c_own"] = d.groupby("lang")["pred"].transform(lambda s: np.nan)
 own = {L: float(g[g["shift"] == 0].pred.median()) for L, g in d.groupby("lang")}
-d["tgt_en"] = d["shift"] + c
-d["tgt_own"] = d["shift"] + d.lang.map(own)
+d["tgt_en"] = c - d["shift"]            # delaying the audio by h frames moves the predicted offset by -h (checked on data)
+d["tgt_own"] = d.lang.map(own) - d["shift"]
 d["acc_en0"] = (d.pred - d.tgt_en).abs() < step / 2
 d["acc_own"] = (d.pred - d.tgt_own).abs() < step / 2
 d["within1"] = (d.pred - d.tgt_en).abs() < 1.5 * step
