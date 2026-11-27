@@ -1,0 +1,34 @@
+{
+ "after": [
+  "rt-dose-core-smoke"
+ ],
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/a689e939357f",
+ "cpus": 2,
+ "env": {
+  "CONDS": "v_res160,v_res80,v_res40,v_blur1,v_blur3,v_blur4,v_crf28,v_crf34,v_crf46,v_fps8,v_fps6,v_occ25,v_occ50,v_occ75,v_occ100,v_occfh50",
+  "N_CROSS": "0",
+  "N_SAME": "0",
+  "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose",
+  "SHARD": "2/8",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-28T03:54:54+0530",
+ "gpu": "none",
+ "gpu_gb": 0,
+ "gpu_name": "none",
+ "hours": 5,
+ "id": "rt-dose-mat-2",
+ "mem_gb": 8,
+ "minutes": 3.5,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+ ],
+ "note": "RED TEAM CPU: write new dose edits (+ swap) as versions for the 8 extra judges",
+ "priority": 92,
+ "script": "hpc_next/29_materialise.sbatch",
+ "started": "2026-11-28T03:51:24+0530",
+ "worker": "17997"
+}
