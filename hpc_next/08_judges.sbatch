@@ -245,7 +245,7 @@ for n, r in enumerate(sel.itertuples(), 1):
             _, x = wavfile.read(wav)
             lip = None if os.environ.get("SKIP_LIP") == "1" else common.measure_frames(frames, wav, FPS)
             for shift in common.SHIFTS:
-                sw = WORK / "tmp_judges" / f"{r.uid}_{v}_{shift}.wav"
+                sw = WORK / "tmp_judges" / f"{r.uid}_{v}_{shift}_{os.getpid()}.wav"   # per process: concurrent lanes shared this path and raced
                 sw.parent.mkdir(parents=True, exist_ok=True)
                 shift_wav(x, int(round(shift * 16000 / FPS)), sw)
                 for judge, fn in (
