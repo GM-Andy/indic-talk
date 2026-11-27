@@ -655,5 +655,27 @@
   ],
   "needs": [],
   "note": "score fix 2 runs on the 577 study clips (true, swap, motion gain)"
+ },
+ {
+  "id": "bk-course-erase2",
+  "script": "hpc_next/42_course_cpu.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "WHAT": "erase"
+  },
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 2,
+  "priority": 88,
+  "gpu": "none",
+  "after": [
+   "bk-course-eval-pre"
+  ],
+  "needs": [],
+  "note": "erasure rerun with disentangling controls (motion minus variance PCs and vice versa), principal angles, speaker-bootstrap CIs on both halves"
  }
 ]
