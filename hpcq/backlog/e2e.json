@@ -12,13 +12,10 @@
   "cpus": 2,
   "mem_gb": 4,
   "hours": 1,
-  "priority": 15,
+  "priority": 70,
   "gpu": "none",
-  "needs": [
-   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
-  ],
   "after": [],
-  "note": "research/fix/PREREG_E2E.md: 2,766 English ID-LoRA clips from Hugging Face to $WORK/fix/train_raw (~8 GB). Login script must be in allowed_login_scripts."
+  "note": "research/fix/PREREG_E2E.md: 2,766 English ID-LoRA clips from Hugging Face to $WORK/fix/train_raw (~8 GB). Login script must be in allowed_login_scripts. [dev split: eval on speaker half A only; half B is the test split, untouched; all eval speakers excluded from training]"
  },
  {
   "id": "bk-e2e-prep",
@@ -34,16 +31,15 @@
   "cpus": 6,
   "mem_gb": 32,
   "hours": 3,
-  "priority": 14,
+  "priority": 70,
   "gpu": "any",
   "needs": [
-   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX",
    "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/train_raw/DONE"
   ],
   "after": [
    "bk-e2e-download"
   ],
-  "note": "research/fix/PREREG_E2E.md: S3FD 224 crops of the training clips (resumable)"
+  "note": "research/fix/PREREG_E2E.md: S3FD 224 crops of the training clips (resumable) [dev split: eval on speaker half A only; half B is the test split, untouched; all eval speakers excluded from training]"
  },
  {
   "id": "bk-e2e-smoke",
@@ -60,21 +56,20 @@
    "SAVE": "10",
    "LIMIT": "3",
    "SCORE": "0",
-   "SMOKE_TAG": "_smoke"
+   "SMOKE_TAG": "_smoke",
+   "EVAL_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample_devA.csv",
+   "EXCLUDE_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample.csv"
   },
   "gpu_gb": 16,
   "cpus": 6,
   "mem_gb": 48,
   "hours": 0.5,
-  "priority": 14,
+  "priority": 69,
   "gpu": "any",
-  "needs": [
-   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
-  ],
   "after": [
    "bk-e2e-prep"
   ],
-  "note": "smoke: 20 steps, peak_gb and step time in train_log.csv, 3 eval clips per rate"
+  "note": "smoke: 20 steps, peak_gb and step time in train_log.csv, 3 eval clips per rate [dev split: eval on speaker half A only; half B is the test split, untouched; all eval speakers excluded from training]"
  },
  {
   "id": "bk-e2e-pretrained",
@@ -85,21 +80,20 @@
    "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
    "RESULTS": "{out}",
    "MODE": "run",
-   "ARM": "pretrained"
+   "ARM": "pretrained",
+   "EVAL_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample_devA.csv",
+   "EXCLUDE_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample.csv"
   },
   "gpu_gb": 8,
   "cpus": 6,
   "mem_gb": 32,
   "hours": 2,
-  "priority": 13,
+  "priority": 68,
   "gpu": "any",
-  "needs": [
-   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
-  ],
   "after": [
    "bk-e2e-smoke"
   ],
-  "note": "research/fix/PREREG_E2E.md: reference arm, no training; also the HPC confirmatory run of fix pilot F1-F3"
+  "note": "research/fix/PREREG_E2E.md: reference arm, no training; also the HPC confirmatory run of fix pilot F1-F3 [dev split: eval on speaker half A only; half B is the test split, untouched; all eval speakers excluded from training]"
  },
  {
   "id": "bk-e2e-contrastive-s0",
@@ -111,21 +105,20 @@
    "RESULTS": "{out}",
    "MODE": "run",
    "ARM": "contrastive",
-   "SEED": "0"
+   "SEED": "0",
+   "EVAL_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample_devA.csv",
+   "EXCLUDE_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample.csv"
   },
   "gpu_gb": 16,
   "cpus": 6,
   "mem_gb": 48,
   "hours": 6,
-  "priority": 12,
+  "priority": 62,
   "gpu": "any",
-  "needs": [
-   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
-  ],
   "after": [
    "bk-e2e-smoke"
   ],
-  "note": "research/fix/PREREG_E2E.md contrastive seed 0: 3,000 steps, eval r076 r100 r132, resumable"
+  "note": "research/fix/PREREG_E2E.md contrastive seed 0: 3,000 steps, eval r076 r100 r132, resumable [dev split: eval on speaker half A only; half B is the test split, untouched; all eval speakers excluded from training]"
  },
  {
   "id": "bk-e2e-contrastive-s1",
@@ -137,21 +130,20 @@
    "RESULTS": "{out}",
    "MODE": "run",
    "ARM": "contrastive",
-   "SEED": "1"
+   "SEED": "1",
+   "EVAL_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample_devA.csv",
+   "EXCLUDE_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample.csv"
   },
   "gpu_gb": 16,
   "cpus": 6,
   "mem_gb": 48,
   "hours": 6,
-  "priority": 12,
+  "priority": 62,
   "gpu": "any",
-  "needs": [
-   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
-  ],
   "after": [
    "bk-e2e-smoke"
   ],
-  "note": "research/fix/PREREG_E2E.md contrastive seed 1: 3,000 steps, eval r076 r100 r132, resumable"
+  "note": "research/fix/PREREG_E2E.md contrastive seed 1: 3,000 steps, eval r076 r100 r132, resumable [dev split: eval on speaker half A only; half B is the test split, untouched; all eval speakers excluded from training]"
  },
  {
   "id": "bk-e2e-contrastive-s2",
@@ -163,21 +155,20 @@
    "RESULTS": "{out}",
    "MODE": "run",
    "ARM": "contrastive",
-   "SEED": "2"
+   "SEED": "2",
+   "EVAL_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample_devA.csv",
+   "EXCLUDE_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample.csv"
   },
   "gpu_gb": 16,
   "cpus": 6,
   "mem_gb": 48,
   "hours": 6,
-  "priority": 12,
+  "priority": 62,
   "gpu": "any",
-  "needs": [
-   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
-  ],
   "after": [
    "bk-e2e-smoke"
   ],
-  "note": "research/fix/PREREG_E2E.md contrastive seed 2: 3,000 steps, eval r076 r100 r132, resumable"
+  "note": "research/fix/PREREG_E2E.md contrastive seed 2: 3,000 steps, eval r076 r100 r132, resumable [dev split: eval on speaker half A only; half B is the test split, untouched; all eval speakers excluded from training]"
  },
  {
   "id": "bk-e2e-softmax-s0",
@@ -189,21 +180,20 @@
    "RESULTS": "{out}",
    "MODE": "run",
    "ARM": "softmax",
-   "SEED": "0"
+   "SEED": "0",
+   "EVAL_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample_devA.csv",
+   "EXCLUDE_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample.csv"
   },
   "gpu_gb": 16,
   "cpus": 6,
   "mem_gb": 48,
   "hours": 6,
-  "priority": 12,
+  "priority": 62,
   "gpu": "any",
-  "needs": [
-   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
-  ],
   "after": [
    "bk-e2e-smoke"
   ],
-  "note": "research/fix/PREREG_E2E.md softmax seed 0: 3,000 steps, eval r076 r100 r132, resumable"
+  "note": "research/fix/PREREG_E2E.md softmax seed 0: 3,000 steps, eval r076 r100 r132, resumable [dev split: eval on speaker half A only; half B is the test split, untouched; all eval speakers excluded from training]"
  },
  {
   "id": "bk-e2e-softmax-s1",
@@ -215,21 +205,20 @@
    "RESULTS": "{out}",
    "MODE": "run",
    "ARM": "softmax",
-   "SEED": "1"
+   "SEED": "1",
+   "EVAL_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample_devA.csv",
+   "EXCLUDE_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample.csv"
   },
   "gpu_gb": 16,
   "cpus": 6,
   "mem_gb": 48,
   "hours": 6,
-  "priority": 12,
+  "priority": 62,
   "gpu": "any",
-  "needs": [
-   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
-  ],
   "after": [
    "bk-e2e-smoke"
   ],
-  "note": "research/fix/PREREG_E2E.md softmax seed 1: 3,000 steps, eval r076 r100 r132, resumable"
+  "note": "research/fix/PREREG_E2E.md softmax seed 1: 3,000 steps, eval r076 r100 r132, resumable [dev split: eval on speaker half A only; half B is the test split, untouched; all eval speakers excluded from training]"
  },
  {
   "id": "bk-e2e-softmax-s2",
@@ -241,21 +230,20 @@
    "RESULTS": "{out}",
    "MODE": "run",
    "ARM": "softmax",
-   "SEED": "2"
+   "SEED": "2",
+   "EVAL_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample_devA.csv",
+   "EXCLUDE_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample.csv"
   },
   "gpu_gb": 16,
   "cpus": 6,
   "mem_gb": 48,
   "hours": 6,
-  "priority": 12,
+  "priority": 62,
   "gpu": "any",
-  "needs": [
-   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
-  ],
   "after": [
    "bk-e2e-smoke"
   ],
-  "note": "research/fix/PREREG_E2E.md softmax seed 2: 3,000 steps, eval r076 r100 r132, resumable"
+  "note": "research/fix/PREREG_E2E.md softmax seed 2: 3,000 steps, eval r076 r100 r132, resumable [dev split: eval on speaker half A only; half B is the test split, untouched; all eval speakers excluded from training]"
  },
  {
   "id": "bk-e2e-softmaxdecor-s0",
@@ -267,21 +255,20 @@
    "RESULTS": "{out}",
    "MODE": "run",
    "ARM": "softmax_decor",
-   "SEED": "0"
+   "SEED": "0",
+   "EVAL_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample_devA.csv",
+   "EXCLUDE_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample.csv"
   },
   "gpu_gb": 16,
   "cpus": 6,
   "mem_gb": 48,
   "hours": 6,
-  "priority": 12,
+  "priority": 62,
   "gpu": "any",
-  "needs": [
-   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
-  ],
   "after": [
    "bk-e2e-smoke"
   ],
-  "note": "research/fix/PREREG_E2E.md softmax_decor seed 0: 3,000 steps, eval r076 r100 r132, resumable"
+  "note": "research/fix/PREREG_E2E.md softmax_decor seed 0: 3,000 steps, eval r076 r100 r132, resumable [dev split: eval on speaker half A only; half B is the test split, untouched; all eval speakers excluded from training]"
  },
  {
   "id": "bk-e2e-softmaxdecor-s1",
@@ -293,21 +280,20 @@
    "RESULTS": "{out}",
    "MODE": "run",
    "ARM": "softmax_decor",
-   "SEED": "1"
+   "SEED": "1",
+   "EVAL_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample_devA.csv",
+   "EXCLUDE_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample.csv"
   },
   "gpu_gb": 16,
   "cpus": 6,
   "mem_gb": 48,
   "hours": 6,
-  "priority": 12,
+  "priority": 62,
   "gpu": "any",
-  "needs": [
-   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
-  ],
   "after": [
    "bk-e2e-smoke"
   ],
-  "note": "research/fix/PREREG_E2E.md softmax_decor seed 1: 3,000 steps, eval r076 r100 r132, resumable"
+  "note": "research/fix/PREREG_E2E.md softmax_decor seed 1: 3,000 steps, eval r076 r100 r132, resumable [dev split: eval on speaker half A only; half B is the test split, untouched; all eval speakers excluded from training]"
  },
  {
   "id": "bk-e2e-softmaxdecor-s2",
@@ -319,20 +305,19 @@
    "RESULTS": "{out}",
    "MODE": "run",
    "ARM": "softmax_decor",
-   "SEED": "2"
+   "SEED": "2",
+   "EVAL_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample_devA.csv",
+   "EXCLUDE_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample.csv"
   },
   "gpu_gb": 16,
   "cpus": 6,
   "mem_gb": 48,
   "hours": 6,
-  "priority": 12,
+  "priority": 62,
   "gpu": "any",
-  "needs": [
-   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
-  ],
   "after": [
    "bk-e2e-smoke"
   ],
-  "note": "research/fix/PREREG_E2E.md softmax_decor seed 2: 3,000 steps, eval r076 r100 r132, resumable"
+  "note": "research/fix/PREREG_E2E.md softmax_decor seed 2: 3,000 steps, eval r076 r100 r132, resumable [dev split: eval on speaker half A only; half B is the test split, untouched; all eval speakers excluded from training]"
  }
 ]
