@@ -465,7 +465,7 @@
   "cpus": 4,
   "mem_gb": 16,
   "hours": 3,
-  "priority": 70,
+  "priority": 30,
   "gpu": "any",
   "note": "PREREG_LANGS: es pt ru fr ar + en reference, shard 0/2",
   "needs": [
@@ -489,7 +489,7 @@
   "cpus": 4,
   "mem_gb": 16,
   "hours": 3,
-  "priority": 70,
+  "priority": 30,
   "gpu": "any",
   "note": "PREREG_LANGS shard 1/2",
   "needs": [
@@ -512,7 +512,7 @@
   "cpus": 6,
   "mem_gb": 32,
   "hours": 1,
-  "priority": 65,
+  "priority": 30,
   "gpu": "any",
   "note": "smoke: 8 LatentSync generations + scoring",
   "needs": [
@@ -534,7 +534,7 @@
   "cpus": 6,
   "mem_gb": 32,
   "hours": 8,
-  "priority": 64,
+  "priority": 30,
   "gpu": "any",
   "note": "PREREG_CROSSDUB: 2x2 face x audio language, 240 generations",
   "needs": [

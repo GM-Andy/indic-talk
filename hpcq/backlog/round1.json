@@ -110,7 +110,7 @@
   "gpu_gb": 20,
   "cpus": 6,
   "hours": 7,
-  "priority": 70,
+  "priority": 30,
   "note": "Synchformer window sweep chain (smoke, full, r1null, 17b analysis)",
   "gpu": "any"
  },
@@ -124,7 +124,7 @@
   "gpu_gb": 12,
   "cpus": 14,
   "hours": 7,
-  "priority": 70,
+  "priority": 30,
   "note": "viseme windows on the 577-clip en+ja sample, then MFA phones",
   "gpu": "any"
  },

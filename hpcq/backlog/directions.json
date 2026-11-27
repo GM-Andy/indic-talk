@@ -134,7 +134,7 @@
   "cpus": 4,
   "mem_gb": 2,
   "hours": 2,
-  "priority": 93,
+  "priority": 30,
   "gpu": "any",
   "needs": [
    "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
@@ -155,7 +155,7 @@
   "cpus": 4,
   "mem_gb": 2,
   "hours": 2,
-  "priority": 95,
+  "priority": 30,
   "gpu": "any",
   "needs": [
    "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
