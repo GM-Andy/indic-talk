@@ -172,5 +172,25 @@
   "after": [
    "bk-int-avh-smoke"
   ]
+ },
+ {
+  "id": "bk-int-synch-excl",
+  "script": "hpc_next/31c_synch_reanalyse.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "BOOT": "2000"
+  },
+  "cpus": 4,
+  "mem_gb": 16,
+  "hours": 1,
+  "priority": 80,
+  "gpu": "none",
+  "note": "Synchformer I6-I8 re-analysis on the 577-clip headline set (CPU)",
+  "after": [
+   "bk-int-synch"
+  ]
  }
 ]

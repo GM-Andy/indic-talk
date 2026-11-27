@@ -120,7 +120,7 @@ def pass2(name, s):
 
 
 def main():
-    s = pd.read_csv(os.environ["SAMPLE"], dtype={"uid": str})
+    s = L.headline_keep(pd.read_csv(os.environ["SAMPLE"], dtype={"uid": str}))
     s["lang"] = s.group; s["speaker"] = s.group + "_" + s.speaker_id.astype(str)
     if LIMIT:
         s = s.groupby("group").head(LIMIT)

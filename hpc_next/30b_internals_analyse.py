@@ -32,6 +32,8 @@ LANGS2 = ["ja", "ko", "zh", "hi"]
 
 def sample():
     s = pd.read_csv(SAMPLE, dtype={"uid": str})
+    if os.environ.get("NO_EXCL") != "1":
+        s = L.headline_keep(s)
     s["lang"] = s["group"]; s["speaker"] = s["lang"] + "_" + s["speaker_id"].astype(str)
     s.loc[s.speaker_id.isna(), "speaker"] = s["lang"] + "_" + s["uid"]
     return s[["uid", "lang", "speaker"]]
