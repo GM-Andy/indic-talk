@@ -288,14 +288,18 @@ def intervene():
             fr = read_frames(vid) if vid.exists() else None
         if fr is None:
             continue
-        ae_keep = AE[r.uid]
+        ae_keep = AE[r.uid]; NA = {}
         if INT_VER != "r100":                  # degraded video, clean audio embedding from the dump
             with torch.no_grad():
                 VE[r.uid] = A.video(fr)
                 wav_p = INT_VDIR / r.uid / f"{INT_VER}.wav"
                 if INT_VER in SAME_AUDIO and wav_p.exists():   # speed versions: audio is stretched too
                     AE[r.uid] = A.audio(wavfile.read(str(wav_p))[1], len(fr))
-        neg = lambda v, a, pick: [A.score(v, AE[j]) if pick == "v" else A.score(VE[j], a) for j in partners[r.uid]]
+                    for j in partners[r.uid]:          # matched negatives: partner audio at the same speed
+                        wj = INT_VDIR / j / f"{INT_VER}.wav"
+                        if wj.exists():
+                            NA[j] = A.audio(wavfile.read(str(wj))[1], len(fr))
+        neg = lambda v, a, pick: [A.score(v, NA.get(j, AE[j])) if pick == "v" else A.score(VE[j], a) for j in partners[r.uid]]
         rows.append(dict(uid=r.uid, cond="raw", pos=A.score(VE[r.uid], AE[r.uid]),
                          **{f"neg{k}": x for k, x in enumerate(neg(VE[r.uid], AE[r.uid], "v"))}))
         for cond, tower, layer, mode, args in conds:

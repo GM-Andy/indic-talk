@@ -68,5 +68,5 @@ S5b showed that a rank-8 PCA self stitch of the English AV-HuBERT visual front e
 
 ## Addendum S8b (28 Nov 2026, 08:50 UTC, before any S8 run): slow-speech ladder
 - The red team's ladder (versions_ladder2) shows SyncNet at 0.5x speed raises false rejects by en +5.7 vs ja +24.8 points, with AUC 0.986 to 0.982. Our geometry puts Japanese at about 0.74x English speed on SyncNet's own axis.
-- S8 therefore also scores r062 and r050 as "degradations". For these versions video and audio are both stretched, so the positive pair uses the version's own audio. Swap negatives keep the partner's clean audio, which affects only the AUC column; thresholds are fit on clean clips only.
+- S8 therefore also scores r062 and r050 as "degradations". For these versions video and audio are both stretched, so the positive pair uses the version's own audio. Swap negatives use the partner's audio at the same speed (matched), so AUC is not inflated by tempo mismatch; thresholds are fit on clean clips only.
 - Same metric and rule as S8. One more line: if an articulation erase (rate, amp or artic) passes on r050 for ja, that counts as causal evidence that the slow-speech penalty runs through the judge's articulation axis.
