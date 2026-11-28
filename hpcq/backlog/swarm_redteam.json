@@ -1,0 +1,1662 @@
+[
+ {
+  "id": "rt-ladder-smoke",
+  "script": "hpc_next/60_speed_ladder.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "LIMIT": "2",
+   "SHARD": "0/1",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder_smoke",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 1,
+  "priority": 99,
+  "gpu": "any",
+  "note": "RED TEAM smoke: matched speed ladder r087 r099 r101 r115 + warps k170 k200 on 2 clips per language; check made=6, no errors"
+ },
+ {
+  "id": "rt-ladder-0",
+  "script": "hpc_next/60_speed_ladder.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "0/4",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 96,
+  "gpu": "any",
+  "note": "RED TEAM: processing-matched speed ladder (single RIFE + single atempo; r099/r101 near-null) and stronger mouth warps, all 604 clips",
+  "after": [
+   "rt-ladder-smoke"
+  ]
+ },
+ {
+  "id": "rt-ladder-1",
+  "script": "hpc_next/60_speed_ladder.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "1/4",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 96,
+  "gpu": "any",
+  "note": "RED TEAM: processing-matched speed ladder (single RIFE + single atempo; r099/r101 near-null) and stronger mouth warps, all 604 clips",
+  "after": [
+   "rt-ladder-smoke"
+  ]
+ },
+ {
+  "id": "rt-ladder-2",
+  "script": "hpc_next/60_speed_ladder.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "2/4",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 96,
+  "gpu": "any",
+  "note": "RED TEAM: processing-matched speed ladder (single RIFE + single atempo; r099/r101 near-null) and stronger mouth warps, all 604 clips",
+  "after": [
+   "rt-ladder-smoke"
+  ]
+ },
+ {
+  "id": "rt-ladder-3",
+  "script": "hpc_next/60_speed_ladder.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "3/4",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 96,
+  "gpu": "any",
+  "note": "RED TEAM: processing-matched speed ladder (single RIFE + single atempo; r099/r101 near-null) and stronger mouth warps, all 604 clips",
+  "after": [
+   "rt-ladder-smoke"
+  ]
+ },
+ {
+  "id": "rt-ladder-core-r076",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder",
+   "VERSION": "r076",
+   "CONDS": "v_null",
+   "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder_core_r076"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 95,
+  "gpu": "any",
+  "note": "RED TEAM: 3 core judges on ladder version r076 (same crf18 re-encode as v_null) + one same-language swap negative",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder-core-r087",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder",
+   "VERSION": "r087",
+   "CONDS": "v_null",
+   "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder_core_r087"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 95,
+  "gpu": "any",
+  "note": "RED TEAM: 3 core judges on ladder version r087 (same crf18 re-encode as v_null) + one same-language swap negative",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder-core-r099",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder",
+   "VERSION": "r099",
+   "CONDS": "v_null",
+   "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder_core_r099"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 95,
+  "gpu": "any",
+  "note": "RED TEAM: 3 core judges on ladder version r099 (same crf18 re-encode as v_null) + one same-language swap negative",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder-core-r100",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder",
+   "VERSION": "r100",
+   "CONDS": "v_null",
+   "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder_core_r100"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 95,
+  "gpu": "any",
+  "note": "RED TEAM: 3 core judges on ladder version r100 (same crf18 re-encode as v_null) + one same-language swap negative",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder-core-r101",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder",
+   "VERSION": "r101",
+   "CONDS": "v_null",
+   "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder_core_r101"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 95,
+  "gpu": "any",
+  "note": "RED TEAM: 3 core judges on ladder version r101 (same crf18 re-encode as v_null) + one same-language swap negative",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder-core-r115",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder",
+   "VERSION": "r115",
+   "CONDS": "v_null",
+   "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder_core_r115"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 95,
+  "gpu": "any",
+  "note": "RED TEAM: 3 core judges on ladder version r115 (same crf18 re-encode as v_null) + one same-language swap negative",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder-core-r132",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder",
+   "VERSION": "r132",
+   "CONDS": "v_null",
+   "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder_core_r132"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 95,
+  "gpu": "any",
+  "note": "RED TEAM: 3 core judges on ladder version r132 (same crf18 re-encode as v_null) + one same-language swap negative",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder-core-k1null",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder",
+   "VERSION": "k1null",
+   "CONDS": "v_null",
+   "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder_core_k1null"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 95,
+  "gpu": "any",
+  "note": "RED TEAM: 3 core judges on ladder version k1null (same crf18 re-encode as v_null) + one same-language swap negative",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder-core-k140",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder",
+   "VERSION": "k140",
+   "CONDS": "v_null",
+   "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder_core_k140"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 95,
+  "gpu": "any",
+  "note": "RED TEAM: 3 core judges on ladder version k140 (same crf18 re-encode as v_null) + one same-language swap negative",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder-core-k170",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder",
+   "VERSION": "k170",
+   "CONDS": "v_null",
+   "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder_core_k170"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 95,
+  "gpu": "any",
+  "note": "RED TEAM: 3 core judges on ladder version k170 (same crf18 re-encode as v_null) + one same-language swap negative",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder-core-k200",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder",
+   "VERSION": "k200",
+   "CONDS": "v_null",
+   "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder_core_k200"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 95,
+  "gpu": "any",
+  "note": "RED TEAM: 3 core judges on ladder version k200 (same crf18 re-encode as v_null) + one same-language swap negative",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder-extra-0",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder",
+   "VERSIONS": "r076,r087,r099,r100,r101,r115,r132,k1null,k140,k170,k200",
+   "SHIFTS": "0,-5,5",
+   "SHARD": "0/4",
+   "OUT_NAME": "rt_ladder_extra_0",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 24,
+  "hours": 10,
+  "priority": 94,
+  "gpu": "any",
+  "note": "RED TEAM: 8 extra judges on the matched speed ladder and warps, shifts 0 and +-5 frames (discrimination check per dose)",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder-extra-1",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder",
+   "VERSIONS": "r076,r087,r099,r100,r101,r115,r132,k1null,k140,k170,k200",
+   "SHIFTS": "0,-5,5",
+   "SHARD": "1/4",
+   "OUT_NAME": "rt_ladder_extra_1",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 24,
+  "hours": 10,
+  "priority": 94,
+  "gpu": "any",
+  "note": "RED TEAM: 8 extra judges on the matched speed ladder and warps, shifts 0 and +-5 frames (discrimination check per dose)",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder-extra-2",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder",
+   "VERSIONS": "r076,r087,r099,r100,r101,r115,r132,k1null,k140,k170,k200",
+   "SHIFTS": "0,-5,5",
+   "SHARD": "2/4",
+   "OUT_NAME": "rt_ladder_extra_2",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 24,
+  "hours": 10,
+  "priority": 94,
+  "gpu": "any",
+  "note": "RED TEAM: 8 extra judges on the matched speed ladder and warps, shifts 0 and +-5 frames (discrimination check per dose)",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder-extra-3",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder",
+   "VERSIONS": "r076,r087,r099,r100,r101,r115,r132,k1null,k140,k170,k200",
+   "SHIFTS": "0,-5,5",
+   "SHARD": "3/4",
+   "OUT_NAME": "rt_ladder_extra_3",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 24,
+  "hours": 10,
+  "priority": 94,
+  "gpu": "any",
+  "note": "RED TEAM: 8 extra judges on the matched speed ladder and warps, shifts 0 and +-5 frames (discrimination check per dose)",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-dose-core-smoke",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "LIMIT": "2",
+   "CONDS": "v_null,v_res160,v_res112,v_res80,v_res56,v_res40,v_blur1,v_blur2,v_blur3,v_blur4,v_crf28,v_crf34,v_crf40,v_crf46,v_fps12,v_fps8,v_fps6,v_occ25,v_occ50,v_occ75,v_occ100,v_occfh50",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 1,
+  "priority": 99,
+  "gpu": "any",
+  "note": "RED TEAM smoke: 22 dose conditions (resolution, blur, crf, fps, mouth occlusion, forehead control) on 2 clips per language, 3 core judges",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ]
+ },
+ {
+  "id": "rt-dose-core-0",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "0/6",
+   "CONDS": "v_null,v_res160,v_res112,v_res80,v_res56,v_res40,v_blur1,v_blur2,v_blur3,v_blur4,v_crf28,v_crf34,v_crf40,v_crf46,v_fps12,v_fps8,v_fps6,v_occ25,v_occ50,v_occ75,v_occ100,v_occfh50",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_dose_core"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 9,
+  "priority": 93,
+  "gpu": "any",
+  "note": "RED TEAM: image-evidence and occlusion dose ladders, 3 core judges, pos + swap per dose, all 604 clips",
+  "after": [
+   "rt-dose-core-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ]
+ },
+ {
+  "id": "rt-dose-core-1",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "1/6",
+   "CONDS": "v_null,v_res160,v_res112,v_res80,v_res56,v_res40,v_blur1,v_blur2,v_blur3,v_blur4,v_crf28,v_crf34,v_crf40,v_crf46,v_fps12,v_fps8,v_fps6,v_occ25,v_occ50,v_occ75,v_occ100,v_occfh50",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_dose_core"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 9,
+  "priority": 93,
+  "gpu": "any",
+  "note": "RED TEAM: image-evidence and occlusion dose ladders, 3 core judges, pos + swap per dose, all 604 clips",
+  "after": [
+   "rt-dose-core-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ]
+ },
+ {
+  "id": "rt-dose-core-2",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "2/6",
+   "CONDS": "v_null,v_res160,v_res112,v_res80,v_res56,v_res40,v_blur1,v_blur2,v_blur3,v_blur4,v_crf28,v_crf34,v_crf40,v_crf46,v_fps12,v_fps8,v_fps6,v_occ25,v_occ50,v_occ75,v_occ100,v_occfh50",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_dose_core"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 9,
+  "priority": 93,
+  "gpu": "any",
+  "note": "RED TEAM: image-evidence and occlusion dose ladders, 3 core judges, pos + swap per dose, all 604 clips",
+  "after": [
+   "rt-dose-core-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ]
+ },
+ {
+  "id": "rt-dose-core-3",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "3/6",
+   "CONDS": "v_null,v_res160,v_res112,v_res80,v_res56,v_res40,v_blur1,v_blur2,v_blur3,v_blur4,v_crf28,v_crf34,v_crf40,v_crf46,v_fps12,v_fps8,v_fps6,v_occ25,v_occ50,v_occ75,v_occ100,v_occfh50",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_dose_core"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 9,
+  "priority": 93,
+  "gpu": "any",
+  "note": "RED TEAM: image-evidence and occlusion dose ladders, 3 core judges, pos + swap per dose, all 604 clips",
+  "after": [
+   "rt-dose-core-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ]
+ },
+ {
+  "id": "rt-dose-core-4",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "4/6",
+   "CONDS": "v_null,v_res160,v_res112,v_res80,v_res56,v_res40,v_blur1,v_blur2,v_blur3,v_blur4,v_crf28,v_crf34,v_crf40,v_crf46,v_fps12,v_fps8,v_fps6,v_occ25,v_occ50,v_occ75,v_occ100,v_occfh50",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_dose_core"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 9,
+  "priority": 93,
+  "gpu": "any",
+  "note": "RED TEAM: image-evidence and occlusion dose ladders, 3 core judges, pos + swap per dose, all 604 clips",
+  "after": [
+   "rt-dose-core-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ]
+ },
+ {
+  "id": "rt-dose-core-5",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "5/6",
+   "CONDS": "v_null,v_res160,v_res112,v_res80,v_res56,v_res40,v_blur1,v_blur2,v_blur3,v_blur4,v_crf28,v_crf34,v_crf40,v_crf46,v_fps12,v_fps8,v_fps6,v_occ25,v_occ50,v_occ75,v_occ100,v_occfh50",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_dose_core"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 9,
+  "priority": 93,
+  "gpu": "any",
+  "note": "RED TEAM: image-evidence and occlusion dose ladders, 3 core judges, pos + swap per dose, all 604 clips",
+  "after": [
+   "rt-dose-core-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ]
+ },
+ {
+  "id": "rt-dose-mat-0",
+  "script": "hpc_next/29_materialise.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "0/8",
+   "CONDS": "v_res160,v_res80,v_res40,v_blur1,v_blur3,v_blur4,v_crf28,v_crf34,v_crf46,v_fps8,v_fps6,v_occ25,v_occ50,v_occ75,v_occ100,v_occfh50",
+   "N_SAME": "0",
+   "N_CROSS": "0",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose"
+  },
+  "gpu_gb": 0,
+  "cpus": 2,
+  "mem_gb": 8,
+  "hours": 5,
+  "priority": 92,
+  "gpu": "none",
+  "note": "RED TEAM CPU: write new dose edits (+ swap) as versions for the 8 extra judges",
+  "after": [
+   "rt-dose-core-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ]
+ },
+ {
+  "id": "rt-dose-mat-1",
+  "script": "hpc_next/29_materialise.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "1/8",
+   "CONDS": "v_res160,v_res80,v_res40,v_blur1,v_blur3,v_blur4,v_crf28,v_crf34,v_crf46,v_fps8,v_fps6,v_occ25,v_occ50,v_occ75,v_occ100,v_occfh50",
+   "N_SAME": "0",
+   "N_CROSS": "0",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose"
+  },
+  "gpu_gb": 0,
+  "cpus": 2,
+  "mem_gb": 8,
+  "hours": 5,
+  "priority": 92,
+  "gpu": "none",
+  "note": "RED TEAM CPU: write new dose edits (+ swap) as versions for the 8 extra judges",
+  "after": [
+   "rt-dose-core-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ]
+ },
+ {
+  "id": "rt-dose-mat-2",
+  "script": "hpc_next/29_materialise.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "2/8",
+   "CONDS": "v_res160,v_res80,v_res40,v_blur1,v_blur3,v_blur4,v_crf28,v_crf34,v_crf46,v_fps8,v_fps6,v_occ25,v_occ50,v_occ75,v_occ100,v_occfh50",
+   "N_SAME": "0",
+   "N_CROSS": "0",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose"
+  },
+  "gpu_gb": 0,
+  "cpus": 2,
+  "mem_gb": 8,
+  "hours": 5,
+  "priority": 92,
+  "gpu": "none",
+  "note": "RED TEAM CPU: write new dose edits (+ swap) as versions for the 8 extra judges",
+  "after": [
+   "rt-dose-core-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ]
+ },
+ {
+  "id": "rt-dose-mat-3",
+  "script": "hpc_next/29_materialise.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "3/8",
+   "CONDS": "v_res160,v_res80,v_res40,v_blur1,v_blur3,v_blur4,v_crf28,v_crf34,v_crf46,v_fps8,v_fps6,v_occ25,v_occ50,v_occ75,v_occ100,v_occfh50",
+   "N_SAME": "0",
+   "N_CROSS": "0",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose"
+  },
+  "gpu_gb": 0,
+  "cpus": 2,
+  "mem_gb": 8,
+  "hours": 5,
+  "priority": 92,
+  "gpu": "none",
+  "note": "RED TEAM CPU: write new dose edits (+ swap) as versions for the 8 extra judges",
+  "after": [
+   "rt-dose-core-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ]
+ },
+ {
+  "id": "rt-dose-mat-4",
+  "script": "hpc_next/29_materialise.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "4/8",
+   "CONDS": "v_res160,v_res80,v_res40,v_blur1,v_blur3,v_blur4,v_crf28,v_crf34,v_crf46,v_fps8,v_fps6,v_occ25,v_occ50,v_occ75,v_occ100,v_occfh50",
+   "N_SAME": "0",
+   "N_CROSS": "0",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose"
+  },
+  "gpu_gb": 0,
+  "cpus": 2,
+  "mem_gb": 8,
+  "hours": 5,
+  "priority": 92,
+  "gpu": "none",
+  "note": "RED TEAM CPU: write new dose edits (+ swap) as versions for the 8 extra judges",
+  "after": [
+   "rt-dose-core-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ]
+ },
+ {
+  "id": "rt-dose-mat-5",
+  "script": "hpc_next/29_materialise.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "5/8",
+   "CONDS": "v_res160,v_res80,v_res40,v_blur1,v_blur3,v_blur4,v_crf28,v_crf34,v_crf46,v_fps8,v_fps6,v_occ25,v_occ50,v_occ75,v_occ100,v_occfh50",
+   "N_SAME": "0",
+   "N_CROSS": "0",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose"
+  },
+  "gpu_gb": 0,
+  "cpus": 2,
+  "mem_gb": 8,
+  "hours": 5,
+  "priority": 92,
+  "gpu": "none",
+  "note": "RED TEAM CPU: write new dose edits (+ swap) as versions for the 8 extra judges",
+  "after": [
+   "rt-dose-core-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ]
+ },
+ {
+  "id": "rt-dose-mat-6",
+  "script": "hpc_next/29_materialise.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "6/8",
+   "CONDS": "v_res160,v_res80,v_res40,v_blur1,v_blur3,v_blur4,v_crf28,v_crf34,v_crf46,v_fps8,v_fps6,v_occ25,v_occ50,v_occ75,v_occ100,v_occfh50",
+   "N_SAME": "0",
+   "N_CROSS": "0",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose"
+  },
+  "gpu_gb": 0,
+  "cpus": 2,
+  "mem_gb": 8,
+  "hours": 5,
+  "priority": 92,
+  "gpu": "none",
+  "note": "RED TEAM CPU: write new dose edits (+ swap) as versions for the 8 extra judges",
+  "after": [
+   "rt-dose-core-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ]
+ },
+ {
+  "id": "rt-dose-mat-7",
+  "script": "hpc_next/29_materialise.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "7/8",
+   "CONDS": "v_res160,v_res80,v_res40,v_blur1,v_blur3,v_blur4,v_crf28,v_crf34,v_crf46,v_fps8,v_fps6,v_occ25,v_occ50,v_occ75,v_occ100,v_occfh50",
+   "N_SAME": "0",
+   "N_CROSS": "0",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose"
+  },
+  "gpu_gb": 0,
+  "cpus": 2,
+  "mem_gb": 8,
+  "hours": 5,
+  "priority": 92,
+  "gpu": "none",
+  "note": "RED TEAM CPU: write new dose edits (+ swap) as versions for the 8 extra judges",
+  "after": [
+   "rt-dose-core-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ]
+ },
+ {
+  "id": "rt-dose-extra-0",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose",
+   "VERSIONS": "v_res160,v_res160_swap,v_res80,v_res80_swap,v_res40,v_res40_swap,v_blur1,v_blur1_swap",
+   "SHIFTS": "0",
+   "OUT_NAME": "rt_dose_extra_0",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 24,
+  "hours": 10,
+  "priority": 91,
+  "gpu": "any",
+  "note": "RED TEAM: 8 extra judges on dose edits ['v_res160', 'v_res80', 'v_res40', 'v_blur1'] + swaps",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose/DONE_8"
+  ]
+ },
+ {
+  "id": "rt-dose-extra-1",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose",
+   "VERSIONS": "v_blur3,v_blur3_swap,v_blur4,v_blur4_swap,v_crf28,v_crf28_swap,v_crf34,v_crf34_swap",
+   "SHIFTS": "0",
+   "OUT_NAME": "rt_dose_extra_1",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 24,
+  "hours": 10,
+  "priority": 91,
+  "gpu": "any",
+  "note": "RED TEAM: 8 extra judges on dose edits ['v_blur3', 'v_blur4', 'v_crf28', 'v_crf34'] + swaps",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose/DONE_8"
+  ]
+ },
+ {
+  "id": "rt-dose-extra-2",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose",
+   "VERSIONS": "v_crf46,v_crf46_swap,v_fps8,v_fps8_swap,v_fps6,v_fps6_swap,v_occ25,v_occ25_swap",
+   "SHIFTS": "0",
+   "OUT_NAME": "rt_dose_extra_2",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 24,
+  "hours": 10,
+  "priority": 91,
+  "gpu": "any",
+  "note": "RED TEAM: 8 extra judges on dose edits ['v_crf46', 'v_fps8', 'v_fps6', 'v_occ25'] + swaps",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose/DONE_8"
+  ]
+ },
+ {
+  "id": "rt-dose-extra-3",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose",
+   "VERSIONS": "v_occ50,v_occ50_swap,v_occ75,v_occ75_swap,v_occ100,v_occ100_swap,v_occfh50,v_occfh50_swap",
+   "SHIFTS": "0",
+   "OUT_NAME": "rt_dose_extra_3",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 24,
+  "hours": 10,
+  "priority": 91,
+  "gpu": "any",
+  "note": "RED TEAM: 8 extra judges on dose edits ['v_occ50', 'v_occ75', 'v_occ100', 'v_occfh50'] + swaps",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose/DONE_8"
+  ]
+ },
+ {
+  "id": "rt-vb2-dose-0",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/research/swarm/vb2_dose_sample.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "SHARD": "0/4",
+   "CONDS": "v_null,v_res40,v_blur4,v_crf34,v_crf40,v_fps8,v_fps6,v_occ50,v_occ75,v_occ100,v_occfh50",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_vb2_dose"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 7,
+  "priority": 95,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ],
+  "note": "RED TEAM replication: evidence x language interaction (TalkVid interim: same edit raises ja false rejects, not en, with AUC unchanged) on VoxBlink2 dev design clips (built correctly), 11 doses, 3 core judges"
+ },
+ {
+  "id": "rt-vb2-dose-1",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/research/swarm/vb2_dose_sample.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "SHARD": "1/4",
+   "CONDS": "v_null,v_res40,v_blur4,v_crf34,v_crf40,v_fps8,v_fps6,v_occ50,v_occ75,v_occ100,v_occfh50",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_vb2_dose"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 7,
+  "priority": 95,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ],
+  "note": "RED TEAM replication: evidence x language interaction (TalkVid interim: same edit raises ja false rejects, not en, with AUC unchanged) on VoxBlink2 dev design clips (built correctly), 11 doses, 3 core judges"
+ },
+ {
+  "id": "rt-vb2-dose-2",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/research/swarm/vb2_dose_sample.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "SHARD": "2/4",
+   "CONDS": "v_null,v_res40,v_blur4,v_crf34,v_crf40,v_fps8,v_fps6,v_occ50,v_occ75,v_occ100,v_occfh50",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_vb2_dose"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 7,
+  "priority": 95,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ],
+  "note": "RED TEAM replication: evidence x language interaction (TalkVid interim: same edit raises ja false rejects, not en, with AUC unchanged) on VoxBlink2 dev design clips (built correctly), 11 doses, 3 core judges"
+ },
+ {
+  "id": "rt-vb2-dose-3",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/research/swarm/vb2_dose_sample.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "SHARD": "3/4",
+   "CONDS": "v_null,v_res40,v_blur4,v_crf34,v_crf40,v_fps8,v_fps6,v_occ50,v_occ75,v_occ100,v_occfh50",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_vb2_dose"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 7,
+  "priority": 95,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ],
+  "note": "RED TEAM replication: evidence x language interaction (TalkVid interim: same edit raises ja false rejects, not en, with AUC unchanged) on VoxBlink2 dev design clips (built correctly), 11 doses, 3 core judges"
+ },
+ {
+  "id": "rt-ladder2-0",
+  "script": "hpc_next/60_speed_ladder.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "0/4",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "RESULTS": "{out}",
+   "NEW": "r050,r062,k000,k040,k070",
+   "LINK": ""
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 97,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: slower articulation (r050, r062) and damped mouth (k000 static aperture, k040, k070); tests the slow-side penalty found 28 Nov and whether the mouth warp works at all",
+  "after": []
+ },
+ {
+  "id": "rt-ladder2-1",
+  "script": "hpc_next/60_speed_ladder.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "1/4",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "RESULTS": "{out}",
+   "NEW": "r050,r062,k000,k040,k070",
+   "LINK": ""
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 97,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: slower articulation (r050, r062) and damped mouth (k000 static aperture, k040, k070); tests the slow-side penalty found 28 Nov and whether the mouth warp works at all",
+  "after": []
+ },
+ {
+  "id": "rt-ladder2-2",
+  "script": "hpc_next/60_speed_ladder.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "2/4",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "RESULTS": "{out}",
+   "NEW": "r050,r062,k000,k040,k070",
+   "LINK": ""
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 97,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: slower articulation (r050, r062) and damped mouth (k000 static aperture, k040, k070); tests the slow-side penalty found 28 Nov and whether the mouth warp works at all",
+  "after": []
+ },
+ {
+  "id": "rt-ladder2-3",
+  "script": "hpc_next/60_speed_ladder.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "3/4",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "RESULTS": "{out}",
+   "NEW": "r050,r062,k000,k040,k070",
+   "LINK": ""
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 97,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: slower articulation (r050, r062) and damped mouth (k000 static aperture, k040, k070); tests the slow-side penalty found 28 Nov and whether the mouth warp works at all",
+  "after": []
+ },
+ {
+  "id": "rt-ladder2-core-r050",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "VERSION": "r050",
+   "CONDS": "v_null",
+   "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder2_core_r050"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 96,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: 3 core judges on r050 + same-language swap negative",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder2-core-r062",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "VERSION": "r062",
+   "CONDS": "v_null",
+   "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder2_core_r062"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 96,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: 3 core judges on r062 + same-language swap negative",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder2-core-k000",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "VERSION": "k000",
+   "CONDS": "v_null",
+   "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder2_core_k000"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 96,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: 3 core judges on k000 + same-language swap negative",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder2-core-k040",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "VERSION": "k040",
+   "CONDS": "v_null",
+   "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder2_core_k040"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 96,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: 3 core judges on k040 + same-language swap negative",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder2-core-k070",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "VERSION": "k070",
+   "CONDS": "v_null",
+   "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder2_core_k070"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 96,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: 3 core judges on k070 + same-language swap negative",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder2-extra-0",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "VERSIONS": "r050,r062,k000,k040,k070",
+   "SHIFTS": "0,-5,5",
+   "SHARD": "0/4",
+   "OUT_NAME": "rt_ladder2_extra_0",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 24,
+  "hours": 10,
+  "priority": 93,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: 8 extra judges on slow rates and damped mouth, shifts 0 and +-5",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder2-extra-1",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "VERSIONS": "r050,r062,k000,k040,k070",
+   "SHIFTS": "0,-5,5",
+   "SHARD": "1/4",
+   "OUT_NAME": "rt_ladder2_extra_1",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 24,
+  "hours": 10,
+  "priority": 93,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: 8 extra judges on slow rates and damped mouth, shifts 0 and +-5",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder2-extra-2",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "VERSIONS": "r050,r062,k000,k040,k070",
+   "SHIFTS": "0,-5,5",
+   "SHARD": "2/4",
+   "OUT_NAME": "rt_ladder2_extra_2",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 24,
+  "hours": 10,
+  "priority": 93,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: 8 extra judges on slow rates and damped mouth, shifts 0 and +-5",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder2-extra-3",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "VERSIONS": "r050,r062,k000,k040,k070",
+   "SHIFTS": "0,-5,5",
+   "SHARD": "3/4",
+   "OUT_NAME": "rt_ladder2_extra_3",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 24,
+  "hours": 10,
+  "priority": 93,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: 8 extra judges on slow rates and damped mouth, shifts 0 and +-5",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-vb2-mat-0",
+  "script": "hpc_next/29_materialise.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "0/4",
+   "CONDS": "v_null,v_fps8,v_crf34,v_occ75,v_occfh50",
+   "N_SAME": "0",
+   "N_CROSS": "0",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_vb2dose",
+   "SRC_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "SAMPLE": "{code}/research/swarm/vb2_dose_sample.csv"
+  },
+  "gpu_gb": 0,
+  "cpus": 2,
+  "mem_gb": 8,
+  "hours": 5,
+  "priority": 93,
+  "gpu": "none",
+  "note": "RED TEAM CPU: VB2 dose edits + swaps as versions, for the AV-HuBERT training-language crossover replication",
+  "after": [],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ]
+ },
+ {
+  "id": "rt-vb2-mat-1",
+  "script": "hpc_next/29_materialise.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "1/4",
+   "CONDS": "v_null,v_fps8,v_crf34,v_occ75,v_occfh50",
+   "N_SAME": "0",
+   "N_CROSS": "0",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_vb2dose",
+   "SRC_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "SAMPLE": "{code}/research/swarm/vb2_dose_sample.csv"
+  },
+  "gpu_gb": 0,
+  "cpus": 2,
+  "mem_gb": 8,
+  "hours": 5,
+  "priority": 93,
+  "gpu": "none",
+  "note": "RED TEAM CPU: VB2 dose edits + swaps as versions, for the AV-HuBERT training-language crossover replication",
+  "after": [],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ]
+ },
+ {
+  "id": "rt-vb2-mat-2",
+  "script": "hpc_next/29_materialise.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "2/4",
+   "CONDS": "v_null,v_fps8,v_crf34,v_occ75,v_occfh50",
+   "N_SAME": "0",
+   "N_CROSS": "0",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_vb2dose",
+   "SRC_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "SAMPLE": "{code}/research/swarm/vb2_dose_sample.csv"
+  },
+  "gpu_gb": 0,
+  "cpus": 2,
+  "mem_gb": 8,
+  "hours": 5,
+  "priority": 93,
+  "gpu": "none",
+  "note": "RED TEAM CPU: VB2 dose edits + swaps as versions, for the AV-HuBERT training-language crossover replication",
+  "after": [],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ]
+ },
+ {
+  "id": "rt-vb2-mat-3",
+  "script": "hpc_next/29_materialise.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "3/4",
+   "CONDS": "v_null,v_fps8,v_crf34,v_occ75,v_occfh50",
+   "N_SAME": "0",
+   "N_CROSS": "0",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_vb2dose",
+   "SRC_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "SAMPLE": "{code}/research/swarm/vb2_dose_sample.csv"
+  },
+  "gpu_gb": 0,
+  "cpus": 2,
+  "mem_gb": 8,
+  "hours": 5,
+  "priority": 93,
+  "gpu": "none",
+  "note": "RED TEAM CPU: VB2 dose edits + swaps as versions, for the AV-HuBERT training-language crossover replication",
+  "after": [],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ]
+ },
+ {
+  "id": "rt-vb2-extra-0",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_vb2dose",
+   "VERSIONS": "v_null,v_null_swap,v_fps8,v_fps8_swap,v_crf34,v_crf34_swap,v_occ75,v_occ75_swap,v_occfh50,v_occfh50_swap",
+   "SHIFTS": "0",
+   "OUT_NAME": "rt_vb2_extra_0",
+   "RESULTS": "{out}",
+   "UIDS": "{code}/research/swarm/vb2_dose_sample.csv",
+   "SHARD": "0/4"
+  },
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 24,
+  "hours": 10,
+  "priority": 92,
+  "gpu": "any",
+  "note": "RED TEAM: 8 extra judges on VB2 dose edits; replicates the training-language crossover (TalkVid fps8: en-trained harms ja/ko, ja-trained harms en/hi)",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_vb2dose/DONE_4"
+  ]
+ },
+ {
+  "id": "rt-vb2-extra-1",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_vb2dose",
+   "VERSIONS": "v_null,v_null_swap,v_fps8,v_fps8_swap,v_crf34,v_crf34_swap,v_occ75,v_occ75_swap,v_occfh50,v_occfh50_swap",
+   "SHIFTS": "0",
+   "OUT_NAME": "rt_vb2_extra_1",
+   "RESULTS": "{out}",
+   "UIDS": "{code}/research/swarm/vb2_dose_sample.csv",
+   "SHARD": "1/4"
+  },
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 24,
+  "hours": 10,
+  "priority": 92,
+  "gpu": "any",
+  "note": "RED TEAM: 8 extra judges on VB2 dose edits; replicates the training-language crossover (TalkVid fps8: en-trained harms ja/ko, ja-trained harms en/hi)",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_vb2dose/DONE_4"
+  ]
+ },
+ {
+  "id": "rt-vb2-extra-2",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_vb2dose",
+   "VERSIONS": "v_null,v_null_swap,v_fps8,v_fps8_swap,v_crf34,v_crf34_swap,v_occ75,v_occ75_swap,v_occfh50,v_occfh50_swap",
+   "SHIFTS": "0",
+   "OUT_NAME": "rt_vb2_extra_2",
+   "RESULTS": "{out}",
+   "UIDS": "{code}/research/swarm/vb2_dose_sample.csv",
+   "SHARD": "2/4"
+  },
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 24,
+  "hours": 10,
+  "priority": 92,
+  "gpu": "any",
+  "note": "RED TEAM: 8 extra judges on VB2 dose edits; replicates the training-language crossover (TalkVid fps8: en-trained harms ja/ko, ja-trained harms en/hi)",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_vb2dose/DONE_4"
+  ]
+ },
+ {
+  "id": "rt-vb2-extra-3",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_vb2dose",
+   "VERSIONS": "v_null,v_null_swap,v_fps8,v_fps8_swap,v_crf34,v_crf34_swap,v_occ75,v_occ75_swap,v_occfh50,v_occfh50_swap",
+   "SHIFTS": "0",
+   "OUT_NAME": "rt_vb2_extra_3",
+   "RESULTS": "{out}",
+   "UIDS": "{code}/research/swarm/vb2_dose_sample.csv",
+   "SHARD": "3/4"
+  },
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 24,
+  "hours": 10,
+  "priority": 92,
+  "gpu": "any",
+  "note": "RED TEAM: 8 extra judges on VB2 dose edits; replicates the training-language crossover (TalkVid fps8: en-trained harms ja/ko, ja-trained harms en/hi)",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_vb2dose/DONE_4"
+  ]
+ }
+]
