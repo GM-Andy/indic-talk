@@ -60,7 +60,7 @@ feat_tv() {
 }
 # Arms: name:target:langs:lam_nce:clip_scale:seed. First three = primary (PREREG_PJ.md); rest = ablations.
 ARMS=${ARMS:-"P_s0:mms:en:1:1:0 P_s1:mms:en:1:1:1 P_s2:mms:en:1:1:2 noNCE:mms:en:0:1:0 synA:syncnet_a:en:1:1:0 enja:mms:en,ja:1:1:0 noScale:mms:en:1:0:0"}
-ARMS=${ARMS//;/ }      # task env values cannot hold spaces: arms may be separated by ';'
+ARMS=${ARMS//[;@]/ }   # task env values cannot hold spaces or ";" (worker SAFE_RE): separate arms with "@"
 train() {
   local steps=${STEPS:-6000}; [ "$MODE" = smoke ] && steps=200
   for arm in $ARMS; do
