@@ -1,0 +1,27 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/27be4a27c98b",
+ "cpus": 4,
+ "env": {
+  "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_manifest_tvmt.csv",
+  "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+  "RESULTS": "{out}",
+  "SHARD": "0/6",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-28T04:57:02+0530",
+ "gpu": "any",
+ "gpu_gb": 8,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb",
+ "hours": 3,
+ "id": "bk-design2-vers-0",
+ "mem_gb": 6,
+ "minutes": 6.5,
+ "note": "DESIGN rebuild for TalkVid and MultiTalk with audio/video aligned on the container clock (the first build was 2 to 10 frames misaligned, language-dependently). VoxBlink2 was fine and is not rebuilt.",
+ "priority": 99,
+ "script": "hpc_next/50_design_versions.sbatch",
+ "started": "2026-11-28T04:50:31+0530",
+ "worker": "18041"
+}

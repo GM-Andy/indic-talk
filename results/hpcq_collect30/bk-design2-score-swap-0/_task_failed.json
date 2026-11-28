@@ -1,0 +1,33 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/27be4a27c98b",
+ "cpus": 4,
+ "env": {
+  "OUT_NAME": "design2_swap_0",
+  "RESULTS": "{out}",
+  "SHARD": "0/2",
+  "SHIFTS": "0",
+  "UIDS": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "VERSIONS": "swap",
+  "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 1,
+ "finished": "2026-11-28T05:06:16+0530",
+ "gpu": "any",
+ "gpu_gb": 12,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+ "hours": 3,
+ "id": "bk-design2-score-swap-0",
+ "mem_gb": 2,
+ "minutes": 5.0,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6"
+ ],
+ "note": "DESIGN v2 swaps",
+ "priority": 99,
+ "script": "hpc_next/20_more_judges.sbatch",
+ "started": "2026-11-28T05:01:16+0530",
+ "worker": "18045"
+}
