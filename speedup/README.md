@@ -57,3 +57,18 @@ is the practical maximum. The 27 Nov OOM failures were the MIG memory bug (fixed
    nothing is rescored.
 3. Next targets, by GPU-hours: 20_more_judges (AV-HuBERT and other extra judges, same visual-cache idea)
    and 32_avh_layers (23 H200-hours for two tasks).
+
+## Benchmark result (sp-bench-1, RTX PRO 6000 MIG 1g.24gb slice, 28 Nov 2026)
+
+Raw output: `speedup/results/SUMMARY.txt`.
+
+| Part | Old | Fast | Speed-up | Equality |
+|---|---|---|---|---|
+| Synchformer, 6 clips x (7 shifts + swap) | 2.52 s/clip | 0.88 s/clip | 2.9x | p_true identical (0.0), offsets 48/48 |
+| SyncNet scorer, 20 clips x 3 shifts | 0.31 s/clip | 0.14 s/clip | 2.3x | LSE-C max diff 4.8e-4 (GPU fp32 conv order), offsets 60/60. Misses the 1e-4 bar set in advance |
+| 24_streams end to end, 20 clips x 3 conditions | 115 s | 89 s | 1.3x | StableSyncNet and Synchformer identical, SyncNet within 1.9e-4 |
+| Fine-tune, 300 steps, L 24 | 0.58 s/step, 6.3 GB | 0.39 s/step, 4.8 GB | 1.5x, 24% less memory | val loss 3.0506 vs 3.0517 (bf16 noise); 27 s one-off clip meta |
+
+End to end, streams gain little per lane because decoding, ffmpeg re-encodes and audio edits run on the CPU.
+Per-slice throughput comes mostly from packing: streams peak at 2.4 GB per process (nvidia-smi) and 3.1 to 3.3 GiB
+reserved, so a 4 GB booking fits 4 lanes on a 24 GB slice where 8 GB fits 2.
