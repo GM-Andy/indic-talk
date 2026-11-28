@@ -50,8 +50,8 @@ def load_extra(paths, sample):
     d["pair"] = np.where(d.version.str.endswith("_swap"), "swap", "pos")
     d["cond"] = d.version.str.replace("_swap$", "", regex=True)
     d = d[~d.cond.str.startswith("swap")]          # 22_swap_negatives donors are a different design
-    d["lang"] = d.uid.str[:2]
-    d["speaker_id"] = d.uid.map(sample)
+    d["lang"] = d.uid.map(sample.group).fillna(d.uid.str[:2])   # VB2 uids start with "vb2_"
+    d["speaker_id"] = d.uid.map(sample.speaker_id)
     return d[["uid", "lang", "speaker_id", "cond", "pair", "judge", "score"]]
 
 
@@ -121,7 +121,7 @@ if __name__ == "__main__":
     ap.add_argument("--sample", default="hpc_next/results_hpc/judge_sample.csv")
     ap.add_argument("--out", default="research/swarm/dose")
     a = ap.parse_args()
-    sample = pd.read_csv(a.sample).set_index("uid").speaker_id
+    sample = pd.read_csv(a.sample).set_index("uid")
     parts = []
     if a.core:
         parts.append(load_core(a.core))

@@ -62,6 +62,30 @@ language-selective false rejects under ordinary quality loss, and the causal swa
 term comes from training data. This holds for 8 of 11 judges on TalkVid and replicates on VB2 for the
 two core judges scored there.
 
+## New result (28 Nov 06:20 UTC): VB2 replication with 8 extra judges, and ladder2
+Sources: `dose_vb2_extra_table.csv` / `.out` (574 VB2 dev clips, 8 extra judges, prereg addendum 04:20),
+`ladder2` rows below (604 TalkVid clips, 3 core judges). FR changes in points, speaker bootstrap.
+- **The English-trained crossover replicates on VB2.** fps 8: AV-HuBERT VoxCeleb en +1.3 (0.0 to 3.3),
+  ja +21.3 (14.7 to 29.3), ko +22.7 (16.0 to 30.0), AUC 0.983 to 0.971; large VSR en +1.3, ja +26.0,
+  ko +24.7 (AUC drop 0.021); crf 34 VoxCeleb en 0.0, ja +17.3, ko +21.3. English AV-HuBERT base smaller
+  (fps 8 en +0.7, ja +8.0). Forehead control null for every judge (largest +4.0).
+- **The ja-trained flip holds in direction but fails the bias bar on VB2.** fps 8: en +26.7 (18.0 to
+  35.3) vs ja +12.0 (6.7 to 18.7); meta en +34.7 vs ja +17.3. But ko and zh are hit as hard as en, and
+  AUC falls 0.975 to 0.916 (meta 0.973 to 0.891), so much of it is lost discrimination, not calibration.
+  At crf 34 (AUC drop 0.03) en +5.3 vs ja +3.3, n.s. So: "English-trained judges reject the languages
+  they did not train on" replicates cleanly; "the flip is symmetric" is TalkVid-only.
+- Synchformer-AudioSet and Wav2Lip stay without language-selective harm on VB2, as on TalkVid.
+- **Ladder2: the slow-speech penalty keeps growing and becomes language-selective at the threshold.**
+  r050 minus r099: SyncNet -1.06 SD (-1.09 to -1.03), StableSyncNet -0.72, Synchformer -0.88; r062: -0.68,
+  -0.42, -0.42; CIs below 0 in all five languages. SyncNet AUC holds (0.986 to 0.982 at r050); Synchformer
+  loses some (0.971 to 0.899). SyncNet FR change vs r100 at r050: en +5.7 (1.6 to 9.8), ja +24.8 (15.5 to
+  34.0), ko +10.6; at r062 en +1.6, ja +11.1 (5.3 to 17.8). Synchformer and StableSyncNet slow-speech
+  FR rises are roughly equal across languages (StableSyncNet hi +21.5 at r050 is the largest).
+- **Mouth damping is weak.** Scaling lip-aperture motion to zero (k000) lowers SyncNet and StableSyncNet
+  by 0.11 SD and Synchformer by 0.01 (ja -0.11). That just clears the prereg 0.1 bar for two judges; the
+  warp moves lip contours but leaves teeth and tongue texture, so amplitude stays a weak handle. Speed
+  (timing) is the handle that works.
+
 ## New result (28 Nov 02:40 UTC): the speed ladder, processing-matched
 Source: `ladder_analyse.py`, `ladder.out`, `ladder_table.csv` (3 core judges, 604 TalkVid clips; 8 extra
 judges still running). All rates use one RIFE pass and one atempo pass; nearly every output frame is
