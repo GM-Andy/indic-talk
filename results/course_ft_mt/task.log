@@ -1,0 +1,7 @@
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB
+run_s0_mt_en: 2416 rows, 951s
+run_s1_mt_en: 2416 rows, 1208s
+run_s2_mt_en: 2416 rows, 1519s
+run_s0_mt_enja: 2416 rows, 1449s
+run_s1_mt_enja: 2416 rows, 1064s
+run_s2_mt_enja: 2416 rows, 953s
