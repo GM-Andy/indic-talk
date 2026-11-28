@@ -39,8 +39,8 @@ a push and the job starting. Do not poll in a loop: check back after the job's e
   `HPCQ_ID`, plus `WORK=/scratch/$USER/indicsync_v2` from the HPC config. Env values may use
   `{code}`, `{out}`, `{run}`, `{user}`.
 - Arguments and env values: letters, digits and `_./=:,+@%{}-` only. No shell, no spaces.
-- Partition `rtx` only. `h200` jobs wait as `held` until the owner runs `hpcq.py approve ID`
-  on the HPC. Other partitions are rejected. `time` up to 2 days, 6 active jobs per account.
+- Partition `rtx` by default. `h200` is for jobs over 44 GB or many packed small jobs (see CLAUDE.md);
+  `h200` jobs wait as `held` until the owner runs `hpcq.py approve ID` on the HPC. Other partitions are rejected. `time` up to 2 days, 6 active jobs per account.
 - Results: only `.csv .tsv .json .jsonl .md .txt .log .out .yaml .yml .png .svg .pdf`, at most
   5 MB per file and 25 MB per job. Everything else stays on scratch (path in `status.run_dir`).
   Log tails are pushed with tokens scrubbed. Never write videos, audio, crops or weights to
