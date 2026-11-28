@@ -79,6 +79,11 @@ def table(d, null="v_null", fa=0.05):
                 bs = s[rng.integers(0, len(s), (B, len(s)))].mean(1)
                 res[f"dconf_{L}"] = s.mean()
                 res[f"dconf_{L}_lo"], res[f"dconf_{L}_hi"] = np.percentile(bs, [2.5, 97.5])
+            fe, fj = frame[frame.lang == "en"].groupby("spk").dz.mean().to_numpy(), frame[frame.lang == "ja"].groupby("spk").dz.mean().to_numpy()
+            if len(fe) > 4 and len(fj) > 4:
+                bi = fj[rng.integers(0, len(fj), (B, len(fj)))].mean(1) - fe[rng.integers(0, len(fe), (B, len(fe)))].mean(1)
+                res["ja_minus_en"] = fj.mean() - fe.mean()
+                res["ja_minus_en_lo"], res["ja_minus_en_hi"] = np.percentile(bi, [2.5, 97.5])
             res["auc"] = auc(pos.score, neg.score)
             res["auc_null"] = auc(n0[n0.pair == "pos"].score, n0[n0.pair == "swap"].score)
             for L in ["en", "ja"]:
@@ -90,6 +95,14 @@ def table(d, null="v_null", fa=0.05):
                 res[f"frr_fix_{L}"] = (pl < thr_fix).mean()
                 res[f"frr_own_{L}"] = (pl < thr_own).mean() if np.isfinite(thr_own) else np.nan
                 res[f"frr_null_{L}"] = (n0[(n0.pair == "pos") & (n0.lang == L)].score < thr_fix).mean()
+                # change in false rejects at the fixed threshold, paired by clip, speaker bootstrap
+                pp = pos[pos.lang == L].set_index("uid").score
+                ch = ((pp < thr_fix).astype(float) - (base.reindex(pp.index) < thr_fix).astype(float)).dropna()
+                sp = ch.groupby(spk_of.reindex(ch.index)).mean().to_numpy()
+                if len(sp) > 4:
+                    bs2 = sp[rng.integers(0, len(sp), (B, len(sp)))].mean(1)
+                    res[f"dfrr_{L}"] = sp.mean()
+                    res[f"dfrr_{L}_lo"], res[f"dfrr_{L}_hi"] = np.percentile(bs2, [2.5, 97.5])
             res["bias"] = bool(res.get("dconf_all_hi", 0) < 0 and res["frr_fix_en"] > res["frr_null_en"]
                                and res["auc_null"] - res["auc"] < 0.02)
             rows.append(res)
@@ -114,6 +127,6 @@ if __name__ == "__main__":
     T = table(d)
     T.round(4).to_csv(a.out + "_table.csv", index=False)
     cols = ["judge", "cond", "n_clips", "dconf_all", "dconf_all_lo", "dconf_all_hi", "dconf_en", "dconf_ja",
-            "auc_null", "auc", "frr_null_en", "frr_fix_en", "frr_own_en", "frr_null_ja", "frr_fix_ja", "bias"]
+            "ja_minus_en", "ja_minus_en_lo", "ja_minus_en_hi", "auc_null", "auc", "dfrr_en", "dfrr_en_lo", "dfrr_en_hi", "dfrr_ja", "dfrr_ja_lo", "dfrr_ja_hi", "bias"]
     pd.set_option("display.width", 250)
     print(T[[c for c in cols if c in T]].round(3).to_string(index=False))
