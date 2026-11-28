@@ -69,12 +69,14 @@ class Clips(torch.utils.data.Dataset):
     def __len__(self):
         return len(self.stems)
 
-    def __getitem__(self, i):
+    def __getitem__(self, i, _tries=0):
         rng = np.random.default_rng([self.seed, self.epoch, i])
         fr, au = load_crops(self.stems[i])
         mf = mfcc(au)
         n = min(len(fr), len(au) // 640, (mf.shape[1] - 20) // 4 + 1) - 4  # windows; capped so the last audio window fits the MFCC
         if n < self.L + 2 * VS:
+            if _tries < 50:  # rare clip shorter than one training window: use the next clip instead
+                return self.__getitem__((i + 1) % len(self.stems), _tries + 1)
             raise RuntimeError(f"too short: {self.stems[i]}")
         t0 = int(rng.integers(VS, n - self.L - VS + 1))
         v = fr[t0:t0 + self.L + 4]  # L windows of 5 frames
