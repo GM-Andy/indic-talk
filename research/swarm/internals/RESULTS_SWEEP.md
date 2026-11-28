@@ -5,7 +5,8 @@ Prereg: `PREREG_SWEEP.md` (S1 to S7). Gap = (English mean minus Japanese mean) /
 ## Headline so far
 - AV-HuBERT: the English model's ja penalty is already in its visual front-end output, about 80% of the final gap at the encoder input.
   - Swapping in the Japanese visual front end does not show that front end is "less biased". A self stitch degraded to the same fidelity removes more of the gap (S5b, below).
-  - New lead: a rank-8 PCA bottleneck on the English visual front-end output removes 64% [59, 69] of the gap. Sync discrimination holds (swap AUC drops by 0.005). The rank sweep S5c is queued.
+  - A rank-8 PCA bottleneck on the English visual front-end output removes 33% [21, 44] of the gap in the edited judge's own units (64% in raw units, which overstates it). The rank sweep S5c is queued.
+  - At a 5%-false-accept threshold the English model barely rejects clean clips in either language, so the clean-clip gap is a score shift more than a decision harm.
 - Synchformer (AudioSet checkpoint): erasing one ja-minus-en direction on the visual input tokens removes most of a small clean-clip gap.
   - The red team notes that the real harm is the LRS3 checkpoint under degraded video. S8 tests erases on degraded clips (queued).
 
@@ -33,16 +34,20 @@ Prereg: `PREREG_SWEEP.md` (S1 to S7). Gap = (English mean minus Japanese mean) /
 - The audio front end is linear, so even a random one is stitched almost perfectly (R^2 0.9995). Audio front ends cannot carry the gap.
 - Prereg reading: mixed. The visual front end carries about 41%, under the 50% threshold but above the 25% "transformer only" threshold.
 ### S5b matched-fidelity control (sw-int-stitch-s5b)
-| recipient | condition | held-out en R^2 | share removed | half B | ja rejected at en 10% threshold | swap AUC en / ja |
+"Own units" means the gap divided by the edited judge's own English in-sync SD. A squeeze shrinks the spread, so the raw-unit share overstates the effect. "FRR at FA 5%" uses each edited judge's own threshold at 5% false accepts on English swaps.
+| recipient | condition | en R^2 | share (raw units) | share (own units) | FRR at FA 5%, en / ja | swap AUC en / ja |
 |---|---|---|---|---|---|---|
-| English | Japanese visual front end | 0.34 | 41% [36, 46] | 41% [36, 46] | 83% | 0.998 / 0.982 |
-| English | own front end, rank-8 PCA | 0.28 | 64% [59, 69] | 64% [58, 70] | 66% | 0.993 / 0.977 |
-| Japanese | English visual front end | 0.38 | 53% [29, 86] | 50% [2, 111] | 8% | 0.984 / 0.976 |
-| Japanese | own front end, rank-16 PCA | 0.45 | 30% [2, 56] | 25% [-43, 66] | 9% | 0.978 / 0.975 |
-- English model: S5b fails. Plain information loss at similar fidelity removes more of the gap than the Japanese front end does. So the 41% is not evidence of a language-specific front end.
-- Japanese model: the donor removes more than the low-fidelity self stitch, but its fidelity is lower (0.38 vs 0.45) and the CIs overlap. Not decisive.
-- The fidelity match is approximate. k was picked from a fixed grid; the closest match was R^2 0.28 against the donor's 0.34.
-- What it suggests: in the English model the penalty rides on detail outside the top 8 English PCs of the visual front end, and sync evidence mostly does not. This is exploratory. S5c tests it with a rank sweep, a random-subspace control and a drop-top-k arm. If it holds, a low-rank visual bottleneck is a cheap, interpretable fix candidate.
+| English | raw | | | | 1.6% / 2.5% | 0.998 / 0.981 |
+| English | Japanese visual front end | 0.34 | 41% [36, 46] | 13% [2, 23] | 1.6% / 2.5% | 0.998 / 0.982 |
+| English | own front end, rank-8 PCA | 0.28 | 64% [59, 69] | 33% [21, 44] | 1.6% / 2.5% | 0.993 / 0.977 |
+| Japanese | raw | | | | 1.6% / 4.2% | 0.984 / 0.973 |
+| Japanese | English visual front end | 0.38 | 53% [29, 86] | 51% [22, 86] | 1.6% / 4.2% | 0.984 / 0.976 |
+| Japanese | own front end, rank-16 PCA | 0.45 | 30% [2, 56] | 26% [-4, 55] | 3.1% / 3.4% | 0.978 / 0.975 |
+Half B (held-out speakers) gives the same picture (English model, own units: donor 14%, rank-8 34%).
+- English model: S5b fails. The Japanese front end removes little once the squeeze is accounted for (13%). Plain information loss removes more (33%).
+- Japanese model: the donor beats the low-fidelity self stitch (51% vs 26% in own units), but fidelity is not matched (0.38 vs 0.45) and the CIs overlap. Not decisive.
+- Important caveat for the whole AV-HuBERT story: at a threshold set to 5% false accepts on English swaps, the English model rejects almost no clean in-sync clips in either language (en 1.6%, ja 2.5%, excess 1.0 point [-3.2, 5.9]). The 1.9 SD gap is a score shift. It turns into Japanese false rejects only at stricter thresholds (95% of ja below the English 10th percentile). Whether that harms anyone depends on the operating point, and degraded video is where the red team sees decision-level harm.
+- Exploratory lead, now weaker: a rank-8 bottleneck removes about a third of the gap in own units, with AUC drops of 0.005 (en) and 0.004 (ja). S5c (rank sweep, random-subspace and drop-top-k controls) decides whether this is anything more than compression.
 
 ## Synchformer, validated score pmax = logit max(p0, p+0.2 s) (sw-int-synch-pmax)
 The earlier mzp run is superseded (the +0.2 s zero point was an old-pipeline artefact; D2 thread).

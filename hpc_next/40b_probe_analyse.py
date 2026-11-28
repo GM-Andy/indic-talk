@@ -206,6 +206,14 @@ def summary_step(judge, s):
         graw = (np.nanmean(xr[en, 0]) - np.nanmean(xr[ja, 0])) / sd
         cut = np.nanpercentile(x[en, 0], 10)
         r = dict(gap_ja=g, share=1 - g / graw, rej10_ja=float(np.mean(x[ja, 0] < cut)))
+        # in the edited judge's own units (a squeeze shrinks the spread), and at its own 5% false-accept
+        # threshold on English swaps (a squeeze can trade false accepts for false rejects)
+        sdo = np.nanstd(x[en, 0], ddof=1); g_own = (np.nanmean(x[en, 0]) - np.nanmean(x[ja, 0])) / sdo
+        graw_own = graw  # raw judge in its own units is the same thing
+        tfa = np.nanpercentile(np.r_[x[en, 1], x[en, 2]], 95)
+        r.update(gap_ja_own=g_own, share_own=1 - g_own / graw_own,
+                 frr_fa05_en=float(np.mean(x[en, 0] < tfa)), frr_fa05_ja=float(np.mean(x[ja, 0] < tfa)))
+        r["frr_fa05_excess"] = r["frr_fa05_ja"] - r["frr_fa05_en"]
         for l in langs:
             if l not in ("en", "ja"):
                 o = lab == l; go = (np.nanmean(x[en, 0]) - np.nanmean(x[o, 0])) / sd
