@@ -62,7 +62,7 @@ nuisances make judges reject good clips, not accept bad ones. Non-English clips 
 - StableSyncNet rejects men more than women (11.6 points) and penalises lower F0 after adjustment. A
   plausible cause is facial hair over the lips; the queued attribute job and a check are needed before any claim.
 - Slow, less voiced speech is penalised by SyncNet, StableSyncNet and Synchformer, not by AV-HuBERT or
-  Synchformer AudioSet. Pose, face size, lighting, SNR and age are queued (bm-attr-*).
+  Synchformer AudioSet. Pose, face size, lighting, SNR and age: the bm-attr-* CPU tasks failed in 30 s on 28 Nov because insightface buffalo_l is not cached under LatentSync/checkpoints/auxiliary/models (it tried to download). Not rerun: the project moved to paper convergence.
 
 ## 5. Does fixing language bias improve overall performance? Only when the fix adds information
 Paired, same clips, one threshold per dataset at 1% FAR (difference fix minus base, points, 95% CI):
