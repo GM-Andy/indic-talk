@@ -168,14 +168,15 @@ language is confounded with who uploads videos in that language. Only the swap i
 
 - Internals sweep (thread branch claude/project-thread-2e0stw, RESULTS_SWEEP.md, commit 88a5fbc,
   exploratory). **Stitching does not show that the prior sits in a language-specific visual front end.**
-  In the English AV-HuBERT, the ja visual front end removes 41% (36 to 46) of the ja gap at held-out
-  R^2 0.34, but the model's own front end squeezed through a rank-8 English PCA (R^2 0.28) removes 64%
-  (59 to 69), so the donor effect is information loss (control S5b). In the ja model the donor beats its
-  self-stitch (53% vs 30%) at unmatched fidelity with overlapping CIs: not decisive. Lead (exploratory):
-  the penalty rides on low-variance visual detail that sync does not need; the low-rank squeeze cuts ja
-  rejection at the en 10% threshold from 95% to 66% with swap AUC 0.993 to 0.977. S5c rank sweep with
-  random-subspace and drop-top-k controls queued. Synchformer-AudioSet erase (60%, 25 to 228, held out)
-  stands with my objections: that checkpoint has little gap, and the LRS3 checkpoint shows nothing.
+  Measured in the edited judge's own English SD (commit 7a5f342), the English model's donor front end
+  removes 13% (2 to 23) of the ja gap and its own rank-8 low-fidelity squeeze 33% (21 to 44), so the
+  donor effect is information loss (control S5b). Japanese model: donor 51% (22 to 86) vs self-squeeze
+  26% (-4 to 55), not decisive. At each judge's own 5% FA threshold on English swaps, clean-clip false
+  rejects are en 1.6% vs ja 2.5% (excess 1.0 point, -3.2 to 5.9) for raw and edited English AV-HuBERT:
+  on clean clips the gap is a score shift without decision-level harm, which matches the dose result
+  that the harm appears under degradation. S5c rank sweep (drop-top-k control) queued.
+  Synchformer-AudioSet erase (60%, 25 to 228, held out) stands with my objections: that checkpoint has
+  little gap, and the LRS3 checkpoint shows nothing.
   Prereg S8 tests erases against the degradation-exposed false rejects.
 
 ## Claim 1: preference for more lip speed
