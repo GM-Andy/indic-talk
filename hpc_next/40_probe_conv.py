@@ -55,6 +55,7 @@ INT_VDIR = Path(os.environ.get("INT_VDIR", str(VDIR)))
 VSUF = "" if INT_VER == "r100" else f"@{INT_VER}"
 COND_RX = os.environ.get("COND_RX", "")
 COND_TOWERS = os.environ.get("COND_TOWERS", "v,a").split(",")
+SAME_AUDIO = set(os.environ.get("SAME_AUDIO_VERS", "r050,r062").split(","))   # versions whose own wav must be used
 GAINS = [0.5, 1.5]
 
 
@@ -235,6 +236,7 @@ def dump():
             np.savez_compressed(str(f) + ".tmp.npz", **out); os.replace(str(f) + ".tmp.npz", f); ok += 1
         except Exception as e:  # noqa: BLE001 (counted and printed)
             fail += 1; print("failed", r.uid, type(e).__name__, str(e)[:200], flush=True)
+        AE[r.uid] = ae_keep                    # partners' negatives always use the clean r100 audio
         print(f"{r.uid} {time.time() - t0:.1f}s", flush=True)
     print(f"probe dump {JUDGE}: ok {ok} failed {fail} files {len(list(DUMP.glob('*.npz')))}", flush=True)
 
@@ -286,9 +288,13 @@ def intervene():
             fr = read_frames(vid) if vid.exists() else None
         if fr is None:
             continue
+        ae_keep = AE[r.uid]
         if INT_VER != "r100":                  # degraded video, clean audio embedding from the dump
             with torch.no_grad():
                 VE[r.uid] = A.video(fr)
+                wav_p = INT_VDIR / r.uid / f"{INT_VER}.wav"
+                if INT_VER in SAME_AUDIO and wav_p.exists():   # speed versions: audio is stretched too
+                    AE[r.uid] = A.audio(wavfile.read(str(wav_p))[1], len(fr))
         neg = lambda v, a, pick: [A.score(v, AE[j]) if pick == "v" else A.score(VE[j], a) for j in partners[r.uid]]
         rows.append(dict(uid=r.uid, cond="raw", pos=A.score(VE[r.uid], AE[r.uid]),
                          **{f"neg{k}": x for k, x in enumerate(neg(VE[r.uid], AE[r.uid], "v"))}))
@@ -304,6 +310,7 @@ def intervene():
                     v, a = VE[r.uid], A.audio(w, len(fr))
             rows.append(dict(uid=r.uid, cond=cond, pos=A.score(v, a),
                              **{f"neg{k}": x for k, x in enumerate(neg(v, a, tower))}))
+        AE[r.uid] = ae_keep                    # partners' negatives always use the clean r100 audio
         print(f"{r.uid} {time.time() - t0:.1f}s", flush=True)
     pd.DataFrame(rows).to_csv(RES / f"probe_int_{JUDGE}{VSUF}_{si}of{sk}.csv", index=False)
     print(f"intervene {JUDGE}: {len(rows)} rows", flush=True)
