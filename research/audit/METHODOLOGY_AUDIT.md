@@ -105,7 +105,7 @@ A result is conclusive in one pass when four things hold before the run: the tru
 | C1 Evidence | Calibration excess at each dose: FR at the fixed clean cutoff minus FR at the dose's own 1% FA cutoff, and the same for hard-negative AUC | Paired within clip, all doses, sham arm (subsection 8) | CI above 0 for at least 2 dose families and at least half the judges, with the sham below 0.05 SD | Excess within +-2 points for every family once hard negatives are used |
 | C1 by group | Language x dose interaction on the calibration excess | Paired within clip, ja and en, matched on clean probability by exact clip-level matching, not bins | Interaction CI excludes 0 for at least 2 judges | Interaction CI within +-3 points |
 | C2 Familiarity | Diagonal advantage: mean of (score of language L by model trained on L) minus (score of L by models trained on other languages), averaged over L | Crossover: same init, same steps-to-convergence, same hours, same domain, offset-checked data, train on en, ja, ko; test all on the same clips | Diagonal advantage CI above 0 with hard-negative AUC within 0.01 across models | CI within +-0.1 SD |
-| C3 Harm | FR difference (L minus en) and (low minus high articulation tercile) at the deployed and primary cutoffs, on gold-verified, offset-invariant scores, mixed logistic model with speaker random effect | Between speaker, balanced sample (subsection 4) | CI excludes 0 for SyncNet and at least one modern judge in 2 datasets | Gap within +-3 points |
+| C3 Harm | FR difference (L minus en) and (low minus high articulation tercile) at the deployed and primary cutoffs, on gold-verified, offset-invariant scores, mixed logistic model with speaker random effect | Between speaker, balanced sample of 600 new speakers per language (subsection 4) | CI excludes 0 for SyncNet and at least one modern judge in 2 datasets | Gap within +-3 points |
 | C4 Benchmark | Rank of each judge by FRR at 1% FA, with bootstrap rank intervals | Same clips, same negatives, validity gate passed | Top and bottom ranks stable on split B (Kendall tau >= 0.7) | tau < 0.4 |
 | C5 More data | Change in gap and in English FRR, fix minus size-matched English-only control, same steps | Paired by seed and clip, 5 seeds | Gap shrinks (CI excludes 0) and English FRR non-inferior within 1 point | English FRR worse by more than 1 point |
 | C6 Abstain | Per-group risk-coverage curves; FR among decided clips at fixed coverage per group | Same clips | At 90% coverage per group, FR gap shrinks with FA unchanged; abstain rate not higher for any group than its excess FR | Abstention concentrates on one language without lowering its FR |
@@ -129,7 +129,9 @@ Assumptions \[estimate\]: ICC 0.6, 2 clips per speaker, alpha 0.05 two-sided, po
 | Paired language x dose interaction, Holm over 22 edits | 0.1 SD | 304 clips per language |
 | Paired language x dose interaction | 0.2 SD | 76 clips per language |
 
-Consequences. The clean-clip FR gaps we have seen (2 to 8 points) need 500 or more speakers per language and are not reachable for ja and ko; they become descriptive with stated minimum detectable effects. The paired designs (C1, C2 crossover, C5) reach their targets with the speakers we have, so they carry the primary claims. Split B must be counted before the prereg is written; if it has fewer than about 100 speakers per language, its role is a sign-and-interval check (D6), not a test of FR gaps.
+Consequences. The clean-clip FR gaps we have seen (2 to 8 points) need 500 or more speakers per language. With today's data (about 75 to 125 speakers per language) they become descriptive with stated minimum detectable effects. The paired designs (C1, C2 crossover, C5) reach their targets with the speakers we have, so they carry the primary claims. Split B must be counted before the prereg is written; if it has fewer than about 100 speakers per language, its role is a sign-and-interval check (D6), not a test of FR gaps.
+
+Decision (owner, 28 Nov): the paper confirms the clean-clip gaps at full power, so the confirmatory sample is **600 new speakers per language** for en, ja, ko and zh (2 clips each, about 4,800 clips). That covers the hardest row above (5% vs 10% after Holm, 618) with a small margin for exclusions. Hindi needs a second source, since VoxBlink2 has none. At 600 per language the minimum detectable between-speaker gap is about 0.17 SD after Holm, so Synchformer-sized effects (0.1 SD) stay with the paired designs. Collection is CPU and download work, not GPU: count VoxBlink2 candidate speakers first, then scrape under the existing rules (cookies, 2 workers, 6 to 15 s sleeps); 4,800 clips is roughly 15 to 30 hours of downloading \[estimate\]. For the 2 Dec talk, the paired designs carry the claims at the scale we already have (subsection 11).
 
 ### 5. Seeds (closes F21)
 
@@ -188,6 +190,18 @@ Rule: an intervention effect is reported only as (lever minus sham), and only if
 - TalkVid 577 and VB2 split A dev are discovery sets from now on; no number from them is called confirmatory.
 - Confirmatory order: split B (new speakers, same source), then the dataset test splits, then VividHead with written predictions (clip level, flagged optimistic). A different-source set with speaker ids stays the stretch goal and should be sought now (CPU scraping), since split B shares the pipeline with split A.
 - The accidental d1 test read is disclosed in the paper's appendix.
+
+### 11. The 2 Dec course talk: paired experiments only
+
+The talk shows one establish, diagnose, fix cycle where every comparison is within clip or within model, so the speakers we already have are enough. All of it is labelled exploratory; it does not use split B or any test split.
+
+| Step | Paired experiment | Data on hand | Detectable effect (80% power) |
+| --- | --- | --- | --- |
+| Establish | Calibration excess under fps 8 and crf 34 vs the crf 18 sham, SyncNet and Synchformer, with hard negatives (+-3 to 5 frames) added | TalkVid 604 clips (about 120 per language) and VB2 dev 578 | Dose effect about 0.05 SD; ja x dose interaction about 0.15 SD |
+| Diagnose | Same clips, same edits, English-trained vs Japanese-trained AV-HuBERT: which language pays flips with the training data | Already scored | Large (2.7 SD shift), shown with the domain caveat |
+| Fix | SyncNet fine-tune en vs en+ja at matched size and steps, 5 seeds, scored on the same held-out clips with swaps and hard negatives | Size-matched arms requeued | Gap change of about 4 points at 5 seeds \[estimate\] |
+
+Each step reports the sham next to the effect, all seeds, and hard-negative AUC, so the talk already follows the rules the paper will use.
 
 ## Patterns from highly cited audits and causal papers
 
@@ -261,7 +275,7 @@ Most existing results stay as discovery evidence; five need a rerun under the ne
 | H1 / H2 (45%) | Drop | Double-processed null (F11) | Retired |
 | Synchformer "no language prior" | Drop | Depends on score choice (F6) | Re-decide with the frozen score rule |
 
-**Order of work.** Before the viva (30 Nov), present everything as exploratory with this audit as the plan; that is a strength in front of examiners, not a weakness. For the course talk (2 Dec), use the SyncNet en vs en+ja fine-tune with its size-matched arm if it lands, reported with seeds and hard negatives. By the 6 Dec freeze: count split B speakers, write the single confirmatory prereg (subsection 3 table, power, controls, multiplicity), run the gold-set inspection, build the 20-donor negatives and the shams, and dry-run the analysis on permuted labels. After the freeze: one run, one unblinding.
+**Order of work.** Before the viva (30 Nov), present everything as exploratory with this audit as the plan; that is a strength in front of examiners, not a weakness. For the course talk (2 Dec), run the paired plan in subsection 11. Start the 600-per-language collection now, since it is the long pole. By the 6 Dec freeze: count split B speakers, write the single confirmatory prereg (subsection 3 table, power, controls, multiplicity), run the gold-set inspection, build the 20-donor negatives and the shams, and dry-run the analysis on permuted labels. After the freeze: one run, one unblinding. Proposal: freeze the paired claims on 6 Dec as planned, and give the between-speaker FR gaps their own freeze once the 600-per-language set is collected and inspected (target early January, before the end-of-January deadline), so the paired results are not held back by downloading.
 
 ## Sources
 
