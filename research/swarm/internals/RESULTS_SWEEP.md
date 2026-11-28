@@ -1,11 +1,11 @@
-# Internals sweep: results so far (exploratory, 28 Nov 2026, 09:00 UTC)
+# Internals sweep: results so far (exploratory, 28 Nov 2026, 14:00 UTC)
 
 Prereg: `PREREG_SWEEP.md` (S1 to S7). Gap = (English mean minus Japanese mean) / English SD, 577-clip TalkVid set, speaker-clustered bootstrap, 95% CIs. "Share" = fraction of the raw gap an edit removes. Everything here is exploratory.
 
 ## Headline so far
 - AV-HuBERT: the English model's ja penalty is already in its visual front-end output, about 80% of the final gap at the encoder input.
   - Swapping in the Japanese visual front end does not show that front end is "less biased". A self stitch degraded to the same fidelity removes more of the gap (S5b, below).
-  - A rank-8 PCA bottleneck on the English visual front-end output removes 33% [21, 44] of the gap in the edited judge's own units (64% in raw units, which overstates it). The rank sweep S5c is queued.
+  - A low-rank bottleneck only removes the gap in proportion to the sync information it destroys (S5c). Closed as a fix.
   - At a 5%-false-accept threshold the English model barely rejects clean clips in either language, so the clean-clip gap is a score shift more than a decision harm.
 - Synchformer (AudioSet checkpoint): erasing one ja-minus-en direction on the visual input tokens removes 60% [22, 237] of a small clean-clip gap on held-out speakers (own units), beating controls.
   - All of it sits in the clip-static part of that direction, and the effect transfers to Korean (70%) and Chinese (33%) but not Hindi (6%). That pattern points to face appearance or recording domain, not lip motion or language.
@@ -52,6 +52,20 @@ Half B (held-out speakers) gives the same picture (English model, own units: don
 - Important caveat for the whole AV-HuBERT story: at a threshold set to 5% false accepts on English swaps, the English model rejects almost no clean in-sync clips in either language (en 1.6%, ja 2.5%, excess 1.0 point [-3.2, 5.9]). The 1.9 SD gap is a score shift. It turns into Japanese false rejects only at stricter thresholds (95% of ja below the English 10th percentile). Whether that harms anyone depends on the operating point, and degraded video is where the red team sees decision-level harm.
 - Exploratory lead, now weaker: a rank-8 bottleneck removes about a third of the gap in own units, with AUC drops of 0.005 (en) and 0.004 (ja). S5c (rank sweep, random-subspace and drop-top-k controls) decides whether this is anything more than compression.
 
+### S5c rank sweep (sw-int-stitch-k): the low-rank lead is compression, closed
+English AV-HuBERT, self stitch of the visual front end, own-unit share of the ja gap, FRR at FA 5% (en / ja), swap AUC (en / ja). Raw: FRR 1.6% / 2.5%, AUC 0.998 / 0.981.
+| k | top-k PCs kept | random rank-k | top-k PCs removed |
+|---|---|---|---|
+| 4 | 51% [37, 64]; FRR 1.6 / 9.3; AUC 0.987 / 0.962 | 84%; FRR 42 / 63; AUC 0.85 / 0.78 | 10% [3, 18]; AUC 0.986 / 0.971 |
+| 8 | 33% [21, 44]; FRR 1.6 / 2.5; AUC 0.993 / 0.977 | 61%; FRR 6 / 24; AUC 0.98 / 0.92 | 27%; FRR 3 / 10; AUC 0.983 / 0.938 |
+| 16 | 15% [7, 24] | 36%; ja FRR 13 | 50%, sync destroyed (AUC 0.89 / 0.69) |
+| 32 | 2% | 20% | sync destroyed (AUC about 0.5) |
+| 64 | 1% | 7% | sync destroyed |
+- The gap cut falls steadily as the bottleneck keeps more information, in every arm, and every arm that cuts the gap more also loses sync evidence and raises Japanese false rejects. Random subspaces cut more of the gap only by destroying the judge.
+- Removing the top 4 PCs keeps both sync and the gap. Removing more destroys sync before it removes the gap. So the gap is not in a separable low-variance tail, and it is not in the top components either. It is spread through the same visual code that carries sync evidence.
+- The Japanese checkpoint shows the same pattern.
+- Verdict: closed. A low-rank visual bottleneck is not a fix. This matches SyncNet and StableSyncNet, where no single erasable direction carries the gap.
+
 ## Synchformer, validated score pmax = logit max(p0, p+0.2 s) (sw-int-synch-pmax)
 The earlier mzp run is superseded (the +0.2 s zero point was an old-pipeline artefact; D2 thread).
 - The gap exists on pmax:
@@ -95,10 +109,16 @@ AudioSet checkpoint (raw gap 0.37 [0.12, 0.67]; half B 0.55 [0.16, 1.04]):
   - Conv-layer edits do nothing.
 - Reading: in SyncNet's embedding, "Japanese" and "low articulation" point the same way. But the score gap is not carried by any single linear direction we can remove. It is distributed.
 
+## StableSyncNet full sweep (sw-int-stable)
+- Raw gap 0.68 SD [0.44, 1.00]. FRR at FA 5%: en 2.5% vs ja 5.9%, excess 3.4 points [-2.8, 9.9], which is not significant. AUC 0.986 / 0.964.
+- No erase beats its controls. The best real edit is lang at the first visual block, 15% [3, 30] in own units, but the PC1 control removes more (21%) and the margin is negative (-0.05 [-0.09, -0.02]). Half B agrees.
+- Geometry: unlike SyncNet, the ja-minus-en direction is not aligned with the judge's articulation axes at any block except the last (speed equivalent 0.89x there).
+- Verdict: fails S1. StableSyncNet's clean-clip gap has no linear handle.
+
 ## Wav2Lip expert (sw-int-w2l)
 - Raw gap 0.23. Swap AUC is weak (0.66 en, 0.61 ja), so Wav2Lip is a poor acceptance judge on this set. No edit is specific.
 
 ## Still running or queued (28 Nov)
 - SyncNet v2 and StableSyncNet full sweeps (`sw-int-syncnet`, `sw-int-stable`).
 - StableSyncNet en-FT vs ja-FT weight grafting, seeds 42 and 43 (S6, `sw-int-sgraft-*`).
-- S8 erases on degraded video (`sw-int-dose-*`), S5c AV-HuBERT rank sweep (`sw-int-stitch-k`).
+- S8 erases on degraded video: Synchformer and SyncNet full runs running; StableSyncNet smoke requeued after an old env-check failure.
