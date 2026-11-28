@@ -80,8 +80,15 @@ vs 94% en at alpha 0.01; learned halting (PonderNet) closes the gap at the 10%-E
 of ja swaps). Two independent sequential designs fail the same way: a sequential reader cannot
 add evidence the per-window features do not carry.
 
+## StableSyncNet copy (HPC task sw-easj-stable, 28 Nov 00:00 UTC)
+Same code on StableSyncNet per-frame embeddings (1 - cosine), same split, `results/stable/`.
+- At 1% English FA, stock StableSyncNet already shows only a small gap: FR en 5% [0, 11],
+  ja 8% [2, 15], zh 11% [5, 20]. Z judge: en 5%, ja 5%, zh 7%; swap AUC 0.98 both.
+- The sequential three-way judge fails again: ja hard FR 15% [8, 23], abstain 0%.
+- At the 10%-English-FR point the gap is ja 24% vs en 16% (stock) and Z does not help (ja 30%,
+  en 23%). Same pattern as SyncNet: normalisation acts only near the swap tail.
+
 ## What runs next
-- StableSyncNet copy of this test on the HPC backlog (`sw-easj-stable`, CPU).
 - Slowed (r076) and sped (r132) versions, S1 (extracting now).
 - The same window decomposition on StableSyncNet embeddings, and on the slowed and sped
   versions (does slowing a clip cut informative windows, strength, or both).
