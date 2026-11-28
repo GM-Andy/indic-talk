@@ -23,10 +23,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pj_lib import PJ, PCAW, prep_stream, clip_state, curves, curves_batch, syncnet_curve, syncnet_curves_batch, curves_batch_fast, syncnet_curves_fast, in_sync_stat, contrast, conformal  # noqa: E402
 
 SPAN = 15
+TOL = 1        # in-sync statistic: best value within +-TOL frames of the zero point (--search_tol)
 
 
 def stats(curve, taus, centre, hb):
-    return in_sync_stat(curve, taus, centre, 1, hb), contrast(curve, taus, centre, 1, SPAN, hb)
+    return in_sync_stat(curve, taus, centre, TOL, hb), contrast(curve, taus, centre, 1, SPAN, hb)
 
 
 def main():
@@ -38,9 +39,12 @@ def main():
     ap.add_argument("--K", type=int, default=300); ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--lipfeat", default="", help="comma list of extract_log csvs (roi_motion, aper_speed)")
     ap.add_argument("--datasets", default="", help="comma list: keep only these manifest datasets")
+    ap.add_argument("--search_tol", type=int, default=1, help="offset search: in-sync stat = best within +-N frames of the zero point (LSE-C uses 15)")
     ap.add_argument("--fast", type=int, default=0, help="1: cohort scored only at the zero point +-1 (z, p); zc, pc left empty")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
+    global TOL
+    TOL = a.search_tol
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     vers = a.versions.split(","); shifts = [int(s) for s in a.shifts.split(",")]
     truev = a.true_versions.split(",") if a.true_versions else [v for v in vers if v != "swap"]
@@ -93,7 +97,7 @@ def main():
 
     def null_lags(j):
         # --fast: the cohort only needs the in-sync statistic (+-1 frame around the judge's zero point)
-        return [ZP.get(j, 0) + d for d in (-1, 0, 1)] if a.fast else near
+        return [ZP.get(j, 0) + d for d in range(-TOL, TOL + 1)] if a.fast else near
 
     def judge_curves(u, v, taus, coh, cv):
         d = data[(u, v)]; js = {}
@@ -141,7 +145,7 @@ def main():
             taus = wide if v in truev else near
             for j, (cur, nulls, hb, nl) in judge_curves(u, v, taus, coh, cv).items():
                 z0 = Z.get(j, 0)
-                nr = [(in_sync_stat(c, nl, z0, 1, hb), np.nan) if a.fast else stats(c, nl, z0, hb) for c in nulls]
+                nr = [(in_sync_stat(c, nl, z0, TOL, hb), np.nan) if a.fast else stats(c, nl, z0, hb) for c in nulls]
                 n_raw = np.array([x[0] for x in nr]); n_con = np.array([x[1] for x in nr])
                 if v in truev and len(n_raw) > 6:            # pseudo-swap: first cohort audio, tested against the rest
                     p, z = conformal(n_raw[0], n_raw[1:]); pc, zc = (np.nan, np.nan) if a.fast else conformal(n_con[0], n_con[1:])

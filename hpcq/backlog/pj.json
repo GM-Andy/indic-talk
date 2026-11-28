@@ -274,5 +274,30 @@
   "hours": 1,
   "priority": 95,
   "note": "causal test, category A: temporal smoothing of SyncNet embeddings, LSE-C vs distance at the correct lag (BIAS_TAXONOMY.md)"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "id": "bk-pj-score-search",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "score",
+   "SEARCH_TOL": "15",
+   "OUT_TAG": "_search",
+   "TV_SCORE_VERSIONS": "r100",
+   "BOOT": "300"
+  },
+  "gpu_gb": 16,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 10,
+  "priority": 94,
+  "after": [],
+  "needs": [],
+  "note": "PJ and SyncNet-emb with an offset search (+-15 frames) before the cohort z: removes the penalty fixed-lag scoring gives clips with real AV offsets (BIAS_TAXONOMY.md section 1)"
  }
 ]
