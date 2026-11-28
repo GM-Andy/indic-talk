@@ -20,6 +20,32 @@ offsets. The queued dose ladders also use the original build. Sibling results fo
 (fine-tune pair, decision judge, erasure, internals) must each be checked for which build they used;
 any that used the old design build are provisional until rerun on the rebuilt clips.
 
+## New result (interim, 28 Nov 01:00 UTC): evidence and familiarity compound
+Source: `dose_interim_table.csv`, `dose_interim.out` (`dose_analyse.py` on rt-dose-core shards, about
+520 of 604 TalkVid clips, 3 core judges; Synchformer scored as max(p0, p+5)). Each edit is compared with
+the same clip after the same crf-18 re-encode (v_null). False rejects use a fixed threshold: 5% false
+accepts on English swapped audio at v_null. Speaker bootstrap CIs.
+- Every edit that removes visible evidence lowers confidence for all three judges, in dose order
+  (resolution, blur, compression, frame rate, mouth occlusion). Covering the same number of pixels on
+  the forehead does nothing (|change| <= 0.06 SD), so the occlusion effect is specific to the mouth.
+- Sync information mostly survives moderate doses: swap AUC moves by 0.005 or less at fps 8, blur 4,
+  crf 34 and 40 px resolution (SyncNet 0.985 to 0.980 to 0.984).
+- **The same harmless edit raises false rejects for Japanese, not for English.** SyncNet at 8.3 fps:
+  English +0.0 points (0.0 to 0.0), Japanese +6.7 (2.8 to 11.8). At 6.25 fps: English +1.6, Japanese
+  +22 (15 to 31), AUC 0.985 to 0.975. Blur 4: English 0, Japanese +5.6 (1.4 to 11.1).
+- **Synchformer, the judge that looks language-neutral on clean clips, is not.** Under degradation its
+  Japanese confidence falls much further than its English confidence: crf 40, ja minus en -0.89 SD
+  (-1.25 to -0.56); 6.25 fps -0.70 (-1.00 to -0.40); 75% mouth occlusion -0.55 (-0.83 to -0.27);
+  40 px -0.38 (-0.55 to -0.21). English false rejects do not move; Japanese rise 6 to 26 points.
+- For SyncNet and StableSyncNet the English confidence drop is as large or larger in SD; the Japanese
+  false-reject rise comes from Japanese starting closer to the threshold. For Synchformer the Japanese
+  confidence itself is more fragile. These are two different mechanisms with the same harm.
+Reading: a fixed threshold turns a familiarity deficit that is invisible on clean studio-quality
+clips into large, language-selective false rejects under ordinary quality loss. This is the
+strongest and most general form of the claim so far, and it covers Synchformer. Still needed: all
+clips, Korean, Chinese and Hindi, the 8 extra judges, and a second dataset (VoxBlink2 replication
+queued, rt-vb2-dose-*).
+
 ## Synchformer caveat (D2 thread, 28 Nov)
 The Synchformer (LRS3) numbers here use p(offset 0) from `judges.csv`, a score with poor swap AUC
 on TalkVid (0.62 to 0.68) because of the old pipeline's +0.2 s lean. p(+5 frames) alone is also wrong
