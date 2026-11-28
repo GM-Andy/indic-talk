@@ -15,6 +15,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--emb", required=True); ap.add_argument("--sample", required=True)
 ap.add_argument("--lipspeed", required=True); ap.add_argument("--out", required=True)
 ap.add_argument("--ver", default="r100")
+ap.add_argument("--cos", type=int, default=0, help="1: unit-normalise embeddings first (StableSyncNet; distance sqrt(2 - 2 cos))")
 A = ap.parse_args(); os.makedirs(A.out, exist_ok=True)
 VS = 15; LAGS = np.arange(-VS, VS + 1)
 S = pd.read_csv(A.sample, dtype={"uid": str, "speaker": str}).merge(pd.read_csv(A.lipspeed), on="uid", how="left")
@@ -25,6 +26,8 @@ for r in S.itertuples():
         continue
     z = np.load(f); v, a = z["v"].astype(np.float32), z["a"].astype(np.float32)
     T = min(len(v), len(a)); v, a = v[:T], a[:T]
+    if A.cos:
+        v = v / (np.linalg.norm(v, axis=1, keepdims=True) + 1e-6); a = a / (np.linalg.norm(a, axis=1, keepdims=True) + 1e-6)
     ap_ = np.concatenate([np.zeros((VS, a.shape[1]), np.float32), a, np.zeros((VS, a.shape[1]), np.float32)])
     idx = np.arange(T)[:, None] + np.arange(2 * VS + 1)[None]
     d = np.linalg.norm(v[:, None] - ap_[idx], axis=2)  # T x 31

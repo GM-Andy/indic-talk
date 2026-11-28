@@ -24,6 +24,7 @@ ap.add_argument("--step", type=int, default=5); ap.add_argument("--min_n", type=
 ap.add_argument("--boot", type=int, default=2000); ap.add_argument("--k_fc", type=int, default=8)
 ap.add_argument("--cos", type=int, default=0, help="1: distance 1 - cosine (StableSyncNet embeddings)")
 ap.add_argument("--tag", default="")
+ap.add_argument("--thresholds", default="", help="summary json of an r100 run: reuse its thresholds and capacity model (S1)")
 ap.add_argument("--seq_rej", type=int, default=1, help="1: amendment 1 reject boundary; 0: per-look z_beta (original)")
 A = ap.parse_args()
 os.makedirs(A.out, exist_ok=True)
@@ -173,6 +174,12 @@ def resid(r):
 
 
 t_rej = float(np.quantile(cal[cal.pair == "true"].apply(lambda r: min(resid(r)), axis=1), A.beta)) if A.seq_rej else -ZB
+
+
+if A.thresholds:  # S1: judge slowed/sped versions with the r100 calibration, not their own
+    TH = json.load(open(A.thresholds))["thresholds"]
+    t_stock, t_zfix, t_acc, t_rej = TH["stock_lse"], TH["zfix"], TH["seq_accept"], TH["seq_reject"]
+    w, res_sd = np.array(TH["capacity_w"]), TH["res_sd"]
 
 
 def decide(r):
