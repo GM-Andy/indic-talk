@@ -41,7 +41,7 @@ import probe_lib as P  # noqa: E402
 DEV = "cuda" if torch.cuda.is_available() else "cpu"
 _g = importlib.util.spec_from_file_location("graft", HERE / "41_avh_graft.py"); G = importlib.util.module_from_spec(_g); _g.loader.exec_module(G)
 RES = Path(os.environ.get("RESULTS", ".")); RES.mkdir(parents=True, exist_ok=True)
-LAM = float(os.environ.get("LAM", "10"))
+LAM = float(os.environ.get("LAM", "0.01"))
 FE = {"v": "feature_extractor_video", "a": "feature_extractor_audio"}
 
 
@@ -100,7 +100,8 @@ def to_rows(o, T):
 
 def fit_stitch(X, Y, lam):
     mx, my = X.mean(0), Y.mean(0); Xc, Yc = X - mx, Y - my
-    W = np.linalg.solve(Xc.T @ Xc + lam * len(X) * np.eye(X.shape[1]), Xc.T @ Yc)
+    G_ = Xc.T @ Xc                                   # ridge scaled to the mean eigenvalue: lam is relative
+    W = np.linalg.solve(G_ + lam * np.trace(G_) / X.shape[1] * np.eye(X.shape[1]), Xc.T @ Yc)
     return W.astype(np.float32), mx.astype(np.float32), my.astype(np.float32)
 
 

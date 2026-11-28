@@ -80,12 +80,12 @@
    "RESULTS": "{out}",
    "MODE": "conv",
    "JUDGE": "stable_syncnet",
-   "NSHARDS": "2"
+   "NSHARDS": "1"
   },
-  "gpu_gb": 18,
+  "gpu_gb": 10,
   "cpus": 8,
   "mem_gb": 48,
-  "hours": 12,
+  "hours": 16,
   "priority": 80,
   "gpu": "any",
   "note": "research/swarm/internals/PREREG_SWEEP.md: StableSyncNet layer probes + interventions",
@@ -283,7 +283,7 @@
    "RESULTS": "{out}",
    "MODE": "avh_stitch"
   },
-  "gpu_gb": 14,
+  "gpu_gb": 10,
   "cpus": 8,
   "mem_gb": 64,
   "hours": 8,
@@ -332,7 +332,7 @@
    "EN_CKPT": "/scratch/tanmay.mohan.ug24/indicsync_v2/ft/en/final.pt",
    "JA_CKPT": "/scratch/tanmay.mohan.ug24/indicsync_v2/ft/ja/final.pt"
   },
-  "gpu_gb": 12,
+  "gpu_gb": 10,
   "cpus": 8,
   "mem_gb": 64,
   "hours": 10,
@@ -359,7 +359,7 @@
    "EN_CKPT": "/scratch/tanmay.mohan.ug24/indicsync_v2/ft_seeds/en_s43/final.pt",
    "JA_CKPT": "/scratch/tanmay.mohan.ug24/indicsync_v2/ft_seeds/ja_s43/final.pt"
   },
-  "gpu_gb": 12,
+  "gpu_gb": 10,
   "cpus": 8,
   "mem_gb": 64,
   "hours": 10,
