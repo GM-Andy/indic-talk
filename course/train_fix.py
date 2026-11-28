@@ -196,7 +196,8 @@ def main():
     lg = lg[lg.ok.astype(str).eq("True")].drop_duplicates("uid", keep="last")
     d = m.merge(lg[["uid", "roi_motion"]], on="uid")
     ok = lambda u: (os.path.exists(f"{a.crops}/{u}.mp4") and os.path.exists(f"{a.crops}/{u}.wav")
-                    and os.path.getsize(f"{a.crops}/{u}.wav") > 2000)
+                    and os.path.getsize(f"{a.crops}/{u}.wav") > 2000
+                    and open(f"{a.crops}/{u}.wav", "rb").read(4) == b"RIFF")
     d = d[[ok(u) for u in d.uid]]
     n0 = len(d)
     if a.exclude_speakers:
