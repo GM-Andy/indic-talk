@@ -6,6 +6,7 @@
 # MODE=train        train the preregistered arms (ARMS), writes $PJ/runs/<arm>
 # MODE=score        score design dev and TalkVid speed versions with every run, then pj_analyse.py
 # MODE=lsec         CPU: exact LSE-C and variants from cached TalkVid SyncNet embeddings, cohort null (pj_lsec.py)
+# MODE=smooth       CPU: temporal-smoothing intervention on LSE-C vs distance at the correct lag (pj_smooth.py)
 # MODE=smoke        tiny version of all of the above in a separate tree ($PJ/smoke)
 # Features stay on scratch under $PJ; only CSV/JSON/MD go to RESULTS. ~6 GPU-h total on a 24 GB slice [estimate].
 #SBATCH --job-name=pj
@@ -95,6 +96,8 @@ case "$MODE" in
   feat_tv) feat_tv || rc=1 ;;
   lsec) python "$J/pj_lsec.py" --emb_dir "$TVEMB" --manifest "$CODE/hpc_next/results_hpc/judge_sample.csv" --version r100 \
           --K "${K:-300}" --out "$RESULTS/lsec_scores_tv577.csv" || rc=1 ;;
+  smooth) python "$J/pj_smooth.py" --emb_dir "$TVEMB" --manifest "$CODE/hpc_next/results_hpc/judge_sample.csv" --version r100 \
+          --out "$RESULTS/smooth_tv577.csv" || rc=1 ;;
   train) train ;;
   score) score ;;
   smoke) feat_design || rc=1; feat_mt || rc=1; feat_tv || rc=1

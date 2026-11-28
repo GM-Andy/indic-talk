@@ -253,5 +253,26 @@
   "hours": 2,
   "priority": 95,
   "note": "diagnostic: where LSE-C's Japanese gap enters (padding, offset search, median subtraction) from cached TalkVid SyncNet embeddings, with cohort null"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "none",
+  "on": "hpc",
+  "needs": [],
+  "after": [],
+  "id": "bk-pj-smooth",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "smooth"
+  },
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 16,
+  "hours": 1,
+  "priority": 95,
+  "note": "causal test, category A: temporal smoothing of SyncNet embeddings, LSE-C vs distance at the correct lag (BIAS_TAXONOMY.md)"
  }
 ]
