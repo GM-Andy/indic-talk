@@ -179,6 +179,8 @@ def summary_step(judge, s):
         print(judge, "no intervention csv"); return
     d = pd.concat([pd.read_csv(f, dtype={"uid": str}) for f in fs])
     d = d.join(s[["lang", "speaker"]], on="uid")
+    if os.environ.get("SUMMARY_HALF") == "B":       # held-out speakers only (directions were fit on half A)
+        d = d.join(s[["half"]], on="uid"); d = d[d.half == 1]
     raw = d[d.cond == "raw"].set_index("uid")
     langs = sorted(raw.lang.unique())
     spk = {l: sorted(raw[raw.lang == l].speaker.unique()) for l in langs}
@@ -204,6 +206,11 @@ def summary_step(judge, s):
         graw = (np.nanmean(xr[en, 0]) - np.nanmean(xr[ja, 0])) / sd
         cut = np.nanpercentile(x[en, 0], 10)
         r = dict(gap_ja=g, share=1 - g / graw, rej10_ja=float(np.mean(x[ja, 0] < cut)))
+        for l in langs:
+            if l not in ("en", "ja"):
+                o = lab == l; go = (np.nanmean(x[en, 0]) - np.nanmean(x[o, 0])) / sd
+                gor = (np.nanmean(xr[en, 0]) - np.nanmean(xr[o, 0])) / sd
+                r[f"gap_{l}"] = go; r[f"share_{l}"] = 1 - go / gor
         for l in langs:
             q = x[lab == l]; r[f"auc_{l}"] = auc(q[:, 0], np.r_[q[:, 1], q[:, 2]])
         return r
@@ -234,11 +241,15 @@ def summary_step(judge, s):
         diff = r._bs_share - best
         T.loc[i, "margin_vs_ctrl"] = r.share - ctrl.share.max()
         T.loc[i, "margin_lo"], T.loc[i, "margin_hi"] = np.nanpercentile(diff, 2.5), np.nanpercentile(diff, 97.5)
-    T.drop(columns="_bs_share").to_csv(RES / f"probe_int_summary_{judge}.csv", index=False)
+    T.drop(columns="_bs_share").to_csv(RES / f"probe_int_summary_{judge}{'_halfB' if os.environ.get('SUMMARY_HALF') == 'B' else ''}.csv", index=False)
     print(T.drop(columns="_bs_share").round(3).to_string(), flush=True)
 
 
 if __name__ == "__main__":
     s = sample()
     for j in [x for x in os.environ.get("JUDGES", "syncnet_v2").split(",") if x]:
-        (dirs_step if os.environ.get("STEP", "dirs") == "dirs" else summary_step)(j, s)
+        if os.environ.get("STEP", "dirs") == "dirs":
+            dirs_step(j, s)
+        else:
+            for half in ("", "B"):                       # all clips, then held-out speakers only
+                os.environ["SUMMARY_HALF"] = half; summary_step(j, s)

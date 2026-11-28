@@ -394,5 +394,45 @@
   "priority": 86,
   "gpu": "any",
   "note": "PREREG_SWEEP: Synchformer sweep rescored with logit max(p0, p+0.2s), the validated acceptance score (D2 thread)"
+ },
+ {
+  "id": "sw-int-synch-pmax2",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "synch",
+   "SCORE": "pmax",
+   "SY_EXPS": "23-12-23T18-33-57,24-01-04T16-39-21",
+   "NSHARDS": "2",
+   "INT_LANGS": "en,ja,ko,zh,hi"
+  },
+  "gpu_gb": 10,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 88,
+  "gpu": "any",
+  "note": "PREREG_SWEEP S7: Synchformer pmax, static vs dynamic erase, half-B summary, transfer of ja-en direction to ko/zh/hi"
+ },
+ {
+  "id": "sw-int-stitch-s5b",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "avh_stitch"
+  },
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 64,
+  "hours": 8,
+  "priority": 87,
+  "gpu": "any",
+  "note": "PREREG_SWEEP S5b: AV-HuBERT stitching rerun with matched-fidelity self stitch control (self_v_lowfid)"
  }
 ]

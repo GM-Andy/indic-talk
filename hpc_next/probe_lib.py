@@ -208,3 +208,21 @@ def headline_keep(sample, root=None):
     out = sample[~sample.uid.isin(drop)].copy()
     print(f"headline exclusions: dropped {len(sample) - len(out)} of {len(sample)} clips", flush=True)
     return out
+
+
+def erase_split_fn(U, mu, part):
+    """Rank-k erase applied to one part of a [B, C, N] token set (N = time/tokens):
+    part="static": only the token-mean component along U is set to mu's (a uniform shift);
+    part="dynamic": only the deviations from the token mean along U are removed."""
+    U = torch.as_tensor(U, dtype=torch.float32); mu = torch.as_tensor(mu, dtype=torch.float32)
+
+    def f(x):
+        xf = x.float().movedim(1, -1)                       # [B, N, C]
+        Ud, md = U.to(x.device), mu.to(x.device)
+        m = xf.mean(dim=-2, keepdim=True)
+        if part == "static":
+            xf = xf - ((m - md) @ Ud) @ Ud.T
+        else:
+            xf = xf - ((xf - m) @ Ud) @ Ud.T
+        return xf.movedim(-1, 1).to(x.dtype)
+    return f

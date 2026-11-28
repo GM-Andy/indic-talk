@@ -141,6 +141,11 @@ def main():
             for k in D:
                 if k.startswith(tl + "|") and k.endswith("|U"):
                     conds.append((f"erase|{tl}|{k.split('|')[-2]}", "erase", (li, tower, P.erase_fn(D[k], mu))))
+            if li <= 1:                                   # where the group direction lives: clip-static vs dynamic part
+                for nm in ("rate", "lang"):
+                    if f"{tl}|{nm}|U" in D:
+                        for part in ("static", "dynamic"):
+                            conds.append((f"erase{part}|{tl}|{nm}", "erase", (li, tower, P.erase_split_fn(D[f"{tl}|{nm}|U"], mu, part))))
             for nm in ("rate", "lang"):
                 if f"{tl}|{nm}|beta" in D:
                     b = float(D[f"{tl}|{nm}|beta"]); d = D[f"{tl}|{nm}|U"][:, 0]

@@ -182,13 +182,34 @@ def main():
                     r2 = 1 - ((Yh - Pr) ** 2).sum() / ((Yh - Yh.mean(0)) ** 2).sum()
                     fits.append(dict(recipient=rec, source=src, stream=k, heldout_en_r2=float(r2), n_fit_frames=len(X)))
                     print(fits[-1], flush=True)
+        # S5b matched-fidelity control: a self stitch through a rank-k PCA bottleneck, k chosen so that
+        # its held-out English R^2 matches the donor video stitch's. If donor_v's gap change is only
+        # information loss, self_v_lowfid should show the same change.
+        ho = [u for u in evalu if s.set_index("uid").lang[u] == "en"]
+        tr = sorted(fit)
+        Xs = np.concatenate([FR[rec][u]["v"][0] for u in tr]); Xh = np.concatenate([FR[rec][u]["v"][0] for u in ho])
+        Yd = [d_ for d_ in fits if d_["recipient"] == rec and d_["source"] == donor and d_["stream"] == "v"]
+        target = Yd[0]["heldout_en_r2"] if Yd else 0.35
+        _, _, Vt = np.linalg.svd(Xs - Xs.mean(0), full_matrices=False)
+        best = None
+        for k in (2, 4, 8, 16, 32, 64, 128, 256):
+            Vk = Vt[:k].T.astype(np.float32); Wk = fit_stitch(Xs @ Vk, Xs, LAM)
+            Pr = (Xh @ Vk - Wk[1]) @ Wk[0] + Wk[2]
+            r2 = 1 - ((Xh - Pr) ** 2).sum() / ((Xh - Xh.mean(0)) ** 2).sum()
+            if best is None or abs(r2 - target) < abs(best[0] - target):
+                best = (r2, k, Vk, Wk)
+        fits.append(dict(recipient=rec, source=f"{rec}_lowfid_k{best[1]}", stream="v", heldout_en_r2=float(best[0]), n_fit_frames=len(Xs)))
+        print(fits[-1], flush=True)
+        LOWV = best[2]; W[("lowfid", "v")] = best[3]
+        conds["stitch|self_v_lowfid"] = {"v": "lowfid"}
         rows = []
         for cname, spec in conds.items():
             E = {}
             for u in need:
                 if not spec:
                     E[u] = EMB[rec][u]; continue
-                rep = {k: apply_fn(*W[(src, k)], FR[src][u][k][0], FR[rec][u][k][1]) for k, src in spec.items()}
+                rep = {k: apply_fn(*W[(src, k)], (FR[rec][u][k][0] @ LOWV) if src == "lowfid" else FR[src][u][k][0],
+                                   FR[rec][u][k][1]) for k, src in spec.items()}
                 ve, ae, _, _ = run(M[rec], R[u], roi_of[rec], rep)
                 E[u] = (ve, ae)
             for u in evalu:
