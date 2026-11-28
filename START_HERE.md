@@ -15,10 +15,10 @@ dose-augmented training) and by letting the judge say "not enough evidence".
 | # | Deliverable | Status (all dev, discovery) | Source |
 |---|---|---|---|
 | 1 | Evidence-dose ladders: slow speed, fps, crf, mouth occlusion vs forehead control; FRR rises while swap AUC holds | Done on TalkVid 604 (11 judges) and VB2 578 (3 + 8 judges). Harm only for non-training languages under moderate degradation; forehead null; slow speech penalised, fast flat | research/swarm/redteam_verdict.md |
-| 2 | Training-language swaps | AV-HuBERT en vs ja moves the en-ja gap +2.7 SD (TalkVid), +3.3 SD (VB2-A). SyncNet en+ja FT cuts gap 1.02 to 0.70 SD (3 seeds). Size-matched PJ arms queued | redteam_verdict.md, results/course_ft_mt |
+| 2 | Training-language swaps | AV-HuBERT en vs ja moves the en-ja gap +2.7 SD (TalkVid), +3.3 SD (VB2-A). Size-matched SyncNet en vs en+ja (3 seeds each): ja clean FRR -14 points (CI -19 to -10), but both above stock | redteam_verdict.md, results/course_ft_mt |
 | 3 | Judge-as-filter benchmark + yield audit | FRR at 1% FAR pooled: AV-HuBERT base en 5.2%, SyncNet 8.8, Synchformer 12.1, StableSyncNet 26.2. D2: ja FRR gap +14 (SyncNet), +13 (Synchformer) in 3 datasets | research/benchmark/RESULTS.md, research/backlog/results/d2/ |
 | 4 | Native AV offsets confound fixed-lag judges | About 1/3 of "in-sync" clips are >= 2 frames off; English TalkVid more than Japanese (34% vs 22%) | research/judge/RESULTS_TV577.md |
-| 5 | Fix | Weakest part. Plain en+ja fine-tune works on clean clips; abstention so far failed (EASJ). New design: `research/fix/PREREG_SELECTIVE.md` (approved, frozen 28 Nov) | LEDGER B |
+| 5 | Fix | Dev results in. Three-way judge XWC-M passes SJ-H1 to H3 (ja hard FRR 0.7%, swap FA <= 0.2%) but ja abstains twice as often as en, so filter yield gap stays. Dose-augmented fine-tune killed (EDA-H1 fail); all fine-tunes lose to stock SyncNet at 1% FAR. SJ-H4/H5 open | research/fix/RESULTS_DEV_28NOV.md |
 
 Nothing is confirmatory yet (`research/audit/METHODOLOGY_AUDIT.md`). Confirmatory pass on VoxBlink2 split B
 happens once, after `PREREG_CONFIRMATORY.md` is frozen and the owner says go. VividHead was used in exploratory
