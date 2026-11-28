@@ -37,7 +37,9 @@ if [ "${MODE:-train}" = train ]; then
   RUN=$CW/runs/${NORM:?}_s${SEED:?}${TAG:-}
   CROPS=${CROPS_DIR:-$FIXW/train_crops}
   LOGS=${LOG_FILES:-$(ls "$FIXW"/train_feats/extract_log_*.csv | paste -sd,)}
-  [ -s "$RUN/final.pt" ] || python course/train_fix.py --crops "$CROPS" \
+  # TRAINER=research/fix/eda_train.py with AUG=0|1: PREREG_SELECTIVE Part B (speedup trainer + dose augmentation)
+  TR=${TRAINER:-course/train_fix.py}; XA=""; [ -n "${AUG:-}" ] && XA="--aug $AUG"
+  [ -s "$RUN/final.pt" ] || python "$TR" $XA --crops "$CROPS" \
     --log "$LOGS" --manifest "${MANIFEST:-fix/manifest_train.csv}" \
     --exclude_speakers hpc_next/results_hpc/judge_sample.csv --syncnet_dir "$SN" --arm softmax --norm "$NORM" \
     --seed "$SEED" --L "${WIN_L:-24}" --steps "${STEPS:-3000}" --save_every "${SAVE:-250}" --workers "${NUM_WORKERS:-3}" \

@@ -1,0 +1,442 @@
+[
+ {
+  "id": "eda-smoke",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "0",
+   "TAG": "_eda_enja_a1_smoke",
+   "TRAINER": "research/fix/eda_train.py",
+   "AUG": "1",
+   "STEPS": "300",
+   "SAVE": "100",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 24,
+  "hours": 1,
+  "priority": 95,
+  "gpu": "any",
+  "after": [],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+  ],
+  "note": "PREREG_SELECTIVE Part B smoke: en+ja, dose aug, seed 0, 300 steps"
+ },
+ {
+  "id": "eda-en-a0-s0",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "0",
+   "TAG": "_eda_en_a0",
+   "TRAINER": "research/fix/eda_train.py",
+   "AUG": "0",
+   "STEPS": "3000",
+   "SAVE": "250",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 24,
+  "hours": 3,
+  "priority": 95,
+  "gpu": "any",
+  "after": [
+   "eda-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+  ],
+  "note": "PREREG_SELECTIVE Part B: en, aug 0, seed 0, 3000 steps, train_fix_fast + dose aug"
+ },
+ {
+  "id": "eda-en-a0-s1",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "1",
+   "TAG": "_eda_en_a0",
+   "TRAINER": "research/fix/eda_train.py",
+   "AUG": "0",
+   "STEPS": "3000",
+   "SAVE": "250",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 24,
+  "hours": 3,
+  "priority": 95,
+  "gpu": "any",
+  "after": [
+   "eda-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+  ],
+  "note": "PREREG_SELECTIVE Part B: en, aug 0, seed 1, 3000 steps, train_fix_fast + dose aug"
+ },
+ {
+  "id": "eda-en-a0-s2",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "2",
+   "TAG": "_eda_en_a0",
+   "TRAINER": "research/fix/eda_train.py",
+   "AUG": "0",
+   "STEPS": "3000",
+   "SAVE": "250",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 24,
+  "hours": 3,
+  "priority": 95,
+  "gpu": "any",
+  "after": [
+   "eda-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+  ],
+  "note": "PREREG_SELECTIVE Part B: en, aug 0, seed 2, 3000 steps, train_fix_fast + dose aug"
+ },
+ {
+  "id": "eda-en-a1-s0",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "0",
+   "TAG": "_eda_en_a1",
+   "TRAINER": "research/fix/eda_train.py",
+   "AUG": "1",
+   "STEPS": "3000",
+   "SAVE": "250",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 24,
+  "hours": 3,
+  "priority": 95,
+  "gpu": "any",
+  "after": [
+   "eda-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+  ],
+  "note": "PREREG_SELECTIVE Part B: en, aug 1, seed 0, 3000 steps, train_fix_fast + dose aug"
+ },
+ {
+  "id": "eda-en-a1-s1",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "1",
+   "TAG": "_eda_en_a1",
+   "TRAINER": "research/fix/eda_train.py",
+   "AUG": "1",
+   "STEPS": "3000",
+   "SAVE": "250",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 24,
+  "hours": 3,
+  "priority": 95,
+  "gpu": "any",
+  "after": [
+   "eda-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+  ],
+  "note": "PREREG_SELECTIVE Part B: en, aug 1, seed 1, 3000 steps, train_fix_fast + dose aug"
+ },
+ {
+  "id": "eda-en-a1-s2",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "2",
+   "TAG": "_eda_en_a1",
+   "TRAINER": "research/fix/eda_train.py",
+   "AUG": "1",
+   "STEPS": "3000",
+   "SAVE": "250",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 24,
+  "hours": 3,
+  "priority": 95,
+  "gpu": "any",
+  "after": [
+   "eda-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+  ],
+  "note": "PREREG_SELECTIVE Part B: en, aug 1, seed 2, 3000 steps, train_fix_fast + dose aug"
+ },
+ {
+  "id": "eda-enja-a0-s0",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "0",
+   "TAG": "_eda_enja_a0",
+   "TRAINER": "research/fix/eda_train.py",
+   "AUG": "0",
+   "STEPS": "3000",
+   "SAVE": "250",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 24,
+  "hours": 3,
+  "priority": 95,
+  "gpu": "any",
+  "after": [
+   "eda-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+  ],
+  "note": "PREREG_SELECTIVE Part B: enja, aug 0, seed 0, 3000 steps, train_fix_fast + dose aug"
+ },
+ {
+  "id": "eda-enja-a0-s1",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "1",
+   "TAG": "_eda_enja_a0",
+   "TRAINER": "research/fix/eda_train.py",
+   "AUG": "0",
+   "STEPS": "3000",
+   "SAVE": "250",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 24,
+  "hours": 3,
+  "priority": 95,
+  "gpu": "any",
+  "after": [
+   "eda-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+  ],
+  "note": "PREREG_SELECTIVE Part B: enja, aug 0, seed 1, 3000 steps, train_fix_fast + dose aug"
+ },
+ {
+  "id": "eda-enja-a0-s2",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "2",
+   "TAG": "_eda_enja_a0",
+   "TRAINER": "research/fix/eda_train.py",
+   "AUG": "0",
+   "STEPS": "3000",
+   "SAVE": "250",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 24,
+  "hours": 3,
+  "priority": 95,
+  "gpu": "any",
+  "after": [
+   "eda-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+  ],
+  "note": "PREREG_SELECTIVE Part B: enja, aug 0, seed 2, 3000 steps, train_fix_fast + dose aug"
+ },
+ {
+  "id": "eda-enja-a1-s0",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "0",
+   "TAG": "_eda_enja_a1",
+   "TRAINER": "research/fix/eda_train.py",
+   "AUG": "1",
+   "STEPS": "3000",
+   "SAVE": "250",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 24,
+  "hours": 3,
+  "priority": 95,
+  "gpu": "any",
+  "after": [
+   "eda-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+  ],
+  "note": "PREREG_SELECTIVE Part B: enja, aug 1, seed 0, 3000 steps, train_fix_fast + dose aug"
+ },
+ {
+  "id": "eda-enja-a1-s1",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "1",
+   "TAG": "_eda_enja_a1",
+   "TRAINER": "research/fix/eda_train.py",
+   "AUG": "1",
+   "STEPS": "3000",
+   "SAVE": "250",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 24,
+  "hours": 3,
+  "priority": 95,
+  "gpu": "any",
+  "after": [
+   "eda-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+  ],
+  "note": "PREREG_SELECTIVE Part B: enja, aug 1, seed 1, 3000 steps, train_fix_fast + dose aug"
+ },
+ {
+  "id": "eda-enja-a1-s2",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "2",
+   "TAG": "_eda_enja_a1",
+   "TRAINER": "research/fix/eda_train.py",
+   "AUG": "1",
+   "STEPS": "3000",
+   "SAVE": "250",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 24,
+  "hours": 3,
+  "priority": 95,
+  "gpu": "any",
+  "after": [
+   "eda-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+  ],
+  "note": "PREREG_SELECTIVE Part B: enja, aug 1, seed 2, 3000 steps, train_fix_fast + dose aug"
+ }
+]

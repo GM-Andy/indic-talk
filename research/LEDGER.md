@@ -62,6 +62,11 @@ Status words: `adopted` (in force), `proposed` (waiting for the owner), `withdra
 | 28 Nov 14:45 | Fix design | none | research/fix/PREREG_SELECTIVE.md frozen | adopted | owner approved | this file |
 | 28 Nov 14:45 | Queue | QUEUE_TRIAGE keep/cancel list | cancel list applied | adopted | owner approved | QUEUE_TRIAGE.md |
 
+| 28 Nov 15:20 | PREREG_SELECTIVE B2 crf augmentation | precomputed variants | online libx264 re-encode of each 20-frame segment (ffmpeg pipe) | adopted | same codec and crf values; avoids a precompute job. First frame of a segment is an I-frame, unlike a full-clip encode | research/fix/eda_train.py |
+| 28 Nov 15:20 | PREREG_SELECTIVE B2 slow augmentation | RIFE + atempo, precomputed, plus a 1.0x twin | online linear frame blending + ffmpeg atempo; 1.0x twin drawn as one of {0.8, 0.7, 1.0} | adopted | test ladders use RIFE, so the training pipeline differs from the test pipeline (stricter held-out test). 1.0x twin verified: video identical, MFCC corr 0.9999 | eda_train.py |
+| 28 Nov 15:20 | PREREG_SELECTIVE A2 "English train" vs "calibration" | not specified | English calib == 1 speakers split 50/50 by md5(speaker) into train (fits g, T0, competence, typicality) and cal (conformal) | adopted | prereg named both sets without saying how to form them | research/fix/xwc_judge.py |
+| 28 Nov 15:20 | PREREG_SELECTIVE A smoke | 100 clips | TalkVid 604 with 2 evidence bins, labelled pipeline check, no numbers reported | adopted | TalkVid alone has about 60 English calibration clips, too few for 6 bins at n >= 19; the dev run pools English calibration from TalkVid, MultiTalk v2 and VB2 split A | xwc_judge.py --smoke 1 |
+
 ## D. Disclosures for the paper
 
 | Date | Item | Source |
