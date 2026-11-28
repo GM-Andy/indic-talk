@@ -232,5 +232,26 @@
    "bk-pj-lang-train"
   ],
   "note": "score the 9 training-language arms on TalkVid 577 r100 with the 300-speaker cohort"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "none",
+  "on": "hpc",
+  "needs": [],
+  "after": [],
+  "id": "bk-pj-lsec",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "lsec"
+  },
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 16,
+  "hours": 2,
+  "priority": 95,
+  "note": "diagnostic: where LSE-C's Japanese gap enters (padding, offset search, median subtraction) from cached TalkVid SyncNet embeddings, with cohort null"
  }
 ]

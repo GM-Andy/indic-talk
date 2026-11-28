@@ -5,6 +5,7 @@
 # MODE=feat_tv      MMS features for TalkVid speed versions r076,r100,r132 (SyncNet embeddings exist in backlog_emb)
 # MODE=train        train the preregistered arms (ARMS), writes $PJ/runs/<arm>
 # MODE=score        score design dev and TalkVid speed versions with every run, then pj_analyse.py
+# MODE=lsec         CPU: exact LSE-C and variants from cached TalkVid SyncNet embeddings, cohort null (pj_lsec.py)
 # MODE=smoke        tiny version of all of the above in a separate tree ($PJ/smoke)
 # Features stay on scratch under $PJ; only CSV/JSON/MD go to RESULTS. ~6 GPU-h total on a 24 GB slice [estimate].
 #SBATCH --job-name=pj
@@ -27,7 +28,7 @@ MP=${MP_TASK:-$WORK/software/face_landmarker.task}
 export XDG_CACHE_HOME=$WORK/cache/xdg TORCH_HOME=$WORK/cache/torch MPLCONFIGDIR=$WORK/cache/mpl HF_HUB_OFFLINE=1 PATH=$WORK/bin:$PATH
 mkdir -p "$RESULTS" "$PJ"/{emb_design,mms_design,emb_mt,mms_mt,mms_tv,runs} "$MPLCONFIGDIR"
 source "$VENV/bin/activate"
-nvidia-smi --query-gpu=name,memory.total --format=csv,noheader | head -1
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null | head -1
 SH=${SHARD:-0/1}; SI=${SH%%/*}; SK=${SH##*/}
 J=$CODE/research/judge
 lim() { [ "$MODE" = smoke ] && echo "--limit $1"; }
@@ -92,6 +93,8 @@ case "$MODE" in
   feat_design) feat_design || rc=1 ;;
   feat_mt) feat_mt || rc=1 ;;
   feat_tv) feat_tv || rc=1 ;;
+  lsec) python "$J/pj_lsec.py" --emb_dir "$TVEMB" --manifest "$CODE/hpc_next/results_hpc/judge_sample.csv" --version r100 \
+          --K "${K:-300}" --out "$RESULTS/lsec_scores_tv577.csv" || rc=1 ;;
   train) train ;;
   score) score ;;
   smoke) feat_design || rc=1; feat_mt || rc=1; feat_tv || rc=1
