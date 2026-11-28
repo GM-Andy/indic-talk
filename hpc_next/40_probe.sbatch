@@ -63,9 +63,10 @@ conv)
 synch)
   export SYNCH_EMB=${SYNCH_EMB:-$INT_ROOT/synch}
   echo "== dump"; STEP=dump par dump_synch python "$REPO_DIR/40_probe_synch.py"
-  JS=$(echo "${SY_EXPS:-23-12-23T18-33-57}" | sed 's/[^,]*/synch_&/g')
+  TAGS=synch; [ "${SCORE:-mzp}" != mzp ] && TAGS=synch$SCORE
+  JS=$(echo "${SY_EXPS:-23-12-23T18-33-57}" | sed "s/[^,]*/${TAGS}_&/g")
   STEP=dirs JUDGES=$JS python "$REPO_DIR/40b_probe_analyse.py" > "$RESULTS/dirs_synch.log" 2>&1 || rc=1; tail -n 3 "$RESULTS/dirs_synch.log"
-  STEP=intervene DIRS="$DIRS_OUT/synch_{exp}_dirs.npz" par int_synch python "$REPO_DIR/40_probe_synch.py"
+  STEP=intervene DIRS="$DIRS_OUT/${TAGS}_{exp}_dirs.npz" par int_synch python "$REPO_DIR/40_probe_synch.py"
   STEP=summary JUDGES=$JS python "$REPO_DIR/40b_probe_analyse.py" > "$RESULTS/summary_synch.log" 2>&1 || rc=1; tail -n 5 "$RESULTS/summary_synch.log" ;;
 avh_graft)
   export ROI_CACHE=${ROI_CACHE:-$INT_ROOT/roi_cache}

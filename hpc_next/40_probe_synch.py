@@ -77,8 +77,17 @@ def _block(blk, x):
     return x + blk.mlp(blk.ln2(x))
 
 
+SCORE = os.environ.get("SCORE", "mzp")          # mzp | pmax
+TAG = "synch" if SCORE == "mzp" else f"synch{SCORE}"
+
+
 def mzp(lg, grid):
+    """mzp: margin of the +0.2 s class. pmax: logit of max(p(0 s), p(+0.2 s)), the acceptance
+    score the D2 thread validated (swap AUC 0.94 to 0.99 vs 0.60 to 0.79 for p(+0.2 s) alone)."""
     l = lg.numpy(); i = int(np.argmin(np.abs(grid - 0.2)))
+    if SCORE == "pmax":
+        p = np.exp(l - l.max()); p /= p.sum(); i0 = int(np.argmin(np.abs(grid)))
+        q = float(np.clip(max(p[i0], p[i]), 1e-9, 1 - 1e-9)); return float(np.log(q / (1 - q)))
     o = np.delete(l, i); return float(l[i] - (np.log(np.exp(o - o.max()).sum()) + o.max()))
 
 
@@ -96,7 +105,7 @@ def main():
     for exp in EXPS:
         jd = J.SynchformerJudge(f"synch_{exp}", Path(os.environ["SY_DIR"]), exp, DEV)
         tr = jd.m.transformer.float().eval(); grid = jd.grid
-        od = DUMP / f"synch_{exp}"; od.mkdir(parents=True, exist_ok=True)
+        od = DUMP / f"{TAG}_{exp}"; od.mkdir(parents=True, exist_ok=True)
         if STEP == "dump":
             n = 0
             for r in s.iloc[si::sk].itertuples():
@@ -155,7 +164,7 @@ def main():
                 if mode == "steer" and r.lang != "ja":
                     continue
                 rows.append(dict(uid=r.uid, cond=name, pos=sc(V, A, edit), **{f"neg{k}": sc(V, a, edit) for k, a in enumerate(negA)}))
-        pd.DataFrame(rows).to_csv(RES / f"probe_int_synch_{exp}_{si}of{sk}.csv", index=False)
+        pd.DataFrame(rows).to_csv(RES / f"probe_int_{TAG}_{exp}_{si}of{sk}.csv", index=False)
         print(f"synch {exp}: {len(rows)} rows, {len(conds)} conditions", flush=True)
 
 

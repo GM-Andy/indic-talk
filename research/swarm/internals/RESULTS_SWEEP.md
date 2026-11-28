@@ -17,6 +17,7 @@ Prereg: `PREREG_SWEEP.md`. Gap = (English mean minus Japanese mean) / English SD
 - Weight grafting was skipped by its own gate: the two checkpoints share no initialisation (median layer weight cosine 0.001). Replacement test: front-end stitching (S5), queued.
 
 ## Synchformer (sw-int-synch, both checkpoints, residual stream, 577 clips)
+Caveat (28 Nov 00:47 UTC, from the D2 thread): the +0.2 s zero point is an old-pipeline artefact; the validated acceptance score is max(p0, p+0.2 s), which has swap AUC 0.94 to 0.99 and shows en-ja 0.44 SD on MultiTalk. Every Synchformer number below uses mzp and is superseded by the rerun with that score (task sw-int-synch-pmax).
 - On the zero-point margin (mzp) there is no Japanese gap to explain: LRS3 checkpoint 0.07 SD, AudioSet checkpoint -0.36 SD (Japanese higher). Swap AUC on mzp is weak (AudioSet: en 0.60, ja 0.83), so mzp is a poor acceptance score anyway.
 - Inside, the judge does carry the information:
   - Visual tokens at the input encode lip speed within English (R^2 0.43 to 0.46).
