@@ -181,5 +181,56 @@
   ],
   "needs": [],
   "note": "PJ: score TalkVid 577 (r076/r100/r132, cohort pseudo-swaps) then VoxBlink2 design dev (shifts, swap); design TalkVid/MultiTalk wait for the offset-fixed rebuild"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "needs": [],
+  "id": "bk-pj-lang-train",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "ARMS": "L_en_s0:mms:en:1:1:0:2200;L_en_s1:mms:en:1:1:1:2200;L_en_s2:mms:en:1:1:2:2200;L_ja_s0:mms:ja:1:1:0:2200;L_ja_s1:mms:ja:1:1:1:2200;L_ja_s2:mms:ja:1:1:2:2200;L_enja_s0:mms:en,ja:1:1:0:1100;L_enja_s1:mms:en,ja:1:1:1:1100;L_enja_s2:mms:en,ja:1:1:2:1100",
+   "MODE": "train"
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 24,
+  "hours": 2,
+  "priority": 94,
+  "after": [
+   "bk-pj-train"
+  ],
+  "note": "PJ training-language swap inside one architecture: English-only vs Japanese-only vs half-half, 2,200 training clips each, 3 seeds"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "needs": [],
+  "id": "bk-pj-lang-score",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "ARMS": "L_en_s0:mms:en:1:1:0:2200;L_en_s1:mms:en:1:1:1:2200;L_en_s2:mms:en:1:1:2:2200;L_ja_s0:mms:ja:1:1:0:2200;L_ja_s1:mms:ja:1:1:1:2200;L_ja_s2:mms:ja:1:1:2:2200;L_enja_s0:mms:en,ja:1:1:0:1100;L_enja_s1:mms:en,ja:1:1:1:1100;L_enja_s2:mms:en,ja:1:1:2:1100",
+   "MODE": "score",
+   "TV_SCORE_VERSIONS": "r100",
+   "SKIP_DESIGN": "1",
+   "OUT_TAG": "_lang"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 6,
+  "priority": 94,
+  "after": [
+   "bk-pj-lang-train"
+  ],
+  "note": "score the 9 training-language arms on TalkVid 577 r100 with the 300-speaker cohort"
  }
 ]

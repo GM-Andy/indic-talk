@@ -58,13 +58,14 @@ feat_tv() {
 }
 # Arms: name:target:langs:lam_nce:clip_scale:seed. First three = primary (PREREG_PJ.md); rest = ablations.
 ARMS=${ARMS:-"P_s0:mms:en:1:1:0 P_s1:mms:en:1:1:1 P_s2:mms:en:1:1:2 noNCE:mms:en:0:1:0 synA:syncnet_a:en:1:1:0 enja:mms:en,ja:1:1:0 noScale:mms:en:1:0:0"}
+ARMS=${ARMS//;/ }      # task env values cannot hold spaces: arms may be separated by ';'
 train() {
   local steps=${STEPS:-6000}; [ "$MODE" = smoke ] && steps=200
   for arm in $ARMS; do
-    IFS=: read -r name tgt langs lam cs seed <<< "$arm"
+    IFS=: read -r name tgt langs lam cs seed mpl <<< "$arm"
     [ -s "$PJ/runs/$name/summary.json" ] && { echo "$name: done"; continue; }
     python "$J/pj_train.py" --syncnet_dir "$PJ/emb_mt" --mms_dir "$PJ/mms_mt" --meta "$CODE/hpc_next/results_hpc/multitalk_train.csv" \
-      --langs "$langs" --target "$tgt" --lam_nce "$lam" --clip_scale "$cs" --seed "$seed" --steps "$steps" \
+      --langs "$langs" --max_per_lang "${mpl:-0}" --target "$tgt" --lam_nce "$lam" --clip_scale "$cs" --seed "$seed" --steps "$steps" \
       $( [ "$MODE" = smoke ] && echo "--min_clips 10" ) --out "$PJ/runs/$name" 2>&1 | grep -E "clips|PCA|step': (1000|3000|6000|200)\b|done|diverged|Error|error" | cut -c1-400
     cp "$PJ/runs/$name/train_log.csv" "$RESULTS/train_log_$name.csv" 2>/dev/null
     cp "$PJ/runs/$name/summary.json" "$RESULTS/summary_$name.json" 2>/dev/null || rc=1
@@ -76,11 +77,9 @@ score() {
   local runs; runs=$(for arm in $ARMS; do d=$PJ/runs/${arm%%:*}; [ -s "$d/model.pt" ] && echo "$d"; done | paste -sd,)
   echo "runs: $runs"
   python "$J/pj_score.py" --syncnet_dir "$TVEMB" --mms_dir "$PJ/mms_tv" --manifest "$CODE/hpc_next/results_hpc/judge_sample.csv" \
-    --versions r076,r100,r132 --true_versions r076,r100,r132 --shifts 0 --runs "$runs" --K "${K:-300}" \
-    --out "$RESULTS/pj_scores_speed.csv" $(lim 6) || rc=1
-  NEG=cohort_swap TRUEV=r100 python "$J/pj_analyse.py" "$RESULTS/pj_scores_speed.csv" "$RESULTS/analysis_tv577" "${BOOT:-1000}" \
-    > "$RESULTS/analysis_tv577.log" 2>&1 || rc=1
-  tail -n 3 "$RESULTS/analysis_tv577.log"
+    --versions "${TV_SCORE_VERSIONS:-r076,r100,r132}" --true_versions "${TV_SCORE_VERSIONS:-r076,r100,r132}" --shifts 0 \
+    --runs "$runs" --K "${K:-300}" --out "$RESULTS/pj_scores_speed${OUT_TAG:-}.csv" $(lim 6) || rc=1
+  [ "${SKIP_DESIGN:-0}" = 1 ] && return
   local ds=${DESIGN_DATASETS:-voxblink2}
   python "$J/pj_score.py" --syncnet_dir "$PJ/emb_design" --mms_dir "$PJ/mms_design" --manifest "$DMAN" --datasets "$ds" \
     --versions r100,swap --runs "$runs" --K "${K:-300}" --lipfeat "$PJ/emb_design/extract_log_*.csv" \

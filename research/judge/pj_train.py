@@ -53,6 +53,7 @@ def main():
     ap.add_argument("--steps", type=int, default=6000); ap.add_argument("--bs", type=int, default=64)
     ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--min_clips", type=int, default=50)
+    ap.add_argument("--max_per_lang", type=int, default=0, help="subsample training clips per language (seeded), 0 = all")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -63,6 +64,13 @@ def main():
     spks = sorted({c["spk"] for c in clips})
     val_spk = set(np.random.default_rng(1234).choice(spks, max(2, int(0.08 * len(spks))), replace=False))
     tr = [c for c in clips if c["spk"] not in val_spk]; va = [c for c in clips if c["spk"] in val_spk]
+    if a.max_per_lang:
+        sub = []
+        for l in langs:
+            cl = [c for c in tr if c["lang"] == l]
+            idx = np.random.default_rng(100 + a.seed).permutation(len(cl))[: a.max_per_lang]
+            sub += [cl[i] for i in sorted(idx)]
+        tr = sub
     print(f"clips train {len(tr)} val {len(va)} | speakers {len(spks)} | langs {langs} | device {dev}", flush=True)
     if len(tr) < a.min_clips:
         print("too few training clips", file=sys.stderr); sys.exit(2)
