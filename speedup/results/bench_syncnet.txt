@@ -1,0 +1,65 @@
+                                                             video  shift  conf_old  conf_new  dist_old  dist_new  off_old  off_new
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00492/r100.mp4      0  5.539074  5.539010  1.536574  1.536565      4.0      4.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00492/r100.mp4     -5  5.760712  5.760688  1.536574  1.536565      9.0      9.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00492/r100.mp4      5  5.812836  5.812788  1.835781  1.835375     -1.0     -1.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00495/r100.mp4      0  7.716678  7.716663  1.646480  1.646506      0.0      0.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00495/r100.mp4     -5  7.664634  7.664612  1.646480  1.646506      5.0      5.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00495/r100.mp4      5  7.670926  7.670928  1.646480  1.646506     -5.0     -5.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00496/r100.mp4      0  8.249163  8.249208  2.122559  2.122038      1.0      1.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00496/r100.mp4     -5  8.322001  8.322007  2.122559  2.122038      6.0      6.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00496/r100.mp4      5  7.911797  7.911840  2.122559  2.122038     -4.0     -4.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00497/r100.mp4      0  5.579399  5.579522  2.160042  2.159902      0.0      0.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00497/r100.mp4     -5  5.719735  5.719788  2.022181  2.023664      5.0      5.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00497/r100.mp4      5  5.485657  5.485742  2.160042  2.159902     -5.0     -5.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00498/r100.mp4      0  6.383291  6.383255  1.403190  1.403015      5.0      5.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00498/r100.mp4     -5  6.320516  6.320449  1.403190  1.403015     10.0     10.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00498/r100.mp4      5  6.496950  6.496935  1.403190  1.403015      0.0      0.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00499/r100.mp4      0  7.955805  7.955703  1.596305  1.596805      2.0      2.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00499/r100.mp4     -5  7.913169  7.913070  1.596305  1.596805      7.0      7.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00499/r100.mp4      5  7.804515  7.804407  1.596305  1.596805     -3.0     -3.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00501/r100.mp4      0  5.749310  5.749251  2.326234  2.326830      1.0      1.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00501/r100.mp4     -5  5.818665  5.818636  2.326234  2.326830      6.0      6.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00501/r100.mp4      5  5.713240  5.713147  2.326234  2.326830     -4.0     -4.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00503/r100.mp4      0  7.005488  7.005608  1.681980  1.682463      1.0      1.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00503/r100.mp4     -5  6.564468  6.564577  1.681990  1.682463      6.0      6.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00503/r100.mp4      5  6.785160  6.785259  1.681980  1.682463     -4.0     -4.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00505/r100.mp4      0  0.423731  0.423780  1.426747  1.426947      1.0      1.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00505/r100.mp4     -5  0.367035  0.367088  1.471843  1.471333      6.0      6.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00505/r100.mp4      5  0.534402  0.534435  1.426747  1.426947     -4.0     -4.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00506/r100.mp4      0  4.351260  4.351194  1.477601  1.477791      2.0      2.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00506/r100.mp4     -5  4.063600  4.063517  1.477601  1.477791      7.0      7.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00506/r100.mp4      5  4.353830  4.353768  1.477601  1.477791     -3.0     -3.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00512/r100.mp4      0  9.600455  9.600508  1.642046  1.641446      2.0      2.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00512/r100.mp4     -5  9.673553  9.673624  1.642046  1.641446      7.0      7.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00512/r100.mp4      5  9.487364  9.487437  1.642046  1.641446     -3.0     -3.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00513/r100.mp4      0  7.181661  7.181740  1.375284  1.375236      1.0      1.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00513/r100.mp4     -5  7.379507  7.379605  1.375284  1.375236      6.0      6.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00513/r100.mp4      5  7.233951  7.233959  1.375284  1.375236     -4.0     -4.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00514/r100.mp4      0  7.114533  7.114349  1.128771  1.129307      1.0      1.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00514/r100.mp4     -5  6.897923  6.897791  1.128771  1.129307      6.0      6.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00514/r100.mp4      5  6.970276  6.970163  1.128771  1.129307     -4.0     -4.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00520/r100.mp4      0  8.403112  8.403132  1.873114  1.873390     -2.0     -2.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00520/r100.mp4     -5  8.279119  8.279158  1.873114  1.873390      3.0      3.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00520/r100.mp4      5  8.406929  8.406967  1.873114  1.873390     -7.0     -7.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00531/r100.mp4      0  6.019830  6.019690  2.508085  2.508231     -3.0     -3.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00531/r100.mp4     -5  5.963704  5.963278  2.508085  2.508231      2.0      2.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00531/r100.mp4      5  6.233093  6.232610  1.961724  1.960439     -8.0     -8.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00540/r100.mp4      0  8.012461  8.012505  0.830903  0.831010      2.0      2.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00540/r100.mp4     -5  7.893299  7.893435  1.965139  1.964783      7.0      7.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00540/r100.mp4      5  7.827505  7.827597  0.830903  0.831010     -3.0     -3.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00545/r100.mp4      0  4.352494  4.352546  2.149059  2.148715      0.0      0.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00545/r100.mp4     -5  4.442569  4.442697  2.149059  2.148715      5.0      5.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00545/r100.mp4      5  4.172842  4.172846  2.149059  2.148715     -5.0     -5.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00548/r100.mp4      0  6.805052  6.804915  1.353084  1.352342      2.0      2.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00548/r100.mp4     -5  6.662270  6.662224  1.353084  1.352342      7.0      7.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00548/r100.mp4      5  6.782964  6.782920  1.353084  1.352342     -3.0     -3.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00550/r100.mp4      0  7.660502  7.660550  1.646414  1.646279      2.0      2.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00550/r100.mp4     -5  7.682056  7.682004  1.646414  1.646279      7.0      7.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00550/r100.mp4      5  7.629987  7.629923  1.646414  1.646279     -3.0     -3.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00551/r100.mp4      0  5.944277  5.944169  2.461137  2.460895     -1.0     -1.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00551/r100.mp4     -5  5.833324  5.833189  2.461137  2.460895      4.0      4.0
+/scratch/tanmay.mohan.ug24/indicsync_v2/versions/en_00551/r100.mp4      5  5.646929  5.646860  2.461137  2.460895     -6.0     -6.0
+
+clips 20 x shifts 3 on cuda
+max |dLSE-C| 4.84e-04  max |dLSE-D| 1.48e-03  offsets equal 60/60
+seconds per clip (all shifts): old 0.31  new 0.14  speed-up 2.3x
