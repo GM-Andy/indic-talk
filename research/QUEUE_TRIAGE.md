@@ -1,6 +1,6 @@
 # Queue triage, 28 Nov 2026
 
-Proposal only. Nothing has been cancelled. Cancel with `python3 hpcq/hpcq.py cancel ID` or by republishing
+Approved by the owner 28 Nov 14:45 UTC; cancels applied by backlog-publish-cmee2. Cancel with `python3 hpcq/hpcq.py cancel ID` or by republishing
 the backlog without the task, after the owner's OK.
 
 State source: `results/backlog-collect-kc2/out/backlog_state.json` in hpc-queue (collected about

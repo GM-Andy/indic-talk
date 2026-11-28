@@ -35,12 +35,12 @@ Status words: `adopted` (in force), `proposed` (waiting for the owner), `withdra
 | 28 Nov | EASJ video-only sequential abstention | negative result, appendix | abstain 0 to 2%, ja hard FR stays 15% | PREREG_EASJ.md, RESULTS.md |
 | 28 Nov | PonderNet halting judge | appendix | Fair at fixed FAR but ja swap AUC 0.994 to 0.96; one seed accepts 30% ja swaps | course/results/course_decide |
 | 28 Nov | Decision-model LLMs as judges | dropped | No audio or video input | /mnt/project-files/decision_models/VERDICT.md |
-| 28 Nov | Cross-dubbing with LatentSync (bk-crossdub) | proposed close | Generator trained with StableSyncNet loss and English-heavy; cannot separate speech from generator under-articulation | PREREG_CROSSDUB.md, QUEUE_TRIAGE.md |
+| 28 Nov | Cross-dubbing with LatentSync (bk-crossdub) | closed (owner approved 28 Nov) | Generator trained with StableSyncNet loss and English-heavy; cannot separate speech from generator under-articulation | PREREG_CROSSDUB.md, QUEUE_TRIAGE.md |
 | 28 Nov | Low-rank visual bottleneck as a fix (AV-HuBERT stitch rank sweep, S5c) | closed | Ran before triage. Gap cut grows only as sync is destroyed: pc4 cuts 51% but ja FRR at 5% FA rises 2.5% to 9.3% | RESULTS_SWEEP.md (S5c) |
 | 28 Nov | StableSyncNet linear erasure (internals sweep) | closed | Fails S1: raw gap 0.68 SD (0.44 to 1.00), FRR@5%FA excess n.s., no erase beats the PC1 control (lang margin -0.05). Internals verdict uniform over 4 judges: gap is spread through the sync code | RESULTS_SWEEP.md |
 | 28 Nov | PJ (predictive judge) | on kill gate | Moves to appendix unless offset-searched PJ beats size-matched multilingual SyncNet on pooled FRR at 1% FAR and ja gap on VB2 dev | NARRATIVE.md s4.5 |
 | 28 Nov 14:00 | PJ gate, first half | recorded | With offset search PJ is far more accurate than stock SyncNet (FRR at 1% FAR 3.8% vs 28.6%, AUC 0.992) but equally biased (ja gap 0.84 vs 0.87 SD): bias follows training data, not architecture. Comparison with the size-matched en+ja SyncNet fine-tune (results/course_ft_mt) still to run; size-matched PJ arms requeued (backlog-publish-cmee1) after they failed on an env-value check | research/judge/BIAS_TAXONOMY.md s3b |
-| 28 Nov | Wav2Lip expert in main benchmark table | proposed remove | AUC 0.608 is our crop/window pipeline, not the model; no deliverable depends on it | research/benchmark/RESULTS.md |
+| 28 Nov | Wav2Lip expert in main benchmark table | removed to appendix (owner approved 28 Nov) | AUC 0.608 is our crop/window pipeline, not the model; no deliverable depends on it | research/benchmark/RESULTS.md |
 
 ## C. Parameter and rule changes
 
@@ -54,10 +54,13 @@ Status words: `adopted` (in force), `proposed` (waiting for the owner), `withdra
 | 28 Nov 10:36 | Course SyncNet fine-tunes | course/train_fix.py | speedup/train_fix_fast.py, gpu_gb 8 | adopted | 1.5x, same val loss | speedup/README.md |
 | 28 Nov | Clean-clip between-speaker gaps | current dev sets | 600 new speakers per language (en, ja, ko, zh) | adopted | Power: 2 to 8 point gaps need 500+ speakers/lang | METHODOLOGY_AUDIT.md s11 |
 | 28 Nov | Freeze dates | tables 29 Nov, freeze 6 Dec | paired claims freeze 6 Dec; between-speaker gaps freeze early Jan | adopted | owner decision with the audit | methodology-audit memory |
-| 28 Nov | Primary sync score for every judge | fixed lag | offset-invariant: max over +-3 frames | proposed | ~1/3 of clips have native offsets >= 2 frames | METHODOLOGY_AUDIT.md |
-| 28 Nov | Negatives | 1 to 3 swaps per clip | 20 swap donors per clip + hard shifts | proposed | 1% FA cutoff rests on too few negatives | METHODOLOGY_AUDIT.md |
-| 28 Nov | CLAUDE.md compute rule | "rtx 1g.24gb slices. Never the H200." | H200 allowed for bottleneck jobs; owner approval per job stays | proposed | Rule contradicted the project instructions; packed fine-tunes are faster on H200 | this PR |
-| 28 Nov | MultiTalk replication CIs | clustered on video_id | clustered on channel_id | proposed | Same uploader across videos | expert review 28 Nov |
+| 28 Nov | Primary sync score for every judge | fixed lag | offset-invariant: max over +-3 frames | adopted in PREREG_SELECTIVE; elsewhere proposed | ~1/3 of clips have native offsets >= 2 frames | METHODOLOGY_AUDIT.md |
+| 28 Nov | Negatives | 1 to 3 swaps per clip | 20 swap donors per clip + hard shifts | adopted in PREREG_SELECTIVE; elsewhere proposed | 1% FA cutoff rests on too few negatives | METHODOLOGY_AUDIT.md |
+| 28 Nov | CLAUDE.md compute rule | "rtx 1g.24gb slices. Never the H200." | H200 allowed for bottleneck jobs; owner approval per job stays | adopted (owner approved 28 Nov) | Rule contradicted the project instructions; packed fine-tunes are faster on H200 | this PR |
+| 28 Nov | MultiTalk replication CIs | clustered on video_id | clustered on channel_id | adopted (owner approved 28 Nov) | Same uploader across videos | expert review 28 Nov |
+
+| 28 Nov 14:45 | Fix design | none | research/fix/PREREG_SELECTIVE.md frozen | adopted | owner approved | this file |
+| 28 Nov 14:45 | Queue | QUEUE_TRIAGE keep/cancel list | cancel list applied | adopted | owner approved | QUEUE_TRIAGE.md |
 
 ## D. Disclosures for the paper
 

@@ -1,7 +1,7 @@
-# Prereg (dev, DRAFT for owner approval): three-way selective judge + evidence-dose fine-tune
+# Prereg (dev, APPROVED 28 Nov 2026): three-way selective judge + evidence-dose fine-tune
 
-Status: DRAFT, written 28 Nov 2026 before any number of either method was computed. Not frozen until the owner
-approves it; after approval, changes go to `research/LEDGER.md` table C. Dev data only. VoxBlink2 split B and
+Status: frozen. Written 28 Nov 2026 before any number of either method was computed; approved by the owner
+28 Nov 2026, 14:45 UTC. Every change from here goes to `research/LEDGER.md` table C. Dev data only. VoxBlink2 split B and
 VividHead are not read (loader refuses them without an UNBLIND file, per the audit). Results here are
 discovery; claims need PREREG_CONFIRMATORY.md.
 
