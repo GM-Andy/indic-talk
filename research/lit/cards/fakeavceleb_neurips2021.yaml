@@ -1,0 +1,21 @@
+id: fakeavceleb_neurips2021
+title: "FakeAVCeleb: A Novel Audio-Video Multimodal Deepfake Dataset"
+authors: [Hasam Khalid, et al.]
+year: 2021
+venue: NeurIPS Datasets and Benchmarks 2021
+code: null
+depth: abstract
+cluster: deepfake
+question: Audio-video fakes from VoxCeleb2 with ethnicity-balanced identities.
+method: not read in this session (web-fetch budget ran out); see claims for what is known
+data: not stated
+metric: "Judge use: none"
+languages: not stated
+claims:
+  - text: "From Feng et al.: 500 real and 19,500 fake videos; Wav2Lip, FaceSwap, FS-GAN, SV2TTS. BioLip reports AUC by ethnicity 0.945 to 0.972 on a Wav2Lip subset."
+    evidence: "Standard test bed; it has ethnicity labels (African, East Asian, Caucasian, South Asian) usable for subgroup analysis, but all speech is English [inference]."
+    strength: weak
+limitations: "Card is abstract or title level only; numbers and protocol not verified by me."
+skeptic: "Not assessed at this depth."
+relevance: "arxiv_2301.01767, arxiv_2604.16808"
+links: []

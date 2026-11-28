@@ -1,0 +1,27 @@
+id: arxiv_2505.11109
+title: "MAVOS-DD: Multilingual Audio-Video Open-Set Deepfake Detection Benchmark"
+authors: [Florinel-Alin Croitoru, et al.]
+year: 2025
+venue: arXiv preprint (venue not stated on page read)
+code: null
+depth: skim
+cluster: deepfake
+question: Benchmark audio-video deepfake detection with open-set generator and open-set language splits.
+method: Build a dataset in 8 languages with 7 generators, fine-tune AVFF, MRDF and TALL, test on in-domain, open-set model, open-set language and open-set full splits.
+data: "60,364 videos, about 252.5 h: 25,195 real, 35,169 fake. Languages Arabic, English, German, Hindi, Mandarin, Romanian, Russian, Spanish. Train on 6 languages, test German and Hindi held out. CC BY-NC-SA 4.0, real from public YouTube."
+metric: "mAP, AUC, accuracy. Judge use: none (AVFF and MRDF are learned AV detectors)."
+languages: "Eight; open-set test languages German and Hindi."
+claims:
+  - text: "Fine-tuned AVFF: AUC 0.95 in-domain, 0.89 open-set model, 0.90 open-set language, 0.89 open-set full; MRDF 0.90, 0.88, 0.88, 0.86; video-only TALL 0.86, 0.84, 0.80, 0.79."
+    evidence: "Main table (flattened extraction, alignment approximate)"
+    strength: moderate
+  - text: "For fine-tuned MRDF, false positives on real videos rise from 596 in-domain to 1,974 in the open-set language split; authors suggest real speech in an unseen language looks fake."
+    evidence: "Error analysis in text"
+    strength: moderate
+  - text: "Pre-trained (not fine-tuned) detectors are near chance on all splits."
+    evidence: "Main table"
+    strength: moderate
+limitations: "No per-language detector results on the page read; hindi and german only unseen languages; generators and language partly confounded (EchoMimic weak outside English and Mandarin, fine-tuned for Romanian and Arabic)."
+skeptic: "Increase in real-video false positives may be generator or domain shift rather than language."
+relevance: "Best existing evidence that AV deepfake detectors flag real speech in unseen languages as fake (real FP roughly 3.3x). Supports our claim for the detector setting. Hindi is in scope for indic-talk. Cite and request per-language real-only breakdown from authors [inference]."
+links: [arxiv_2406.02951, arxiv_2610.06339, arxiv_2604.16808]

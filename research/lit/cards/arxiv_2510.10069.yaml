@@ -1,0 +1,21 @@
+id: arxiv_2510.10069
+title: "SyncLipMAE: Contrastive Masked Pretraining for Audio-Visual Talking-Face Representation"
+authors: [Zeyu Ling, et al.]
+year: 2025
+venue: arXiv preprint (cs.AI, cs.MM), v2 2026-01-06; no peer-reviewed venue stated
+code: null
+depth: abstract
+cluster: sync_models
+question: Learn one self-supervised talking-face representation that supports sync, expression recognition, visual speech recognition and visual dubbing.
+method: Masked visual modelling plus cross-modal contrastive alignment. Each frame has three prompt tokens (identity, speech-driven motion, audio-independent motion). Time-aligned audio and speech-motion tokens are positives, misaligned are negatives.
+data: not read (abstract only)
+metric: Sync is one downstream task; how the judge is used is not read. [inference] likely offset or accuracy evaluation.
+languages: not stated
+claims:
+  - text: The pretrained model reports state-of-the-art on four task families including audio-visual sync (abstract claim, no numbers read).
+    evidence: abstract only
+    strength: weak
+limitations: Full text not read (fetch budget exhausted); numbers, datasets and languages unknown.
+skeptic: Unknown without the experiments; SOTA claims across four tasks usually mean per-task numbers on English benchmarks [inference].
+relevance: Another candidate sync judge and feature extractor; check which datasets and languages the sync evaluation uses before finishing the related-work section. Needs a full read.
+links: [arxiv_2610.09223, arxiv_2401.16423, arxiv_2204.02090]

@@ -1,0 +1,21 @@
+id: arxiv_2011.03530
+title: "Large-scale multilingual audio visual dubbing"
+authors: ["Yi Yang", "et al."]
+year: 2020
+venue: "arXiv preprint"
+code: not checked
+depth: abstract
+cluster: metrics_eval
+question: "Visual dubbing across many languages with one model."
+method: "Not read this session (fetch budget exhausted); title and arXiv id confirmed by search results only."
+data: not stated
+metric: "Not verified."
+languages: "Multilingual per the title; languages not verified."
+claims:
+  - text: "Exists as a prior multilingual dubbing system; no number recorded."
+    evidence: "Title only."
+    strength: weak
+limitations: "Not read."
+skeptic: "Not assessed."
+relevance: "Must be read before claiming no multilingual dubbing evaluation exists. TO CHECK: how sync was evaluated and in which languages."
+links: [arxiv_2008.10010, oskooei_computers2025]

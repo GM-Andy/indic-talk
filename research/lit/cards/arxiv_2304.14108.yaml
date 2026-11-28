@@ -1,0 +1,21 @@
+id: arxiv_2304.14108
+title: "DataComp: In search of the next generation of multimodal datasets"
+authors: [Samir Yitzhak Gadre, et al. (35 authors including Ludwig Schmidt)]
+year: 2023
+venue: "arXiv preprint (v5); venue not named on the page [NeurIPS 2023 Datasets and Benchmarks per my memory, unverified]"
+code: www.datacomp.ai
+depth: abstract
+cluster: fairness_calib
+question: "Which data filtering and curation recipes give the best CLIP training sets from a fixed pool?"
+method: "Testbed with a 12.8B pair Common Crawl candidate pool, standard CLIP training at several scales, 38 downstream tests."
+data: "12.8B pairs pool; DataComp-1B."
+metric: "Zero-shot accuracy. CLIP-score filtering is a main baseline, though the abstract page does not say so; Hong et al. describe it."
+languages: "not stated in the abstract"
+claims:
+  - text: "DataComp-1B trains a CLIP ViT-L/14 to 79.2 percent zero-shot ImageNet accuracy, 3.7 points above OpenAI CLIP ViT-L/14 with the same compute."
+    evidence: "Abstract."
+    strength: strong
+limitations: "Abstract only. Evaluation is mostly English-centric benchmarks [inference], so a filter that drops non-English data is not penalised by the headline score."
+skeptic: "Benchmark choice rewards the filter's own bias."
+relevance: "Shows that learned-scorer thresholding is the standard way to build training sets in vision-language, the same practice as LSE-C thresholds for talking-head data. Cite as the practice we audit."
+links: [arxiv_2405.08209, arxiv_2311.03449]

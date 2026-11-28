@@ -1,26 +1,57 @@
-# Novelty audit (26 Nov 2026)
+# Novelty audit (28 Nov 2026; replaces 26 Nov version)
 
-## Candidate contribution (reframed)
-Short-window audio-visual sync judges confuse synchrony with articulatory salience. On correctly synchronised speech their confidence tracks how much and how visibly the lips move, so languages and speaking styles with less visible articulation (strongest: Japanese) are scored as poorly synced. This is a calibration failure: offset estimation is unaffected. It shrinks with temporal context, and it propagates into talking-head training data through SyncNet-confidence filters. We measure it causally (within-clip speed and motion interventions, viseme-matched windows), across three judges and two datasets, and fix it with a judge whose confidence is invariant to salience but still rejects swapped audio.
+## Candidate contribution
+Lip-sync judges' confidence also measures how much familiar, visible lip evidence a clip carries.
+Removing evidence with sync fixed raises false rejects while discrimination holds, in every judge
+tested; the training language decides which languages pay; at real operating points this removes
+in-sync low-articulation and non-English speakers. We give the first benchmark of judges as filters
+and a fix that adds evidence (multilingual training) and allows abstention.
 
 ## Queries
-50 queries in `queries.log` (prefixes syncjudges, multilingual, novelty), including adjacent terms (fairness, calibration, dubbing, data filtering, viseme, McGurk).
+About 190 queries: `queries.log` (26 Nov, 50) and `queries/*.log` (28 Nov, seven clusters), including
+adjacent fields (deepfake fairness, speaker verification calibration, face recognition thresholds,
+CLIP-filter bias, ASD, dubbing, L2 pronunciation).
 
-## Three closest works and how we differ
-1. **DH-FaceVid-1K (arXiv 2410.07151, Sec 2.3).** One sentence: LRW SyncNet "showed significant scoring deviations for non-English speech"; they retrain a SyncNet. No numbers, no validation of the retrained judge. We quantify, explain the mechanism, cover three judges, and validate a fix against swap negatives.
-2. **Nayak et al., ICMI 2022.** Audits SyncNet against human judgement; reports lower LSE-C on German dubs than English (from an excerpt; full text unread). Dubbed audio is not in sync, so it cannot separate bias from real asynchrony. We use native, in-sync speech and separate confidence from offset.
-3. **TalkVid (arXiv 2508.13618, Table 4).** Generated-video Sync-C falls en > zh > pl. Confounded by generator quality; no analysis. We audit judges on real video.
+## Closest prior work and how we differ
+1. **Align Then Reason (2610.00825).** Cross-language calibration of a text-conditioned AV judge:
+   zero-shot AUC 0.751 on German, Arabic, Russian; 0.875 after refitting two constants on 300 genuine
+   in-language clips. Synthetic corruptions, needs a transcript. We study transcript-free judges used
+   in practice, real in-sync speech, fixed thresholds, causal evidence doses, and training-language swaps.
+2. **Nayak et al., ICMI 2022.** LSE-C lower on German dubs (1.9) than English originals (3.6); dubs are
+   not in sync, no language isolation, no thresholds. We use native in-sync speech with controls.
+3. **BabelFake (2610.06339) and MAVOS-DD (2505.11109).** Deepfake detectors (including a sync-based
+   one) vary by language and group. They measure fake vs real separation, not a sync judge's verdict on
+   real in-sync speech; no mechanism, no fix. Cite as detector-side support and as an application.
+4. **Sharma and Tapadiya 2026 (2608.25157).** Audits general AV sync metrics as instruments on 75
+   sound-event clips. No speech, no lip-sync judges, no groups, non-archival. Concurrent; cite.
+5. **Oskooei 2025; DH-FaceVid-1K.** Unquantified or uncontrolled remarks that SyncNet behaves
+   differently on other languages.
 
-## Folklore (cannot claim)
-- "English-trained SyncNet may be biased on other languages" and "retrain on the target language" are stated in the literature. We cannot claim first discovery of a language effect.
-- Longer windows give better sync accuracy is textbook (SyncNet, VocaLiST tables).
-- LSE-C correlates weakly with humans (THEval).
+## Benchmark (judges as filters)
+Prior comparisons use offset accuracy (SyncNet, VocaLiST, Synchformer, SyncLipMAE, PVSync), human
+correlation (THEval, Zhang 2024, PVSync) or AUC. None found that reports false rejects at fixed false
+accept, per group, threshold transfer across datasets, offset blindness of confidence scores, or
+stability under nuisances. The operating-point method is standard in speaker verification (DET
+curves, NIST SRE): name it. The 2026 titles 2607.00726, 2607.09091, 2610.22321, 2610.30872 are being
+read in full now (`sweep/fullread.md`); update this section with the verdict.
 
-## What is new (defensible)
-1. The failure is in confidence, not offset, and this is shown per language.
-2. Causal evidence that confidence scales with lip-motion rate in every language (within-clip speed interventions), and that viseme-matched windows do or do not close the gap.
-3. Window-length dose-response within one architecture, not only across judges.
-4. Filter-yield audit: share of each language removed by LSE-C >= 3.
-5. A salience-invariant judge or score, validated so it does not raise false accepts on swapped audio.
+## Folklore and known ideas (cannot claim)
+- "English-trained SyncNet may be biased on other languages; retrain on the target language."
+- One threshold on a shared score gives group-dependent errors (NIST IR 8280; Jones 2021).
+- Duration- and language-aware calibration (Mandasari 2013; Thienpondt 2021); cohort normalisation
+  (AS-norm; FairCal). Our normalisation baselines are these ideas applied.
+- Learned-scorer filters remove non-English data (Hong et al. 2024 for CLIP scores).
+- Lip-sync metrics agree weakly with people (Zhang 2024, THEval, PVSync).
 
-Re-read Nayak (ICMI 2022) and Oskooei (MDPI 2025) in full before any submission wording.
+## What is new (defensible today)
+1. Causal evidence doses with sync fixed, 11 judges, discrimination reported next to confidence,
+   replicated on two datasets.
+2. Training-language swaps that move which language pays (AV-HuBERT en vs ja; fine-tune pairs).
+3. Harm at the operating points practitioners use, with speaker-clustered CIs.
+4. The judge-as-filter benchmark, including offset blindness and language-dependent source offsets.
+5. A fix shown to add evidence (size-matched multilingual training) plus abstention. A novel judge
+   only if PJ or its successor passes the kill rule in `NARRATIVE.md`.
+
+## Withdrawn
+"LSE-C's lag contrast is an articulation meter" and "cohort scoring closes the gap" (28 Nov 09:10,
+offset confound). Do not use in any text.

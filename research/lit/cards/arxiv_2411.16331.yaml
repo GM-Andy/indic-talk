@@ -1,0 +1,21 @@
+id: arxiv_2411.16331
+title: "Sonic: Shifting Focus to Global Audio Perception in Portrait Animation"
+authors: ["Xiaozhong Ji", "et al. (Xiaobin Hu, Zhihong Xu, Chengjie Wang)"]
+year: 2024
+venue: "arXiv preprint (venue not stated in text I read)"
+code: "https://jixiaozhong.github.io/Sonic/"
+depth: skim
+cluster: gen_filtering
+question: "Audio-driven portrait animation with global audio perception."
+method: "Diffusion model with time-aware position shift on audio; condition dropout 5 percent audio, 5 percent image, 5 percent both."
+data: "Training from VFHQ, CelebV-Text, VoxCeleb2. Test HDTF and CelebV-HQ."
+metric: "Sync-C and Sync-D as METRICS only. No sync filter or loss mentioned."
+languages: "Not stated. VoxCeleb2 and CelebV-Text are multilingual in part. [inference from datasets]"
+claims:
+  - text: "CelebV-HQ Sync-C 2.689, Sync-D 10.194; HDTF Sync-C 4.197, Sync-D 9.371."
+    evidence: "Results table."
+    strength: moderate
+limitations: "Does not state any data filtering by sync."
+skeptic: "Low CelebV-HQ Sync-C could reflect the judge on in-the-wild faces, not just model quality. [inference]"
+relevance: "Shows Sync-C on CelebV-HQ is low (under 3) even for a strong model, so a LSE-C < 3 data filter would remove much of that kind of data."
+links: ["arxiv_2412.00115"]

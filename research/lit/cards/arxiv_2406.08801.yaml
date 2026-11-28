@@ -1,0 +1,24 @@
+id: arxiv_2406.08801
+title: "Hallo: Hierarchical Audio-Driven Visual Synthesis for Portrait Image Animation"
+authors: ["Mingwang Xu", "et al. (Hui Li, Siyu Zhu)"]
+year: 2024
+venue: "arXiv preprint (venue not stated in text I read)"
+code: null
+depth: skim
+cluster: gen_filtering
+question: "Audio-driven portrait animation with hierarchical audio-visual attention."
+method: "Diffusion model, wav2vec audio, Mediapipe-based lip and expression masks."
+data: "HDTF 190 clips 8.42 h raw, 188 clips 6.47 h cleaned. Internet data 2019 clips 155.90 h raw, 1635 clips 102.39 h cleaned. Bilibili 402 IDs and YouTube 1617 IDs raw."
+metric: "Sync-C and Sync-D as METRICS. Cleaning keeps single-person speaking videos with strong lip and audio consistency; no SyncNet threshold stated."
+languages: "Not stated. Bilibili and YouTube sources suggest Chinese and English [inference]."
+claims:
+  - text: "Cleaning cut internet data from 155.90 h to 102.39 h (about 34 percent removed) and HDTF from 8.42 h to 6.47 h (about 23 percent); percentages are my arithmetic [estimate]. Criteria: scene change, camera motion, facial motion, side view, lip-audio consistency."
+    evidence: "Data section numbers."
+    strength: moderate
+  - text: "On HDTF, SadTalker (Sync-C 7.885) and Audio2Head (8.024) beat Hallo (7.750) on Sync-C; real video is 8.700 Sync-C and 6.597 Sync-D."
+    evidence: "Table 1."
+    strength: moderate
+limitations: "Does not say how lip-audio consistency was judged."
+skeptic: "If a sync model was used it is unreported."
+relevance: "Real HDTF video scores Sync-C 8.7, a reference for clean in-sync speech. Shows removal shares of about a quarter to a third in a typical cleaned set."
+links: ["arxiv_2410.07718"]

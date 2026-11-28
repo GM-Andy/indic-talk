@@ -1,0 +1,21 @@
+id: arxiv_2211.01299
+title: "Late Audio-Visual Fusion for In-The-Wild Speaker Diarization"
+authors: ["Zexu Pan et al."]
+year: 2022
+venue: "not stated (arXiv; v2 2023)"
+code: null
+depth: abstract
+cluster: other_uses
+question: "Combine audio and visual diarisation for in-the-wild video."
+method: "Separate audio and visual subsystems, the visual one uses lip-audio synchrony for identity and speech activity, late fusion."
+data: "AVA-AVD benchmark."
+metric: "Lip-audio synchrony as feature inside diarisation."
+languages: "not stated"
+claims:
+  - text: "Fused system reaches new state of the art on AVA-AVD; abstract gives no numbers."
+    evidence: "Abstract."
+    strength: weak
+limitations: "Abstract only read."
+skeptic: "No numbers read."
+relevance: "Example of sync cues as a diarisation component; a fixed-threshold or biased sync score would propagate to diarisation. Untested."
+links: ["arxiv_2111.14448"]

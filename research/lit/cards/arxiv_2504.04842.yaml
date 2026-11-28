@@ -1,0 +1,21 @@
+id: arxiv_2504.04842
+title: "FantasyTalking: Realistic Talking Portrait Generation via Coherent Motion Synthesis"
+authors: ["Mengchao Wang", "et al. (Yaqi Fan, Qiang Wang, Mu Xu)"]
+year: 2025
+venue: "arXiv preprint (venue not stated in text I read)"
+code: null
+depth: skim
+cluster: gen_filtering
+question: "Talking portrait generation with a video diffusion transformer."
+method: "Dual-stage audio-visual alignment, facial-focused cross attention."
+data: "About 150,000 clips from Hallo3, CelebV-HQ and internet data after filtering. Evaluation 50 HDTF clips and a wild set of 80 individuals."
+metric: "Filtering text cites Out of time (Chung and Zisserman) near its Sync-C and Sync-D metrics; no lip-sync threshold. InsightFace face confidence at least 0.9 is the only stated threshold. Sync-C 3.00 in the Wan-S2V table."
+languages: "Not stated."
+claims:
+  - text: "No lip-sync filter threshold is reported; only face detection confidence at least 0.9."
+    evidence: "Data section."
+    strength: moderate
+limitations: "Does not say whether lip-sync filtering was used."
+skeptic: "Possible undisclosed step."
+relevance: "Example of no disclosure. Its Sync-C of 3.00 in another paper's table is near the common cut of 3."
+links: ["arxiv_2412.00733"]

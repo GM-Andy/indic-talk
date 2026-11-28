@@ -1,0 +1,41 @@
+id: arxiv_2606.07259
+title: "Assessing True Generalisability of Audio-Visual Speech Recognisers"
+authors: [Zhaofeng Lin, et al. (Petridis, Pantic, Harte)]
+year: 2026
+venue: not stated in the text we read
+code: https://github.com/chaufanglin/mv2lrs3
+depth: full
+cluster: av_speech_lang
+question: Near-perfect AVSR on LRS3 may be overfitting. Build a matched unseen test set and measure the real drop.
+method: >
+  MV2LRS3: English clips subsampled from MultiVSR (about 12,000 h, 13 languages, English only used) by kNN matching to the
+  LRS3 test set on 7 factors (duration, age, gender, skin tone, yaw mean and std, SNR, speech rate). Five variants plus a 10 h set.
+  Transcripts from Whisper Large-v3 (2.3% WER on a 1 h manual check).
+data: LRS3 test (1,321 utterances, 0.9 h); MultiVSR English validation set as pool. Models: AV-HuBERT, Auto-AVSR, USR, Whisper-Flamingo, Llama-AVSR.
+metric: WER. Judge use: none.
+languages: English only. MultiVSR has 13 languages but they were not used.
+claims:
+  - text: WER rises from 0.77 to 1.50 on LRS3 to 14.0 to 23.5 on MV2LRS3 for all five models; AV-HuBERT goes 1.50 to 23.5 +- 0.6.
+    evidence: Tables 1 and 2, five runs.
+    strength: strong
+  - text: Duration is the largest driver. Excluding the duration factor cuts AV-HuBERT WER by 33% (23.5 to 15.8); other factors give 2 to 9%.
+    evidence: Table 3 leave-one-out.
+    strength: moderate
+  - text: Four of five models do better audio-only than audio-visual on MV2LRS3 (AV-HuBERT 23.6 AO vs 23.5 AV; visual-only 65.1).
+    evidence: Table 6.
+    strength: moderate
+  - text: Hard clips (WER above 40%) have lower speech rate and are shorter; Easy clips have more female speakers.
+    evidence: Easy/Hard analysis on the 10 h set, descriptive only.
+    strength: weak
+limitations: >
+  No WER by gender, age, accent or language is reported. Demographic labels come from automatic tools. Accent and speaking style
+  are named unobserved confounders. MultiVSR shares video IDs with AVSpeech used to train Auto-AVSR. Weights are heuristic.
+  Component error rates in Table 7 do not sum to the Table 6 WERs and this is not explained.
+skeptic: >
+  Pseudo-labels from Whisper may inject label noise that grows on hard clips. Duration may be proxying for sentence
+  context and lexical coverage, not for visual information.
+relevance: >
+  Closest published "generalisability" paper, but English only and no subgroup tables, so it does not preempt our language and
+  articulation result. Useful facts to cite: speech rate and duration shift AVSR error, and AV-HuBERT is the weakest of five on the unseen set.
+  Their note that low speech rate clips are hard supports checking speech rate as a covariate in our analysis.
+links: [arxiv_2201.02184, arxiv_2303.14307, arxiv_2212.06246]

@@ -1,0 +1,21 @@
+id: arxiv_2409.02634
+title: "Loopy: Taming Audio-Driven Portrait Avatar with Long-Term Motion Dependency"
+authors: ["Jianwen Jiang", "et al. (Chao Liang, Jiaqi Yang, Gaojie Lin, Tianyun Zhong, Yanbo Zheng)"]
+year: 2024
+venue: "arXiv preprint (venue not stated in text I read)"
+code: null
+depth: skim
+cluster: gen_filtering
+question: "End-to-end audio-only portrait avatar with long-term motion dependency."
+method: "Diffusion with inter and intra-clip temporal modules and audio-to-latents."
+data: "174 hours of training data after filtering."
+metric: "Lip-sync FILTER: excluded videos whose audio has low lip-sync scores (cites Chung and Zisserman 2017), excessive head movement and rotation. No numeric threshold or share removed. Sync-C and Sync-D as metrics."
+languages: "Not stated; test audio types include speech, singing, rap."
+claims:
+  - text: "Training set is 174 h after excluding low lip-sync, high head-motion and rotation videos."
+    evidence: "Data section."
+    strength: moderate
+limitations: "No threshold, no share removed, no languages."
+skeptic: "The filter couples sync with head-motion criteria, so the effect of sync alone is unknown."
+relevance: "SyncNet-style filter with undisclosed threshold. Cite for practice."
+links: ["arxiv_2502.01061"]

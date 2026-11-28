@@ -1,0 +1,21 @@
+id: arxiv_2505.20156
+title: "HunyuanVideo-Avatar: High-Fidelity Audio-Driven Human Animation for Multiple Characters"
+authors: ["Tencent Hunyuan team", "et al."]
+year: 2025
+venue: "arXiv preprint (v2 Jun 2025)"
+code: null
+depth: skim
+cluster: gen_filtering
+question: "Multi-character audio-driven human video with a video DiT."
+method: "Character image injection, audio emotion module, face-aware audio adapter."
+data: "500,000 samples with character audio, about 1,250 h."
+metric: "LatentSync used as a FILTER to remove audio-visual asynchronous data; no threshold. Koala-36M for brightness and aesthetics. Sync-C metric: CelebV-HQ 4.92, HDTF 5.30, full-body 5.56."
+languages: "Not stated."
+claims:
+  - text: "Uses LatentSync (StableSyncNet) as the sync filter on the training set."
+    evidence: "Data section."
+    strength: moderate
+limitations: "No threshold or share removed."
+skeptic: "Filter judge and Sync-C metric are from the same SyncNet family, so evaluation is partly circular [inference]."
+relevance: "Direct use of StableSyncNet as a filter by a major lab; the judge we study is in production data pipelines."
+links: ["arxiv_2412.09262"]

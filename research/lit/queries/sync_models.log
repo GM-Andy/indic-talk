@@ -1,0 +1,17 @@
+sync_models: Chen 2021 Audio-Visual Synchronisation in the wild VGGSound-Sync AVST arXiv
+sync_models: SparseSync Iashin Sparse in Space and Time Audio-visual Synchronisation with Trainable Selectors
+sync_models: Owens Efros Audio-Visual Scene Analysis with Self-Supervised Multisensory Features arXiv
+sync_models: Korbar Cooperative Learning of Audio and Video Models from Self-Supervised Synchronization arXiv
+sync_models: ModEFormer modality-preserving embedding audio-video synchronization transformer
+sync_models: StreamSync Voas audio-visual synchronization streaming WACV 2025
+sync_models: MTD-VocaLiST multi-task distillation VocaLiST lip sync arXiv
+sync_models: Kim 2021 end-to-end lip synchronisation audio-visual sync detection arXiv
+sync_models: multi-view SyncNet Chung Zisserman lip sync profile faces
+sync_models: lip-sync confidence LSE-C bias language non-English accent speaker audit sync evaluation multilingual
+sync_models: AV-HuBERT audio-visual synchronization scorer lip sync metric talking head evaluation
+sync_models: audio-visual synchronization judge 2026 lip-sync evaluation benchmark human correlation LSE-C unreliable
+sync_models: Seeing the Sound Multilingual Lip Sync for Real-Time Face-to-Face Translation arXiv
+sync_models: audio-video generation synchronization metric AV-Align Synchformer DeSync benchmark JavisBench VABench
+sync_models: SyncNet confidence threshold filter talking head dataset curation LSE-C cutoff multilingual dataset
+sync_models: SyncNet robustness failure cross-lingual low articulation sync detection false rejection
+sync_models: (fetch) arxiv abs/html pages for 2610.09223 2510.10069 2610.00825 2112.04432 2210.07055 1804.03641 1807.00230 2303.11551 2409.00971 2210.15563 2610.16338 2412.16530 2403.06421 2512.18318 2610.00825

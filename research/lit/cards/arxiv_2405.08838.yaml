@@ -1,0 +1,21 @@
+id: arxiv_2405.08838
+title: "PolyGlotFake: A Novel Multilingual and Multimodal DeepFake Dataset"
+authors: [Yang Hou, et al.]
+year: 2024
+venue: ICPR 2024 workshop-track proceedings [from unpaywall link title, not verified]
+code: null
+depth: skim
+cluster: deepfake
+question: Existing deepfake sets are mostly English; build a multilingual audio-visual fake set.
+method: Whisper transcribes real YouTube clips, Microsoft Translate translates, five TTS/cloning pipelines (XTTS, Bark+FreeVC, Vall-E-X, Microsoft TTS+FreeVC, Tacotron+FreeVC) generate speech, Wav2Lip+GAN or VideoRetalking re-renders lips.
+data: "15,238 videos (766 real, 14,472 fake), mean 11.79 s, 720p. Seven languages: English, French, Spanish, Russian, Chinese, Arabic, Japanese. 62.8% female. Access restricted to academic groups."
+metric: "Cross-dataset AUC of 12 image or ensemble detectors trained on FakeAVCeleb (e.g. XRes 0.6835, Xception 0.6052 on PolyGlotFake vs 0.9556 and 0.9169 on FakeAVCeleb). No sync-based detector, no per-language results."
+languages: "Seven (listed above). Detectors trained on FakeAVCeleb (English)."
+claims:
+  - text: "All detectors drop sharply on PolyGlotFake (AUC 0.567 to 0.684) and score lower than on DFDC."
+    evidence: "Benchmark table, trained on FakeAVCeleb only"
+    strength: moderate
+limitations: "Severe class imbalance (766 real); no per-language breakdown; no sync detector; language is confounded with generator and TTS system; access restricted."
+skeptic: "The drop may come from unseen generators, not language, and the paper cannot separate them."
+relevance: "Source of multilingual fakes but cannot tell us about sync judges. Real clips (766) in 7 languages could in principle serve as a real-speech sync test set if access is granted [inference]. Used by BioLip for per-language results."
+links: [arxiv_2604.16808, arxiv_2505.11109]

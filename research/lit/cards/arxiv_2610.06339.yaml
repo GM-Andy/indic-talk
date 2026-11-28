@@ -1,0 +1,27 @@
+id: arxiv_2610.06339
+title: "BabelFake: A Multilingual Audio-Visual DeepFake Benchmark"
+authors: [Carlotta Segna, et al. (Joel Tschesche, Anna Rohrbach)]
+year: 2026
+venue: not stated in text read
+code: null
+depth: skim
+cluster: deepfake
+question: Benchmark deepfake detectors across languages and demographics with consenting participants.
+method: Record 496 consenting participants, make fakes with 11 video methods and 4 voice cloning engines, evaluate SpeechForensics, AVH-Align, (B)RAVEn variants, plus a human study.
+data: "About 399.7k clips (1,323.85 h): 20,117 real, 379,582 fake. English, German, Italian, French, Spanish (98 to 100 participants each), 45 countries. Not openly released (data-use agreement). Read first 100k characters only."
+metric: "AUC per language and demographic. Sync detector (SpeechForensics) is evaluated as a detector, not as a filter."
+languages: "Five, all Germanic or Romance, Latin script."
+claims:
+  - text: "SpeechForensics (sync-based, unsupervised) has the best overall AUC 79.79, per language EN 80.99, DE 78.91, IT 77.54, FR 77.73, ES 83.83."
+    evidence: "Table 4"
+    strength: moderate
+  - text: "No language is consistently harder; language sensitivity depends on architecture and training data. AVH-Align trained on AV-Deepfake1M (unsupervised) scores 16.9 to 21.5 AUC (below chance)."
+    evidence: "Table 4"
+    strength: moderate
+  - text: "Demographic gaps are mostly under 4 AUC points; largest is SpeechForensics, 81.1 for White vs 74.7 for non-White subjects."
+    evidence: "Text summary of demographic analysis"
+    strength: moderate
+limitations: "Only five European languages, no Asian or tonal languages, no Indic; dataset restricted; webcam home recordings; I read about 99% of text but not the final 915 characters."
+skeptic: "Language differences are small within a similar language family, so absence of effect does not generalise to Hindi, Japanese, Korean."
+relevance: "Most relevant fairness paper for sync detectors: a sync-based detector shows a 6.4 point demographic gap and a 6.3 point spread over languages (77.5 to 83.8). Does not test low-articulation speakers or real-only sync score. Threat to novelty is partial: they measure a sync detector across languages on fake vs real, we measure the judge score on real in-sync speech. Cite and contrast. Full read of this paper is recommended if access is granted."
+links: [arxiv_2508.09913, arxiv_2412.00175, arxiv_2505.11109]

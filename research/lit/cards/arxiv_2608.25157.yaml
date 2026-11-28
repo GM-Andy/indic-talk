@@ -1,0 +1,27 @@
+id: arxiv_2608.25157
+title: "What Do Audio-Visual Synchronization Metrics Actually Measure?"
+authors: [Jai Kumar Sharma, Peeyush Tapadiya]
+year: 2026
+venue: "ECCV 2026 Workshop Gen4AVC (poster, non-archival); arXiv Aug 2026"
+code: "https://jaishrm07.github.io/avsync-reliability-card/ (project page; code said to be committed)"
+depth: full   # read main text via arXiv HTML on 28 Nov by the lead session
+cluster: sync_models
+question: "Are the deployed general audio-visual sync metrics for AV generation reliable measuring instruments?"
+method: "Black-box reliability audit of AV-Align, ImageBind AV-relevance, JavisScore and Synchformer/DeSync: monotonicity under synthetic desync (shift, audio speed, fragment shuffle, intermittent mute), preprocessing sensitivity (coefficient of variation under crops, rank-flip probability), cross-metric agreement (Kendall tau, Krippendorff alpha), agreement with a PEAVS proxy, ridge and k-NN fusion with split-conformal intervals."
+data: "AVSync15 (VGGSound subset, 15 sound classes); primary audit on 75 clips (5 per class)."
+metric: "Synchformer scored as minus the absolute expected offset; judges used as metrics for generators. No speech, no lips, no LSE-C."
+languages: "not applicable (non-speech sound events)"
+claims:
+  - text: "Synchformer/DeSync is the best temporal-offset tracker (Kendall tau 0.84 for shifts); ImageBind/JavisScore match the PEAVS proxy better (tau 0.20); AV-Align is weakest."
+    evidence: "Table 1, 75 clips, clip bootstrap CIs"
+    strength: moderate
+  - text: "The metrics disagree with each other (Krippendorff alpha 0.066), and no simple fusion beats the best single metric on PEAVS agreement."
+    evidence: "Section 5.3"
+    strength: moderate
+  - text: "Recommends a 'Reliability Card' (per-distortion-family breakdowns with CIs) instead of one bare sync score."
+    evidence: "Section 6"
+    strength: weak
+limitations: "75 clips, sound events not speech, synthetic desync only, human alignment via a proxy (PEAVS) rather than people. Does not study groups of speakers or any nuisance that leaves sync unchanged but lowers evidence (the axis we study)."
+skeptic: "Small sample; monotonicity under injected desync says nothing about false rejects of in-sync content, which is our failure mode."
+relevance: "Closest precedent for 'audit a sync metric as a measuring instrument'. Not a novelty threat: no speech, no lip-sync judges (SyncNet, LSE-C), no languages, no articulation, no operating-point error rates. Cite as concurrent work on general AV metrics; our paper does the same kind of audit for speech lip-sync judges, with groups and causal doses, and adds a fix."
+links: [arxiv_2401.16423, arxiv_2511.04520, arxiv_2610.09223, arxiv_2512.09299]

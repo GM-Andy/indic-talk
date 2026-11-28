@@ -1,0 +1,21 @@
+id: arxiv_1807.00230
+title: Cooperative Learning of Audio and Video Models from Self-Supervised Synchronization
+authors: [Bruno Korbar, et al.]
+year: 2018
+venue: NeurIPS 2018 (listing in search results); arXiv 1807.00230
+code: null
+depth: abstract
+cluster: sync_models
+question: Learn audio and video models by detecting whether they are synchronised.
+method: Self-supervised AV synchronisation (AVTS) as pretext.
+data: pretraining data not read; eval DCASE2014, ESC-50, UCF101, HMDB51
+metric: Sync as pretext; not a judge.
+languages: not stated
+claims:
+  - text: Visual model gives +19.9% on UCF101 and +17.7% on HMDB51 over scratch; audio features match or beat SOTA on DCASE2014 and ESC-50 without finetuning.
+    evidence: abstract
+    strength: moderate
+limitations: Abstract only.
+skeptic: Unknown.
+relevance: Background citation for sync as pretext task. No bearing on language.
+links: [arxiv_1804.03641]

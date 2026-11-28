@@ -1,0 +1,21 @@
+id: arxiv_2607.09091
+title: "Beyond Time Shifts: Adapting Omni-LLM as a Reference-Free Evaluator for Generative Audio-Visual Models"
+authors: [not retrieved]
+year: 2026
+venue: arXiv preprint (id 2607.09091); no venue known
+code: null
+depth: abstract
+cluster: sync_models
+question: Title only. Abstract NOT retrieved (web-fetch budget exhausted); this is a stub from a search result title.
+method: not read
+data: not read
+metric: not read
+languages: not read
+claims:
+  - text: none recorded; the abstract was not read
+    evidence: none
+    strength: weak
+limitations: Stub card. Do not cite without reading.
+skeptic: not assessed
+relevance: Title suggests direct overlap with sync-metric validity or sync judges; read before submission. FLAG for follow-up.
+links: [arxiv_2610.09223, arxiv_2610.16338]

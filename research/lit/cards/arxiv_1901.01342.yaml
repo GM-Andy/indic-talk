@@ -1,0 +1,21 @@
+id: arxiv_1901.01342
+title: "AVA-ActiveSpeaker: An Audio-Visual Dataset for Active Speaker Detection"
+authors: ["Joseph Roth et al."]
+year: 2019
+venue: "not stated (arXiv preprint; ICASSP 2020 [unverified])"
+code: null
+depth: abstract
+cluster: other_uses
+question: "No large labelled AV dataset existed for ASD."
+method: "Frame-level labels of speaking and audibility for face tracks from movies, plus an AV baseline."
+data: "About 3.65M labelled frames, about 38.5 h of face tracks."
+metric: "ASD mAP."
+languages: "not stated (movies; many languages in AVA source but not described in abstract)"
+claims:
+  - text: "Dataset of about 3.65M human-labelled frames, about 38.5 h."
+    evidence: "Abstract."
+    strength: strong
+limitations: "Abstract only read."
+skeptic: "Movie-centric; professional framing."
+relevance: "Standard ASD benchmark; if multilingual composition is documented anywhere it would matter for our language question. Not checked."
+links: ["arxiv_2505.21954", "arxiv_2107.06592"]

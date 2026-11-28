@@ -1,0 +1,35 @@
+id: arxiv_2610.00825
+title: "Align Then Reason: A Multimodal Lip-Sync Judge for Dubbing"
+authors: [Rui Liu, et al.]
+year: 2026
+venue: arXiv preprint (cs.CV), submitted 2026-09-30; no peer-reviewed venue stated
+code: null
+depth: full
+cluster: sync_models
+question: Judge whether a candidate dubbed text line matches a speaker's silent lip movements in content and timing, before dubbed audio exists, across languages.
+method: >
+  Stage 1: frame-level lip features (Auto-AVSR) compared with phonetic-unit embeddings of the candidate (XPhoneBERT) with a CTC-style monotonic alignment score; trained with content negatives (mismatched, shuffled, dub lines) and temporal negatives (reversed, shifted, frozen, swapped frames), auxiliary phoneme loss at train time only.
+  Stage 2: LLM reasoner (LoRA) receives per-unit soft tokens plus a calibrated global alignment score and answers Yes/No; score is Yes minus No logit.
+data: ~50K multilingual training samples, 2,100 test samples over 7 languages. Transfer test on MuAViC (German, Arabic, Russian), no dubbing tracks there.
+metric: Pooled AUC and paired accuracy. Not an audio-visual sync network judge in the SyncNet sense: it uses silent video plus text. Judge as metric and as reranker/assigner (dub-line reranking, script-to-clip assignment).
+languages: Train and test on English, Spanish, French, Japanese, Korean, Brazilian Portuguese, Turkish. Zero-shot transfer to German, Arabic, Russian (MuAViC).
+claims:
+  - text: ATR-9B reaches mean AUC 0.920 on the 7-language benchmark; best baseline (Qwen3.5-9B SFT) 0.610.
+    evidence: main table; zero-shot Qwen3.5 near chance (0.50 to 0.52) on temporal corruptions
+    strength: moderate
+  - text: Zero-shot on unseen MuAViC languages ATR-9B gets 0.751 mean AUC; refitting only two normalisation constants on 300 genuine target-language samples raises it to 0.875, versus 0.578 for Auto-AVSR.
+    evidence: transfer table
+    strength: moderate
+  - text: Removing the calibrated global scalar causes the largest ablation drop (0.920 to 0.672); no LLM reasoner gives 0.856, no soft tokens 0.872, no phonetic supervision 0.898.
+    evidence: ablation table
+    strength: moderate
+  - text: Dub-line reranking top-1 is 0.479 (ATR-9B) vs 0.316 best lip-reading baseline; script-to-clip per-clip accuracy 0.746 vs 0.634 Auto-AVSR.
+    evidence: downstream tables; distractors are LLM paraphrases
+    strength: weak
+limitations: >
+  No limitations section. Needs a small labelled set of genuine target-language samples to recalibrate; without it performance is much lower. Per-language breakdown given only for three corruption types. No decision thresholds described. Backbones (Auto-AVSR, XPhoneBERT) trained mostly on English. Reasoner trained only with SFT.
+skeptic: >
+  Corruptions are synthetic (shift, freeze, reverse), so AUC measures detection of artificial mismatch, not calibration on real in-sync speakers of differing articulation. The 0.920 vs 0.610 gap is against baselines that are not sync networks.
+relevance: >
+  Strongest evidence from this cluster that sync-judge calibration is language dependent and fixed by refitting two normalisation constants on ~300 genuine in-language samples. This is close in spirit to our cohort score normalisation (threat to novelty of the normalisation idea, not of the audit on real in-sync speech). Must cite and distinguish: they recalibrate with in-language genuine samples for a text-conditioned judge; we show a fixed threshold on SyncNet-style LSE-C rejects in-sync low-articulation and unfamiliar-language speakers. Does not test speaker articulation.
+links: [arxiv_2610.09223, muavic, arxiv_2511.04520, arxiv_2510.06612]

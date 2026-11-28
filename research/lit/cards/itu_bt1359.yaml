@@ -1,0 +1,21 @@
+id: itu_bt1359
+title: "Recommendation ITU-R BT.1359-1: Relative timing of sound and vision for broadcasting"
+authors: ["ITU-R"]
+year: 1998
+venue: "ITU-R Recommendation"
+code: null
+depth: abstract
+cluster: other_uses
+question: "Set tolerances for audio-video timing in broadcasting."
+method: "Subjective-test-based detectability and acceptability thresholds for sound leading or lagging vision."
+data: "not read in this session (fetch budget exhausted)."
+metric: "None; human perceptual thresholds."
+languages: "not stated"
+claims:
+  - text: "Widely cited thresholds of roughly +45 ms to -125 ms detectability and +90 ms to -185 ms acceptability [estimate: recalled, not verified in this session]."
+    evidence: "Not read."
+    strength: weak
+limitations: "I did not read the document. Numbers must be verified against the PDF before citing."
+skeptic: "Tolerances are for general content, mostly English-language tests [inference]."
+relevance: "Human timing tolerance (tens of ms) is small compared with SyncNet's 40 ms frame step, and a reason LSE offset is only a coarse measure. Verify before use."
+links: ["arxiv_2212.01686"]

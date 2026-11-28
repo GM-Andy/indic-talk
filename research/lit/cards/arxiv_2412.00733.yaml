@@ -1,0 +1,21 @@
+id: arxiv_2412.00733
+title: "Hallo3: Highly Dynamic and Realistic Portrait Image Animation with Video Diffusion Transformer"
+authors: ["Jiahao Cui", "et al. (Hui Li, Yun Zhan, Siyu Zhu)"]
+year: 2024
+venue: "arXiv preprint (v4 Mar 2025)"
+code: null
+depth: abstract
+cluster: gen_filtering
+question: "Portrait animation with non-frontal views and dynamic backgrounds using a pretrained video DiT."
+method: "Identity reference network (causal 3D VAE plus transformer layers) and speech-audio conditioning with motion frames."
+data: "Not read."
+metric: "Not read; abstract only. Sync use not known."
+languages: "Not stated in abstract."
+claims:
+  - text: "First use of a pretrained transformer video model for portrait animation, with gains on benchmark and in-the-wild data."
+    evidence: "Abstract."
+    strength: weak
+limitations: "Abstract only."
+skeptic: "Not assessed."
+relevance: "FantasyTalking trains on Hallo3 data, so this feeds downstream filtering practice. Full read needed if budget allows."
+links: ["arxiv_2504.04842"]

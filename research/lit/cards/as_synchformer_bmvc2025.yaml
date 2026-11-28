@@ -1,0 +1,21 @@
+id: as_synchformer_bmvc2025
+title: Toward Robust Audio-Visual Synchronization Detection in Egocentric Video with Sparse Synchronization Events
+authors: [Jordan Voas, et al.]
+year: 2025
+venue: BMVC 2025
+code: null
+depth: abstract
+cluster: sync_models
+question: Sync detection drops sharply on egocentric video.
+method: AS-Synchformer, a streaming model with history-aware token selection, contrastive alignment loss and Earth Mover's Distance loss.
+data: Ego4D
+metric: ACC@1 and EMD; model as benchmark.
+languages: not stated
+claims:
+  - text: Streaming +3.55% ACC@1 and 22.3% EMD reduction over APA Synchformer; snapshot +2.41% ACC@1 and 21.6% EMD reduction over Synchformer.
+    evidence: abstract
+    strength: moderate
+limitations: Abstract only.
+skeptic: Unknown.
+relevance: Shows sync judges fail under domain shift (egocentric), parallel to our language and articulation shift.
+links: [streamsync_wacv2025, arxiv_2401.16423]

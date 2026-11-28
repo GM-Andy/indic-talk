@@ -1,0 +1,38 @@
+id: arxiv_2609.28988
+title: "Personalized Korean Lipreading as Visual Speech Recognition: Transfer, Census and Adaptation on OLKAVS"
+authors: [Se Un Park, et al.]
+year: 2026
+venue: not stated
+code: null
+depth: full
+cluster: av_speech_lang
+question: How well does an English-initialised lipreader transfer to Korean, how much do speakers differ, and can LoRA adapt to a user.
+method: >
+  Video-only Conformer (232M, 3D conv ResNet-18 front end, 12-block Conformer, CTC plus transformer decoder) initialised from the
+  LRS3 Auto-AVSR visual checkpoint, trained on 9 camera views of OLKAVS (about 3,166 h, 876 speakers). Per-speaker census on 106 validation speakers.
+data: OLKAVS, studio Korean, 1,000 speakers, about 727 h per the body text (the intro says 1,107 speakers, a conflict in the paper), 5 of 9 cameras per recording.
+metric: Character error rate. Judge use: none.
+languages: Korean only (init from English).
+claims:
+  - text: English-initialised model reaches 9.95 to 12.19% CER on seen wording and 19.00 to 21.52% on unseen wording, against a published 26.64% baseline.
+    evidence: Official protocol subsets with 95% CIs; the seen subset largely measures memorised wording.
+    strength: moderate
+  - text: Per-speaker CER ranges from 1.0% to 52.2% (mean 14.65%); gender does not explain it (female 14.54, male 14.75).
+    evidence: Census, 106 speakers, greedy CTC, camera A.
+    strength: moderate
+  - text: Professional speakers average 31.26% CER versus 6.17% for ordinary speakers; spontaneous speech adds 12.7 points.
+    evidence: Case breakdown; speech mode is inferred by a sentence-sharing rule.
+    strength: moderate
+  - text: Cameras above the mouth plane add about 5.77 CER points; frontal-only training adds 18.93.
+    evidence: View analysis, confounded with distance and camera identity.
+    strength: moderate
+limitations: >
+  One corpus, one language, one architecture, one English init. No Korean-from-scratch control, so the paper cannot say the
+  English init helped or hurt. Professional vs ordinary speakers differ in articulation style, which is not measured.
+  Speech-mode label is rule-based.
+skeptic: >
+  Large speaker spread may be speaker style (clear articulation, speaking rate), recording condition or text overlap, not language.
+relevance: >
+  Evidence that speaker-level visual intelligibility varies by a factor of up to 50 within one language, with gender not explaining it.
+  Supports treating articulation as a per-speaker property. No cross-language comparison, so no threat. Strong candidate to cite for speaker variation in Korean.
+links: [arxiv_2301.06375, arxiv_2303.14307]

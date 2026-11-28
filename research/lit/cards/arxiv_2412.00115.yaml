@@ -1,0 +1,24 @@
+id: arxiv_2412.00115
+title: "OpenHumanVid: A Large-Scale High-Quality Dataset for Enhancing Human-Centric Video Generation"
+authors: ["Hui Li", "et al. (Mingwang Xu, Yun Zhan, Siyu Zhu)"]
+year: 2025
+venue: "CVPR 2025"
+code: null
+depth: skim
+cluster: gen_filtering
+question: "Open-source human-centric video dataset with captions, skeletons and speech audio for human video generation."
+method: "Source about 105K hours from 134K films, TV series and documentaries. Preprocess (subtitle crop, black border, scene split, 2 to 20 s), video quality filters, then human filters, captions, DWPose, and speech audio kept after SyncNet."
+data: "Raw about 105,000 h. Full set 52.3M clips, 70.6K h. Filtered set 13.2M clips, 16.7K h. Training subset 6.55K h in the text (Table 5 says 6.05K h, inconsistent). 84.5 percent above 720P."
+metric: "SyncNet is a FILTER: Table 1 says audio was filtered through SyncNet. No threshold, offset handling or removal share is given in the text I read. The cited SyncNet reference was reported by the extraction as Raina and Arora, arXiv 2203.14639 (a different SyncNet, causal convolutions), not Chung and Zisserman. [unverified, check the reference list]"
+languages: "Content in 58 languages (stated). Speech-language distribution not reported."
+claims:
+  - text: "The dataset covers 58 languages but sync filtering details are not published."
+    evidence: "Text states 58 languages; no threshold anywhere."
+    strength: moderate
+  - text: "Quality filter thresholds: luminance [10,210], CPBD blur [0.05,1.0), aesthetic at least 4.8, motion [0.5,20], DOVER at least 0.09."
+    evidence: "Section 3."
+    strength: moderate
+limitations: "No sync threshold, offset rule, or per-language yield. Internal count inconsistency (6.55K vs 6.05K h). Venue taken from search result title, text itself lists none. Read via extraction tool, depth skim."
+skeptic: "If the SyncNet cited is not the Chung and Zisserman model, the filter behaviour is unknown. Without a threshold nobody can reproduce the cut."
+relevance: "A multilingual (58 languages) corpus that applies a SyncNet filter without disclosure: a clear case where language-dependent pass rates could not be audited. Strong motivation for our release of per-language statistics. Verify the reference [41] before saying anything about the SyncNet used."
+links: ["arxiv_2512.14938", "arxiv_2507.09862"]

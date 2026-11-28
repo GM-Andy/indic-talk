@@ -1,0 +1,21 @@
+id: mandasari_taslp2013
+title: "Quality Measure Functions for Calibration of Speaker Recognition Systems in Various Duration Conditions"
+authors: [M. I. Mandasari, et al. (Saeidi, McLaren, van Leeuwen)]
+year: 2013
+venue: "IEEE Transactions on Audio, Speech and Language Processing, vol. 21, no. 11, pp. 2425-2438"
+code: null
+depth: abstract
+cluster: fairness_calib
+question: "How does utterance duration change the calibration of an i-vector PLDA system, and can duration be added to calibration?"
+method: "Quality measure functions (QMFs) put duration into the calibration transform; tested on conditions unseen during calibration training with recent NIST corpora."
+data: "NIST corpora (not detailed)."
+metric: "Calibration quality. Judge use: none."
+languages: "not stated"
+claims:
+  - text: "Duration-aware calibration via QMFs handles varying duration conditions, including unseen ones."
+    evidence: "Abstract only, no numbers."
+    strength: weak
+limitations: "Abstract only."
+skeptic: "Not read."
+relevance: "Speaker verification precedent that score scale depends on evidence amount (duration) and is fixed by calibration with a quality measure. This is the confidence-grows-with-evidence confound in a neighbouring field; our articulation-as-evidence story should cite it."
+links: [arxiv_2110.09150, matejka_interspeech2017]

@@ -1,0 +1,21 @@
+id: arxiv_2104.08758
+title: "Documenting Large Webtext Corpora: A Case Study on the Colossal Clean Crawled Corpus"
+authors: [Jesse Dodge, et al. (Sap, Marasovic, Agnew, Ilharco, Groeneveld, Mitchell, Gardner)]
+year: 2021
+venue: "arXiv preprint (v2); venue not named on the page [EMNLP 2021 per my memory, unverified]"
+code: null
+depth: abstract
+cluster: fairness_calib
+question: "What is in C4 and what did its filters do?"
+method: "Documentation of C4, a filtered single Common Crawl snapshot."
+data: "C4"
+metric: "none (audit). Filter type is a word blocklist, not a learned scorer."
+languages: "English (C4 is English-only) [inference]"
+claims:
+  - text: "Blocklist filtering disproportionately removes text from and about minority individuals."
+    evidence: "Abstract only, no numbers."
+    strength: moderate
+limitations: "Abstract only. Blocklist is rule-based, so it is a weaker analogue than a learned scorer."
+skeptic: "Removal may track topic frequency as well as group."
+relevance: "Precedent that web-data filters remove minority content. Not a learned scorer, so cite as weaker support."
+links: [arxiv_2201.10474, arxiv_2109.07445]

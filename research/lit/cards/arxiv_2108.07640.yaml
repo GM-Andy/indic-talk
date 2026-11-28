@@ -1,0 +1,21 @@
+id: arxiv_2108.07640
+title: "Look Who's Talking: Active Speaker Detection in the Wild (ASW)"
+authors: ["You Jin Kim et al."]
+year: 2021
+venue: "not stated (arXiv; Interspeech 2021 [unverified])"
+code: null
+depth: abstract
+cluster: other_uses
+question: "ASD benchmark for in-the-wild non-movie video."
+method: "Builds ASW from VoxConverse diarisation timestamps with semi-automatic face tracks; self-supervised and supervised baselines; tests effect of dubbed videos in training."
+data: "ASW (size not in abstract)."
+metric: "ASD mAP; dubbing effect studied."
+languages: "not stated"
+claims:
+  - text: "Includes cross-domain experiments on the effect of dubbed videos in training data."
+    evidence: "Abstract."
+    strength: weak
+limitations: "Abstract only read."
+skeptic: "Dubbed-video effect may not match real multilingual speakers."
+relevance: "Dubbed-video angle is relevant: dubbing creates known desync. Worth a full read later."
+links: ["arxiv_2309.12306", "arxiv_2505.21954"]

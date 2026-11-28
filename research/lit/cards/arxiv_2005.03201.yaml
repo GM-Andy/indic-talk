@@ -1,0 +1,24 @@
+id: arxiv_2005.03201
+title: "What comprises a good talking-head video generation?: A Survey and Benchmark"
+authors: ["Lele Chen", "Guofeng Cui", "Ziyi Kou", "Haitian Zheng", "Chenliang Xu"]
+year: 2020
+venue: "not stated in the text read (journal-style preprint) [inference]"
+code: null
+depth: skim
+cluster: metrics_eval
+question: "What metrics should evaluate talking-head generation, including lip sync?"
+method: "Survey plus benchmark. Proposes LRSD (lip-reading similarity distance) from a word-level lipreading network (300-word lexicon, LRS3-TED)."
+data: "GRID, LRW, CREMA-D, VoxCeleb2, LRS3-TED, ObamaSet. Lip-sync results on LRS3-TED and VoxCeleb2 only."
+metric: "LMD only in related work. LSE-D/LSE-C not benchmarked. SyncNet not used as judge."
+languages: "Not analysed (VoxCeleb2 has 145 nationalities, no language breakdown)."
+claims:
+  - text: "Lipreading top-1 accuracy of synthesized video is 1.77 to 3.85% on LRS3-TED versus 72.62% on real video."
+    evidence: "Lipreading tables, five external methods plus baseline."
+    strength: moderate
+  - text: "Authors say LRSD agrees with human judgement, but the body shows no human study for lip sync."
+    evidence: "Intro assertion only."
+    strength: weak
+limitations: "Word-level, 300 words, direction of LRSD unclear, no comparison with LSE-C/D, no human study shown."
+skeptic: "Metric validity rests on tracking its own classifier."
+relevance: "Early benchmark paper that pre-dates LSE-based practice; cite as an alternative non-SyncNet lip-sync metric (lipreading based). No language or articulation analysis."
+links: [arxiv_2403.06421, arxiv_2008.10010]

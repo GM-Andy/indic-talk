@@ -1,0 +1,30 @@
+id: arxiv_2301.01767
+title: "Self-Supervised Video Forensics by Audio-Visual Anomaly Detection"
+authors: [Chao Feng, et al. (Ziyang Chen, Andrew Owens)]
+year: 2023
+venue: CVPR 2023
+code: https://github.com/cfeng16/audio-visual-forensics
+depth: full
+cluster: deepfake
+question: Detect manipulated talking-face video without any fake training data, using only real videos.
+method: Train a sync model (Chen et al. "Audio-visual synchronisation in the wild", not named SyncNet; ResNet-18 2D+3D visual, VGG-M audio, 3-block fusion Transformer, InfoNCE, delay window +/-15 frames) on real video. Per-frame time-delay distribution (soft cross-entropy variant is best), or AV activations, is then modelled by a small autoregressive Transformer (2 blocks) over 50-frame (2 s) windows. The summed negative log-likelihood is the fake score.
+data: "Train (real only): LRS2 97k videos, LRS3 120k videos, split in 3 parts so sync and AR models see different data. Eval: FakeAVCeleb (600 test: 100 real, 500 fake; Faceswap, FS-GAN, Wav2Lip, SV2TTS), KoDF Korean (100 real, 100 fake from 62,166 real / 175,776 fake), LipGAN set (100 real, 100 fake). 25 fps, 16 kHz, mel 21x80."
+metric: "AP and AUC. Sync judge used as a FEATURE extractor feeding an anomaly model (the sync model's own softmax over delays, not a thresholded LSE-C). No threshold: score is likelihood."
+languages: "Train English only (LRS2, LRS3). Test FakeAVCeleb (English, VoxCeleb2 based) and KoDF (Korean). Cross-language test is Korean only."
+claims:
+  - text: "On FakeAVCeleb the method gets AVG-FV AP/AUC 94.2/94.5 (LRS2 sync) and 91.3/92.8 (LRS3), vs RealForensics 95.3/97.1 and LipForensics 89.4/91.1 (supervised, retrained on FakeAVCeleb)."
+    evidence: "Table 1, 600 test videos, one training run per setting (no CIs reported in the text I read)"
+    strength: moderate
+  - text: "Trained only on English, the method transfers to Korean KoDF: AP/AUC 87.6/86.9 (LRS2), below RealForensics 95.7/93.6 and above LipForensics 89.5/86.6 AP."
+    evidence: "Table 2, 100 real + 100 fake videos, audio-driven fakes (ATFHP, Wav2Lip)"
+    strength: weak
+  - text: "Real-video-with-fake-audio (RVFA) is weak: 62.4 AP (LRS2), 70.7 AP (LRS3). Appearance-only edits that keep sync are not caught (authors' limitation)."
+    evidence: "Table 1, Sec. 6"
+    strength: moderate
+  - text: "Time-delay distribution features beat the discrete argmax delay: 87.8/90.0 vs 80.8/86.5 AVG-ALL AP/AUC."
+    evidence: "Table 3 (row alignment partly ambiguous in my extraction)"
+    strength: moderate
+limitations: "KoDF test is only 200 videos and one non-English language; no per-language or per-speaker breakdown; real videos in KoDF are not analysed for false positive rate by speaker; the paper does not test whether low-articulation or unfamiliar-language real speech gets a high fake score. Trained on tightly cropped English news/TED style faces."
+skeptic: "Cross-language transfer is shown on 200 Korean clips against a supervised baseline that does better. Fake score mixes sync with AV activation features, so it may react to articulation or language familiarity. Never measured on real-only non-English speech."
+relevance: "Closest published sync-feature anomaly detector. It uses a sync model's delay distribution as a feature with no fixed threshold, so the failure we describe (fixed LSE-C threshold rejecting in-sync low-articulation or unfamiliar-language speakers) is not tested. We can cite it as a sync-judge application and note that an anomaly score fitted on English real video would plausibly flag unfamiliar-language real speech [inference]. Application: our cohort normalisation could be applied to its fake score."
+links: [arxiv_2412.00175, arxiv_2508.09913, arxiv_2406.02951, lipforensics_cvpr2021, realforensics_cvpr2022, fakeavceleb_neurips2021]

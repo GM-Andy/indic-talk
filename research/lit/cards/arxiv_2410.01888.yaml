@@ -1,0 +1,21 @@
+id: arxiv_2410.01888
+title: "Conformal Prediction Sets Can Cause Disparate Impact"
+authors: [Jesse C. Cresswell, et al. (Kumar, Sui, Belbahri)]
+year: 2024
+venue: "arXiv preprint (v2, Feb 2025); no venue listed"
+code: null
+depth: abstract
+cluster: fairness_calib
+question: "Does showing conformal prediction sets to human decision makers create disparate impact across groups?"
+method: "Human-participant experiments with prediction sets under marginal and equalised coverage; proposes equalising set sizes."
+data: "not in abstract."
+metric: "Disparate impact of decisions. Judge use: none."
+languages: "not applicable"
+claims:
+  - text: "Equalised coverage sets increase disparate impact compared with marginal coverage; equalising set sizes across groups reduces it."
+    evidence: "Abstract only."
+    strength: weak
+limitations: "Abstract only."
+skeptic: "Human-subject results depend on task."
+relevance: "Marginal. Conformal methods give coverage guarantees per group but do not address a score that encodes evidence quantity. We can state that group-conditional conformal prediction is an alternative fix and that we did not find it applied to sync judges."
+links: [arxiv_2010.14134]

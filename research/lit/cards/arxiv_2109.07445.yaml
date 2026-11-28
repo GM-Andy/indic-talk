@@ -1,0 +1,21 @@
+id: arxiv_2109.07445
+title: "Challenges in Detoxifying Language Models"
+authors: [Johannes Welbl, et al. (Glaese, Uesato, Dathathri, Mellor, Hendricks, Anderson, Kohli, Coppin, Huang)]
+year: 2021
+venue: "arXiv preprint (v1); venue not named on the page [Findings of EMNLP 2021 per the ACL anthology link in search results]"
+code: null
+depth: abstract
+cluster: fairness_calib
+question: "What does reducing LM toxicity with automatic classifiers cost?"
+method: "Compare mitigation strategies (including training-data filtering by a toxicity classifier) with automatic and human evaluation."
+data: "RealToxicityPrompts and others (not detailed in abstract)."
+metric: "Toxicity classifier scores. Classifier used as filter and as metric."
+languages: "English [inference]"
+claims:
+  - text: "Interventions improve automatic toxicity metrics but reduce LM coverage of text about, and in the dialects of, marginalised groups; after strong reduction humans often disagreed with high automatic toxicity scores."
+    evidence: "Abstract only, no numbers."
+    strength: moderate
+limitations: "Abstract only."
+skeptic: "Dialect coverage measured through proxies."
+relevance: "Precedent for a learned-scorer filter or metric penalising dialects, in text. Same pattern as our threshold on LSE-C."
+links: [arxiv_2201.10474, arxiv_2104.08758]

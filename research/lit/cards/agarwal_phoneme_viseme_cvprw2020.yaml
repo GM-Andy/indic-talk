@@ -1,0 +1,21 @@
+id: agarwal_phoneme_viseme_cvprw2020
+title: "Detecting Deep-Fake Videos from Phoneme-Viseme Mismatches"
+authors: [Shruti Agarwal, et al.]
+year: 2020
+venue: CVPR Workshops 2020
+code: null
+depth: abstract
+cluster: deepfake
+question: Detect lip-sync fakes where mouth shape fails to match phonemes such as M, B, P.
+method: not read in this session (web-fetch budget ran out); see claims for what is known
+data: not stated
+metric: "Judge use: none (rule based, phoneme to viseme)"
+languages: not stated
+claims:
+  - text: "Name and venue from memory."
+    evidence: "Explicitly articulation-dependent and language-dependent by construction (phoneme sets are English) [inference]. Cite as an early example of why language matters."
+    strength: weak
+limitations: "Card is abstract or title level only; numbers and protocol not verified by me."
+skeptic: "Not assessed at this depth."
+relevance: ""
+links: []

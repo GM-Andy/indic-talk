@@ -1,0 +1,22 @@
+id: arxiv_1804.03619
+title: "Looking to Listen at the Cocktail Party"
+authors: ["Ariel Ephrat et al."]
+year: 2018
+venue: "SIGGRAPH 2018 [inference from ACM DOI]"
+code: null
+depth: abstract
+cluster: other_uses
+question: "Separate one speaker from a mixture using the face."
+method: "Audio-visual network conditioned on face crops; trained on AVSpeech."
+data: "AVSpeech, thousands of hours of web video clips."
+metric: "Separation quality; no sync judge in abstract (AVSpeech built with face-speech filtering [not verified here])."
+languages: "not stated"
+claims:
+  - text: "Speaker-independent AV separation beats audio-only and per-speaker AV models."
+    evidence: "Abstract."
+    strength: moderate
+limitations: "Abstract only read."
+skeptic: "Dataset construction details not read."
+relevance: "Dataset pipeline is a possible silent consumer of sync filtering; verify before citing."
+links: ["arxiv_2101.03149"]
+# title check 28 Nov: arXiv API now lists this id under a different title (likely a version rename); verify the version cited.

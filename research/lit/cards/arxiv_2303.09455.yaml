@@ -1,0 +1,26 @@
+id: arxiv_2303.09455
+title: "Learning Cross-lingual Visual Speech Representations"
+authors: [Andreas Zinonos, et al. (Haliassos, Ma, Petridis, Pantic)]
+year: 2023
+venue: arXiv preprint; the page names no venue
+code: null
+depth: abstract
+cluster: av_speech_lang
+question: Does self-supervised visual speech representation learning transfer across languages? Prior cross-lingual work was audio only.
+method: Pretrain an audio-visual model with the RAVEn framework on unlabelled multilingual data, then fine-tune the visual model on labelled transcriptions.
+data: not stated on the page.
+metric: not read. Judge use none.
+languages: multilingual, specific languages not stated on the page we read.
+claims:
+  - text: Multilingual pretraining beats English-only pretraining, and more data helps, but at fixed data monolingual models tend to do better.
+    evidence: Abstract only.
+    strength: weak
+  - text: Pretraining on more similar languages gives better results, and fine-tuning on an unseen language is competitive with a seen one.
+    evidence: Abstract only.
+    strength: weak
+limitations: Only the abstract page was read, so no numbers or language list.
+skeptic: Language similarity may be confounded with dataset domain.
+relevance: >
+  Most direct published evidence that pretraining-language similarity matters for visual speech, which parallels our causal
+  training-language result for AV-HuBERT judges. Should be read in full before submission. Threat to novelty is low because it does not study sync judges.
+links: [arxiv_2212.06246, arxiv_2308.09311, ma2022_vsr_multi]

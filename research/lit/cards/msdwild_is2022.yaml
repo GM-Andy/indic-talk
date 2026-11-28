@@ -1,0 +1,21 @@
+id: msdwild_is2022
+title: "MSDWild: Multi-modal Speaker Diarization Dataset in the Wild"
+authors: ["Liu et al. [first-author initials not confirmed]"]
+year: 2022
+venue: "Interspeech 2022"
+code: null
+depth: abstract
+cluster: other_uses
+question: "Diarisation data with overlap and varied speakers in the wild."
+method: "Multi-modal in-the-wild diarisation dataset."
+data: "Not read."
+metric: "Not read."
+languages: "not stated (only listing seen)"
+claims:
+  - text: "Exists as Interspeech 2022 paper (search listing only)."
+    evidence: "Search result title and URL."
+    strength: weak
+limitations: "Only the listing was seen; no content read."
+skeptic: "Unknown."
+relevance: "Candidate multilingual AV diarisation data; read before citing."
+links: ["arxiv_2111.14448"]

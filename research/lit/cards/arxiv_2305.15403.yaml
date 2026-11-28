@@ -1,0 +1,21 @@
+id: arxiv_2305.15403
+title: "AV-TranSpeech: Audio-Visual Robust Speech-to-Speech Translation"
+authors: ["Rongjie Huang et al."]
+year: 2023
+venue: "not stated (arXiv; ACL 2023 [unverified])"
+code: "https://AV-TranSpeech.github.io (samples only)"
+depth: abstract
+cluster: other_uses
+question: "S2ST robust to noise using lip video."
+method: "Direct AV S2ST without text, self-supervised pre-training and cross-modal distillation."
+data: "Two language pairs (not named). 10 h and 30 h low-resource AV settings."
+metric: "Translation BLEU; no sync judge in abstract."
+languages: "Two language pairs, not named"
+claims:
+  - text: "Cross-modal distillation gives +7.6 BLEU on average in 10 h and 30 h AV settings."
+    evidence: "Abstract."
+    strength: moderate
+limitations: "Abstract only read."
+skeptic: "Not a sync paper."
+relevance: "Context only: AV speech translation does not yet depend on sync judges here."
+links: ["arxiv_2412.16530"]

@@ -1,0 +1,21 @@
+id: arxiv_2301.08237
+title: "LoCoNet: Long-Short Context Network for Active Speaker Detection"
+authors: ["Xizi Wang et al."]
+year: 2023
+venue: "not stated (arXiv preprint)"
+code: "https://github.com/SJTUwxz/LoCoNet_ASD [abstract says code will be released; unverified]"
+depth: abstract
+cluster: other_uses
+question: "ASD should use long-term intra-speaker and short-term inter-speaker context."
+method: "Self-attention for long-term, convolution for short-term context."
+data: "AVA-ActiveSpeaker, Columbia, Talkies, Ego4D."
+metric: "ASD model itself."
+languages: "not stated"
+claims:
+  - text: "mAP 95.2 on AVA-ActiveSpeaker, 68.1 on Columbia, 97.2 on Talkies, 59.7 on Ego4D, per abstract."
+    evidence: "Abstract only."
+    strength: moderate
+limitations: "Abstract only read. Ego4D mAP 59.7 shows large drop out of domain."
+skeptic: "Scene context could let the model guess without using lip-audio sync."
+relevance: "Strong ASD baseline; its use of inter-speaker context means it is not a pure sync judge, which matters if we compare judges."
+links: ["arxiv_2505.21954", "arxiv_2107.06592"]

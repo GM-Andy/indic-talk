@@ -1,0 +1,21 @@
+id: realforensics_cvpr2022
+title: "Leveraging Real Talking Faces via Self-Supervision for Robust Forgery Detection (RealForensics)"
+authors: [Alexandros Haliassos, et al.]
+year: 2022
+venue: CVPR 2022
+code: null
+depth: abstract
+cluster: deepfake
+question: Pretrain on real talking faces with audio-visual self-supervision, then detect forgeries from video.
+method: not read in this session (web-fetch budget ran out); see claims for what is known
+data: not stated
+metric: "Judge use: feature (AV self-supervised pretraining)"
+languages: not stated
+claims:
+  - text: "From Feng et al. Table 1: AVG-FV AP/AUC 95.3/97.1 on FakeAVCeleb; KoDF AP/AUC 95.7/93.6, the best Korean result there."
+    evidence: "Strong baseline that transferred well to Korean in Feng et al. Must beat or cite."
+    strength: weak
+limitations: "Card is abstract or title level only; numbers and protocol not verified by me."
+skeptic: "Not assessed at this depth."
+relevance: "arxiv_2301.01767, lipforensics_cvpr2021"
+links: []

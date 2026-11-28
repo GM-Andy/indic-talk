@@ -1,0 +1,31 @@
+id: arxiv_2604.16808
+title: "Modeling Biomechanical Constraint Violations for Language-Agnostic Lip-Sync Deepfake Detection (BioLip; arXiv listing title variant: LADDER)"
+authors: [Hao Chen, et al. (Junnan Xu)]
+year: 2026
+venue: not stated (arXiv preprint)
+code: null
+depth: full
+cluster: deepfake
+question: Lip-sync deepfake detectors that depend on audio-visual alignment are language-dependent. Can video-only lip kinematics detect fakes across languages?
+method: MediaPipe 64 perioral landmarks, normalised by mouth centre and corner distance. For 25-frame windows (stride 5) take the temporal std of displacement, velocity, acceleration and jerk per landmark (256-d). A 107k-parameter MLP classifies. No audio, no pretrained encoder.
+data: "Train: AVLips (3,396 real, 4,206 fake from Wav2Lip, TalkLip, SadTalker; balanced 6,792; 70/15/15 identity split). Zero-shot: CMLR Mandarin (500 real, 500 Wav2Lip), FakeAVCeleb (500 real, 500 Wav2Lip; counts inconsistent in paper), PolyGlotFake subset (1,429 videos, VideoRetalking, 7 languages)."
+metric: "Video-level AUC. No sync judge is run. SyncNet is only named in related work. Judge use: none."
+languages: "Train mostly English (AVLips). Test Mandarin (CMLR), FakeAVCeleb (English), PolyGlotFake 7 languages."
+claims:
+  - text: "AUC AVLips 0.905, CMLR 0.779, FakeAVCeleb 0.969, PolyGlotFake 0.843; baselines (MesoNet 0.567, Xception 0.605, DSP-FWA 0.666, XRes 0.684) on PolyGlotFake were trained on FakeAVCeleb."
+    evidence: "Tables 1, 3"
+    strength: weak
+  - text: "PolyGlotFake per-language AUC: Spanish 0.891, French 0.883, Chinese 0.880, Japanese 0.866, Arabic 0.834, Russian 0.764, English 0.700. English is the worst."
+    evidence: "Table 2; authors explain English as VideoRetalking producing more plausible English lip motion, untested"
+    strength: weak
+  - text: "FakeAVCeleb AUC by ethnic group 0.945 to 0.972 (std 0.009)."
+    evidence: "Table 1"
+    strength: weak
+  - text: "Authors cite LipFD as over 95% accuracy on English and 72.53% on Chinese, and argue AV methods are language-dependent."
+    evidence: "Secondhand citation, different metric from BioLip's 77.9% AUC, no experiment of their own on sync detectors across languages"
+    strength: weak
+limitations: "No venue, no code, no appendix. FakeAVCeleb counts inconsistent (1,000 vs 676 vs 792). AVLips test is in-distribution but called zero-shot in abstract. Heavy compression (CRF 40) drops AUC by 0.147. Only AUC, no threshold, EER or seeds. Baselines not matched in training data."
+skeptic: "The language-agnostic claim rests on one extra language with controlled generation (Mandarin, 0.779) and a seven-language set where per-language AUC varies 0.70 to 0.89. The cause of the variation (generator vs language) is not separated. Jitter may track articulation magnitude, which differs by speaker and language."
+relevance: "Direct motivation for our paper from the detector side: authors state AV-sync detectors are language-dependent but do not test it. Their video-only kinematic jitter feature is an articulation-magnitude proxy, supporting our finding that lip movement amount matters [inference]. Not a threat to novelty (no sync judge measured on real speech). Cite as unproven assertion plus per-language table."
+links: [arxiv_2405.08838, arxiv_2401.15668, arxiv_2301.01767]
+# title check 28 Nov: arXiv API now lists this id under a different title (likely a version rename); verify the version cited.

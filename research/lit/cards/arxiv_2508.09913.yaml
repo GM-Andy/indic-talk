@@ -1,0 +1,21 @@
+id: arxiv_2508.09913
+title: "SpeechForensics: Audio-Visual Speech Representation Learning for Face Forgery Detection"
+authors: [Yachao Liang, et al.]
+year: 2024
+venue: NeurIPS 2024 (arXiv posted 2025)
+code: null
+depth: abstract
+cluster: deepfake
+question: Detect face forgery from audio-visual speech consistency using representations learned on real talking faces.
+method: not read in this session (web-fetch budget ran out); see claims for what is known
+data: not stated
+metric: "Judge use: feature (AV-HuBERT style speech representations compared across modalities) [inference]"
+languages: not stated
+claims:
+  - text: "Unsupervised sync-style detector. In BabelFake it is the best overall (AUC 79.79) with per-language AUC 77.5 to 83.8."
+    evidence: "Title and venue from search result; BabelFake table (Table 4) for numbers."
+    strength: weak
+limitations: "Card is abstract or title level only; numbers and protocol not verified by me."
+skeptic: "Not assessed at this depth."
+relevance: "A sync-like judge used as detector; BabelFake gives its language and demographic spread (White 81.1 vs non-White 74.7). Closest to our AV-HuBERT scorer, so must cite."
+links: [arxiv_2610.06339, arxiv_2301.01767]

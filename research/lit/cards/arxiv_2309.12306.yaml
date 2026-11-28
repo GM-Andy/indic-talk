@@ -1,0 +1,21 @@
+id: arxiv_2309.12306
+title: "TalkNCE: Improving Active Speaker Detection with Talk-Aware Contrastive Learning"
+authors: ["Chaeyoung Jung et al."]
+year: 2023
+venue: "not stated (arXiv preprint)"
+code: null
+depth: abstract
+cluster: other_uses
+question: "Make ASD learn the speech-face-motion link better."
+method: "Contrastive loss applied only to segments where the on-screen person talks; added to existing ASD objectives."
+data: "AVA-ActiveSpeaker, ASW."
+metric: "Sync-like contrastive loss during training; ASD mAP evaluation."
+languages: "not stated"
+claims:
+  - text: "States state-of-the-art on AVA-ActiveSpeaker and ASW; abstract gives no numbers."
+    evidence: "Abstract."
+    strength: weak
+limitations: "Abstract only read; numbers come from UniTalk card (TalkNCE 83.2 on UniTalk)."
+skeptic: "Gains over strong baselines may be small."
+relevance: "Example of a sync-contrastive loss in ASD; same family as SyncNet loss. ASW source includes cross-domain test on dubbed video."
+links: ["arxiv_2108.07640", "arxiv_2505.21954"]

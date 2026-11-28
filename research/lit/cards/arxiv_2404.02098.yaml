@@ -1,0 +1,21 @@
+id: arxiv_2404.02098
+title: "BRAVEn: Improving Self-Supervised Pre-training for Visual and Auditory Speech Recognition"
+authors: [Alexandros Haliassos, et al. (Zinonos, Mira, Petridis, Pantic)]
+year: 2024
+venue: ICASSP 2024
+code: https://github.com/ahaliassos/raven
+depth: abstract
+cluster: av_speech_lang
+question: Improve RAVEn pretraining and study scaling with more unlabelled data.
+method: Extension of RAVEn learning from raw audio-visual data without labels.
+data: Only the LRS3 test set is named on the page.
+metric: WER. Judge use none.
+languages: not stated, LRS3 evaluation implies English.
+claims:
+  - text: 20.0% VSR WER and 1.7% ASR WER on LRS3 test with 30 h of labels and no external ASR models.
+    evidence: Abstract.
+    strength: weak
+limitations: Abstract only.
+skeptic: Pretraining corpus and its language mix are not given in what we read.
+relevance: Another English-pretrained AV encoder. Same caveat as AV-HuBERT for language familiarity.
+links: [arxiv_2212.06246, arxiv_2303.09455]

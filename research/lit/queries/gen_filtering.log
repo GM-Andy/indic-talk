@@ -1,0 +1,6 @@
+gen_filtering OpenHumanVid large-scale high-quality dataset human-centric video generation filtering
+gen_filtering SpeakerVid-5M audio-visual dialogue dataset SyncNet filtering
+gen_filtering Wan-S2V audio-driven cinematic video generation arXiv data filtering lip sync
+gen_filtering talking head video diffusion DPO reinforcement learning SyncNet reward lip-sync preference optimization
+gen_filtering multilingual talking head dataset lip sync SyncNet filter confidence threshold languages arXiv 2025
+gen_filtering (direct page reads) arXiv 2412.00115, 2507.09862, 2512.14938, 2410.10122, 2411.16331, 2410.07718, 2412.00733, 2406.08801, 2407.08136, 2502.01061, 2409.02634, 2504.04842, 2508.14033, 2505.20156, 2508.18621, 2505.23525

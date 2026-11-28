@@ -1,0 +1,21 @@
+id: streamsync_wacv2025
+title: Temporally Streaming Audio-Visual Synchronization for Real-World Videos
+authors: [Jordan Voas, et al.]
+year: 2025
+venue: WACV 2025
+code: "https://github.com/jvoas655/StreamSync"
+depth: skim
+cluster: sync_models
+question: Sync over long real-world video with streaming refinement.
+method: StreamSync adds a streaming mechanism to SparseSync architecture; introduces RealSync dataset.
+data: RealSync, 670 videos, 927 h, 11,124 five-minute clips from 9 YouTube channels (5 sports, 4 news). Compared on LRS3, VGGSound, AudioSet, AVE, TennisED, VGGSSync, LRS2.
+metric: Accuracy, ROC AUC, mAP; sync model as benchmark.
+languages: not stated in the paper
+claims:
+  - text: StreamSync-LSTM gets accuracy 0.567, ROC AUC 0.961, mAP 0.632 (vs 0.585 mAP for APA SparseSync), with about 3.8% added inference cost vs 824% for Synchformer.
+    evidence: skim of body via fetch summary
+    strength: moderate
+limitations: Languages unstated; broadcast sports and news only.
+skeptic: Unknown.
+relevance: Another sync model with no language analysis; supports the Not found list.
+links: [arxiv_2210.07055, as_synchformer_bmvc2025, arxiv_2401.16423]

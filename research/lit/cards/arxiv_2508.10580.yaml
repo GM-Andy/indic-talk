@@ -1,0 +1,21 @@
+id: arxiv_2508.10580
+title: "Ensembling Synchronisation-based and Face-Voice Association Paradigms for Robust Active Speaker Detection in Egocentric Recordings"
+authors: ["Jason Clarke et al."]
+year: 2025
+venue: "not stated (arXiv; possibly SPECOM 2025 [unverified])"
+code: null
+depth: abstract
+cluster: other_uses
+question: "Sync-based ASD degrades on egocentric video."
+method: "Weighted average of sync-based (TalkNet, Light-ASD) and face-voice association models plus refined preprocessing."
+data: "Ego4D-AVD validation."
+metric: "Sync models as judge; ensemble."
+languages: "not stated"
+claims:
+  - text: "Ensemble reaches 70.2% mAP with TalkNet and 66.7% with Light-ASD on Ego4D-AVD validation."
+    evidence: "Abstract."
+    strength: moderate
+limitations: "Abstract only read."
+skeptic: "Simple averaging weights tuned on validation."
+relevance: "Direct evidence that sync judges are fragile under visual degradation, and that face-voice (identity) signals complement them."
+links: ["arxiv_2107.06592", "arxiv_2303.04439"]

@@ -1,0 +1,21 @@
+id: arxiv_2207.10246
+title: "GBDF: Gender Balanced DeepFake Dataset Towards Fair DeepFake Detection"
+authors: [Aakash Varma Nadimpalli, et al. (Ajita Rattani)]
+year: 2022
+venue: ICPR 2022 workshop [from memory, unverified]
+code: null
+depth: abstract
+cluster: deepfake
+question: Build a gender-balanced deepfake dataset and measure gender gaps in detectors.
+method: not read in this session (web-fetch budget ran out); see claims for what is known
+data: not stated
+metric: "Judge use: none (visual)"
+languages: not stated
+claims:
+  - text: "Title from search result only."
+    evidence: "Fairness benchmark, visual-only. No audio or language."
+    strength: weak
+limitations: "Card is abstract or title level only; numbers and protocol not verified by me."
+skeptic: "Not assessed at this depth."
+relevance: "arxiv_2105.00558"
+links: []

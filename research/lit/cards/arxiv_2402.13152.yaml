@@ -1,0 +1,21 @@
+id: arxiv_2402.13152
+title: "AnnoTheia: A Semi-Automatic Annotation Toolkit for Audio-Visual Speech Technologies"
+authors: ["not stated in fetched excerpt"]
+year: not stated
+venue: "not stated (LREC-format [inference])"
+code: null
+depth: abstract
+cluster: other_uses
+question: "Open toolkit to build AV speech corpora in new languages."
+method: "Scene detection, TalkNet-ASD to find on-screen speech, Whisper transcription; TalkNet adapted to Spanish using LIP-RTVE; new RTVE-ASD corpus."
+data: "LIP-RTVE, RTVE-ASD (Spanish TV)."
+metric: "ASD as filter to pick speaking face; 51-frame context best."
+languages: "Spanish adaptation; Whisper covers about 100 languages."
+claims:
+  - text: "Adapted ASD reaches about 95.4% accuracy and 99.3% AUC on test set with 51-frame context."
+    evidence: "Abstract."
+    strength: moderate
+limitations: "Title and authors not confirmed from the page; abstract only. Accuracy on easy TV data."
+skeptic: "High accuracy on broadcast Spanish may not transfer."
+relevance: "Rare example of adapting an ASD sync judge to a non-English language; implies authors saw a need to adapt. Cite as language-adaptation precedent."
+links: ["arxiv_2107.06592"]

@@ -1,0 +1,23 @@
+id: arxiv_2308.09311
+title: "Lip Reading for Low-resource Languages by Learning and Combining General Speech Knowledge and Language-specific Knowledge"
+authors: [Minsu Kim, et al. (Yeo, Choi, Ro)]
+year: 2023
+venue: arXiv preprint (v2 Jan 2024); the page names no venue
+code: null
+depth: abstract
+cluster: av_speech_lang
+question: Lip reading for languages with little video-text data.
+method: >
+  Learn general lip-movement modelling by predicting speech units from a high-resource language, on the premise that phonemes are shared across languages.
+  Then learn language-specific knowledge with a memory-augmented decoder (LMDecoder) trained on audio-text data.
+data: not stated in the abstract page.
+metric: not read; judge use none stated.
+languages: English, Spanish, French, Italian, Portuguese.
+claims:
+  - text: A visual front end trained on one high-resource language plus a language-specific audio-text decoder enables lip reading in low-resource languages. No numbers read.
+    evidence: Abstract only.
+    strength: weak
+limitations: Only the abstract page was read. All five languages are European and mostly Romance, so the premise of shared phonemes is not tested on Japanese, Korean or Mandarin.
+skeptic: Shared-phoneme transfer may hold only for typologically close languages.
+relevance: A published method that assumes visual speech transfers across languages through shared phonemes. We should cite it as the opposing assumption and note the language set is narrow.
+links: [arxiv_2303.09455, ma2022_vsr_multi, muavic]
