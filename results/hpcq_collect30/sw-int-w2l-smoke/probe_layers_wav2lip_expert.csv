@@ -1,0 +1,13 @@
+judge,layer,C,n,r2_lipspeed_all,r2_lipspeed_all_ctrl,r2_lipspeed_en,r2_lipspeed_ja,auc_lang_en_ja,auc_lang_en_rest,r2_score,r2_score_mean_only
+wav2lip_expert,v|face.0,32,14,,,,,,,,
+wav2lip_expert,v|face.3,64,14,,,,,,,,
+wav2lip_expert,v|face.6,128,14,,,,,,,,
+wav2lip_expert,v|face.10,256,14,,,,,,,,
+wav2lip_expert,v|face.13,512,14,,,,,,,,
+wav2lip_expert,v|face.16,512,14,,,,,,,,
+wav2lip_expert,a|audio.0,32,14,,,,,,,,
+wav2lip_expert,a|audio.3,64,14,,,,,,,,
+wav2lip_expert,a|audio.5,64,14,,,,,,,,
+wav2lip_expert,a|audio.8,128,14,,,,,,,,
+wav2lip_expert,a|audio.10,256,14,,,,,,,,
+wav2lip_expert,a|audio.13,512,14,,,,,,,,

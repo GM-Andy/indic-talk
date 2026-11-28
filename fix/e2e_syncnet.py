@@ -169,7 +169,8 @@ def main():
     rng = np.random.default_rng([a.seed, step])
 
     usable = lambda u: (os.path.exists(f"{a.crops}/{u}.mp4") and os.path.exists(f"{a.crops}/{u}.wav")
-                        and os.path.getsize(f"{a.crops}/{u}.wav") > 2000)   # empty wavs crashed validation
+                        and os.path.getsize(f"{a.crops}/{u}.wav") > 2000
+                    and open(f"{a.crops}/{u}.wav", "rb").read(4) == b"RIFF")   # empty wavs crashed validation
     n_tr, n_va = len(tr), len(va)
     tr, va = tr[tr.uid.map(usable)].reset_index(drop=True), va[va.uid.map(usable)].reset_index(drop=True)
     print(f"dropped unusable crops: train {n_tr - len(tr)}, val {n_va - len(va)}", flush=True)

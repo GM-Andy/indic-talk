@@ -8,6 +8,13 @@
 #SBATCH --mem=120G
 #SBATCH --time=24:00:00
 set -uo pipefail
+# Keep this worker alive: no idle exit, and queue a successor that starts when this job ends (max 8 hops).
+export IDLE_MIN=${IDLE_MIN:-100000}
+_hop=${CHAIN:-0}
+if [ "$_hop" -lt 8 ] && [ -n "${SLURM_JOB_ID:-}" ]; then
+  _cmd=$(scontrol show job "$SLURM_JOB_ID" 2>/dev/null | sed -n 's/.*Command=\([^ ]*\).*/\1/p' | head -1)
+  [ -f "$_cmd" ] && sbatch --parsable --dependency=afterany:$SLURM_JOB_ID --export=ALL,CHAIN=$((_hop+1)) "$_cmd" | sed 's/^/successor job: /' || echo "no successor (script path not found)"
+fi
 export CPU_WORKER=1 BACKLOG=${BACKLOG:-/scratch/$USER/hpcq/backlog}
 case $USER in
   rohan.gupta.ug24) W=/scratch/rohan.gupta.ug24/indicsync_v2; export VENV=${VENV:-/scratch/rohan.gupta.ug24/venvs/indicsync2} ;;

@@ -1,0 +1,29 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/a689e939357f",
+ "cpus": 4,
+ "env": {
+  "CONDS": "v_null,v_res160,v_res112,v_res80,v_res56,v_res40,v_blur1,v_blur2,v_blur3,v_blur4,v_crf28,v_crf34,v_crf40,v_crf46,v_fps12,v_fps8,v_fps6,v_occ25,v_occ50,v_occ75,v_occ100,v_occfh50",
+  "LIMIT": "2",
+  "RESULTS": "{out}",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-28T03:51:17+0530",
+ "gpu": "any",
+ "gpu_gb": 8,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "hours": 1,
+ "id": "rt-dose-core-smoke",
+ "mem_gb": 2,
+ "minutes": 6.0,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+ ],
+ "note": "RED TEAM smoke: 22 dose conditions (resolution, blur, crf, fps, mouth occlusion, forehead control) on 2 clips per language, 3 core judges",
+ "priority": 99,
+ "script": "hpc_next/24_streams.sbatch",
+ "started": "2026-11-28T03:45:16+0530",
+ "worker": "18000"
+}

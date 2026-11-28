@@ -1,0 +1,31 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/27be4a27c98b",
+ "cpus": 4,
+ "env": {
+  "OUT_NAME": "design2_core_1",
+  "RESULTS": "{out}",
+  "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+  "SHARD": "1/4",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-28T05:00:43+0530",
+ "gpu": "any",
+ "gpu_gb": 10,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+ "hours": 3,
+ "id": "bk-design2-core-1",
+ "mem_gb": 2,
+ "minutes": 3.5,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6"
+ ],
+ "note": "DESIGN v2: SyncNet, StableSyncNet, Synchformer (primary p_corr score) on aligned TalkVid and MultiTalk dev clips",
+ "priority": 99,
+ "script": "hpc_next/54_design_core.sbatch",
+ "started": "2026-11-28T04:57:13+0530",
+ "worker": "18043"
+}

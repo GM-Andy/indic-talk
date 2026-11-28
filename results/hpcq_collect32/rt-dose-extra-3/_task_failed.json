@@ -1,0 +1,32 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/a689e939357f",
+ "cpus": 6,
+ "env": {
+  "OUT_NAME": "rt_dose_extra_3",
+  "RESULTS": "{out}",
+  "SHIFTS": "0",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "VERSIONS": "v_occ50,v_occ50_swap,v_occ75,v_occ75_swap,v_occ100,v_occ100_swap,v_occfh50,v_occfh50_swap",
+  "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 1,
+ "finished": "2026-11-28T06:03:49+0530",
+ "gpu": "any",
+ "gpu_gb": 12,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+ "hours": 10,
+ "id": "rt-dose-extra-3",
+ "mem_gb": 24,
+ "minutes": 55.6,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose/DONE_8"
+ ],
+ "note": "RED TEAM: 8 extra judges on dose edits ['v_occ50', 'v_occ75', 'v_occ100', 'v_occfh50'] + swaps",
+ "priority": 91,
+ "requeued_by": "drain",
+ "script": "hpc_next/20_more_judges.sbatch",
+ "started": "2026-11-28T05:08:14+0530",
+ "worker": "18043"
+}

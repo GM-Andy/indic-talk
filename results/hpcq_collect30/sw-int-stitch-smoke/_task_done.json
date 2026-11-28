@@ -1,0 +1,28 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/7f8ec13e9466",
+ "cpus": 4,
+ "env": {
+  "BOOT": "50",
+  "LIMIT": "4",
+  "MODE": "avh_stitch",
+  "RESULTS": "{out}",
+  "ROI_CACHE": "{run}/roi",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-28T04:46:56+0530",
+ "gpu": "any",
+ "gpu_gb": 10,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "hours": 1,
+ "id": "sw-int-stitch-smoke",
+ "mem_gb": 32,
+ "minutes": 1.5,
+ "note": "smoke: AV-HuBERT en/ja front-end stitching (PREREG_SWEEP S5)",
+ "priority": 89,
+ "script": "hpc_next/40_probe.sbatch",
+ "started": "2026-11-28T04:45:26+0530",
+ "worker": "18001"
+}

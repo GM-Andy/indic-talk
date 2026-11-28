@@ -1,0 +1,36 @@
+{
+ "after": [
+  "bk-course-mtprep"
+ ],
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/4f859063c7c0",
+ "cpus": 4,
+ "env": {
+  "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+  "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+  "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv",
+  "MODE": "train",
+  "NORM": "run",
+  "RESULTS": "{out}",
+  "SEED": "0",
+  "TAG": "_mt_enja",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-28T05:36:16+0530",
+ "gpu": "any",
+ "gpu_gb": 12,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+ "hours": 4,
+ "id": "bk-course-train-mt-enja-s0",
+ "mem_gb": 16,
+ "minutes": 13.5,
+ "needs": [],
+ "note": "PLAN_FIX fix 2: SyncNet fine-tune on MultiTalk, arm enja, seed 0, softmax, 3,000 steps",
+ "priority": 90,
+ "requeued_by": "drain",
+ "script": "hpc_next/41_course_fix.sbatch",
+ "started": "2026-11-28T05:22:45+0530",
+ "worker": "18044"
+}

@@ -1,0 +1,35 @@
+{
+ "after": [
+  "bk-course-prep-0",
+  "bk-course-prep-1"
+ ],
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/63cc2ba61438",
+ "cpus": 4,
+ "env": {
+  "MODE": "train",
+  "NORM": "clip_conv",
+  "RESULTS": "{out}",
+  "SAVE": "10",
+  "SEED": "0",
+  "STEPS": "20",
+  "TAG": "_smoke",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-28T05:36:16+0530",
+ "gpu": "any",
+ "gpu_gb": 16,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+ "hours": 0.5,
+ "id": "bk-course-fix-smoke",
+ "mem_gb": 16,
+ "minutes": 0.5,
+ "needs": [],
+ "note": "train_fix smoke (records step time and peak memory)",
+ "priority": 85,
+ "script": "hpc_next/41_course_fix.sbatch",
+ "started": "2026-11-28T05:35:46+0530",
+ "worker": "18044"
+}

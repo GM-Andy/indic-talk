@@ -551,5 +551,53 @@
    "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2/DONE_1"
   ],
   "note": "DESIGN core judges, bilingual en-ko en-hi dev speakers"
+ },
+ {
+  "id": "bk-design-mfa2",
+  "script": "hpc_next/53_design_mfa.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "MANIFEST": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+   "LANGS": "en,ja",
+   "RESULTS": "{out}",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2"
+  },
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 8,
+  "hours": 8,
+  "priority": 97,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/mfa_env/bin/mfa",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/face_landmarker.task",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/cache/huggingface/whisper_large_v3.ok"
+  ],
+  "note": "DESIGN judge-free reference, en and ja, dev clips only (D2), on the design2 rebuilt versions (after the clock fix). Output native_offset.csv"
+ },
+ {
+  "id": "bk-mfa-corpus-debug",
+  "script": "hpc_next/55_mfa_corpus_debug.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "MANIFEST": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 0,
+  "cpus": 4,
+  "mem_gb": 16,
+  "hours": 0.5,
+  "priority": 99,
+  "gpu": "none",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/cache/huggingface/whisper_large_v3.ok"
+  ],
+  "note": "CPU debug of the whisper corpus step on 10 en + 10 ja dev clips: stderr, wav listing, .lab count"
  }
 ]
