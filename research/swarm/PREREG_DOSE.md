@@ -48,3 +48,10 @@ nothing. Ladder2 (tasks rt-ladder2-*) tests the low-articulation side directly:
   and the k ladder is reported as uninformative, not as evidence that amplitude does not matter.
 - Read: slope per judge on r050..r099 (log rate) and on k000..k1null, speaker bootstrap, language
   interaction as in the main rules.
+
+## Addendum, 28 Nov 2026 04:20 UTC (before any VB2 extra-judge score)
+VoxBlink2 replication of the training-language crossover (tasks rt-vb2-mat-*, rt-vb2-extra-*; v_null,
+fps 8, crf 34, occ 75, forehead control; 578 dev clips). Prediction: at fps 8 the VoxCeleb and LRS3
+AV-HuBERTs raise false rejects for ja and ko more than for en (difference CI above 0), and the
+ja-trained AV-HuBERTs raise them for en more than for ja. Supported if both directions hold with
+AUC drop <= 0.02; the forehead control must stay null.
