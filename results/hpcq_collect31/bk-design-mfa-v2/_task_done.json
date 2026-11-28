@@ -1,0 +1,36 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/a988ac678f91",
+ "cpus": 16,
+ "env": {
+  "LANGS": "en,ja",
+  "LIP_MANIFEST": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+  "MANIFEST": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+  "MFA_WORKDIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_mfa_d2v2",
+  "NJ": "12",
+  "RESULTS": "{out}",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-28T05:29:02+0530",
+ "gpu": "none",
+ "gpu_gb": 0,
+ "gpu_name": "none",
+ "hours": 8,
+ "id": "bk-design-mfa-v2",
+ "mem_gb": 24,
+ "minutes": 13.5,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6",
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/mfa_env/bin/mfa",
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/software/face_landmarker.task",
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/cache/huggingface/whisper_large_v3.ok"
+ ],
+ "note": "D2 judge-free reference, en and ja, on the rebuilt (container-clock aligned) TalkVid and MultiTalk dev clips from bk-design2-vers-*; VoxBlink2 is covered by bk-design-mfa. CPU only. Also lipspeed.csv for those clips.",
+ "priority": 97,
+ "script": "hpc_next/53_design_mfa.sbatch",
+ "started": "2026-11-28T05:15:30+0530",
+ "worker": "17997"
+}
