@@ -69,12 +69,14 @@ class Clips(torch.utils.data.Dataset):
     def __len__(self):
         return len(self.stems)
 
-    def __getitem__(self, i):
+    def __getitem__(self, i, _tries=0):
         rng = np.random.default_rng([self.seed, self.epoch, i])
         fr, au = load_crops(self.stems[i])
         mf = mfcc(au)
         n = min(len(fr), len(au) // 640, (mf.shape[1] - 20) // 4 + 1) - 4  # windows; capped so the last audio window fits the MFCC
         if n < self.L + 2 * VS:
+            if _tries < 50:  # rare clip shorter than one training window: use the next clip instead
+                return self.__getitem__((i + 1) % len(self.stems), _tries + 1)
             raise RuntimeError(f"too short: {self.stems[i]}")
         t0 = int(rng.integers(VS, n - self.L - VS + 1))
         v = fr[t0:t0 + self.L + 4]  # L windows of 5 frames
@@ -195,7 +197,10 @@ def main():
     lg = pd.concat([pd.read_csv(f) for f in a.log.split(",")])
     lg = lg[lg.ok.astype(str).eq("True")].drop_duplicates("uid", keep="last")
     d = m.merge(lg[["uid", "roi_motion"]], on="uid")
-    d = d[[os.path.exists(f"{a.crops}/{u}.mp4") for u in d.uid]]
+    ok = lambda u: (os.path.exists(f"{a.crops}/{u}.mp4") and os.path.exists(f"{a.crops}/{u}.wav")
+                    and os.path.getsize(f"{a.crops}/{u}.wav") > 2000
+                    and open(f"{a.crops}/{u}.wav", "rb").read(4) == b"RIFF")
+    d = d[[ok(u) for u in d.uid]]
     n0 = len(d)
     if a.exclude_speakers:
         ex = pd.read_csv(a.exclude_speakers, dtype=str)
