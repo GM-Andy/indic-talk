@@ -447,12 +447,12 @@
    "SCORE": "pmax",
    "SY_EXPS": "23-12-23T18-33-57,24-01-04T16-39-21",
    "INT_LANGS": "en,ja,ko,zh,hi",
-   "COND_RX": "^erase[a-z]*\\|.*\\|(lang|rate|rand1s\\d|pc1)$",
-   "DOSE_SPECS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions=v_crf40 /scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose=v_crf34,v_fps8,v_occ75",
+   "DOSE_SPECS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions=v_crf40+/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose=v_crf34,v_fps8,v_occ75",
    "NSHARDS": "2",
    "LIMIT": "3",
    "BOOT": "50",
-   "MIN_CLIPS": "3"
+   "MIN_CLIPS": "3",
+   "COND_SET": "synch"
   },
   "gpu_gb": 10,
   "cpus": 8,
@@ -474,9 +474,9 @@
    "SCORE": "pmax",
    "SY_EXPS": "23-12-23T18-33-57,24-01-04T16-39-21",
    "INT_LANGS": "en,ja,ko,zh,hi",
-   "COND_RX": "^erase[a-z]*\\|.*\\|(lang|rate|rand1s\\d|pc1)$",
-   "DOSE_SPECS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions=v_crf40 /scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose=v_crf34,v_fps8,v_occ75",
-   "NSHARDS": "2"
+   "DOSE_SPECS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions=v_crf40+/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose=v_crf34,v_fps8,v_occ75",
+   "NSHARDS": "2",
+   "COND_SET": "synch"
   },
   "gpu_gb": 10,
   "cpus": 8,
@@ -500,12 +500,12 @@
    "MODE": "dose_conv",
    "JUDGE": "syncnet_v2",
    "INT_LANGS": "en,ja,ko,zh,hi",
-   "COND_RX": "^erase\\|.*\\|(lang|rate|amp|artic|rand1s\\d|pc1)$",
-   "DOSE_SPECS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions=v_crf40 /scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose=v_crf34,v_fps8,v_occ75",
+   "DOSE_SPECS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions=v_crf40+/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose=v_crf34,v_fps8,v_occ75",
    "NSHARDS": "3",
    "LIMIT": "3",
    "BOOT": "50",
-   "MIN_CLIPS": "3"
+   "MIN_CLIPS": "3",
+   "COND_SET": "conv"
   },
   "gpu_gb": 10,
   "cpus": 8,
@@ -529,9 +529,9 @@
    "MODE": "dose_conv",
    "JUDGE": "syncnet_v2",
    "INT_LANGS": "en,ja,ko,zh,hi",
-   "COND_RX": "^erase\\|.*\\|(lang|rate|amp|artic|rand1s\\d|pc1)$",
-   "DOSE_SPECS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions=v_crf40 /scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose=v_crf34,v_fps8,v_occ75",
-   "NSHARDS": "3"
+   "DOSE_SPECS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions=v_crf40+/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose=v_crf34,v_fps8,v_occ75",
+   "NSHARDS": "3",
+   "COND_SET": "conv"
   },
   "gpu_gb": 10,
   "cpus": 8,
@@ -555,12 +555,12 @@
    "MODE": "dose_conv",
    "JUDGE": "stable_syncnet",
    "INT_LANGS": "en,ja,ko,zh,hi",
-   "COND_RX": "^erase\\|.*\\|(lang|rate|amp|artic|rand1s\\d|pc1)$",
-   "DOSE_SPECS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions=v_crf40 /scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose=v_crf34,v_fps8,v_occ75",
+   "DOSE_SPECS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions=v_crf40+/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose=v_crf34,v_fps8,v_occ75",
    "NSHARDS": "3",
    "LIMIT": "3",
    "BOOT": "50",
-   "MIN_CLIPS": "3"
+   "MIN_CLIPS": "3",
+   "COND_SET": "conv"
   },
   "gpu_gb": 10,
   "cpus": 8,
@@ -584,9 +584,9 @@
    "MODE": "dose_conv",
    "JUDGE": "stable_syncnet",
    "INT_LANGS": "en,ja,ko,zh,hi",
-   "COND_RX": "^erase\\|.*\\|(lang|rate|amp|artic|rand1s\\d|pc1)$",
-   "DOSE_SPECS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions=v_crf40 /scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose=v_crf34,v_fps8,v_occ75",
-   "NSHARDS": "3"
+   "DOSE_SPECS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions=v_crf40+/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose=v_crf34,v_fps8,v_occ75",
+   "NSHARDS": "3",
+   "COND_SET": "conv"
   },
   "gpu_gb": 10,
   "cpus": 8,
