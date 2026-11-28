@@ -56,4 +56,5 @@ AV-HuBERT sweeps); each H200 job still needs the owner's approval. Queue triage:
 - Benchmark: research/benchmark/; D2 error rates: research/backlog/results/d2/
 - Predictive judge: research/judge/; EASJ: research/swarm/decision_judge/; internals: research/swarm/internals/
 - Course fix: course/ and results/course_*; speedup: speedup/
+- Paper drafts (claims, abstract, intro, red team): research/paper/
 - Journal (append only): research/journal.md
