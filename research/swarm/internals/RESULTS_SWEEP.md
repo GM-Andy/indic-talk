@@ -119,6 +119,6 @@ AudioSet checkpoint (raw gap 0.37 [0.12, 0.67]; half B 0.55 [0.16, 1.04]):
 - Raw gap 0.23. Swap AUC is weak (0.66 en, 0.61 ja), so Wav2Lip is a poor acceptance judge on this set. No edit is specific.
 
 ## Still running or queued (28 Nov)
-- SyncNet v2 and StableSyncNet full sweeps (`sw-int-syncnet`, `sw-int-stable`).
+- (SyncNet and StableSyncNet sweeps are done; see above.)
 - StableSyncNet en-FT vs ja-FT weight grafting, seeds 42 and 43 (S6, `sw-int-sgraft-*`).
 - S8 erases on degraded video: Synchformer and SyncNet full runs running; StableSyncNet smoke requeued after an old env-check failure.
