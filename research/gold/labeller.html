@@ -23,6 +23,7 @@ body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); }
 .wrap { max-width: 1480px; margin: 0 auto; padding-block: 12px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 14px; }
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 h1 { font-size: 1.15rem; margin: 0; font-weight: 600; letter-spacing: .01em; }
+h3 { font-size: .95rem; margin: 14px 0 4px; font-weight: 600; }
 h2 { font-size: 1rem; margin: 0 0 6px; font-weight: 600; text-wrap: balance; }
 .grow { flex: 1 1 auto; }
 .pill { font: 12px/1 var(--mono); padding: 6px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
@@ -90,21 +91,37 @@ code { font: 13px var(--mono); background: var(--accent-soft); padding: 1px 5px;
     <span class="pill" id="store">not loaded</span>
     <label class="btn" for="folder">Choose clip folder<input id="folder" type="file" webkitdirectory directory multiple hidden></label>
     <button id="exportBtn" type="button">Export labels</button>
-    <button id="helpBtn" type="button">How to label</button>
+    <button id="helpBtn" type="button">What to do</button>
   </header>
 
-  <section class="panel prose" id="help" hidden>
-    <h2>How to measure an offset</h2>
-    <p>You cannot see an 80 ms offset in real time. People miss audio that leads by up to about 45 ms or lags by up to about 125 ms. So you measure it instead.</p>
+  <section class="panel prose" id="help">
+    <h2>What to do</h2>
+    <p>We use lip-sync scoring models to decide which talking-head clips are in sync. To check those models we need clips whose sync a person has measured by hand. You are helping build that set. Nobody can see an offset of 80 ms by watching, so the page has you measure it from single frames and a picture of the sound.</p>
+    <h3>Before you start</h3>
     <ol class="prose">
-      <li>The top row shows 19 frames of the mouth, 40 ms each. Click the <b>first frame where the lips are apart</b> after being closed. Arrow keys move the choice one frame.</li>
-      <li>The picture below covers the same 760 ms of sound. Dark is loud. The dashed line is the computer's guess for the burst (the click of a p or b, or the start of an m or vowel). If it is wrong, click where the sound starts. <kbd>Shift</kbd> + arrows nudge it by 4 ms.</li>
-      <li>Press <kbd>Enter</kbd>. If there is no clear opening in this strip, press <kbd>N</kbd>. If you are guessing, press <kbd>U</kbd> before <kbd>Enter</kbd>.</li>
-      <li>After two good openings the page moves on. Some clips then ask which of two slowed copies looks in sync. Pick one, or say you cannot tell.</li>
-      <li>Last, tick any problem with the clip and press <kbd>Enter</kbd>.</li>
+      <li>Download <code>gold_bundle_v1.tar</code> from the link you were sent (about 500 MB).</li>
+      <li>Unpack it. On Windows 10 or 11, open PowerShell in the download folder and run <code>tar -xf gold_bundle_v1.tar</code>. On a Mac, double-click the file. You get a folder called <code>gold_v1</code>.</li>
+      <li>Type your name below. Then click <b>Choose clip folder</b> and pick <code>gold_v1</code>. The browser may ask to "upload" the files. They stay on your computer; the page only reads them.</li>
     </ol>
-    <p>You never see the offset or any model score. Sound is off unless you play the clip. About one item in ten is a copy with a known shift, which measures how accurate the method is in your hands. Answer it like any other item.</p>
-    <p class="muted">Getting the clips: run <code>scp hpc:/scratch/tanmay.mohan.ug24/indicsync_v2/gold_v1/gold_bundle_v1.tar .</code> then <code>tar -xf gold_bundle_v1.tar</code>, and choose the <code>gold_v1</code> folder above. Labels save as you go.</p>
+    <p><label for="annName">Your name </label><input type="text" id="annName" placeholder="First and last name" autocomplete="name" style="max-width:280px"></p>
+    <p class="muted">Use Chrome or Edge on a laptop or desktop.</p>
+    <h3>For each clip</h3>
+    <ol class="prose">
+      <li>The top row shows 19 frames of the mouth, 40 ms apart. Click the first frame where the lips are apart after being closed. The three large pictures show that frame and the frames on either side. The one on the left should show closed lips.</li>
+      <li>The grey picture under the frames is the sound over the same 760 ms. Dark means loud. The red line marks where the sound starts. The page places it first. If it is in the wrong place, click where the sound starts. <kbd>Shift</kbd> with the arrow keys moves it by 4 ms.</li>
+      <li>Press <kbd>Enter</kbd> to save. If the strip has no clear opening, press <kbd>N</kbd>. If you are guessing, press <kbd>U</kbd>, then <kbd>Enter</kbd>.</li>
+      <li>After two openings the page moves on. Some clips then show two slowed copies side by side. Play both and pick the one where the lips match the sound, or press <kbd>0</kbd> if you can't tell.</li>
+      <li>Tick any problem with the clip (someone else is speaking, the mouth is hidden, two voices or music) and press <kbd>Enter</kbd>.</li>
+    </ol>
+    <h3>Notes</h3>
+    <ul class="prose">
+      <li>Each clip takes about 15 seconds. Work in sittings of about 20 minutes. The page saves after every clip and starts where you stopped.</li>
+      <li>Start at item 1 and go in order. Even 60 items help, because we compare people on the same clips.</li>
+      <li>You will not see any scores or offsets. Some clips appear twice with the sound moved by a known amount. They check the method, so treat them like any other clip.</li>
+      <li>Do not compare answers with other people until everyone is done. The page keeps each person's labels separate.</li>
+      <li>Sound is off unless you press <kbd>P</kbd>. You do not need it for the measurement.</li>
+      <li>When you stop, there is nothing else to do. If the label at the top says your labels are kept only in this browser, click <b>Export labels</b> and send the file to the person who sent you this page.</li>
+    </ul>
   </section>
 
   <section class="panel" id="work">
@@ -170,7 +187,7 @@ code { font: 13px var(--mono); background: var(--accent-soft); padding: 1px 5px;
 
     <div id="doneView" hidden class="prose">
       <h2>All items labelled</h2>
-      <p>Your labels are saved. Tell Claude in the project thread that labelling is done; it reads them from this page and joins them to the hidden key.</p>
+      <p>Your labels are saved. Let the person who sent you this page know you are done. If the label at the top says your labels are kept only in this browser, click Export labels and send them the file.</p>
     </div>
   </section>
 
@@ -194,7 +211,7 @@ let M = null;              // manifest
 let urls = {};             // relative path -> object URL
 let items = [];            // manifest items, or the practice item
 let labels = {};           // id -> record
-let db = null, dlcap = null;
+let db = null, dlcap = null, uid = null, annName = "";
 let st = { i: 0, phase: "event", ev: 0, afcT: 0, rec: null, tile: 9, burst: null, unsure: false };
 let demo = true, tSit = Date.now();
 
@@ -230,6 +247,9 @@ function practice() {
 // ------------------------------------------------------------- loading
 $("folder").addEventListener("change", async ev => {
   const files = [...ev.target.files]; if (!files.length) return;
+  annName = $("annName").value.trim().replace(/\s+/g, " ").slice(0, 60);
+  if (!annName) { toast("Type your name first, then choose the folder again."); ev.target.value = ""; $("annName").focus(); return; }
+  lsSet(VERSION_KEY + "name", annName);
   const mf = files.find(f => /(^|\/)manifest\.json$/.test(f.webkitRelativePath || f.name));
   if (!mf) { toast("No manifest.json in that folder. Choose the gold_v1 folder from the bundle."); return; }
   const root = (mf.webkitRelativePath || "").replace(/manifest\.json$/, "");
@@ -244,24 +264,26 @@ $("folder").addEventListener("change", async ev => {
 });
 const media = (it, name) => { const k = `clips/${it.id}/${name}`; const f = urls[k]; if (!f) return ""; if (typeof f === "string") return f; const u = URL.createObjectURL(f); urls[k] = u; return u; };
 
+const itemsCol = () => db.collection(`annotations/${uid}/items`);
+const lsKey = () => VERSION_KEY + (M.version || "gold") + ":" + (annName || "anon");
 async function loadLabels() {
-  const key = VERSION_KEY + (M.version || "gold");
-  labels = lsGet(key) || {};
-  if (db) {
+  labels = lsGet(lsKey()) || {};
+  if (db && uid) {
     try {
-      const snap = await db.collection("labels").get();
+      const snap = await itemsCol().get();
       snap.docs.forEach(d => { const r = d.data(); if (r && r.version === M.version && (!labels[d.id] || (r.saved_at || "") >= (labels[d.id].saved_at || ""))) labels[d.id] = r; });
+      await db.doc(`annotations/${uid}`).set({ name: annName, version: M.version, updated_at: new Date().toISOString() });
       setStore("Saving to this page", "ok");
-    } catch (e) { setStore("Saving in this browser only", "warn"); }
-  } else setStore(window.claude ? "Saving in this browser only" : "Saving in this browser only (export when done)", "warn");
+    } catch (e) { setStore("Labels kept only in this browser", "warn"); }
+  } else setStore("Labels kept only in this browser", "warn");
 }
 function setStore(t, cls) { const s = $("store"); s.textContent = t; s.className = "pill " + (cls || ""); }
 
 async function saveRec(rec) {
   rec.saved_at = new Date().toISOString(); rec.version = M.version; labels[rec.id] = rec;
-  lsSet(VERSION_KEY + M.version, labels);
-  if (db) { try { await db.doc("labels/" + rec.id).set(JSON.parse(JSON.stringify(rec))); setStore("Saved to this page", "ok"); }
-            catch (e) { setStore("Page save failed, kept in this browser", "warn"); } }
+  rec.annotator = annName; lsSet(lsKey(), labels);
+  if (db && uid) { try { await itemsCol().doc(rec.id).set(JSON.parse(JSON.stringify(rec))); setStore("Saved to this page", "ok"); }
+            catch (e) { setStore("Labels kept only in this browser", "warn"); } }
 }
 
 // ------------------------------------------------------------- item flow
@@ -406,33 +428,38 @@ document.addEventListener("keydown", ev => {
 
 // ------------------------------------------------------------- export (offsets computed here, never shown while labelling)
 function rows() {
-  const out = [["id", "event", "start_frame", "skipped", "unsure", "open_tile", "burst_ms", "guess_ms", "burst_moved", "offset_ms", "afc", "not_speaker", "mouth_hidden", "multi_voice", "other", "note", "secs", "saved_at"]];
+  const out = [["annotator", "id", "event", "start_frame", "skipped", "unsure", "open_tile", "burst_ms", "guess_ms", "burst_moved", "offset_ms", "afc", "not_speaker", "mouth_hidden", "multi_voice", "other", "note", "secs", "saved_at"]];
   for (const it of items) {
     const r = labels[it.id]; if (!r || !r.done) continue;
     const afc = (r.afc || []).map(a => `${a.x}|${a.y}|${a.choice}`).join(";");
     const f = r.flags || {}; const tail = [afc, +!!f.not_speaker, +!!f.mouth_hidden, +!!f.multi_voice, +!!f.other, JSON.stringify(r.note || ""), r.secs, r.saved_at];
-    if (!r.events.length) out.push([it.id, "", "", "", "", "", "", "", "", "", ...tail]);
+    if (!r.events.length) out.push([JSON.stringify(annName), it.id, "", "", "", "", "", "", "", "", "", ...tail]);
     for (const e of r.events) {
       const off = e.skipped ? "" : (e.open_tile * 40 - e.burst_ms).toFixed(1);
-      out.push([it.id, e.k, e.start_frame, +e.skipped, +e.unsure, e.skipped ? "" : e.open_tile, e.skipped ? "" : e.burst_ms, e.guess_ms, e.skipped ? "" : +e.burst_moved, off, ...tail]);
+      out.push([JSON.stringify(annName), it.id, e.k, e.start_frame, +e.skipped, +e.unsure, e.skipped ? "" : e.open_tile, e.skipped ? "" : e.burst_ms, e.guess_ms, e.skipped ? "" : +e.burst_moved, off, ...tail]);
     }
   }
   return out.map(r => r.join(",")).join("\n") + "\n";
 }
 $("exportBtn").onclick = async () => {
   if (demo) { toast("Nothing to export yet. Choose the clip folder first."); return; }
-  const csv = rows(), name = `gold_labels_${M.version}.csv`;
+  const csv = rows(), name = `gold_labels_${M.version}_${annName.replace(/[^A-Za-z0-9]+/g, "_")}.csv`;
   if (dlcap) { try { await dlcap.save({ filename: name, data: csv }); return; } catch (e) { /* fall through */ } }
   if (!window.claude) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = name; a.click(); return; }
   try { await navigator.clipboard.writeText(csv); toast("CSV copied to the clipboard."); } catch (e) { toast("Export blocked here. Labels are still saved to this page."); }
 };
 
 // ------------------------------------------------------------- boot
-st.rec = { events: [] }; items = [practice()]; nextEvent(); $("help").hidden = false;
+st.rec = { events: [] }; items = [practice()]; nextEvent();
+$("annName").value = lsGet(VERSION_KEY + "name") || "";
 $("stripImg").addEventListener("load", draw);
 if (window.claude && window.claude.use) {
-  window.claude.use("db").then(d => { db = d; if (!d) setStore("Saving in this browser only", "warn"); else setStore("Ready to save to this page", "ok"); });
+  Promise.all([window.claude.use("db"), window.claude.use("user")]).then(async ([d, u]) => {
+    let id = null; try { id = u ? await u.id() : null; } catch (e) { id = null; }
+    db = d && id ? d : null; uid = id;
+    setStore(db ? "Ready to save to this page" : "Labels kept only in this browser", db ? "ok" : "warn");
+  });
   window.claude.use("downloads").then(d => { dlcap = d; });
-} else setStore("Offline copy: saves in this browser", "warn");
+} else setStore("Labels kept only in this browser", "warn");
 })();
 </script>
