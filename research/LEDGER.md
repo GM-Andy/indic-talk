@@ -23,6 +23,7 @@ Status words: `adopted` (in force), `proposed` (waiting for the owner), `withdra
 | 28 Nov | Speech rate en 8.8 words/s | withdrawn | Implausible; Japanese phones read as Mandarin; rerun with fixed 09_phonetic | PREREG.md addendum |
 | 28 Nov | All TalkVid 577 and VB2 split A results | labelled discovery | No verified in-sync truth, no confirmatory gate passed | research/audit/METHODOLOGY_AUDIT.md |
 | 28 Nov | Plain en+ja SyncNet fine-tune works on clean clips (gap 1.02 to 0.70 SD) | narrowed | at 1% English FAR all 12 size-matched fine-tunes have higher FRR than stock SyncNet v2 in every language (ja clean 0.23 vs 0.18); the SD gap result does not carry over to filter FRR | research/fix/RESULTS_DEV_28NOV.md |
+| 28 Nov | Degradation penalty runs through a linear articulation axis (SyncNet v2) | withdrawn | S8/S8b: no erase (lang, rate, amp, artic, any layer) cuts the ja excess false rejects; every CI and margin over controls includes 0; no articulation erase passes on r050 | RESULTS_SWEEP.md on claude/project-thread-2e0stw |
 
 ## B. Closed directions (do not requeue without a new prereg and the owner's OK)
 
@@ -43,6 +44,7 @@ Status words: `adopted` (in force), `proposed` (waiting for the owner), `withdra
 | 28 Nov 14:00 | PJ gate, first half | recorded | With offset search PJ is far more accurate than stock SyncNet (FRR at 1% FAR 3.8% vs 28.6%, AUC 0.992) but equally biased (ja gap 0.84 vs 0.87 SD): bias follows training data, not architecture. Comparison with the size-matched en+ja SyncNet fine-tune (results/course_ft_mt) still to run; size-matched PJ arms requeued (backlog-publish-cmee1) after they failed on an env-value check | research/judge/BIAS_TAXONOMY.md s3b |
 | 28 Nov | Wav2Lip expert in main benchmark table | removed to appendix (owner approved 28 Nov) | AUC 0.608 is our crop/window pipeline, not the model; no deliverable depends on it | research/benchmark/RESULTS.md |
 | 28 Nov | Evidence-dose-augmented fine-tune (PREREG_SELECTIVE Part B) | killed by prereg rule | EDA-H1 failed: ja held-out FRR +0.7 points (CI -0.1 to +1.5), needed -5; EDA-H3 failed | research/fix/RESULTS_DEV_28NOV.md |
+| 28 Nov | Linear concept erasure as an explanation of the dose penalty (SyncNet) | dropped for SyncNet; Synchformer and StableSyncNet dose sweeps still running | S8/S8b null on every erase | RESULTS_SWEEP.md on claude/project-thread-2e0stw |
 
 ## C. Parameter and rule changes
 
@@ -74,6 +76,7 @@ Status words: `adopted` (in force), `proposed` (waiting for the owner), `withdra
 | 28 Nov 15:50 | PREREG_SELECTIVE B3 test conditions | fps 8, crf 40, slow 0.62/0.5, mouth occlusion, forehead | as planned for all datasets, except slow (r062, r050, null r099) on TalkVid only, where RIFE ladders exist; TalkVid clean = original versions build | adopted | no RIFE ladder for MultiTalk or VB2 dev | 72_eda_eval.sbatch |
 | 28 Nov 18:50 | PREREG_SELECTIVE addendum A1 (owner approved 16:38 UTC) | FactorSync discovery runs only (antigravity/factorsync-dec2) | frozen-backbone FactorSync head (LR_BACKBONE=0), en+ja, aug vs NO_AUG, seeds 0 to 4, 2000 steps; compared against delta_cos and stock SyncNet per research/fix/PREREG_SELECTIVE_ADDENDUM_A1.md | adopted, 10 tasks queued (backlog-publish-fsa1) | tests whether the FactorSync gain survives without fine-tuning the backbone | branch claude/fs-frozen-addendum b9e0049, hpc_next/81_factorsync_train.sbatch, hpcq/backlog/factorsync_a1.json |
 | 28 Nov 20:10 | Part A analysis comparator and bootstrap size | routed vs g, B = 2000 | routed also reported against comparator (i) raw LSE-C as the prereg names it (0.704); B = 1000 (Part A) and 300 (Part B) for this discovery read; rerun at 2000 before any claim | not a metric change, both reported | runtime on the cloud box | research/fix/RESULTS_DEV_28NOV.md |
+| 28 Nov 20:40 | Dose-harm reporting view for SyncNet | clean-English 10th-percentile threshold | 5% FA on clean English swaps | adopted | the 10th-percentile view is ill-posed for SyncNet (ja clean FRR already 66% there) | RESULTS_SWEEP.md on claude/project-thread-2e0stw |
 
 ## D. Disclosures for the paper
 

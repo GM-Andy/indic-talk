@@ -14,7 +14,7 @@ dose-augmented training) and by letting the judge say "not enough evidence".
 
 | # | Deliverable | Status (all dev, discovery) | Source |
 |---|---|---|---|
-| 1 | Evidence-dose ladders: slow speed, fps, crf, mouth occlusion vs forehead control; FRR rises while swap AUC holds | Done on TalkVid 604 (11 judges) and VB2 578 (3 + 8 judges). Harm only for non-training languages under moderate degradation; forehead null; slow speech penalised, fast flat | research/swarm/redteam_verdict.md |
+| 1 | Evidence-dose ladders: slow speed, fps, crf, mouth occlusion vs forehead control; FRR rises while swap AUC holds | Done on TalkVid 604 (11 judges) and VB2 578 (3 + 8 judges). Harm only for non-training languages under moderate degradation; forehead null; slow speech penalised, fast flat. Independent SyncNet replication (S8, 5% FA): ja excess FRR r050 +17.0 [7.6, 27.4], crf40 +26.4, occ75 +27.2, fps8 +7.6; swap AUC holds for slow, crf34, fps8 | research/swarm/redteam_verdict.md, RESULTS_SWEEP.md (claude/project-thread-2e0stw) |
 | 2 | Training-language swaps | AV-HuBERT en vs ja moves the en-ja gap +2.7 SD (TalkVid), +3.3 SD (VB2-A). Size-matched SyncNet en vs en+ja (3 seeds each): ja clean FRR -14 points (CI -19 to -10), but both above stock | redteam_verdict.md, results/course_ft_mt |
 | 3 | Judge-as-filter benchmark + yield audit | FRR at 1% FAR pooled: AV-HuBERT base en 5.2%, SyncNet 8.8, Synchformer 12.1, StableSyncNet 26.2. D2: ja FRR gap +14 (SyncNet), +13 (Synchformer) in 3 datasets | research/benchmark/RESULTS.md, research/backlog/results/d2/ |
 | 4 | Native AV offsets confound fixed-lag judges | About 1/3 of "in-sync" clips are >= 2 frames off; English TalkVid more than Japanese (34% vs 22%) | research/judge/RESULTS_TV577.md |
