@@ -12,6 +12,16 @@ exec(open(os.environ["JUDGE_LIB"]).read())      # read_frames, stable_prep/score
 import numpy as np, pandas as pd, torch
 from scipy.io import wavfile
 
+if os.environ.get("FAST_JUDGES") == "1":          # speedup/README.md: same scores, cached Synchformer visual features
+    import sys as _sys
+    _sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(os.environ["REPO_DIR"] + "/x")), "..", "speedup"))
+    import fast_judges as _fj
+    _sc = _fj.SynchVisCache(synch, tf, cfg, DEV, GRID, FPS)
+    synch_score, syncnet_score = _sc.score, _fj.syncnet_score
+    if "synch_probs" in globals():
+        synch_probs = _sc.probs
+    print("FAST_JUDGES=1: fast SyncNet + Synchformer visual cache", flush=True)
+
 VER, OUT, TMP = Path(os.environ["VERSIONS_DIR"]), Path(os.environ["OUT"]), Path(os.environ["TMP"])
 SHIFTS = [int(x) for x in os.environ.get("SHIFTS", "0,-2,2,-5,5,-10,10").split(",")]
 VERSIONS = os.environ.get("VERSIONS", "r100,swap").split(",")
