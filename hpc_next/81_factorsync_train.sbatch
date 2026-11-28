@@ -23,6 +23,7 @@ LANGS="${LANGS:?}"
 SEED="${SEED:?}"
 JNAME="${JNAME:?}"
 STEPS="${STEPS:-2000}"
+# Addendum A1: LR_BACKBONE=0 freezes the SyncNet backbone (AdamW with lr 0 makes no update); NO_AUG=1 turns off augmentation.
 
 RUN_DIR="$WORK/factorsync/runs/${JNAME}"
 mkdir -p "$RUN_DIR"
@@ -35,7 +36,8 @@ MANIFEST_VB="$WORK/factorsync/manifests/eval_vb2_dev.csv"
 echo "=== TRAIN $JNAME (arch=$ARCH langs=$LANGS seed=$SEED steps=$STEPS) ==="
 python -m factorsync.train --arch "$ARCH" --langs "$LANGS" --seed "$SEED" \
   --manifest "$MANIFEST_MT" --out "$RUN_DIR" \
-  --steps "$STEPS" --bs 16 --L 20 --val_every 200 --workers 4
+  --steps "$STEPS" --bs 16 --L 20 --val_every 200 --workers 4 \
+  --lr_backbone "${LR_BACKBONE:-1e-5}" ${NO_AUG:+--no_aug}
 
 cp "$RUN_DIR/train_log.csv" "$RESULTS/${JNAME}_train_log.csv"
 
