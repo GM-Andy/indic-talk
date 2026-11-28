@@ -80,11 +80,11 @@ score() {
   echo "runs: $runs"
   python "$J/pj_score.py" --syncnet_dir "$TVEMB" --mms_dir "$PJ/mms_tv" --manifest "$CODE/hpc_next/results_hpc/judge_sample.csv" \
     --versions "${TV_SCORE_VERSIONS:-r076,r100,r132}" --true_versions "${TV_SCORE_VERSIONS:-r076,r100,r132}" --shifts 0 \
-    --runs "$runs" --K "${K:-300}" --out "$RESULTS/pj_scores_speed${OUT_TAG:-}.csv" $(lim 6) || rc=1
+    --runs "$runs" --K "${K:-300}" --fast "${FAST:-1}" --out "$RESULTS/pj_scores_speed${OUT_TAG:-}.csv" $(lim 6) || rc=1
   [ "${SKIP_DESIGN:-0}" = 1 ] && return
   local ds=${DESIGN_DATASETS:-voxblink2}
   python "$J/pj_score.py" --syncnet_dir "$PJ/emb_design" --mms_dir "$PJ/mms_design" --manifest "$DMAN" --datasets "$ds" \
-    --versions r100,swap --runs "$runs" --K "${K:-300}" --lipfeat "$PJ/emb_design/extract_log_*.csv" \
+    --versions r100,swap --runs "$runs" --K "${K:-300}" --fast "${FAST:-1}" --lipfeat "$PJ/emb_design/extract_log_*.csv" \
     --out "$RESULTS/pj_scores_design_${ds//,/_}.csv" $(lim 12) || rc=1
   python "$J/pj_analyse.py" "$RESULTS/pj_scores_design_${ds//,/_}.csv" "$RESULTS/analysis_design_${ds//,/_}" "${BOOT:-1000}" \
     > "$RESULTS/analysis_design.log" 2>&1 || rc=1

@@ -251,3 +251,57 @@ def conformal(s, null):
     p = (1 + (null >= s).sum()) / (1 + len(null))
     z = (s - null.mean()) / (null.std() + 1e-9)
     return p, z
+
+
+# ------------------------------------------------------------------ vectorised scoring (same outputs, no Python loops over lags)
+def _shift_index(T, taus, device):
+    S = max(abs(int(t)) for t in taus)
+    tt = torch.as_tensor(list(taus), device=device)
+    idx = torch.arange(T, device=device)[None] + S + tt[:, None]                 # [nt, T] into the padded sequence
+    m = (idx >= S) & (idx < T + S)
+    return S, idx, m
+
+
+@torch.no_grad()
+def curves_batch_fast(model, st, Ys, taus, chunk=64):
+    """Same as curves_batch, vectorised over lags."""
+    T = st["mu"].shape[0]; dev = st["mu"].device; nt = len(taus)
+    S, idx, m = _shift_index(T, taus, dev); M = m.float()
+    Mg = M.clone(); Mg[:, : GAP + PAST] = 0
+    As, Gs = [], []
+    for c in range(0, len(Ys), chunk):
+        yb = []
+        for y in Ys[c:c + chunk]:
+            y = y[:T] if y.shape[0] >= T else torch.cat([y, torch.zeros(T - y.shape[0], y.shape[1], device=y.device)])
+            yb.append(y)
+        Yb = torch.nn.functional.pad(torch.stack(yb), (0, 0, S, S))               # [k, T+2S, d]
+        Y = Yb[:, idx] * M[None, :, :, None]                                     # [k, nt, T, d]
+        k = Y.shape[0]
+        d2 = (st["prec"][None, None] * (Y - st["mu"][None, None]) ** 2).mean(-1)  # [k, nt, T]
+        A = -(d2 * M).sum(-1) / M.sum(-1).clamp(min=1)
+        Yf = Y.reshape(k * nt, T, -1)
+        ec = ((model.g_cross_pred(st["past"].expand(k * nt, -1, -1), Yf) - st["u"][None]) ** 2).mean(-1).view(k, nt, T)
+        G = 1 - (ec * Mg).sum(-1) / ((st["es"][None, None] * Mg).sum(-1)).clamp(min=1e-8)
+        As.append(A.cpu()); Gs.append(G.cpu())
+    return torch.cat(As).numpy(), torch.cat(Gs).numpy()
+
+
+def syncnet_curves_fast(v, As, taus, dev="cpu", chunk=64):
+    """Same as syncnet_curves_batch (mean distance over the overlap at each lag), vectorised."""
+    v = torch.as_tensor(np.asarray(v, np.float32), device=dev); nt = len(taus)
+    out = np.full((len(As), nt), np.nan)
+    by_n = {}
+    for k, a in enumerate(As):
+        by_n.setdefault(min(len(v), len(a)), []).append(k)
+    for n, ks in by_n.items():
+        S, idx, m = _shift_index(n, taus, dev); M = m.float(); vv = v[:n]
+        for c in range(0, len(ks), chunk):
+            kk = ks[c:c + chunk]
+            Ab = torch.stack([torch.as_tensor(np.asarray(As[k][:n], np.float32), device=dev) for k in kk])
+            Ap = torch.nn.functional.pad(Ab, (0, 0, S, S))[:, idx]                # [k, nt, n, D]
+            d = (vv[None, None] - Ap).norm(dim=-1)                                # [k, nt, n]
+            cnt = M.sum(-1)
+            r = (d * M).sum(-1) / cnt.clamp(min=1)
+            r[:, cnt == 0] = float("nan")
+            out[kk] = r.cpu().numpy()
+    return out

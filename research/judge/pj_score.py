@@ -20,7 +20,7 @@ import pandas as pd
 import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from pj_lib import PJ, PCAW, prep_stream, clip_state, curves, curves_batch, syncnet_curve, syncnet_curves_batch, in_sync_stat, contrast, conformal  # noqa: E402
+from pj_lib import PJ, PCAW, prep_stream, clip_state, curves, curves_batch, syncnet_curve, syncnet_curves_batch, curves_batch_fast, syncnet_curves_fast, in_sync_stat, contrast, conformal  # noqa: E402
 
 SPAN = 15
 
@@ -38,6 +38,7 @@ def main():
     ap.add_argument("--K", type=int, default=300); ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--lipfeat", default="", help="comma list of extract_log csvs (roi_motion, aper_speed)")
     ap.add_argument("--datasets", default="", help="comma list: keep only these manifest datasets")
+    ap.add_argument("--fast", type=int, default=0, help="1: cohort scored only at the zero point +-1 (z, p); zc, pc left empty")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     dev = "cuda" if torch.cuda.is_available() else "cpu"
@@ -88,26 +89,44 @@ def main():
         uids = uids[: a.limit]
     near = list(range(-SPAN - 6, SPAN + 7))                  # room for a zero point up to +-5 frames
     wide = list(range(-SPAN - 6 - max(abs(s) for s in shifts), SPAN + 7 + max(abs(s) for s in shifts)))
+    ZP = {}                                                   # per-judge zero points, filled after the pre-pass
+
+    def null_lags(j):
+        # --fast: the cohort only needs the in-sync statistic (+-1 frame around the judge's zero point)
+        return [ZP.get(j, 0) + d for d in (-1, 0, 1)] if a.fast else near
+
     def judge_curves(u, v, taus, coh, cv):
         d = data[(u, v)]; js = {}
         cur = syncnet_curve(d["v"], d["a"], taus)
-        nulls = list(syncnet_curves_batch(d["v"], [data[(w, cv)]["a"] for w in coh], near, dev)) if coh else []
-        js["syncnet_emb"] = (cur, nulls, False)
+        snb = syncnet_curves_fast if a.fast else syncnet_curves_batch
+        nl = null_lags("syncnet_emb")
+        nulls = list(snb(d["v"], [data[(w, cv)]["a"] for w in coh], nl, dev)) if coh else []
+        js["syncnet_emb"] = (cur, nulls, False, nl)
         for run in runs:
             xv, uu, yy = d[run["name"]]
             st = clip_state(run["model"], xv, uu)
             A, G = curves(run["model"], st, yy, taus)
-            NA, NG = curves_batch(run["model"], st, [data[(w, cv)][run["name"]][2] for w in coh], near) if coh else ([], [])
-            js[f"pjA_{run['name']}"] = (A, list(NA), True); js[f"pjG_{run['name']}"] = (G, list(NG), True)
+            cb = curves_batch_fast if a.fast else curves_batch
+            jA, jG = f"pjA_{run['name']}", f"pjG_{run['name']}"
+            Ys = [data[(w, cv)][run["name"]][2] for w in coh]
+            if a.fast and coh:
+                NA, _ = cb(run["model"], st, Ys, null_lags(jA))      # same fp32 kernels as the true-audio curve
+                _, NG = cb(run["model"], st, Ys, null_lags(jG))
+            elif coh:
+                NA, NG = cb(run["model"], st, Ys, near)
+            else:
+                NA, NG = [], []
+            js[jA] = (A, list(NA), True, null_lags(jA)); js[jG] = (G, list(NG), True, null_lags(jG))
         return js
 
     # zero point per judge (DESIGN rule): median best offset on English true clips at shift 0, never refit per language
     zp_taus = list(range(-SPAN, SPAN + 1)); best = {}
     en = [u for u in uids if meta.loc[u, "lang"] == "en" and (u, truev[0]) in data][:200]
     for u in en:
-        for j, (cur, _, hb) in judge_curves(u, truev[0], zp_taus, [], truev[0]).items():
+        for j, (cur, _, hb, _nl) in judge_curves(u, truev[0], zp_taus, [], truev[0]).items():
             best.setdefault(j, []).append(zp_taus[int(np.nanargmax(cur) if hb else np.nanargmin(cur))])
     Z = {j: int(np.clip(np.median(b), -5, 5)) for j, b in best.items()}
+    ZP.update(Z)
     print("zero points (frames, from", len(en), "English clips):", Z, flush=True)
     for i, u in enumerate(uids):
         spk = meta.loc[u, "speaker_id"]
@@ -120,12 +139,12 @@ def main():
             cv = v if v in truev else truev[0]
             sh = shifts if v in truev else [0]
             taus = wide if v in truev else near
-            for j, (cur, nulls, hb) in judge_curves(u, v, taus, coh, cv).items():
+            for j, (cur, nulls, hb, nl) in judge_curves(u, v, taus, coh, cv).items():
                 z0 = Z.get(j, 0)
-                nr = [stats(c, near, z0, hb) for c in nulls]
+                nr = [(in_sync_stat(c, nl, z0, 1, hb), np.nan) if a.fast else stats(c, nl, z0, hb) for c in nulls]
                 n_raw = np.array([x[0] for x in nr]); n_con = np.array([x[1] for x in nr])
                 if v in truev and len(n_raw) > 6:            # pseudo-swap: first cohort audio, tested against the rest
-                    p, z = conformal(n_raw[0], n_raw[1:]); pc, zc = conformal(n_con[0], n_con[1:])
+                    p, z = conformal(n_raw[0], n_raw[1:]); pc, zc = (np.nan, np.nan) if a.fast else conformal(n_con[0], n_con[1:])
                     rows.append(dict(uid=u, dataset=meta.loc[u, "dataset"], lang=meta.loc[u, "lang"], speaker_id=spk,
                                      version="cohort_swap" if v == truev[0] else f"cohort_swap_{v}", audio_shift=0, judge=j,
                                      raw=n_raw[0], contrast=n_con[0], z=z, p=p, zc=zc, pc=pc, pred=np.nan, zero_point=z0,
@@ -134,7 +153,7 @@ def main():
                 for k in sh:
                     centre = z0 - k                           # audio delayed by k frames: lips[t] pairs audio[t-k]
                     raw, con = stats(cur, taus, centre, hb)
-                    p, z = conformal(raw, n_raw); pc, zc = conformal(con, n_con)
+                    p, z = conformal(raw, n_raw); pc, zc = (np.nan, np.nan) if a.fast else conformal(con, n_con)
                     sel = [ix for ix, t in enumerate(taus) if abs(t - centre) <= SPAN]
                     c = np.asarray(cur)[sel]
                     bi = sel[int(np.nanargmax(c) if hb else np.nanargmin(c))]
