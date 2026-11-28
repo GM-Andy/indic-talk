@@ -39,6 +39,7 @@ Status words: `adopted` (in force), `proposed` (waiting for the owner), `withdra
 | 28 Nov | Low-rank visual bottleneck as a fix (AV-HuBERT stitch rank sweep, S5c) | closed | Ran before triage. Gap cut grows only as sync is destroyed: pc4 cuts 51% but ja FRR at 5% FA rises 2.5% to 9.3% | RESULTS_SWEEP.md (S5c) |
 | 28 Nov | StableSyncNet linear erasure (internals sweep) | closed | Fails S1: raw gap 0.68 SD (0.44 to 1.00), FRR@5%FA excess n.s., no erase beats the PC1 control (lang margin -0.05). Internals verdict uniform over 4 judges: gap is spread through the sync code | RESULTS_SWEEP.md |
 | 28 Nov | PJ (predictive judge) | on kill gate | Moves to appendix unless offset-searched PJ beats size-matched multilingual SyncNet on pooled FRR at 1% FAR and ja gap on VB2 dev | NARRATIVE.md s4.5 |
+| 28 Nov 14:00 | PJ gate, first half | recorded | With offset search PJ is far more accurate than stock SyncNet (FRR at 1% FAR 3.8% vs 28.6%, AUC 0.992) but equally biased (ja gap 0.84 vs 0.87 SD): bias follows training data, not architecture. Comparison with the size-matched en+ja SyncNet fine-tune (results/course_ft_mt) still to run; size-matched PJ arms requeued (backlog-publish-cmee1) after they failed on an env-value check | research/judge/BIAS_TAXONOMY.md s3b |
 | 28 Nov | Wav2Lip expert in main benchmark table | proposed remove | AUC 0.608 is our crop/window pipeline, not the model; no deliverable depends on it | research/benchmark/RESULTS.md |
 
 ## C. Parameter and rule changes
