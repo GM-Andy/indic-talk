@@ -31,7 +31,7 @@ m = m[[os.path.exists(f"{sys.argv[4]}/{u}/r100.wav") for u in m.uid]]
 m.assign(language=m.lang)[["uid", "language", "speaker_id"]].to_csv(sys.argv[3], index=False); print(len(m), "clips for alignment")
 PY
 # 2. transcripts and corpus
-"$PY" "$REPO_DIR/20_mfa_phones.py" corpus --results "$WORK/design_mfa/win" --versions "$VERS" --corpus "$C"
+DEVICE=cpu "$PY" "$REPO_DIR/20_mfa_phones.py" corpus --results "$WORK/design_mfa/win" --versions "$VERS" --corpus "$C"
 # 3. align (en: ARPA dictionary, ja: per-corpus dictionary, as 21_mfa_viseme.sh)
 for L in ${LANGS//,/ }; do
   [ -d "$C/$L" ] || continue
