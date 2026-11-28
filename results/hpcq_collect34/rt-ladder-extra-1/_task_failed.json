@@ -1,0 +1,35 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/a689e939357f",
+ "cpus": 6,
+ "env": {
+  "OUT_NAME": "rt_ladder_extra_1",
+  "RESULTS": "{out}",
+  "SHARD": "1/4",
+  "SHIFTS": "0,-5,5",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "VERSIONS": "r076,r087,r099,r100,r101,r115,r132,k1null,k140,k170,k200",
+  "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 1,
+ "finished": "2026-11-28T08:20:37+0530",
+ "gpu": "any",
+ "gpu_gb": 12,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+ "hours": 10,
+ "id": "rt-ladder-extra-1",
+ "mem_gb": 24,
+ "minutes": 50.6,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_0of4",
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_1of4",
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_2of4",
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_3of4"
+ ],
+ "note": "RED TEAM: 8 extra judges on the matched speed ladder and warps, shifts 0 and +-5 frames (discrimination check per dose)",
+ "priority": 94,
+ "script": "hpc_next/20_more_judges.sbatch",
+ "started": "2026-11-28T07:30:02+0530",
+ "worker": "18045"
+}
