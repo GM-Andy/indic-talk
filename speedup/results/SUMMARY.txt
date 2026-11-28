@@ -1,0 +1,13 @@
+syncnet: clips 20 x shifts 3 on cuda
+syncnet: max |dLSE-C| 4.84e-04  max |dLSE-D| 1.48e-03  offsets equal 60/60
+syncnet: seconds per clip (all shifts): old 0.31  new 0.14  speed-up 2.3x
+synch: 6 videos x (7 shifts + 1 swap) on cuda, half=True: max |d p_true| 0.00e+00, pred offsets equal 48/48; cache hits 42 misses 6
+synch: seconds per video: old 2.52  new 0.88  speed-up 2.9x
+streams old seconds 115
+streams fast seconds 89
+streams stable_syncnet: rows 120, max |d score| 0.00e+00, pred equal 1.000
+streams synchformer: rows 120, max |d score| 0.00e+00, pred equal 1.000
+streams syncnet_v2: rows 120, max |d score| 1.90e-04, pred equal 1.000
+finetune s/step old 0.580 fast 0.386 (fast includes no meta time; see ft_fast.log)
+finetune peak GB old 6.34 fast 4.84
+finetune max |d train loss| over logged steps 1.06e-03; val loss old 3.0506 fast 3.0517
