@@ -23,6 +23,20 @@ Padding changes nothing (ja gap 1.48 vs 1.46 without padding). Removing the offs
 ## 3. VoxBlink2 design dev (the preregistered dev set, 75 speakers per language)
 PJ does not beat SyncNet's own embeddings here. Japanese gap (z): SyncNet-emb 0.66 [0.40, 0.99], PJ 3 seeds 0.60 [0.30, 1.00]. FR gap +10 vs +8 points, both CIs include 0. Korean 0.52 vs 0.36, Chinese 0.23 vs 0.15. PJ swap AUC is higher (ja 0.97 vs 0.89). VoxBlink2 in-sync clips also show 31% to 45% off-zero peaks for both judges, so fixed-lag scoring is fragile on these clips too.
 
+## 3b. Offset-searched scores (bk-pj-score-search, +-15 frames before the cohort z; `results/vb2/gate.py`)
+Pooled FRR at 1% FAR on real swaps, Japanese gap in English SD, speaker bootstrap.
+| Judge | VoxBlink2 dev: FRR / ja gap / AUC | TalkVid r100 (cohort swaps): FRR / ja gap |
+|---|---|---|
+| SyncNet embeddings, searched | 28.6% [18.6, 61.5] / 0.87 [0.61, 1.18] / 0.973 | 3.0% / 1.49 [1.13, 1.88] |
+| PJ, English-only, 3 seeds | 3.8% [2.2, 5.7] / 0.84 [0.54, 1.26] / 0.992 | 3.1% / 1.02 [0.69, 1.54] |
+| PJ, English plus Japanese (2x data) | 3.3% [1.6, 4.9] / -0.16 [-0.48, 0.22] / 0.992 | 2.3% / -0.18 [-0.48, 0.19] |
+- With the offset search, PJ is much more accurate than the same SyncNet embeddings on VoxBlink2 (FRR 3.8% vs 28.6%) but no less biased (ja gap 0.84 vs 0.87). Its bias comes from training language, not architecture.
+- The English-plus-Japanese arm removes the Japanese gap on both datasets. Still confounded by data size; the size-matched arms (bk-pj-lang-train) failed twice on the worker with no task log.
+- The review's kill gate compares PJ with a size-matched multilingual SyncNet fine-tune, which this thread does not have. Against frozen SyncNet embeddings, PJ wins on FRR and ties on the gap.
+
+## 3c. Smoothing dose (bk-pj-smooth, TalkVid r100, alignment kept)
+Removing fast temporal structure from both streams lowers in-sync LSE-C steadily: English 6.63, 5.81, 4.65, 3.11, 1.58 at window 1, 3, 5, 9, 15 (Japanese 3.92 to 0.91). Video-only smoothing gives the same pattern. So LSE-C falls when evidence is removed even though the clip stays in sync, a dose-response that supports "judges measure evidence". The Japanese gap in English SD shrinks only slowly (1.48 to 1.25), so smoothing alone does not reproduce the language gap. Feature-space smoothing is not a pixel-level edit; the evidence-dose ladders own the pixel version.
+
 ## 4. What survives
 - Motion explains part of LSE-C's gap: matching on embedding motion and lip speed halves the Japanese gap (1.49 to 0.79 [0.44, 1.07]) and removes most of StableSyncNet's (0.65 to 0.20). Observational.
 - Training language moves the gap on two datasets. PJ trained on English plus Japanese, vs English only: TalkVid ja gap -0.32 vs 0.37; VoxBlink2 0.12 [-0.21, 0.53] vs 0.60; Korean also drops (VoxBlink2 0.00 vs 0.36). Confounded by twice the training data. The matched-size arms failed when their worker died and are requeued.
