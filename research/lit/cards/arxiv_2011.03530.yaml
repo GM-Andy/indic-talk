@@ -1,21 +1,35 @@
 id: arxiv_2011.03530
 title: "Large-scale multilingual audio visual dubbing"
-authors: ["Yi Yang", "et al."]
+authors: ["Yi Yang", "et al. (Shillingford, Assael, Wang, Liu, Chen, Zhang, Sezener, Cobo, Denil, Aytar, de Freitas)"]
 year: 2020
-venue: "arXiv preprint"
-code: not checked
-depth: abstract
-cluster: metrics_eval
-question: "Visual dubbing across many languages with one model."
-method: "Not read this session (fetch budget exhausted); title and arXiv id confirmed by search results only."
-data: not stated
-metric: "Not verified."
-languages: "Multilingual per the title; languages not verified."
+venue: "arXiv technical report (cs.CV, Nov 2020); DeepMind and Google"
+code: null
+depth: full
+cluster: fullread
+question: Translate educational videos to other languages with synthetic speech in the speaker's voice and lip movements synthesised to match the new audio.
+method: >
+  Two-stage lip-sync generator: a residual U-Net pretrained on a large multi-speaker multilingual set (masked mouth, 10 reference frames chosen by k-means on landmarks and head pose, soft attention on audio), with four losses (L1, MS-SSIM, landmark L2, dual-discriminator GAN including a sync discriminator on matched and mismatched audio-video pairs), then fine-tuned to one speaker.
+  The audio side is ASR, machine translation and speaker-adapted Tacotron 2 TTS (not detailed).
+data: >
+  3,700 h of utterances in 20 languages, built from about 90,000 h of captioned YouTube speech segments (forced alignment with an ASR model per language, 18 languages at that stage). About 75% English; then Russian, Spanish, French, German, Italian, Korean, Japanese, Polish, Turkish, Dutch, Indonesian, Vietnamese, Thai, Portuguese, Arabic, Romanian, Ukrainian, Hindi, Hebrew.
+metric: >
+  FID and image metrics (Table 2), per-language FID train/test grid for English, Spanish, French, Japanese, Turkish (Table 3), and human MOS for naturalness (1 to 5) and sync (1 to 3). Judge use: a speech-mouth synchronisation model (AVA active speaker, Roth et al.) is used as a DATA FILTER with "an aggressive confidence threshold" (value not given), then the face track with the highest sync score is kept; about 5% of segments remain. No LSE-C or SyncNet number reported for outputs.
+languages: 20 (list above, including Hindi, Korean, Japanese; English about 75%). Evaluation grid uses five (en, es, fr, ja, tr).
 claims:
-  - text: "Exists as a prior multilingual dubbing system; no number recorded."
-    evidence: "Title only."
+  - text: "A multilingual model is best on the pooled test set but not on every language. FID (lower is better) on the multilang test column is 78.5 for the multilingual model against 81.9 to 95.7 for single-language models. On single languages the multilingual model wins for English (75.9 vs 81.3 own-language model) and Spanish (79.5 vs 83.1), ties Japanese (66.8 vs 66.6) and loses for French (89.7 vs 84.4) and Turkish (91.6 vs 87.4)."
+    evidence: "Table 3, one run per cell, no CIs. Own-language models lose cross-language (Japanese-trained 92.6 to 116.0 on others)."
     strength: weak
-limitations: "Not read."
-skeptic: "Not assessed."
-relevance: "Must be read before claiming no multilingual dubbing evaluation exists. TO CHECK: how sync was evaluated and in which languages."
-links: [arxiv_2008.10010, oskooei_computers2025]
+  - text: "Pretraining plus speaker fine-tuning gives best human ratings: naturalness MOS 3.04 plus or minus 0.07 and sync MOS 2.12 plus or minus 0.05 (3-point scale), against pretraining only 2.35 and 1.93, fine-tuning only 2.45 and 1.67."
+    evidence: Table 4; rater count and languages of rated clips not given in the text read.
+    strength: weak
+  - text: The quality filter that makes the training set uses a sync-style confidence threshold and keeps about 5% of speech segments, chosen to favour precision over recall.
+    evidence: Section 3.1.1 (clip quality filter and active speaker detection). The threshold value, per-language survival rates and the ASD model's language behaviour are not reported.
+    strength: moderate
+limitations: >
+  Technical report with a system focus. Evaluation is FID and small MOS studies, with no sync judge applied to outputs and no per-language sync analysis. Filter threshold and per-language retention unspecified, so any language bias in the filter is unmeasured. English is 75% of the data.
+skeptic: >
+  The filter keeps about 5% of segments and is described as aggressive, so the surviving set is shaped by the sync detector's own biases (articulation level, language), and the reported multilingual gains cannot be separated from that selection effect.
+relevance: >
+  Not a threat to novelty: no evaluation of judge error rates by language or articulation, no benchmark of judges as filters. It is, however, an early documented example of the exact practice we study: a sync or active-speaker score with an aggressive threshold used to select training data across 20 languages (Hindi, Korean, Japanese included), keeping about 5% of the data.
+  Cite it as a historical example of threshold filtering over multilingual data, and as a case where our finding would predict language-skewed retention, which they never checked. Also useful that 2020 work already reported English-heavy data (75%).
+links: [arxiv_2008.10010, oskooei_computers2025, arxiv_2610.09223]

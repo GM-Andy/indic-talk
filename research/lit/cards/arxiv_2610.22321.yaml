@@ -1,21 +1,29 @@
 id: arxiv_2610.22321
 title: "AVC-Reward: Event-Centric Audio-Video Consistency Evaluation"
-authors: [not retrieved]
+authors: [Yuruo Wu, et al. (Kaihang Pan, Kai Shen and others); Zhejiang University and others]
 year: 2026
-venue: arXiv preprint (id 2610.22321); no venue known
-code: null
-depth: abstract
-cluster: sync_models
-question: Title only. Abstract NOT retrieved (web-fetch budget exhausted); this is a stub from a search result title.
-method: not read
-data: not read
-metric: not read
-languages: not read
+venue: arXiv preprint (cs.CV, 15 Oct 2026); venue not stated
+code: "project page https://tsuki0512.github.io/AVC-Reward.github.io/ (code status not checked)"
+depth: full
+cluster: fullread
+question: Audio-video consistency metrics were designed for simple one-to-one relations (lip-speech, sound-action). Joint generators make multi-event, multi-layer and asymmetric scenes that clip-level metrics cannot judge.
+method: >
+  Event-centric metric with three scores (global narrative harmony, event-level temporal sync, fine-grained attribute alignment, mean = SAVC). AVC-Reward is a trained MLLM reward model (Qwen3-Omni base): SFT on about 8k structured reasoning samples written by Gemini 2.5 Pro and rewritten by Qwen3-235B, then GRPO with human-calibrated data. Also used as an online RL signal for a joint generation model.
+data: AVC-Benchmark, 706 samples from audio-driven video, video-to-audio and joint generation models plus a few controlled negatives; three annotators per sample on the three dimensions.
+metric: >
+  Pairwise accuracy (with margin thresholds), delta-pairwise (delta > 0.2), PLCC, SRCC against human scores. Judge use: SyncNet is described as a lip-speech relation metric in a taxonomy table; baselines compared are AV-Align, DeSync (Synchformer), ImageBind, JavisScore, AVHScore, PEAVS, AVSyncEvaluator (Qian et al. 2026), AV-Consistency Evaluator, AGAV-Rater, Gemini-3.1-Pro, Qwen3-Omni. SyncNet and LSE-C are not scored.
+languages: Not stated. Speech appears only as one failure type ("temporal errors across physical events, speech, and music"); no language analysis.
 claims:
-  - text: none recorded; the abstract was not read
-    evidence: none
+  - text: AVC-Reward is best among automatic metrics on AVC-Benchmark, delta-pairwise 0.728, pairwise 0.586, PLCC 0.494 (primary), against DeSync 0.521/0.580/0.280, ImageBind 0.556/0.625/0.219, human upper bound 0.756/0.920/0.781.
+    evidence: Table 2, 706 samples; column order Pairwise, Delta-Pairwise, PLCC, SRCC (from the text list of metrics, consistent with the caption); no CIs; human upper bound shows the task is noisy even for people.
     strength: weak
-limitations: Stub card. Do not cite without reading.
-skeptic: not assessed
-relevance: Title suggests direct overlap with sync-metric validity or sync judges; read before submission. FLAG for follow-up.
-links: [arxiv_2610.09223, arxiv_2610.16338]
+  - text: "Timing-only judges are weak on complex generated scenes: AV-Align and DeSync have PLCC 0.28 or below, PEAVS about 0.075 and AVSyncEvaluator about 0.108 in the primary column."
+    evidence: Table 2.
+    strength: weak
+limitations: >
+  Targets general generated audio-video, not lip-sync on real talking heads. No language, speaker, articulation, threshold or filter analysis. Labels and training data partly from Gemini and Qwen models, so the evaluator may inherit LLM-judge biases. No lip-sync judge (SyncNet, StableSyncNet) is a baseline.
+skeptic: The reported margin over baselines on 706 samples with no CIs may be inside noise; the human upper bound of 0.756 pairwise accuracy shows heavy label noise.
+relevance: >
+  No threat to novelty. Does not study judge errors on real in-sync speech or any fixed-FAR filter benchmark. Cite for context: the field is moving from lip-sync scores to learned multi-event reward models for generated content, and describes SyncNet as a lip-speech synchrony metric only.
+  Possible application: we could mention that learned reward models still do not give an absolute calibrated lip-sync score for real speech.
+links: [arxiv_2607.09091, arxiv_2607.00726]

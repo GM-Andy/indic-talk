@@ -39,7 +39,7 @@ claims:
     evidence: Table 3. All modern models exceed 99% at K=15, so the benchmark no longer separates them.
     strength: strong
   - text: Viseme loss lifts viseme-mismatch ROC AUC on HDTF from 0.694 (stage 1) to 0.960 (stage 2) and 0.909 (final, stage 3); at 10/5/1 percent false-flag rates final model flags 73.0/59.6/28.5 percent of bad pairs; viseme-loss-only gets 0.964 but offset accuracy drops to 0.210.
-    evidence: Table 4 (4.6M pairs, 2163 spans, clip-clustered bootstrap CI for AUC .901-.918). Confusion in Table 5: bilabial 98%, labiodental 97%, dental/alveolar 78%, rounded 85%, open 75%, spread 74%, rhotic 56%, velar 33% (stage 3).
+    evidence: "Table 4 (4.6M pairs, 2163 spans, clip-clustered bootstrap CI for AUC .901-.918). Confusion in Table 5: bilabial 98%, labiodental 97%, dental/alveolar 78%, rounded 85%, open 75%, spread 74%, rhotic 56%, velar 33% (stage 3)."
     strength: moderate
 limitations: >
   Language not stated and no per-language or per-speaker breakdown. All viseme work is HDTF (clean, frontal, well-articulated speech). The human study is on generated faces only,

@@ -90,6 +90,8 @@ Held-out check: VoxBlink2 split B speakers, scored once, plus VividHead with pre
 - Every talking-head paper reports LSE-C, and most filter with SyncNet confidence (LatentSync < 3,
   PVSync < 4). This says when that number is wrong and for whom, and gives a protocol: correct
   offsets first, report FRR at fixed FAR per group, allow abstention.
+- The practice is old and wide: DeepMind's 20-language dubbing corpus (2011.03530) kept about 5% of
+  segments after an "aggressive" sync-confidence threshold, with no per-language retention reported.
 - It turns folklore ("SyncNet deviates on non-English", DH-FaceVid-1K; Nayak 2022; Oskooei 2025,
   all without controls) into a measured, causal account that also covers slow speakers and
   degraded video.
@@ -103,7 +105,7 @@ Held-out check: VoxBlink2 split B speakers, scored once, plus VividHead with pre
    (SyncReward) and lip-sync losses in AV speech translation push models toward whatever raises
    confidence. The bias flows into the generator [inference; test before claiming].
 3. **Deepfake detection.** Sync-based detectors already behave differently by language and group:
-   MAVOS-DD reports many more false "fake" flags on real speech in unseen languages; BabelFake reports
+   MAVOS-DD flags 15.0% of real clips as fake for unseen languages vs 11.5% in-domain; BabelFake reports
    SpeechForensics AUC 81.1 for White vs 74.7 for non-White speakers. Flagging real people as fake is a
    direct harm, and abstention is the remedy.
 4. **Active speaker detection, diarisation and corpus building.** Pipelines that pick the speaking face
@@ -116,7 +118,7 @@ Held-out check: VoxBlink2 split B speakers, scored once, plus VividHead with pre
    clinical and older speakers [inference]; a judge that abstains matters for tools used by them.
 
 ## 8. Novelty check, including the judge benchmark
-Full audit: `novelty.md`. Short version after 140+ cards:
+Full audit: `novelty.md`. Short version after 140 cards (about 32 read in full):
 - No paper reports a lip-sync judge's error rates by language or articulation on real in-sync speech,
   or the language yield of a SyncNet filter. Closest: Nayak ICMI 2022 (German dubs, no controls),
   Oskooei 2025 (one identity, three languages, no statistics), DH-FaceVid-1K (one sentence).

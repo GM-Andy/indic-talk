@@ -2,25 +2,37 @@ id: arxiv_2303.09455
 title: "Learning Cross-lingual Visual Speech Representations"
 authors: [Andreas Zinonos, et al. (Haliassos, Ma, Petridis, Pantic)]
 year: 2023
-venue: arXiv preprint; the page names no venue
+venue: arXiv preprint (Mar 2023); the text read states no venue
 code: null
-depth: abstract
-cluster: av_speech_lang
-question: Does self-supervised visual speech representation learning transfer across languages? Prior cross-lingual work was audio only.
-method: Pretrain an audio-visual model with the RAVEn framework on unlabelled multilingual data, then fine-tune the visual model on labelled transcriptions.
-data: not stated on the page.
-metric: not read. Judge use none.
-languages: multilingual, specific languages not stated on the page we read.
+depth: full
+cluster: fullread
+question: Does self-supervised visual speech representation learning work across languages? Earlier cross-lingual self-supervised work used audio only and English-only visual work did not test other languages.
+method: >
+  Pretrain the audio-visual RAVEn framework (ResNet-18 with 3D stem plus 12-layer Transformer per modality, student-teacher with EMA, masked inputs, cosine loss, 150 epochs) on unlabelled multilingual AVSpeech, then fine-tune the visual encoder alone for visual speech recognition (CTC plus attention, 50 epochs) one language at a time.
+data: >
+  Pretraining: "AVSpeech (about 4,700 h; language hours by VoxLingua107 classifier: English 1,333, Portuguese 337, Spanish 204, French 117, Italian 68, Mandarin 65). Fine-tuning: LRS3 English (30 h trainval), Multilingual TEDx Spanish 62 h, French 72 h, Portuguese 73 h, Italian 40 h, CMLR Mandarin 60.5 h."
+metric: "Character error rate (CER) of the visual-only recogniser. Judge use: none; this is a visual speech recognition paper, no lip-sync judge, no sync score."
+languages: English, Spanish, French, Italian, Portuguese, Mandarin (six). No Indic, Japanese or Korean.
 claims:
-  - text: Multilingual pretraining beats English-only pretraining, and more data helps, but at fixed data monolingual models tend to do better.
-    evidence: Abstract only.
+  - text: With more total data, multilingual pretraining beats monolingual for all non-English languages (CER Monolingual vs Multilingual en/it/pt/fr/es/zh 28.5/76.9/43.5/71.9/47.2/22.6 vs 31.5/38.0/40.0/43.6/35.3/15.8). English gets worse (28.5 to 31.5).
+    evidence: Table 1, single run each, no seeds or CIs. Low-resource languages (Italian 68 h, French 117 h) gain most, so partly a data-quantity effect.
+    strength: moderate
+  - text: At the same pretraining hours (1,333 h) multilingual (RE) beats English-only for every language except English (e.g. Italian 35.1 vs 39.0, French 43.3 vs 44.8, Spanish 32.8 vs 35.9, Mandarin 15.9 vs 16.2; English 32.8 vs 28.5).
+    evidence: Table 1. Gains are small for French and Mandarin (about 1 to 3 percent relative).
     strength: weak
-  - text: Pretraining on more similar languages gives better results, and fine-tuning on an unseen language is competitive with a seen one.
-    evidence: Abstract only.
+  - text: "With hours matched to each target language, monolingual beats multilingual for every language except Italian (Multilingual MH vs Monolingual: es 49.6 vs 47.2, fr 73.3 vs 71.9, zh 24.4 vs 22.6). In a 30 h low-resource setting monolingual always wins (English 79.8 vs 84.4, Mandarin 97.4 vs 99.7)."
+    evidence: Tables 1 and 2.
+    strength: moderate
+  - text: Related-language pretraining helps. Adding 65 h to Spanish pretraining (204 h) gives Spanish CER 43.6 with Mandarin, 42.7 with French, 40.5 with Portuguese (baseline 47.2).
+    evidence: Table 3, one pair set, one seed; Portuguese is also a larger data source (337 h available) and differs in channel.
     strength: weak
-limitations: Only the abstract page was read, so no numbers or language list.
-skeptic: Language similarity may be confounded with dataset domain.
+  - text: Fine-tuning on a language unseen in pretraining stays competitive. Portuguese 41.5 (unseen) vs 38.7 (seen); Spanish 34.0 vs 32.8.
+    evidence: Table 4; relative worsening 5.4% on average.
+    strength: weak
+limitations: >
+  Visual speech recognition only; not about sync. Single training run per setting, no variance estimates. Language hours estimated by an audio language classifier. Domains differ between pretraining (AVSpeech YouTube) and fine-tuning (TED talks, CMLR). Six languages, five of them European plus Mandarin.
+skeptic: Similarity effects in Table 3 may be confounded by data source and by how much of each language's speech has a visible mouth in AVSpeech; one seed per cell cannot support a ranking of 40.5 vs 42.7.
 relevance: >
-  Most direct published evidence that pretraining-language similarity matters for visual speech, which parallels our causal
-  training-language result for AV-HuBERT judges. Should be read in full before submission. Threat to novelty is low because it does not study sync judges.
+  Closest published evidence that pretraining-language composition changes visual speech representation quality, supporting the mechanism behind our AV-HuBERT training-language result. It is a visual speech recognition paper, so no threat to novelty: no sync judge, no false-reject analysis. Do not cite it as evidence about sync judges. We may cite it for two facts: the non-English CER penalty when the language is thin in pretraining (Italian 76.9 monolingual vs 38.0 multilingual), and that language similarity (Spanish with Portuguese) helps.
+  An earlier skim card listed this as a cross-lingual claim; the full read confirms all four abstract claims but shows they rest on single runs.
 links: [arxiv_2212.06246, arxiv_2308.09311, ma2022_vsr_multi]

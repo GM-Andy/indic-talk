@@ -2,26 +2,47 @@ id: arxiv_2610.06339
 title: "BabelFake: A Multilingual Audio-Visual DeepFake Benchmark"
 authors: [Carlotta Segna, et al. (Joel Tschesche, Anna Rohrbach)]
 year: 2026
-venue: not stated in text read
+venue: arXiv preprint (Oct 2026); venue not stated
 code: null
-depth: skim
-cluster: deepfake
-question: Benchmark deepfake detectors across languages and demographics with consenting participants.
-method: Record 496 consenting participants, make fakes with 11 video methods and 4 voice cloning engines, evaluate SpeechForensics, AVH-Align, (B)RAVEn variants, plus a human study.
-data: "About 399.7k clips (1,323.85 h): 20,117 real, 379,582 fake. English, German, Italian, French, Spanish (98 to 100 participants each), 45 countries. Not openly released (data-use agreement). Read first 100k characters only."
-metric: "AUC per language and demographic. Sync detector (SpeechForensics) is evaluated as a detector, not as a filter."
-languages: "Five, all Germanic or Romance, Latin script."
+depth: full
+cluster: fullread
+question: Existing deepfake sets are English-heavy, use old manipulations, ignore audio and lack consent. Build a consented multilingual set and test how detectors vary by language, manipulation and demographic group.
+method: >
+  Record 496 consenting participants (Prolific, home webcams, IRB approved), then generate fakes with 11 video methods (face swap, lip sync, portrait animation) paired with 4 voice-cloning engines (real or cloned audio).
+  Evaluate SpeechForensics (unsupervised, AV-HuBERT feature sync consistency, trained on LRS3 and VoxCeleb2), AVH-Align (AV-HuBERT, unsupervised on AV-Deepfake1M or supervised on FakeAVCeleb, AV1M, MAVOS-DD) and (B)RAVEn linear probes (audio, video, AV; trained on DeepSpeak or MAVOS-DD). Cross-dataset: no detector trained on BabelFake in the main table.
+data: >
+  399.7k clips (1323.85 h): 20,117 real, 379,582 fake. 5 languages, 98 to 100 speakers each, 45 countries. 72.2% White, 11.1% Mixed, 8.7% Black, 3.6% Asian, 4.0% other; age 18 to 78, median 32; 49.6% female.
+  Identity-disjoint split 70/10/20. Clips mostly 5 to 15 s (reading, Q&A, storytelling, emotional, action prompts). Data under a data-use agreement.
+metric: >
+  AUC overall, per manipulation, per language, per sex and per ethnicity group. Judge use: SpeechForensics and AVH-Align are sync-feature detectors scoring real vs fake. No fixed-threshold filtering and no false-accept-rate analysis; all numbers are AUC.
+languages: English (20.2% of data), German, Italian, French, Spanish. English speakers from UK, US, Canada, South Africa and others (non-US speakers recruited on purpose for accent diversity). No Asian, tonal or Indic language.
 claims:
-  - text: "SpeechForensics (sync-based, unsupervised) has the best overall AUC 79.79, per language EN 80.99, DE 78.91, IT 77.54, FR 77.73, ES 83.83."
-    evidence: "Table 4"
+  - text: SpeechForensics has best overall AUC 79.79; per language EN 80.99, DE 78.91, IT 77.54, FR 77.73, ES 83.83 (spread 6.3 points).
+    evidence: Table 4. No confidence intervals or per-language test sizes; no speaker-clustered resampling, so the 6.3 point spread is not tested.
     strength: moderate
-  - text: "No language is consistently harder; language sensitivity depends on architecture and training data. AVH-Align trained on AV-Deepfake1M (unsupervised) scores 16.9 to 21.5 AUC (below chance)."
-    evidence: "Table 4"
+  - text: No language is consistently easiest or hardest across detectors. (B)RAVEn-AV on DeepSpeak EN 78.73, DE 74.73, IT 71.37, FR 70.35, ES 73.49; on MAVOS-DD EN 73.09, DE 72.38, IT 77.41, FR 75.57, ES 72.05. Ranking flips with training data.
+    evidence: Table 4. EN diverges from other languages in correlation analysis; EN correlates most with DE, and IT, FR, ES correlate with each other.
     strength: moderate
-  - text: "Demographic gaps are mostly under 4 AUC points; largest is SpeechForensics, 81.1 for White vs 74.7 for non-White subjects."
-    evidence: "Text summary of demographic analysis"
+  - text: Supervised AVH-Align by training set, per language (EN/DE/IT/FR/ES). FakeAVCeleb 75.55/76.37/68.40/69.47/67.09; MAVOS-DD 64.04/69.05/66.88/66.31/68.77; AV1M 43.94/43.03/39.44/42.34/37.46. Unsupervised AVH-Align (AV1M) 21.46/17.28/18.07/16.88/19.22 (below chance).
+    evidence: Table 4. FakeAVCeleb-trained model is 8 to 9 points better on EN and DE than on IT, FR, ES, a train-language effect that fits our familiar-language story [inference].
+    strength: weak
+  - text: "Detectors lose most when visual fakes keep real audio. SpeechForensics 97.01 on PersonaLive (fake audio) and 85.45 on AvatarForcing (fake audio), but 43.75 on KeySync and 63.62 on HiFiFace (real audio). Averages over models: audio-only 49.29 or lower, video-only 71.44, best AV variants 74.27 (Table 3)."
+    evidence: Table 3 and text. Authors say this suggests over-reliance on sync cues.
     strength: moderate
-limitations: "Only five European languages, no Asian or tonal languages, no Indic; dataset restricted; webcam home recordings; I read about 99% of text but not the final 915 characters."
-skeptic: "Language differences are small within a similar language family, so absence of effect does not generalise to Hindi, Japanese, Korean."
-relevance: "Most relevant fairness paper for sync detectors: a sync-based detector shows a 6.4 point demographic gap and a 6.3 point spread over languages (77.5 to 83.8). Does not test low-articulation speakers or real-only sync score. Threat to novelty is partial: they measure a sync detector across languages on fake vs real, we measure the judge score on real in-sync speech. Cite and contrast. Full read of this paper is recommended if access is granted."
-links: [arxiv_2508.09913, arxiv_2412.00175, arxiv_2505.11109]
+  - text: Demographic gaps mostly under 4 AUC points. SpeechForensics 81.1 on White vs 74.7 on non-White (6.4). Sex gaps under MAVOS-DD training 3.6 (B)RAVEn-AV and 4.3 AVH-Align in favour of female speakers. DeepSpeak-trained models stay under 1.6.
+    evidence: Fig. 4 and text. Binary White vs non-White grouping; non-White is 27.8% of speakers.
+    strength: moderate
+  - text: In-domain training on BabelFake gives AUC AVH-Align 97.37, (B)RAVEn-AV 95.52, -V 93.47, -A 80.03, so the test set is solvable.
+    evidence: Table 12 (appendix).
+    strength: moderate
+limitations: >
+  Five European languages only. Per-language results are AUC with no CIs, no per-language real-only analysis and no threshold or false-reject rates. Real clips are only 5% of the data (20k of 400k), so per-language real-speech behaviour is thinly measured.
+  Data are webcam home recordings from Prolific workers, not broadcast quality. Dataset is access-restricted. Demographic grouping is coarse (White vs non-White).
+skeptic: >
+  Language effects here are confounded by training language of the detector and by generator quality per language (voice-cloning engines and lip-sync models may be weaker in some languages). AUC mixes real and fake distributions, so a language where real speech scores low
+  (our concern) cannot be separated from a language where fakes score high. A sync-based detector could look fair in AUC but still reject real speakers at a fixed threshold.
+relevance: >
+  Partial neighbour, not a threat. They measure sync-based detectors on fake vs real by language and group; we measure the judge score on real in-sync speech and its false-reject rate at fixed thresholds, by language and articulation.
+  Citable: first fairness-style table for AV-HuBERT-based sync detectors; shows a sync detector's AUC varies 6.3 points over five related languages and 6.4 points over ethnicity, and train-set language mix changes the ranking (supports our causal training-language result).
+  Must contrast: they never report real-only scores, FRR at fixed FAR, or articulation level. Also useful as an Indic-free baseline: no Indic, Japanese or Korean coverage. SpeechForensics could serve as another judge in our audit if the pretrained checkpoint is public.
+links: [arxiv_2505.11109, arxiv_2508.09913, arxiv_2412.00175, arxiv_2303.09455]

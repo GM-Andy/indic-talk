@@ -32,8 +32,11 @@ Prior comparisons use offset accuracy (SyncNet, VocaLiST, Synchformer, SyncLipMA
 correlation (THEval, Zhang 2024, PVSync) or AUC. None found that reports false rejects at fixed false
 accept, per group, threshold transfer across datasets, offset blindness of confidence scores, or
 stability under nuisances. The operating-point method is standard in speaker verification (DET
-curves, NIST SRE): name it. The 2026 titles 2607.00726, 2607.09091, 2610.22321, 2610.30872 are being
-read in full now (`sweep/fullread.md`); update this section with the verdict.
+curves, NIST SRE): name it. The 2026 papers 2607.00726 (AV-SyncBench, general audio), 2607.09091 (LLM scorer
+for video-to-audio), 2610.22321 (AVC-Reward, generated content) and 2610.30872 (C-MIND) were read
+in full (`sweep/fullread.md`): none evaluates lip-sync judges by group or as filters at fixed false
+accept. C-MIND is the nearest: a reproduced SyncNet accepts only 25.6% of 320 real English LRS3 clips
+(threshold not stated), framed as a forensic detector, with no group breakdown.
 
 ## Folklore and known ideas (cannot claim)
 - "English-trained SyncNet may be biased on other languages; retrain on the target language."
