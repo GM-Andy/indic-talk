@@ -36,7 +36,8 @@ Status words: `adopted` (in force), `proposed` (waiting for the owner), `withdra
 | 28 Nov | PonderNet halting judge | appendix | Fair at fixed FAR but ja swap AUC 0.994 to 0.96; one seed accepts 30% ja swaps | course/results/course_decide |
 | 28 Nov | Decision-model LLMs as judges | dropped | No audio or video input | /mnt/project-files/decision_models/VERDICT.md |
 | 28 Nov | Cross-dubbing with LatentSync (bk-crossdub) | proposed close | Generator trained with StableSyncNet loss and English-heavy; cannot separate speech from generator under-articulation | PREREG_CROSSDUB.md, QUEUE_TRIAGE.md |
-| 28 Nov | AV-HuBERT stitch rank sweep (S5c) | proposed close | weak lead, no decision harm | QUEUE_TRIAGE.md |
+| 28 Nov | Low-rank visual bottleneck as a fix (AV-HuBERT stitch rank sweep, S5c) | closed | Ran before triage. Gap cut grows only as sync is destroyed: pc4 cuts 51% but ja FRR at 5% FA rises 2.5% to 9.3% | RESULTS_SWEEP.md (S5c) |
+| 28 Nov | StableSyncNet linear erasure (internals sweep) | closed | Fails S1: raw gap 0.68 SD (0.44 to 1.00), FRR@5%FA excess n.s., no erase beats the PC1 control (lang margin -0.05). Internals verdict uniform over 4 judges: gap is spread through the sync code | RESULTS_SWEEP.md |
 | 28 Nov | PJ (predictive judge) | on kill gate | Moves to appendix unless offset-searched PJ beats size-matched multilingual SyncNet on pooled FRR at 1% FAR and ja gap on VB2 dev | NARRATIVE.md s4.5 |
 | 28 Nov | Wav2Lip expert in main benchmark table | proposed remove | AUC 0.608 is our crop/window pipeline, not the model; no deliverable depends on it | research/benchmark/RESULTS.md |
 
