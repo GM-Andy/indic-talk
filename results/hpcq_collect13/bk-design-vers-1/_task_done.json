@@ -1,0 +1,30 @@
+{
+ "after": [
+  "bk-design-smoke"
+ ],
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/7237165d396e",
+ "cpus": 4,
+ "env": {
+  "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_manifest.csv",
+  "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+  "RESULTS": "{out}",
+  "SHARD": "1/4",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-27T19:30:56+0530",
+ "gpu": "any",
+ "gpu_gb": 8,
+ "gpu_name": "NVIDIA H200 NVL",
+ "hours": 4,
+ "id": "bk-design-vers-1",
+ "mem_gb": 2,
+ "minutes": 28.6,
+ "note": "DESIGN step 1: all 2,202 clips (dev and test) through the one preprocessing path; only dev is scored until the freeze commit",
+ "priority": 98,
+ "script": "hpc_next/50_design_versions.sbatch",
+ "started": "2026-11-27T19:02:21+0530",
+ "worker": "17630"
+}

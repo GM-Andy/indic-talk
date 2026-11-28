@@ -1,0 +1,30 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/545666b84213",
+ "cpus": 4,
+ "env": {
+  "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_bilingual2_manifest.csv",
+  "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2",
+  "RESULTS": "{out}",
+  "SHARD": "0/1",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-27T23:05:47+0530",
+ "gpu": "any",
+ "gpu_gb": 8,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "hours": 2,
+ "id": "bk-design-bil2-vers",
+ "mem_gb": 2,
+ "minutes": 6.5,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/bil2_clips"
+ ],
+ "note": "DESIGN same-speaker control, second pass: en-ko and en-hi bilingual speakers",
+ "priority": 98,
+ "script": "hpc_next/50_design_versions.sbatch",
+ "started": "2026-11-27T22:59:16+0530",
+ "worker": "17631"
+}

@@ -1,0 +1,31 @@
+{
+ "after": [
+  "bk-streams-smoke"
+ ],
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/d66571f27963",
+ "cpus": 4,
+ "env": {
+  "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/streams",
+  "SHARD": "5/6",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-27T20:06:55+0530",
+ "gpu": "any",
+ "gpu_gb": 8,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "hours": 8,
+ "id": "bk-streams-s5",
+ "mem_gb": 16,
+ "minutes": 132.3,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+ ],
+ "note": "PREREG_STREAMS shard 5/6: 27 one-stream edits + swap negative, 3 judges",
+ "priority": 85,
+ "script": "hpc_next/24_streams.sbatch",
+ "started": "2026-11-27T17:54:40+0530",
+ "worker": "17631"
+}

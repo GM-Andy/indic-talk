@@ -78,3 +78,10 @@ each task's `gpu_gb`, `cpus` and `hours` fit what is free. It exits after 90 idl
 3. Queue `hpcq/login/backlog_collect.sh` (login) to ship finished task outputs; they land in
    `results/<collect-id>/<task>/` with `backlog_state.json`.
 Stop a worker from taking new tasks: publish with `--env STOP=<slurm id>` (or `all`).
+Free a worker's GPU now: publish with `--env DRAIN=<slurm id>[,<id>] --env PUBLISH=0`. Its running
+lanes get SIGTERM and go back to todo with their own code (scripts resume), then the worker exits.
+
+Memory bookings: on a MIG slice (`1g.24gb`, `2g.48gb`) the worker's capacity is the slice size
+(22 or 44 GB usable), read from `nvidia-smi -L`. Workers started before 27 Nov 23:30 UTC read the
+whole card (88 GB) and overbooked slices. A task that fails with CUDA out of memory goes back to
+todo with 1.5x its `gpu_gb`, at most twice, so book what a task needs alone and let packing follow.

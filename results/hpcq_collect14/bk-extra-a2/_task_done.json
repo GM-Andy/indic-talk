@@ -1,0 +1,31 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/d66571f27963",
+ "cpus": 6,
+ "env": {
+  "OUT_NAME": "judges_extra_a2",
+  "RESULTS": "{out}",
+  "SHIFTS": "0",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "VERSIONS": "a_f0_dn4,a_f0_dn4_swap,a_f0_up4,a_f0_up4_swap,a_f0_flat,a_f0_flat_swap,a_formant_dn,a_formant_dn_swap,a_formant_up,a_formant_up_swap",
+  "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-27T20:08:55+0530",
+ "gpu": "any",
+ "gpu_gb": 12,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "hours": 10,
+ "id": "bk-extra-a2",
+ "mem_gb": 24,
+ "minutes": 134.3,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions/DONE_8"
+ ],
+ "note": "six extra judges on materialised versions (10 versions: a2); matrix gap fill",
+ "priority": 81,
+ "script": "hpc_next/20_more_judges.sbatch",
+ "started": "2026-11-27T17:54:40+0530",
+ "worker": "17631"
+}

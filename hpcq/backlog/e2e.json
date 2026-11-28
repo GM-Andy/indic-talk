@@ -12,7 +12,7 @@
   "cpus": 2,
   "mem_gb": 4,
   "hours": 1,
-  "priority": 70,
+  "priority": 30,
   "gpu": "none",
   "after": [],
   "note": "research/fix/PREREG_E2E.md: 2,766 English ID-LoRA clips from Hugging Face to $WORK/fix/train_raw (~8 GB). Login script must be in allowed_login_scripts. [dev split: eval on speaker half A only; half B is the test split, untouched; all eval speakers excluded from training]"
@@ -29,16 +29,14 @@
   },
   "gpu_gb": 8,
   "cpus": 6,
-  "mem_gb": 32,
+  "mem_gb": 16,
   "hours": 3,
-  "priority": 70,
+  "priority": 30,
   "gpu": "any",
   "needs": [
    "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/train_raw/DONE"
   ],
-  "after": [
-   "bk-e2e-download"
-  ],
+  "after": [],
   "note": "research/fix/PREREG_E2E.md: S3FD 224 crops of the training clips (resumable) [dev split: eval on speaker half A only; half B is the test split, untouched; all eval speakers excluded from training]"
  },
  {
@@ -62,9 +60,9 @@
   },
   "gpu_gb": 16,
   "cpus": 6,
-  "mem_gb": 48,
+  "mem_gb": 24,
   "hours": 0.5,
-  "priority": 69,
+  "priority": 30,
   "gpu": "any",
   "after": [
    "bk-e2e-prep"
@@ -86,9 +84,9 @@
   },
   "gpu_gb": 8,
   "cpus": 6,
-  "mem_gb": 32,
+  "mem_gb": 16,
   "hours": 2,
-  "priority": 68,
+  "priority": 30,
   "gpu": "any",
   "after": [
    "bk-e2e-smoke"
@@ -111,9 +109,9 @@
   },
   "gpu_gb": 16,
   "cpus": 6,
-  "mem_gb": 48,
+  "mem_gb": 24,
   "hours": 6,
-  "priority": 62,
+  "priority": 30,
   "gpu": "any",
   "after": [
    "bk-e2e-smoke"
@@ -136,9 +134,9 @@
   },
   "gpu_gb": 16,
   "cpus": 6,
-  "mem_gb": 48,
+  "mem_gb": 24,
   "hours": 6,
-  "priority": 62,
+  "priority": 30,
   "gpu": "any",
   "after": [
    "bk-e2e-smoke"
@@ -161,9 +159,9 @@
   },
   "gpu_gb": 16,
   "cpus": 6,
-  "mem_gb": 48,
+  "mem_gb": 24,
   "hours": 6,
-  "priority": 62,
+  "priority": 30,
   "gpu": "any",
   "after": [
    "bk-e2e-smoke"
@@ -186,9 +184,9 @@
   },
   "gpu_gb": 16,
   "cpus": 6,
-  "mem_gb": 48,
+  "mem_gb": 24,
   "hours": 6,
-  "priority": 62,
+  "priority": 30,
   "gpu": "any",
   "after": [
    "bk-e2e-smoke"
@@ -211,9 +209,9 @@
   },
   "gpu_gb": 16,
   "cpus": 6,
-  "mem_gb": 48,
+  "mem_gb": 24,
   "hours": 6,
-  "priority": 62,
+  "priority": 30,
   "gpu": "any",
   "after": [
    "bk-e2e-smoke"
@@ -236,9 +234,9 @@
   },
   "gpu_gb": 16,
   "cpus": 6,
-  "mem_gb": 48,
+  "mem_gb": 24,
   "hours": 6,
-  "priority": 62,
+  "priority": 30,
   "gpu": "any",
   "after": [
    "bk-e2e-smoke"
@@ -261,9 +259,9 @@
   },
   "gpu_gb": 16,
   "cpus": 6,
-  "mem_gb": 48,
+  "mem_gb": 24,
   "hours": 6,
-  "priority": 62,
+  "priority": 30,
   "gpu": "any",
   "after": [
    "bk-e2e-smoke"
@@ -286,9 +284,9 @@
   },
   "gpu_gb": 16,
   "cpus": 6,
-  "mem_gb": 48,
+  "mem_gb": 24,
   "hours": 6,
-  "priority": 62,
+  "priority": 30,
   "gpu": "any",
   "after": [
    "bk-e2e-smoke"
@@ -311,9 +309,9 @@
   },
   "gpu_gb": 16,
   "cpus": 6,
-  "mem_gb": 48,
+  "mem_gb": 24,
   "hours": 6,
-  "priority": 62,
+  "priority": 30,
   "gpu": "any",
   "after": [
    "bk-e2e-smoke"

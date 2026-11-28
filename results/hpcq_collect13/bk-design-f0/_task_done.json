@@ -1,0 +1,30 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/7237165d396e",
+ "cpus": 2,
+ "env": {
+  "RESULTS": "{out}",
+  "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest.csv",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-27T19:32:12+0530",
+ "gpu": "none",
+ "gpu_gb": 0,
+ "gpu_name": "none",
+ "hours": 2,
+ "id": "bk-design-f0",
+ "mem_gb": 8,
+ "minutes": 1.0,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4",
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+ ],
+ "note": "DESIGN covariates for the pooled model: F0 level, F0 spread, voiced share, speech rate for every design clip (CPU)",
+ "priority": 97,
+ "script": "hpc_next/39_f0_stats.sbatch",
+ "started": "2026-11-27T19:31:12+0530",
+ "worker": "17958"
+}

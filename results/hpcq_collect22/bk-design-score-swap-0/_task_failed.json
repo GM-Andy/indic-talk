@@ -1,0 +1,33 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/7237165d396e",
+ "cpus": 4,
+ "env": {
+  "OUT_NAME": "design_swap_0",
+  "RESULTS": "{out}",
+  "SHARD": "0/2",
+  "SHIFTS": "0",
+  "UIDS": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "VERSIONS": "swap",
+  "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 1,
+ "finished": "2026-11-27T23:44:38+0530",
+ "gpu": "any",
+ "gpu_gb": 12,
+ "gpu_name": "NVIDIA H200 NVL",
+ "hours": 6,
+ "id": "bk-design-score-swap-0",
+ "mem_gb": 2,
+ "minutes": 253.7,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+ ],
+ "note": "DESIGN step 2: same clips with another speaker's audio (known negatives)",
+ "priority": 98,
+ "script": "hpc_next/20_more_judges.sbatch",
+ "started": "2026-11-27T19:30:56+0530",
+ "worker": "17630"
+}
