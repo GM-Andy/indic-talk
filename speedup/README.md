@@ -48,7 +48,7 @@ is the practical maximum. The 27 Nov OOM failures were the MIG memory bug (fixed
 
 ## Switch-over plan
 
-1. Run `speedup/bench.sbatch` once (one 24 GB lane, 4 GB, ~40 min [estimate]) on a slice we already hold.
+1. Run `hpc_next/70_speedup_bench.sbatch` once (one 24 GB lane, 4 GB, ~40 min [estimate]) on a slice we already hold.
    It compares old and fast code on real clips: SyncNet on 20 clips, Synchformer on 6 clips x 8 audios,
    24_streams end to end on 20 clips x 3 conditions, and 300 fine-tune steps. Pass rule: scores within
    1e-4 (Synchformer, SyncNet), offsets equal, fine-tune losses within fp32/bf16 noise (< 1e-2 over 300 steps).

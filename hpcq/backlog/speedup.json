@@ -1,7 +1,7 @@
 [
  {
   "id": "sp-bench-1",
-  "script": "speedup/bench.sbatch",
+  "script": "hpc_next/70_speedup_bench.sbatch",
   "args": [],
   "env": {
    "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
