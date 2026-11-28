@@ -32,9 +32,10 @@ def load_core(paths):
     d = d[d.error.isna() | (d.error.astype(str) == "")]
     out = []
     for j, g in d.groupby("judge"):
-        if j == "synchformer":       # p at the measured +0.2 s zero point is the usable score
-            out.append(g.assign(score=g.p_corr, judge="synchformer"))
-            out.append(g.assign(score=g.p_true, judge="synchformer_raw"))
+        if j == "synchformer":       # D2 thread 28 Nov: p(+5 frames) alone is wrong for most clips;
+            # max(p at class 0, p at +5) gives swap AUC 0.94 to 0.99, so it is the main score
+            out.append(g.assign(score=np.fmax(g.p_true, g.p_corr), judge="synchformer"))
+            out.append(g.assign(score=g.p_true, judge="synchformer_p0"))
         else:
             out.append(g)
     d = pd.concat(out)

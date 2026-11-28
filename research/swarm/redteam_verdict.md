@@ -20,6 +20,17 @@ offsets. The queued dose ladders also use the original build. Sibling results fo
 (fine-tune pair, decision judge, erasure, internals) must each be checked for which build they used;
 any that used the old design build are provisional until rerun on the rebuilt clips.
 
+## Synchformer caveat (D2 thread, 28 Nov)
+The Synchformer (LRS3) numbers here use p(offset 0) from `judges.csv`, a score with poor swap AUC
+on TalkVid (0.62 to 0.68) because of the old pipeline's +0.2 s lean. p(+5 frames) alone is also wrong
+for most clips. max(p0, p+5) gives swap AUC 0.94 to 0.99. On MultiTalk that better score shows an en-ja
+gap of 0.44 SD (0.19 to 0.67), and VoxBlink2 shows 0.55 SD. So **"Synchformer has no language prior"
+is not established**: it may be an artifact of a weak score. The dose-ladder v_null rows record both
+probabilities for all 604 TalkVid clips, so this is rechecked when they land. Synchformer-AudioSet
+(zero point correct, median predicted offset 0) is unaffected and stays clean.
+Also from D2: the design builds sit at a median offset of about -2 frames on every judge and on the
+judge-free reference. None of the numbers here use the design builds.
+
 ## Verdict in one paragraph
 Claim 2 is real and causal, but not for all judges. Claim 1 is real as an observational
 association for most judges, but our causal evidence for it (the speed edit) is weaker than we
