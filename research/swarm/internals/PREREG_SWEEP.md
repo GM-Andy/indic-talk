@@ -62,3 +62,6 @@ Question: does an internal edit remove the language-selective false rejects that
   - swap AUC drops by <= 0.02 at that version.
 - Transfer to ko, zh and hi is reported, not required.
 - If no edit passes on LRS3 Synchformer or SyncNet, we report that the degradation penalty is not carried by a single linear direction at the tapped layers.
+
+## Addendum S5c (28 Nov 2026, 05:30 UTC, after the S5b result, exploratory only)
+S5b showed that a rank-8 PCA self stitch of the English AV-HuBERT visual front end removes more of the ja gap (64%) than the Japanese front end does (41%). S5c is a rank sweep, k = 4, 8, 16, 32 and 64, both checkpoints. It has three arms: self stitch through the top-k English PCs; a random rank-k subspace (a compression control); and the top-k PCs removed (does the gap live in high- or low-variance directions?). It is exploratory, and it is used only to decide whether a low-rank visual bottleneck is worth a preregistered fix test on held-out data and other judges.

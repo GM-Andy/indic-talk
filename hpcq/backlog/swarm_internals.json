@@ -598,5 +598,25 @@
   "after": [
    "sw-int-dose-stable-smoke"
   ]
+ },
+ {
+  "id": "sw-int-stitch-k",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "avh_stitch",
+   "KSWEEP": "4,8,16,32,64",
+   "SKIP_BASE": "1"
+  },
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 64,
+  "hours": 12,
+  "priority": 90,
+  "gpu": "any",
+  "note": "PREREG_SWEEP S5c: AV-HuBERT visual front-end rank sweep (top-k PCs, random rank-k, drop top-k)"
  }
 ]

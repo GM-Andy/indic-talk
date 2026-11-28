@@ -19,7 +19,8 @@ self_va keeps it, the English penalty lives in the front-ends; if it keeps the g
 the transformer. Stitch fit quality (held-out English R^2) is written for every stitch.
 Rows are written only for clips outside the stitch fit set. Output:
 RESULTS/probe_int_avh_stitch_<recipient>_0of1.csv (40b summary format), RESULTS/avh_stitch_fit.csv.
-Env: JW, SAMPLE, VERSIONS_DIR, ROI_CACHE (shared with 41), RESULTS, LIMIT, INT_LANGS, LAM.
+Env: JW, SAMPLE, VERSIONS_DIR, ROI_CACHE (shared with 41), RESULTS, LIMIT, INT_LANGS, LAM,
+     KSWEEP (e.g. 4,8,16,32,64: S5c rank sweep), SKIP_BASE=1 (sweep conditions plus raw only).
 """
 import copy
 import hashlib
@@ -200,15 +201,32 @@ def main():
                 best = (r2, k, Vk, Wk)
         fits.append(dict(recipient=rec, source=f"{rec}_lowfid_k{best[1]}", stream="v", heldout_en_r2=float(best[0]), n_fit_frames=len(Xs)))
         print(fits[-1], flush=True)
-        LOWV = best[2]; W[("lowfid", "v")] = best[3]
+        PROJ = {"lowfid": best[2]}; W[("lowfid", "v")] = best[3]
         conds["stitch|self_v_lowfid"] = {"v": "lowfid"}
+        # S5c rank sweep (exploratory): self stitch through the top-k English PCs, through a random rank-k
+        # subspace (is it the PC subspace or any compression?), and with the top-k PCs removed
+        # (does the gap live in the high-variance or the low-variance directions?).
+        if os.environ.get("KSWEEP"):
+            if os.environ.get("SKIP_BASE") == "1":
+                conds = {"raw": {}}
+            Cx = Xs.shape[1]
+            for k in (int(x) for x in os.environ["KSWEEP"].split(",")):
+                Vk = Vt[:k].T.astype(np.float32)
+                Rk = np.linalg.qr(np.random.default_rng(k).standard_normal((Cx, k)))[0].astype(np.float32)
+                Dk = (np.eye(Cx, dtype=np.float32) - Vk @ Vk.T)
+                for nm, Pm in ((f"pc{k}", Vk), (f"rnd{k}", Rk), (f"droptop{k}", Dk)):
+                    Wk = fit_stitch(Xs @ Pm, Xs, LAM); Pr = (Xh @ Pm - Wk[1]) @ Wk[0] + Wk[2]
+                    r2 = 1 - ((Xh - Pr) ** 2).sum() / ((Xh - Xh.mean(0)) ** 2).sum()
+                    fits.append(dict(recipient=rec, source=f"{rec}_{nm}", stream="v", heldout_en_r2=float(r2), n_fit_frames=len(Xs)))
+                    print(fits[-1], flush=True)
+                    PROJ[nm] = Pm; W[(nm, "v")] = Wk; conds[f"stitch|self_v_{nm}"] = {"v": nm}
         rows = []
         for cname, spec in conds.items():
             E = {}
             for u in need:
                 if not spec:
                     E[u] = EMB[rec][u]; continue
-                rep = {k: apply_fn(*W[(src, k)], (FR[rec][u][k][0] @ LOWV) if src == "lowfid" else FR[src][u][k][0],
+                rep = {k: apply_fn(*W[(src, k)], (FR[rec][u][k][0] @ PROJ[src]) if src in PROJ else FR[src][u][k][0],
                                    FR[rec][u][k][1]) for k, src in spec.items()}
                 ve, ae, _, _ = run(M[rec], R[u], roi_of[rec], rep)
                 E[u] = (ve, ae)
