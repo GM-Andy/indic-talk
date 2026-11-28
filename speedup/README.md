@@ -72,3 +72,11 @@ Raw output: `speedup/results/SUMMARY.txt`.
 End to end, streams gain little per lane because decoding, ffmpeg re-encodes and audio edits run on the CPU.
 Per-slice throughput comes mostly from packing: streams peak at 2.4 GB per process (nvidia-smi) and 3.1 to 3.3 GiB
 reserved, so a 4 GB booking fits 4 lanes on a 24 GB slice where 8 GB fits 2.
+
+## Adopted 28 Nov 2026 (owner's choice: everything except the fast SyncNet scorer)
+
+For any NEW task:
+- Scoring with the three core judges (24_streams, 54_design_core): set `"FAST_JUDGES": "1"` in env and `"gpu_gb": 4`.
+  The code must include this branch's hook (merge `speedup/` and the two hook blocks). Do not set `FAST_SYNCNET`.
+- Course SyncNet fine-tunes: call `speedup/train_fix_fast.py` (same arguments as course/train_fix.py) and book `"gpu_gb": 8`.
+- Tasks already queued or finished are left as they are; nothing is rescored.
