@@ -1,0 +1,71 @@
+#!/bin/bash
+# Login node (internet): everything research/modern (PREREG_MODERN.md) needs on the offline compute nodes.
+#   code    MultiVSR (Prajwal, Hegde, Zisserman, ICASSP 2025) and FATE (frame-level PE-AV code), pinned commits
+#   weights VTP lip feature extractor + MultiVSR lip-reading transformer (Oxford VGG), PE-AV small (Meta,
+#           Apache-2.0, pinned HF revision), ZIPA-Cr-small ONNX (CC BY 4.0, pinned HF revision)
+#   python  packages the shared indicsync2 venv lacks go to a private dir ($M/pylib, PYTHONPATH for these
+#           jobs only; the venv itself is not modified). Pinned, installed without dependencies, then an
+#           import loop adds whatever is still missing.
+# Then loads every model once on CPU. Idempotent. Weights stay on scratch.
+set -uo pipefail
+WORK=${WORK:-/scratch/$USER/indicsync_v2}; VENV=${VENV:-$WORK/envs/indicsync2}; PY=$VENV/bin/python
+CODE=${HPCQ_CODE:-$(cd "$(dirname "$0")/../.." && pwd)}
+M=$WORK/software/modern; mkdir -p "$M/pylib" "$M/pe-av-small" "$M/zipa" "$WORK/cache/tmp"
+export PATH=$WORK/bin:$HOME/.local/bin:$PATH UV_CACHE_DIR=$WORK/cache/uv TMPDIR=$WORK/cache/tmp MPLCONFIGDIR=$WORK/cache/mpl
+get() { [ -s "$2" ] || { echo "download $(basename "$2")"; curl -fsSL --retry 3 -o "$2.part" "$1" && mv "$2.part" "$2"; }; }
+clone() { [ -d "$2/.git" ] || git clone -q "$1" "$2"; git -C "$2" fetch -q origin 2>/dev/null; git -C "$2" checkout -q "$3" && echo "$(basename "$2") at $3"; }
+
+echo "== code"
+clone https://github.com/Sindhu-Hegde/multivsr.git "$M/multivsr" af28d8c4b687ee7e41942732eb240e0cdfff3ccd
+clone https://github.com/guankaisi/FATE.git "$M/FATE" c403769027b93a94fbca2ea28b44ac902f2d968d
+
+echo "== weights"
+get https://www.robots.ox.ac.uk/~vgg/research/vtp-for-lip-reading/checkpoints/extended_train_data/feature_extractor.pth "$M/multivsr/checkpoints/feature_extractor.pth"
+get https://www.robots.ox.ac.uk/~vgg/research/multivsr/model.pth "$M/multivsr/checkpoints/model.pth"
+R=dd050762bb9704ae9cd996ca45532a98f81d817e
+for f in config.json model.safetensors preprocessor_config.json processor_config.json special_tokens_map.json \
+         tokenizer.json tokenizer_config.json video_preprocessor_config.json; do
+  get "https://huggingface.co/facebook/pe-av-small/resolve/$R/$f" "$M/pe-av-small/$f"
+done
+Z=2f458a4dd4102d49d2c7e54d9ccf69c660866256
+get "https://huggingface.co/anyspeech/zipa-small-crctc-300k/resolve/$Z/model.onnx" "$M/zipa/model.onnx"
+get "https://huggingface.co/anyspeech/zipa-small-crctc-300k/resolve/$Z/tokens.txt" "$M/zipa/tokens.txt"
+ls -la "$M/multivsr/checkpoints" "$M/pe-av-small" "$M/zipa" | grep -v "^total"
+[ -s "$WORK/software/face_landmarker.task" ] && echo "face_landmarker.task present" || echo "WARNING: face_landmarker.task missing"
+
+echo "== python packages -> $M/pylib"
+"$PY" --version
+PKGS="transformers==5.24.1 huggingface-hub==1.33.0 tokenizers==0.23.3 safetensors==0.8.0 hf-xet==1.8.0
+einops==0.8.2 linear-attention-transformer==0.19.1 axial-positional-embedding==0.3.12 linformer==0.2.3
+local-attention==1.11.2 product-key-memory==0.3.0 onnxruntime==1.32.0 flatbuffers==25.12.19
+lhotse==1.33.0 lilcom cytoolz==1.2.0 toolz==1.2.0 intervaltree==3.2.1 sortedcontainers==2.4.0 tabulate==0.10.0
+audioread==3.1.0 soundfile==0.14.0 typer-slim==0.24.0 shellingham==1.5.4 annotated-doc==0.0.7 typing-inspection==0.4.5"
+if [ "$(cat "$M/pylib/.pkgs" 2>/dev/null)" != "$PKGS" ]; then
+  uv pip install -q --no-deps --target "$M/pylib" --python "$PY" $PKGS 2>&1 | tail -3 && echo "$PKGS" > "$M/pylib/.pkgs"
+fi
+export PYTHONPATH=$M/pylib
+CHK='import transformers, huggingface_hub, tokenizers, einops, linear_attention_transformer, onnxruntime, lhotse, soundfile
+from lhotse.features.kaldi.extractors import Fbank
+from transformers import PeAudioVideoProcessor, GPT2TokenizerFast'
+for i in 1 2 3 4 5 6 7 8 9 10; do
+  m=$("$PY" -c "$CHK" 2>&1 | grep -o "No module named '[^']*'" | head -1 | sed "s/No module named '\([^'.]*\).*/\1/")
+  [ -z "$m" ] && break
+  case "$m" in yaml) p=pyyaml;; sklearn) p=scikit-learn;; google) p=protobuf;; *) p=${m//_/-};; esac
+  echo "missing module $m -> installing $p"; uv pip install -q --no-deps --target "$M/pylib" --python "$PY" "$p" 2>&1 | tail -2
+done
+"$PY" -c "$CHK
+print('imports OK: transformers', transformers.__version__, 'onnxruntime', onnxruntime.__version__, 'lhotse', lhotse.__version__)" 2>&1 | tail -3
+
+echo "== load every model once on CPU"
+cd "$CODE/research/modern" && "$PY" - "$M" "$WORK" <<'PY' 2>&1 | grep -v -i "warn" | tail -12
+import sys, numpy as np
+M, W = sys.argv[1], sys.argv[2]
+import feats as F
+mv = F.MVSR(f"{M}/multivsr", f"{M}/multivsr/checkpoints/model.pth", f"{M}/multivsr/checkpoints/feature_extractor.pth")
+fr = (np.random.default_rng(0).random((30, 224, 224, 3)) * 255).astype(np.uint8)
+vtp, enc, lang = mv(fr, want_lang=True); print("MultiVSR ok", vtp.shape, enc.shape, "lang tokens", len(mv.lang_ids))
+pe = F.PEAV(f"{M}/pe-av-small", f"{M}/FATE"); print("PE-AV ok", pe.video(fr[:16]).shape, pe.audio(np.zeros(16000 * 2, np.float32), 50).shape)
+import onnxruntime as ort; s = ort.InferenceSession(f"{M}/zipa/model.onnx", providers=["CPUExecutionProvider"]); print("ZIPA ok", [i.name for i in s.get_inputs()])
+PY
+du -sh "$M"/* 2>/dev/null
+echo "modern setup done"

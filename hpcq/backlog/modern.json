@@ -1,0 +1,450 @@
+[
+ {
+  "id": "mod-smoke",
+  "script": "hpc_next/80_modern.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "smoke"
+  },
+  "gpu_gb": 20,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 1.0,
+  "priority": 97,
+  "gpu": "any",
+  "after": [],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/modern/zipa/model.onnx",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/modern/pylib/.pkgs",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/modern/pe-av-small/model.safetensors",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/modern/multivsr/checkpoints/model.pth"
+  ],
+  "note": "PREREG_MODERN.md (owner approved the three proposals 28 Nov 19:50 UTC)"
+ },
+ {
+  "id": "mod-prep",
+  "script": "hpc_next/80_modern.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "prep"
+  },
+  "gpu_gb": 0,
+  "cpus": 2,
+  "mem_gb": 8,
+  "hours": 0.3,
+  "priority": 90,
+  "gpu": "none",
+  "after": [
+   "mod-smoke"
+  ],
+  "needs": [],
+  "note": "PREREG_MODERN.md (owner approved the three proposals 28 Nov 19:50 UTC)"
+ },
+ {
+  "id": "mod-feat-core-train-0",
+  "script": "hpc_next/80_modern.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat",
+   "GROUP": "core",
+   "SET": "train",
+   "SHARD": "0/2"
+  },
+  "gpu_gb": 20,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4.0,
+  "priority": 90,
+  "gpu": "any",
+  "after": [
+   "mod-prep"
+  ],
+  "needs": [],
+  "note": "PREREG_MODERN.md (owner approved the three proposals 28 Nov 19:50 UTC)"
+ },
+ {
+  "id": "mod-feat-core-train-1",
+  "script": "hpc_next/80_modern.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat",
+   "GROUP": "core",
+   "SET": "train",
+   "SHARD": "1/2"
+  },
+  "gpu_gb": 20,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4.0,
+  "priority": 90,
+  "gpu": "any",
+  "after": [
+   "mod-prep"
+  ],
+  "needs": [],
+  "note": "PREREG_MODERN.md (owner approved the three proposals 28 Nov 19:50 UTC)"
+ },
+ {
+  "id": "mod-feat-pe-train-0",
+  "script": "hpc_next/80_modern.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat",
+   "GROUP": "pe",
+   "SET": "train",
+   "SHARD": "0/2"
+  },
+  "gpu_gb": 20,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4.0,
+  "priority": 90,
+  "gpu": "any",
+  "after": [
+   "mod-prep"
+  ],
+  "needs": [],
+  "note": "PREREG_MODERN.md (owner approved the three proposals 28 Nov 19:50 UTC)"
+ },
+ {
+  "id": "mod-feat-pe-train-1",
+  "script": "hpc_next/80_modern.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat",
+   "GROUP": "pe",
+   "SET": "train",
+   "SHARD": "1/2"
+  },
+  "gpu_gb": 20,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4.0,
+  "priority": 90,
+  "gpu": "any",
+  "after": [
+   "mod-prep"
+  ],
+  "needs": [],
+  "note": "PREREG_MODERN.md (owner approved the three proposals 28 Nov 19:50 UTC)"
+ },
+ {
+  "id": "mod-feat-core-dev-0",
+  "script": "hpc_next/80_modern.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat",
+   "GROUP": "core",
+   "SET": "dev",
+   "SHARD": "0/4"
+  },
+  "gpu_gb": 20,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 6.0,
+  "priority": 90,
+  "gpu": "any",
+  "after": [
+   "mod-prep"
+  ],
+  "needs": [],
+  "note": "PREREG_MODERN.md (owner approved the three proposals 28 Nov 19:50 UTC)"
+ },
+ {
+  "id": "mod-feat-core-dev-1",
+  "script": "hpc_next/80_modern.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat",
+   "GROUP": "core",
+   "SET": "dev",
+   "SHARD": "1/4"
+  },
+  "gpu_gb": 20,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 6.0,
+  "priority": 90,
+  "gpu": "any",
+  "after": [
+   "mod-prep"
+  ],
+  "needs": [],
+  "note": "PREREG_MODERN.md (owner approved the three proposals 28 Nov 19:50 UTC)"
+ },
+ {
+  "id": "mod-feat-core-dev-2",
+  "script": "hpc_next/80_modern.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat",
+   "GROUP": "core",
+   "SET": "dev",
+   "SHARD": "2/4"
+  },
+  "gpu_gb": 20,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 6.0,
+  "priority": 90,
+  "gpu": "any",
+  "after": [
+   "mod-prep"
+  ],
+  "needs": [],
+  "note": "PREREG_MODERN.md (owner approved the three proposals 28 Nov 19:50 UTC)"
+ },
+ {
+  "id": "mod-feat-core-dev-3",
+  "script": "hpc_next/80_modern.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat",
+   "GROUP": "core",
+   "SET": "dev",
+   "SHARD": "3/4"
+  },
+  "gpu_gb": 20,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 6.0,
+  "priority": 90,
+  "gpu": "any",
+  "after": [
+   "mod-prep"
+  ],
+  "needs": [],
+  "note": "PREREG_MODERN.md (owner approved the three proposals 28 Nov 19:50 UTC)"
+ },
+ {
+  "id": "mod-feat-pe-dev-0",
+  "script": "hpc_next/80_modern.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat",
+   "GROUP": "pe",
+   "SET": "dev",
+   "SHARD": "0/4"
+  },
+  "gpu_gb": 20,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 6.0,
+  "priority": 90,
+  "gpu": "any",
+  "after": [
+   "mod-prep"
+  ],
+  "needs": [],
+  "note": "PREREG_MODERN.md (owner approved the three proposals 28 Nov 19:50 UTC)"
+ },
+ {
+  "id": "mod-feat-pe-dev-1",
+  "script": "hpc_next/80_modern.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat",
+   "GROUP": "pe",
+   "SET": "dev",
+   "SHARD": "1/4"
+  },
+  "gpu_gb": 20,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 6.0,
+  "priority": 90,
+  "gpu": "any",
+  "after": [
+   "mod-prep"
+  ],
+  "needs": [],
+  "note": "PREREG_MODERN.md (owner approved the three proposals 28 Nov 19:50 UTC)"
+ },
+ {
+  "id": "mod-feat-pe-dev-2",
+  "script": "hpc_next/80_modern.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat",
+   "GROUP": "pe",
+   "SET": "dev",
+   "SHARD": "2/4"
+  },
+  "gpu_gb": 20,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 6.0,
+  "priority": 90,
+  "gpu": "any",
+  "after": [
+   "mod-prep"
+  ],
+  "needs": [],
+  "note": "PREREG_MODERN.md (owner approved the three proposals 28 Nov 19:50 UTC)"
+ },
+ {
+  "id": "mod-feat-pe-dev-3",
+  "script": "hpc_next/80_modern.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat",
+   "GROUP": "pe",
+   "SET": "dev",
+   "SHARD": "3/4"
+  },
+  "gpu_gb": 20,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 6.0,
+  "priority": 90,
+  "gpu": "any",
+  "after": [
+   "mod-prep"
+  ],
+  "needs": [],
+  "note": "PREREG_MODERN.md (owner approved the three proposals 28 Nov 19:50 UTC)"
+ },
+ {
+  "id": "mod-zipa",
+  "script": "hpc_next/80_modern.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "zipa"
+  },
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 16,
+  "hours": 3.0,
+  "priority": 90,
+  "gpu": "none",
+  "after": [
+   "mod-prep"
+  ],
+  "needs": [],
+  "note": "PREREG_MODERN.md (owner approved the three proposals 28 Nov 19:50 UTC)"
+ },
+ {
+  "id": "mod-train",
+  "script": "hpc_next/80_modern.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4.0,
+  "priority": 90,
+  "gpu": "any",
+  "after": [
+   "mod-feat-core-train-0",
+   "mod-feat-core-train-1",
+   "mod-feat-pe-train-0",
+   "mod-feat-pe-train-1"
+  ],
+  "needs": [],
+  "note": "PREREG_MODERN.md (owner approved the three proposals 28 Nov 19:50 UTC)"
+ },
+ {
+  "id": "mod-score",
+  "script": "hpc_next/80_modern.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "score"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 48,
+  "hours": 6.0,
+  "priority": 90,
+  "gpu": "any",
+  "after": [
+   "mod-train",
+   "mod-feat-core-dev-0",
+   "mod-feat-core-dev-1",
+   "mod-feat-core-dev-2",
+   "mod-feat-core-dev-3",
+   "mod-feat-pe-dev-0",
+   "mod-feat-pe-dev-1",
+   "mod-feat-pe-dev-2",
+   "mod-feat-pe-dev-3"
+  ],
+  "needs": [],
+  "note": "PREREG_MODERN.md (owner approved the three proposals 28 Nov 19:50 UTC)"
+ },
+ {
+  "id": "mod-analyse",
+  "script": "hpc_next/80_modern.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "analyse",
+   "BOOT": "500"
+  },
+  "gpu_gb": 0,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4.0,
+  "priority": 90,
+  "gpu": "none",
+  "after": [
+   "mod-score",
+   "mod-zipa"
+  ],
+  "needs": [],
+  "note": "PREREG_MODERN.md (owner approved the three proposals 28 Nov 19:50 UTC)"
+ }
+]
