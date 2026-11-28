@@ -1,37 +1,58 @@
-# Internals sweep: results so far (exploratory, 27 Nov 2026, 23:15 UTC)
+# Internals sweep: results so far (exploratory, 28 Nov 2026)
 
-Prereg: `PREREG_SWEEP.md`. Gap = (English mean minus Japanese mean) / English SD, 577-clip TalkVid set, speaker bootstrap. Everything here is exploratory.
+Prereg: `PREREG_SWEEP.md` (S1 to S7). Gap = (English mean minus Japanese mean) / English SD, 577-clip TalkVid set, speaker-clustered bootstrap, 95% CIs. "Share" = fraction of the raw gap an edit removes. Everything here is exploratory.
 
-## AV-HuBERT, English vs Japanese checkpoint, layer by layer (sw-int-avhprobe, CPU, on bk-int-avh states)
+## Headline so far
+- In two judges with very different architectures, the English-vs-Japanese penalty is already present where the video enters the model, before any audio-video fusion.
+  - AV-HuBERT: about 80% of the final gap is at the encoder input.
+  - Synchformer (AudioSet checkpoint): erasing one ja-minus-en direction on the visual input tokens removes most of the gap with no loss of sync discrimination.
+- Open question for both: is that input direction lip motion, or per-clip appearance or recording domain? S5b and S7 test this (queued 28 Nov).
+
+## AV-HuBERT, English vs Japanese checkpoint, layer by layer (sw-int-avhprobe)
 | layer | ja gap, English model | ja gap, Japanese model | CKA between models (video) |
 |---|---|---|---|
 | 0 (encoder input) | 1.51 | 0.73 | 0.67 |
 | 4 | 1.56 | 0.44 | 0.62 |
 | 8 | 1.83 | -0.12 | 0.56 |
 | 12 (last, the judge) | 1.92 | -1.04 | 0.36 |
-- About 80% of the English model's final gap is already present at the encoder input, which is the front-end output. Its transformer adds about 0.4 SD on top.
-- The Japanese model starts with half the gap and its transformer steadily reverses it.
-- So the two checkpoints differ already in their front-ends and keep diverging with depth.
-- Language is linearly decodable everywhere in both models (AUC 0.86 to 1.00), so "the model knows the language" is not the difference. What differs is how the lag score depends on it.
-- Lip speed is decodable from the video stream (R^2 0.79 at the input, falling to 0.41 at the last layer). The English model encodes it slightly better than the Japanese one (0.79 vs 0.65 within English at the input).
-- Weight grafting was skipped by its own gate: the two checkpoints share no initialisation (median layer weight cosine 0.001). Replacement test: front-end stitching (S5), queued.
+- Language is linearly decodable at every layer in both models (AUC 0.86 to 1.00). Lip speed is decodable from the video stream (R^2 0.79 at the input, 0.41 at the last layer).
+- The checkpoints share no initialisation (median layer weight cosine 0.001), so the swap compares two independent trainings: training distribution (language plus domain), not language alone.
 
-## Synchformer (sw-int-synch, both checkpoints, residual stream, 577 clips)
-Caveat (28 Nov 00:47 UTC, from the D2 thread): the +0.2 s zero point is an old-pipeline artefact; the validated acceptance score is max(p0, p+0.2 s), which has swap AUC 0.94 to 0.99 and shows en-ja 0.44 SD on MultiTalk. Every Synchformer number below uses mzp and is superseded by the rerun with that score (task sw-int-synch-pmax).
-- On the zero-point margin (mzp) there is no Japanese gap to explain: LRS3 checkpoint 0.07 SD, AudioSet checkpoint -0.36 SD (Japanese higher). Swap AUC on mzp is weak (AudioSet: en 0.60, ja 0.83), so mzp is a poor acceptance score anyway.
-- Inside, the judge does carry the information:
-  - Visual tokens at the input encode lip speed within English (R^2 0.43 to 0.46).
-  - Audio tokens encode language (en vs ja AUC 0.92 to 0.98).
-- Along the judge's own speaking-rate axis (fit from r132 minus r076 on English, half A), Japanese projects like English slowed to:
-  - LRS3 checkpoint: 0.76x (visual input) and 0.82x (block 1);
-  - AudioSet checkpoint: 0.78x (visual input) and about 0.66x (block 2).
-- The language direction points along "slower" at the visual input: cos(rate, lang) is -0.65 (LRS3) and -0.46 (AudioSet).
-- So the judge represents Japanese as slow, but its output layer does not turn that into a penalty.
-- Interventions (AudioSet checkpoint):
-  - Erasing or steering along the language direction at the audio input moves the margin by about 45% of the (reversed) gap. It also cuts Japanese swap AUC from 0.83 to 0.71, so this is lost information, not removed bias.
-  - Rate-direction edits move it by -3% to 18%. Matched random controls move it -14% to 11%.
-  - None of these passes the prereg specificity rule.
-- Edits after block 3 do nothing by construction (the offset head reads only the OFF token).
+## AV-HuBERT front-end stitching (S5, sw-int-stitch, clips outside the fit set)
+| condition | gap | share removed | swap AUC en / ja |
+|---|---|---|---|
+| English model, raw | 1.91 | | 0.998 / 0.982 |
+| self stitch (control) | same as raw | 0% | same |
+| Japanese visual front end into English model | 1.13 | 41% [36, 46] | 0.998 / 0.982 |
+| Japanese audio front end | unchanged | about 0% | unchanged |
+| random front end (floor) | | | 0.5 |
+| Japanese model, raw | -1.07 | | |
+| English visual front end into Japanese model | -0.50 | 53% [29, 86] | |
+- The English model's rejection rate on Japanese falls from 95% to 83% with the Japanese visual front end.
+- The audio front end is linear, so even a random one is stitched almost perfectly (R^2 0.9995). Audio front ends cannot carry the gap.
+- Prereg reading: mixed. The visual front end carries about 41%, under the 50% threshold but above the 25% "transformer only" threshold.
+- Caveat: the donor visual stitch fits only held-out English R^2 0.34 to 0.38. Part of the 41% may be information loss. S5b (self stitch degraded to the same R^2) is queued as `sw-int-stitch-s5b`.
 
-## Still running (as of 23:15 UTC)
-SyncNet v2 and StableSyncNet full runs (probes, directions, erase and steer with matched controls), Wav2Lip (requeued after a scoring-call fix), AV-HuBERT front-end stitching (S5).
+## Synchformer, validated score pmax = logit max(p0, p+0.2 s) (sw-int-synch-pmax)
+The earlier mzp run is superseded (the +0.2 s zero point was an old-pipeline artefact; D2 thread).
+- The gap exists on pmax:
+  - LRS3 checkpoint: 0.49 SD [0.21, 0.85], Japanese rejection 24%.
+  - AudioSet checkpoint: 0.37 SD [0.11, 0.68].
+  - Swap AUC 0.97 to 0.99 in both.
+- AudioSet checkpoint, interventions:
+  - All clips: erasing the ja-minus-en mean direction at the visual input (L0) removes 92% of the gap. Margin over the best rank-matched control is 0.76 [0.36, 2.8], so it passes the S1 rule.
+  - Held-out speaker half B only (gap 0.55): the same erase removes 60% [25, 228].
+    - Rank-matched controls at visual L0 remove: random 0%, top English PC 2%, rate direction 17%.
+    - The same direction at the audio input (L0, L1) removes 47 to 48%.
+    - Japanese swap AUC stays 0.983 throughout, so the erase is not removing sync information.
+  - Steering Japanese clips along the lang direction at visual L0 removes 85%. Random steering at the same norm removes -18% to 9%.
+- LRS3 checkpoint: no edit removes the gap specifically.
+- Caveat: "lang" is a group-mean direction (mean ja minus mean en). On visual tokens it may encode face appearance, framing or recording domain rather than lip motion. S7 splits each erase into its clip-static and within-clip dynamic part, and tests transfer to ko, zh and hi (`sw-int-synch-pmax2`).
+
+## Wav2Lip expert (sw-int-w2l)
+- Raw gap 0.23. Swap AUC is weak (0.66 en, 0.61 ja), so Wav2Lip is a poor acceptance judge on this set. No edit is specific.
+
+## Still running or queued (28 Nov)
+- SyncNet v2 and StableSyncNet full sweeps (`sw-int-syncnet`, `sw-int-stable`).
+- StableSyncNet en-FT vs ja-FT weight grafting, seeds 42 and 43 (S6, `sw-int-sgraft-*`).
+- S5b matched-fidelity stitch control, S7 Synchformer follow-up.
