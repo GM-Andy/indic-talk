@@ -13,6 +13,24 @@ CODE=${HPCQ_CODE:-$(cd "$(dirname "$0")/../.." && pwd)}
 M=$WORK/software/modern; mkdir -p "$M/pylib" "$M/pe-av-small" "$M/zipa" "$WORK/cache/tmp"
 export PATH=$WORK/bin:$HOME/.local/bin:$PATH UV_CACHE_DIR=$WORK/cache/uv TMPDIR=$WORK/cache/tmp MPLCONFIGDIR=$WORK/cache/mpl
 get() { [ -s "$2" ] || { echo "download $(basename "$2")"; curl -fsSL --retry 3 -o "$2.part" "$1" && mv "$2.part" "$2"; }; }
+# pget URL DEST: robots.ox.ac.uk trickles at ~15 KB/s per connection from the HPC (28 Nov), so fetch
+# 32 byte ranges in parallel, keep finished chunks across reruns, and check the total size.
+pget() {
+  [ -s "$2" ] && return 0
+  local n=32 len i a b sz t0=$(date +%s)
+  len=$(curl -fsSIL "$1" | tr -d '\r' | awk 'tolower($1)=="content-length:"{v=$2} END{print v}')
+  [ -n "$len" ] || { echo "no length for $1"; return 1; }
+  echo "pget $(basename "$2") $len bytes, $n ranges"
+  for i in $(seq 0 $((n-1))); do
+    a=$((len*i/n)); b=$((len*(i+1)/n-1)); sz=$((b-a+1))
+    [ "$(stat -c %s "$2.c$i" 2>/dev/null || echo 0)" = "$sz" ] && continue
+    ( for try in 1 2 3 4 5; do curl -fsSL -r "$a-$b" -o "$2.c$i" "$1"; [ "$(stat -c %s "$2.c$i" 2>/dev/null)" = "$sz" ] && break; done ) &
+  done; wait
+  for i in $(seq 0 $((n-1))); do a=$((len*i/n)); b=$((len*(i+1)/n-1))
+    [ "$(stat -c %s "$2.c$i" 2>/dev/null)" = "$((b-a+1))" ] || { echo "chunk $i incomplete"; return 1; }; done
+  for i in $(seq 0 $((n-1))); do cat "$2.c$i"; done > "$2.part"
+  [ "$(stat -c %s "$2.part")" = "$len" ] && mv "$2.part" "$2" && rm -f "$2".c* && echo "ok $(basename "$2") in $(( $(date +%s)-t0 )) s"
+}
 clone() { [ -d "$2/.git" ] || git clone -q "$1" "$2"; git -C "$2" fetch -q origin 2>/dev/null; git -C "$2" checkout -q "$3" && echo "$(basename "$2") at $3"; }
 
 echo "== code"
@@ -20,8 +38,6 @@ clone https://github.com/Sindhu-Hegde/multivsr.git "$M/multivsr" af28d8c4b687ee7
 clone https://github.com/guankaisi/FATE.git "$M/FATE" c403769027b93a94fbca2ea28b44ac902f2d968d
 
 echo "== weights"
-get https://www.robots.ox.ac.uk/~vgg/research/vtp-for-lip-reading/checkpoints/extended_train_data/feature_extractor.pth "$M/multivsr/checkpoints/feature_extractor.pth"
-get https://www.robots.ox.ac.uk/~vgg/research/multivsr/model.pth "$M/multivsr/checkpoints/model.pth"
 R=dd050762bb9704ae9cd996ca45532a98f81d817e
 for f in config.json model.safetensors preprocessor_config.json processor_config.json special_tokens_map.json \
          tokenizer.json tokenizer_config.json video_preprocessor_config.json; do
@@ -30,6 +46,9 @@ done
 Z=2f458a4dd4102d49d2c7e54d9ccf69c660866256
 get "https://huggingface.co/anyspeech/zipa-small-crctc-300k/resolve/$Z/model.onnx" "$M/zipa/model.onnx"
 get "https://huggingface.co/anyspeech/zipa-small-crctc-300k/resolve/$Z/tokens.txt" "$M/zipa/tokens.txt"
+rm -f "$M/multivsr/checkpoints/feature_extractor.pth.part"   # stale single-stream partial from modern-setup-1
+pget https://www.robots.ox.ac.uk/~vgg/research/vtp-for-lip-reading/checkpoints/extended_train_data/feature_extractor.pth "$M/multivsr/checkpoints/feature_extractor.pth"
+pget https://www.robots.ox.ac.uk/~vgg/research/multivsr/model.pth "$M/multivsr/checkpoints/model.pth"
 ls -la "$M/multivsr/checkpoints" "$M/pe-av-small" "$M/zipa" | grep -v "^total"
 [ -s "$WORK/software/face_landmarker.task" ] && echo "face_landmarker.task present" || echo "WARNING: face_landmarker.task missing"
 
