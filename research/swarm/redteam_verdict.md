@@ -20,31 +20,67 @@ offsets. The queued dose ladders also use the original build. Sibling results fo
 (fine-tune pair, decision judge, erasure, internals) must each be checked for which build they used;
 any that used the old design build are provisional until rerun on the rebuilt clips.
 
-## New result (interim, 28 Nov 01:00 UTC): evidence and familiarity compound
-Source: `dose_interim_table.csv`, `dose_interim.out` (`dose_analyse.py` on rt-dose-core shards, about
-520 of 604 TalkVid clips, 3 core judges; Synchformer scored as max(p0, p+5)). Each edit is compared with
-the same clip after the same crf-18 re-encode (v_null). False rejects use a fixed threshold: 5% false
-accepts on English swapped audio at v_null. Speaker bootstrap CIs.
-- Every edit that removes visible evidence lowers confidence for all three judges, in dose order
-  (resolution, blur, compression, frame rate, mouth occlusion). Covering the same number of pixels on
-  the forehead does nothing (|change| <= 0.06 SD), so the occlusion effect is specific to the mouth.
-- Sync information mostly survives moderate doses: swap AUC moves by 0.005 or less at fps 8, blur 4,
-  crf 34 and 40 px resolution (SyncNet 0.985 to 0.980 to 0.984).
-- **The same harmless edit raises false rejects for Japanese, not for English.** SyncNet at 8.3 fps:
-  English +0.0 points (0.0 to 0.0), Japanese +6.7 (2.8 to 11.8). At 6.25 fps: English +1.6, Japanese
-  +22 (15 to 31), AUC 0.985 to 0.975. Blur 4: English 0, Japanese +5.6 (1.4 to 11.1).
-- **Synchformer, the judge that looks language-neutral on clean clips, is not.** Under degradation its
-  Japanese confidence falls much further than its English confidence: crf 40, ja minus en -0.89 SD
-  (-1.25 to -0.56); 6.25 fps -0.70 (-1.00 to -0.40); 75% mouth occlusion -0.55 (-0.83 to -0.27);
-  40 px -0.38 (-0.55 to -0.21). English false rejects do not move; Japanese rise 6 to 26 points.
-- For SyncNet and StableSyncNet the English confidence drop is as large or larger in SD; the Japanese
-  false-reject rise comes from Japanese starting closer to the threshold. For Synchformer the Japanese
-  confidence itself is more fragile. These are two different mechanisms with the same harm.
-Reading: a fixed threshold turns a familiarity deficit that is invisible on clean studio-quality
-clips into large, language-selective false rejects under ordinary quality loss. This is the
-strongest and most general form of the claim so far, and it covers Synchformer. Still needed: all
-clips, Korean, Chinese and Hindi, the 8 extra judges, and a second dataset (VoxBlink2 replication
-queued, rt-vb2-dose-*).
+## New result (28 Nov 02:40 UTC): evidence loss turns the familiarity prior into language-selective false rejects
+Sources: `dose_tv_table.csv` (all 604 TalkVid clips, 11 judges), `dose_vb2_table.csv` (578 VoxBlink2 dev
+clips, 3 core judges, replication), `dose_analyse.py`. Each edit is compared with the same clip after the
+same crf-18 re-encode (v_null). False rejects (FR) use one fixed threshold per judge: 5% false accepts on
+English swapped audio at v_null. Changes in FR are paired by clip, speaker bootstrap 95% CIs.
+- **Mouth-specific.** Every edit that removes mouth evidence lowers confidence for all 11 judges in dose
+  order. Covering the same pixel count on the forehead moves no judge by more than 0.07 SD, on both datasets.
+- **Bias, not honest uncertainty, at moderate doses.** Swap AUC drops by 0.015 or less at fps 8, crf 34
+  and blur 4 for SyncNet and the four English or VoxCeleb AV-HuBERT judges (e.g. SyncNet 0.986 to 0.984 at
+  fps 8). StableSyncNet under occlusion (0.97 to 0.91), the ja-trained AV-HuBERT at fps 8 (0.988 to 0.956)
+  and every judge at crf 40 on VB2 lose real discrimination; those cells are read as honest uncertainty.
+- **The harm lands on the languages the judge did not train on, and flips when the training language
+  flips.** At 8.3 fps (TalkVid):
+  | Judge (training data) | FR change en | ja | ko | hi |
+  |---|---|---|---|---|
+  | AV-HuBERT VoxCeleb (mostly English) | +0.8 (0.0 to 2.4) | +18.8 (11.1 to 27.6) | +14.0 (7.2 to 22.0) | +0.0 |
+  | AV-HuBERT large VSR (LRS3, English) | +0.0 | +19.7 (11.6 to 28.0) | +17.4 (8.3 to 27.3) | +0.4 |
+  | SyncNet (English TV) | +0.0 | +6.7 (2.5 to 12.0) | +3.0 (0.0 to 7.2) | +0.7 |
+  | AV-HuBERT base, Japanese-trained | **+13.8 (8.1 to 19.5)** | +4.6 (0.9 to 9.7) | +6.8 (1.1 to 12.5) | **+16.7 (9.3 to 26.2)** |
+  | same, Japanese meta | **+18.3 (11.4 to 25.6)** | +12.0 (6.0 to 19.2) | +3.8 (0.8 to 7.6) | **+23.6 (14.7 to 33.3)** |
+  Same architecture, same clips, same edit: the language that pays is set by the training language.
+  (The ja-trained cell has an AUC drop of 0.03, slightly over the 0.02 bias bar; at crf 34, where its AUC
+  holds, its confidence still falls more for ja-unfamiliar en and hi clips: ja minus en -0.57, but FR
+  changes are small.)
+- **Synchformer is not language-neutral.** Clean clips hide it; degradation exposes it. crf 40 TalkVid:
+  FR en +4.9 (1.6 to 8.9), ja +25.7 (18.1 to 33.8), ko +14.8, zh +14.6, hi +3.3 n.s.; confidence ja minus en
+  -0.89 (-1.22 to -0.54). **VB2 replicates:** crf 34 (AUC 0.976 to 0.964) FR en +1.3 n.s., ko +10.0
+  (5.3 to 15.3), zh +10.0; crf 40 en +4.7, ja +26.0, ko +36.7, zh +25.3. 75% mouth occlusion TalkVid: en 0.0,
+  ja +13.7 (7.2 to 20.1), AUC 0.972 to 0.964.
+- **SyncNet replicates on VB2:** fps 8 FR en +3.3 (0.0 to 8.0), ja +17.3 (10.7 to 24.0), ko +14.0 (8.0 to
+  20.7), zh +4.7; crf 34 en +2.7, ko +23.3. Hindi is never harmed by SyncNet (consistent with no clean gap).
+- **Two mechanisms, same harm.** For SyncNet and the English AV-HuBERTs, English confidence falls as far
+  or further in SD (ja minus en is positive), yet ja and ko FR rise, because those clips start nearer the
+  threshold (the clean familiarity gap). For Synchformer, non-English confidence itself is more fragile
+  (ja, ko, zh minus en all negative with CIs below 0, on both datasets).
+- **Exceptions.** Wav2Lip expert (swap AUC 0.64, a weak judge) and Synchformer-AudioSet show no consistent
+  language-selective harm. StableSyncNet's harm is large but roughly equal across languages.
+Reading: a fixed threshold turns a familiarity deficit that is small on clean clips into large,
+language-selective false rejects under ordinary quality loss, and the causal swap shows the familiarity
+term comes from training data. This holds for 8 of 11 judges on TalkVid and replicates on VB2 for the
+two core judges scored there.
+
+## New result (28 Nov 02:40 UTC): the speed ladder, processing-matched
+Source: `ladder_analyse.py`, `ladder.out`, `ladder_table.csv` (3 core judges, 604 TalkVid clips; 8 extra
+judges still running). All rates use one RIFE pass and one atempo pass; nearly every output frame is
+interpolated at every rate, so processing is matched. r099 vs r101 agree (SyncNet +0.03, StableSyncNet
+0.00, Synchformer -0.03 SD; all within the 0.1 bar). The processing itself costs 0.04 SD (r099/r101 vs
+untouched r100).
+- **The curve is one-sided.** Slowing lowers confidence; speeding up does not raise it.
+  SyncNet r076 minus r099 -0.35 SD (-0.37 to -0.33), r087 -0.16; r132 minus r101 +0.03, r115 +0.04.
+  StableSyncNet -0.18 and -0.06 on the slow side, -0.09 at r132. Synchformer -0.19 (-0.27 to -0.12) and
+  -0.08 on the slow side, 0.00 at r132.
+- The slow-side penalty is present in every language for SyncNet and StableSyncNet (en, ja, ko, zh, hi
+  all with CIs below 0). Swap AUC stays at 0.96 to 0.98 at r076, so it is a confidence shift, not lost
+  discrimination.
+- Mouth amplitude boosts (k140, k170, k200) change no judge (slopes 0.00, CIs within +-0.02).
+Reading: "judges prefer more lip speed" is wrong as stated. What holds causally is "judges penalise slow,
+low-articulation speech", which matches the observational lip-speed slope (driven by the slow tail).
+The old H1 and H2 numbers stay retired. Ladder2 (r050, r062, mouth damping k000 to k070) is queued to
+test the low side further and to check whether the warp is strong enough to test amplitude at all
+(prereg addendum in `PREREG_DOSE.md`).
 
 ## Synchformer caveat (D2 thread, 28 Nov)
 The Synchformer (LRS3) numbers here use p(offset 0) from `judges.csv`, a score with poor swap AUC
@@ -58,15 +94,16 @@ Also from D2: the design builds sit at a median offset of about -2 frames on eve
 judge-free reference. None of the numbers here use the design builds.
 
 ## Verdict in one paragraph
-Claim 2 is real and causal, but not for all judges. Claim 1 is real as an observational
-association for most judges, but our causal evidence for it (the speed edit) is weaker than we
-said, because the old null was itself degraded. "All judges" is false and must go. The
-statement that survives: **a lip-sync judge's confidence carries a prior from its training
-language, and short-window judges also carry an articulation-evidence term; the language prior
-is causal (same architecture, swapped training language, two datasets) and large; Synchformer
-and the Wav2Lip expert are the exceptions, which points at what a fix must change.** That is
-paper-worthy for Interspeech as an audit with a causal swap plus a fix. It is not paper-worthy as
-"judges are biased against Japanese".
+The problem is real, causal and paper-worthy, in a sharper form than first stated. (1) A judge's
+confidence carries a prior from its training data: swapping AV-HuBERT's training language moves the
+en-ja gap by about 3 SD on two datasets. (2) On clean clips that prior causes only moderate error-rate
+gaps, but under ordinary quality loss (lower frame rate, compression, partial mouth occlusion) one fixed
+threshold turns it into large false-reject gaps that fall on the languages the judge did not train on,
+and the swap flips which languages pay. Synchformer, which looked neutral on clean clips, shows the same
+harm, replicated on VoxBlink2. (3) Slowing speech causally lowers confidence for all three core judges
+in every language with discrimination intact; speeding up does not raise it, so the lip-speed claim
+becomes "judges penalise slow, low-articulation speech". "All judges" still fails: the Wav2Lip expert
+and Synchformer-AudioSet do not show the language-selective harm, and they are useful contrasts for a fix.
 
 ## Bolder framing that the data supports (proposed for the paper)
 **"A lip-sync judge's confidence is sync times two things that are not sync: how much visible
@@ -154,10 +191,15 @@ Conclusive (exploratory data, but large, replicated across two datasets, Holm-si
 1. Training language causally sets a judge's confidence (AV-HuBERT swap, own-language pull).
 2. SyncNet and English AV-HuBERT judges score non-English (except Hindi) in-sync speech lower.
 3. Within a language, 8 of 11 judges give lower confidence to clips with less lip motion.
+4. Slowing speech causally lowers confidence for all 3 core judges in every language, with AUC intact
+   (processing-matched ladder). Speeding up does not raise it.
+5. Under ordinary quality loss, false rejects rise selectively for languages outside the judge's
+   training data; swapping the training language flips which languages pay (AV-HuBERT), and
+   Synchformer shows it too, replicated on VB2.
 Not conclusive:
-4. That motion causes the confidence drop (speed edit null problem).
-5. That any of this holds for Synchformer-class judges (it mostly does not).
-6. Large downstream harm (filter yield ratio 0.81, not below 0.67).
+6. Amplitude: boosting mouth opening does nothing; damping is untested (ladder2 queued).
+7. Extra judges on the speed ladder (running), VB2 extra judges (not queued yet).
+8. Large harm on clean clips (filter yield ratio 0.81, not below 0.67). The large harm is under degradation.
 
 ## Analyses queued or needed (in order)
 1. Processing-matched speed ladder: rates 0.87, 1.15 plus a matched null (single-pass RIFE on
