@@ -1,0 +1,33 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/1480c8e0756f",
+ "cpus": 16,
+ "env": {
+  "LANGS": "en,ja",
+  "MANIFEST": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+  "NJ": "12",
+  "RESULTS": "{out}",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-28T05:27:32+0530",
+ "gpu": "none",
+ "gpu_gb": 0,
+ "gpu_name": "none",
+ "hours": 8,
+ "id": "bk-design-mfa",
+ "mem_gb": 24,
+ "minutes": 22.0,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4",
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/mfa_env/bin/mfa",
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/software/face_landmarker.task",
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/cache/huggingface/whisper_large_v3.ok"
+ ],
+ "note": "DESIGN judge-free reference, en and ja: whisper -> MFA phones -> bilabial closures vs lip aperture, with injected shifts 0,+-3,+-6 (51_native_offset). Output native_offset.csv Dev clips only (D2), CPU only (whisper int8, MFA on node-local disk). Then lipspeed.csv for all dev clips.",
+ "priority": 97,
+ "script": "hpc_next/53_design_mfa.sbatch",
+ "started": "2026-11-28T05:05:30+0530",
+ "worker": "17997"
+}

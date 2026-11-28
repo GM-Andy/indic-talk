@@ -1,0 +1,21 @@
+id: arxiv_2410.22350
+title: "Quality-Aware End-to-End Audio-Visual Neural Speaker Diarization"
+authors: ["Mao-Kui He et al."]
+year: 2024
+venue: "not stated (arXiv preprint)"
+code: null
+depth: abstract
+cluster: other_uses
+question: "Make AV diarisation robust to degraded audio and video."
+method: "End-to-end binary activity outputs with quality-aware fusion and cross-attention over speaker embeddings."
+data: "Several datasets (not named in abstract)."
+metric: "Diarisation error; visual quality modelled explicitly."
+languages: "not stated"
+claims:
+  - text: "Comparable to best AV systems even with severely degraded video, per abstract."
+    evidence: "Abstract."
+    strength: weak
+limitations: "Abstract only read."
+skeptic: "No numbers read."
+relevance: "Shows the field already models visual quality as a reliability weight; our cohort normalisation is a different but related idea."
+links: ["arxiv_2211.01299"]

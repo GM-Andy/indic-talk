@@ -119,5 +119,139 @@
    "bk-embed"
   ],
   "note": "D3: windows needed per language until a judge is confident (from the 25_embed per-window embeddings)"
+ },
+ {
+  "id": "bk-stablewin-s0",
+  "script": "hpc_next/38_stable_window.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "0/2",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/stablewin"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 2,
+  "priority": 30,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ],
+  "note": "Red-team of PR #11, item b: does clip length (MultiTalk 5.2 s vs TalkVid full) explain StableSyncNet's gap 0.70 vs -0.06? TalkVid r100 clips cut to 2.6, 3.9, 5.2 s and full"
+ },
+ {
+  "id": "bk-stablewin-s1",
+  "script": "hpc_next/38_stable_window.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "1/2",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/stablewin"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 2,
+  "priority": 30,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ],
+  "note": "Red-team of PR #11, item b: does clip length (MultiTalk 5.2 s vs TalkVid full) explain StableSyncNet's gap 0.70 vs -0.06? TalkVid r100 clips cut to 2.6, 3.9, 5.2 s and full"
+ },
+ {
+  "id": "bk-mt-stable",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/mt_versions",
+   "VERSION": "r100",
+   "SAMPLE": "{code}/hpc_next/results_hpc/multitalk_clips.csv",
+   "CONDS": "a_null",
+   "JUDGES": "stable_syncnet,syncnet_v2,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/mt_stable"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 16,
+  "hours": 2,
+  "priority": 95,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/mt_versions/DONE_1"
+  ],
+  "note": "Scorer check for PR #14 item b: MultiTalk crops (same crops as rep_judges) scored with the 08/TalkVid StableSyncNet scorer, plus swap negatives. If the gap is ~0.7 SD the rep_judges scorer differs from 08; if ~0 the data differs"
+ },
+ {
+  "id": "bk-f0-stats",
+  "script": "hpc_next/39_f0_stats.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 0,
+  "cpus": 2,
+  "mem_gb": 2,
+  "hours": 2,
+  "priority": 96,
+  "gpu": "none",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ],
+  "note": "CPU: F0 level, F0 spread, voiced share and syllable-rate proxy for every in-sync r100 clip (matched comparison and pitch tests)"
+ },
+ {
+  "id": "bk-pitchladder-s0",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "0/2",
+   "CONDS": "a_pl_dn6,a_pl_dn2,a_pl_up2,a_pl_up6,a_pitch_dn4,a_pitch_up4,a_null",
+   "JUDGES": "syncnet_v2,stable_syncnet",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/pitchladder"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 95,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ],
+  "note": "Pitch ladder -6,-4,-2,+2,+4,+6 semitones on all 577 clips, SyncNet and StableSyncNet, swap negatives: is SyncNet's ja gap tied to pitch level? (pitch -4 cut it by 0.5 SD in ja only)"
+ },
+ {
+  "id": "bk-pitchladder-s1",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "1/2",
+   "CONDS": "a_pl_dn6,a_pl_dn2,a_pl_up2,a_pl_up6,a_pitch_dn4,a_pitch_up4,a_null",
+   "JUDGES": "syncnet_v2,stable_syncnet",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/pitchladder"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 95,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ],
+  "note": "Pitch ladder -6,-4,-2,+2,+4,+6 semitones on all 577 clips, SyncNet and StableSyncNet, swap negatives: is SyncNet's ja gap tied to pitch level? (pitch -4 cut it by 0.5 SD in ja only)"
  }
 ]

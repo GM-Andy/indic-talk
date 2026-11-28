@@ -1,0 +1,21 @@
+id: arxiv_2410.08351
+title: "Nonlinear second-order dynamics describe labial constriction trajectories across languages and contexts"
+authors: [Michael C. Stern, Jason A. Shaw]
+year: 2024
+venue: not stated in the text we read (manuscript)
+code: null
+depth: abstract
+cluster: av_speech_lang
+question: Model lip aperture trajectories for /b/ and /m/ in English and Mandarin.
+method: Fit a nonlinear second-order ODE with target T and rapidity r to EMA lip aperture trajectories.
+data: 24 speakers (12 American English, 12 Mandarin), NDI Wave at 100 Hz, 3,072 tokens elicited, 2,398 analysed, two prosodic conditions.
+metric: R2 of fit; mean movement duration 94.39 ms. Judge use none.
+languages: English, Mandarin.
+claims:
+  - text: The model fits individual lip trajectories well in both languages (mean R2 0.87 on acceleration, 0.97 for ln lambda fits).
+    evidence: EMA fits across 24 speakers.
+    strength: moderate
+limitations: Only bilabial closures. Reported summary does not compare amplitude between languages. 22% of tokens excluded.
+skeptic: Abstract-level read only, so any between-language amplitude difference may exist and we did not see it.
+relevance: Shows kinematic lip data exist for English and Mandarin with a shared model. It is not evidence for or against a language difference in lip amplitude. Possible source of measured numbers if we need ground truth.
+links: [sekiyama1996, ferguson_oo_japanese]

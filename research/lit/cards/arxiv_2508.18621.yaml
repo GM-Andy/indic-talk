@@ -1,0 +1,21 @@
+id: arxiv_2508.18621
+title: "Wan-S2V: Audio-Driven Cinematic Video Generation"
+authors: ["HumanAIGC Team, Tongyi Lab, Alibaba", "et al."]
+year: 2025
+venue: "arXiv preprint"
+code: null
+depth: skim
+cluster: gen_filtering
+question: "Audio-driven cinematic human video generation built on Wan."
+method: "Audio-conditioned Wan video model trained on large human-centric data."
+data: "Millions of human-centric videos initially (final count missing in extracted text)."
+metric: "NOT SyncNet for data. Light-ASD (active speaker detector) excludes videos whose audio does not match the active speaker. No threshold. Sync-C as metric: Wan-S2V 4.51, HY-Avatar 4.71, EMO2 4.58, EchoMimicV2 4.44, FantasyTalking 3.00, MimicMotion 2.68."
+languages: "Not stated."
+claims:
+  - text: "Wan-S2V uses an active speaker detector instead of SyncNet for data filtering."
+    evidence: "Data section."
+    strength: moderate
+limitations: "No thresholds, languages or hours in the extracted text."
+skeptic: "Unknown."
+relevance: "Counter-example: not all pipelines use SyncNet-style judges. Light-ASD is another judge family to mention."
+links: ["arxiv_2505.20156"]

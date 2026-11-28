@@ -1,0 +1,303 @@
+[
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "id": "bk-pj-smoke",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "smoke"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 16,
+  "hours": 1,
+  "priority": 96,
+  "after": [],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/mt_train/tracks",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions"
+  ],
+  "note": "predictive judge smoke: 12 design clips, 80 MT tracks, TalkVid speed MMS, 200-step training, scoring and analysis; checks every path"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "id": "bk-pj-feat-design-0",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat_design",
+   "SHARD": "0/2"
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 16,
+  "hours": 4,
+  "priority": 94,
+  "after": [],
+  "needs": [],
+  "note": "PJ features: SyncNet v2 window embeddings + MediaPipe aperture + MMS layer 15, design dev r100 and swap"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "id": "bk-pj-feat-mt-0",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat_mt",
+   "SHARD": "0/2"
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 16,
+  "hours": 4,
+  "priority": 94,
+  "after": [],
+  "needs": [],
+  "note": "PJ features: SyncNet v2 + MMS for MultiTalk train tracks (training data, speakers disjoint from design)"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "id": "bk-pj-feat-design-1",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat_design",
+   "SHARD": "1/2"
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 16,
+  "hours": 4,
+  "priority": 94,
+  "after": [],
+  "needs": [],
+  "note": "PJ features: SyncNet v2 window embeddings + MediaPipe aperture + MMS layer 15, design dev r100 and swap"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "id": "bk-pj-feat-mt-1",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat_mt",
+   "SHARD": "1/2"
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 16,
+  "hours": 4,
+  "priority": 94,
+  "after": [],
+  "needs": [],
+  "note": "PJ features: SyncNet v2 + MMS for MultiTalk train tracks (training data, speakers disjoint from design)"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "id": "bk-pj-feat-tv",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "feat_tv"
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 16,
+  "hours": 2,
+  "priority": 93,
+  "after": [],
+  "needs": [],
+  "note": "PJ features: MMS for TalkVid r076/r100/r132 (speed test; SyncNet embeddings already in backlog_emb)"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "id": "bk-pj-train",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train"
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 24,
+  "hours": 4,
+  "priority": 94,
+  "after": [
+   "bk-pj-feat-mt-0",
+   "bk-pj-feat-mt-1"
+  ],
+  "needs": [],
+  "note": "PJ: 3 primary seeds (MMS target, English-only training) + 4 ablation arms, PREREG_PJ.md"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "id": "bk-pj-score",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "score"
+  },
+  "gpu_gb": 16,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 10,
+  "priority": 94,
+  "after": [
+   "bk-pj-train",
+   "bk-pj-feat-design-0",
+   "bk-pj-feat-design-1",
+   "bk-pj-feat-tv"
+  ],
+  "needs": [],
+  "note": "PJ: score TalkVid 577 (r076/r100/r132, cohort pseudo-swaps) then VoxBlink2 design dev (shifts, swap); design TalkVid/MultiTalk wait for the offset-fixed rebuild"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "needs": [],
+  "id": "bk-pj-lang-train",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "ARMS": "L_en_s0:mms:en:1:1:0:2200@L_en_s1:mms:en:1:1:1:2200@L_en_s2:mms:en:1:1:2:2200@L_ja_s0:mms:ja:1:1:0:2200@L_ja_s1:mms:ja:1:1:1:2200@L_ja_s2:mms:ja:1:1:2:2200@L_enja_s0:mms:en,ja:1:1:0:1100@L_enja_s1:mms:en,ja:1:1:1:1100@L_enja_s2:mms:en,ja:1:1:2:1100",
+   "MODE": "train"
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 24,
+  "hours": 2,
+  "priority": 94,
+  "after": [
+   "bk-pj-train"
+  ],
+  "note": "PJ training-language swap inside one architecture: English-only vs Japanese-only vs half-half, 2,200 training clips each, 3 seeds"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "needs": [],
+  "id": "bk-pj-lang-score",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "ARMS": "L_en_s0:mms:en:1:1:0:2200@L_en_s1:mms:en:1:1:1:2200@L_en_s2:mms:en:1:1:2:2200@L_ja_s0:mms:ja:1:1:0:2200@L_ja_s1:mms:ja:1:1:1:2200@L_ja_s2:mms:ja:1:1:2:2200@L_enja_s0:mms:en,ja:1:1:0:1100@L_enja_s1:mms:en,ja:1:1:1:1100@L_enja_s2:mms:en,ja:1:1:2:1100",
+   "MODE": "score",
+   "TV_SCORE_VERSIONS": "r100",
+   "SKIP_DESIGN": "1",
+   "OUT_TAG": "_lang"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 6,
+  "priority": 94,
+  "after": [
+   "bk-pj-lang-train"
+  ],
+  "note": "score the 9 training-language arms on TalkVid 577 r100 with the 300-speaker cohort"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "none",
+  "on": "hpc",
+  "needs": [],
+  "after": [],
+  "id": "bk-pj-lsec",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "lsec"
+  },
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 16,
+  "hours": 2,
+  "priority": 95,
+  "note": "diagnostic: where LSE-C's Japanese gap enters (padding, offset search, median subtraction) from cached TalkVid SyncNet embeddings, with cohort null"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "none",
+  "on": "hpc",
+  "needs": [],
+  "after": [],
+  "id": "bk-pj-smooth",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "smooth"
+  },
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 16,
+  "hours": 1,
+  "priority": 95,
+  "note": "causal test, category A: temporal smoothing of SyncNet embeddings, LSE-C vs distance at the correct lag (BIAS_TAXONOMY.md)"
+ },
+ {
+  "script": "hpc_next/60_pj.sbatch",
+  "args": [],
+  "gpu": "any",
+  "on": "hpc",
+  "id": "bk-pj-score-search",
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "score",
+   "SEARCH_TOL": "15",
+   "OUT_TAG": "_search",
+   "TV_SCORE_VERSIONS": "r100",
+   "BOOT": "300"
+  },
+  "gpu_gb": 16,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 10,
+  "priority": 94,
+  "after": [],
+  "needs": [],
+  "note": "PJ and SyncNet-emb with an offset search (+-15 frames) before the cohort z: removes the penalty fixed-lag scoring gives clips with real AV offsets (BIAS_TAXONOMY.md section 1)"
+ }
+]

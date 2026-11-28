@@ -1,0 +1,21 @@
+id: arxiv_2409.00971
+title: Interpretable Convolutional SyncNet
+authors: [Sungjoon Park, et al.]
+year: 2024
+venue: arXiv preprint 2409.00971; no venue stated
+code: null
+depth: abstract
+cluster: sync_models
+question: A sync network with probabilistic, interpretable outputs.
+method: Convolutional sync net with balanced binary cross-entropy instead of InfoNCE; gives probability at offset and an offscreen ratio.
+data: LRS2, LRS3
+metric: Offset accuracy; proposes probability-based metrics as alternative to LSE confidence.
+languages: not stated (LRS2/LRS3 are English)
+claims:
+  - text: 96.5% on LRS2 and 93.8% on LRS3.
+    evidence: abstract
+    strength: moderate
+limitations: Abstract only.
+skeptic: Unknown.
+relevance: A calibrated-probability alternative to LSE-C; relevant to our calibration argument. Check whether its probabilities are calibrated across speakers.
+links: [arxiv_2303.11551, syncnet_accv2016]

@@ -1,0 +1,21 @@
+id: arxiv_2610.16338
+title: "SyncReward: Human-Aligned Synchronization Reward for Audio-Visual Generation"
+authors: [Kaisi Guan, et al.]
+year: 2026
+venue: arXiv preprint, submitted 2026-10-12; no venue stated
+code: "https://github.com/WeChatCV/SyncReward (to be released)"
+depth: abstract
+cluster: sync_models
+question: A sync judge aligned with professional human ratings, usable as reward for audio-visual generators.
+method: Learned sync reward trained on 80K professional sync ratings of clips from eight AV generators; SyncReward-Bench has 1K held-out clips.
+data: 80K ratings; sound families Speech, Onset, Instrument, Ambient.
+metric: Judge as metric (agreement with humans), as best-of-N selector, and as RL reward.
+languages: not specified
+claims:
+  - text: SyncReward agrees more with human ratings than the other methods tested, and improves sync via best-of-N and RL post-training (abstract, no numbers read).
+    evidence: abstract
+    strength: weak
+limitations: Abstract only; paid professional raters are outside our budget but their data may be released.
+skeptic: Human ratings are of generated clips, and speech is one of four families, so speech-lip behaviour may be underweighted [inference].
+relevance: Another 2026 sync judge used as a loss. Application evidence that judges become rewards, so judge bias propagates into generators. Check release for per-language ratings.
+links: [arxiv_2610.09223, arxiv_2401.16423]

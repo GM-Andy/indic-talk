@@ -1,0 +1,21 @@
+id: koenecke_pnas2020
+title: "Racial disparities in automated speech recognition"
+authors: [Allison Koenecke, et al.]
+year: 2020
+venue: "PNAS 117(14), 7684-7689"
+code: null
+depth: abstract
+cluster: fairness_calib
+question: "Do commercial ASR systems make more errors for Black speakers than White speakers?"
+method: "Compare word error rate of five commercial ASR systems on matched interviews. [details recalled, not re-read this session]"
+data: "not verified this session. Only the bibliographic record (PNAS 2020, pages 7684-7689) was confirmed through search results; I did not open the text."
+metric: "WER by race. Judge use: none."
+languages: "English (US) [inference]"
+claims:
+  - text: "ASR error rates are higher for Black speakers than White speakers across the commercial systems tested. [From memory, roughly 0.35 versus 0.19 average WER, unverified, do not cite the numbers until checked.]"
+    evidence: "Not read this session."
+    strength: moderate
+limitations: "Not read this session; the web fetch budget ran out."
+skeptic: "Not assessed."
+relevance: "Standard citation for ASR disparities by speaker group, likely attributed to acoustic and language-model mismatch with training data. Needs a re-read before the numbers are used."
+links: [arxiv_2201.09486, nist_ir8280_2019]

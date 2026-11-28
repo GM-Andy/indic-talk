@@ -1,0 +1,29 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/56b1bfc7d871",
+ "cpus": 4,
+ "env": {
+  "MANIFEST": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+  "RESULTS": "{out}",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-28T05:29:02+0530",
+ "gpu": "none",
+ "gpu_gb": 0,
+ "gpu_name": "none",
+ "hours": 0.5,
+ "id": "bk-mfa-corpus-debug",
+ "mem_gb": 16,
+ "minutes": 1.5,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4",
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/cache/huggingface/whisper_large_v3.ok"
+ ],
+ "note": "CPU debug of the whisper corpus step on 10 en + 10 ja dev clips: stderr, wav listing, .lab count",
+ "priority": 99,
+ "script": "hpc_next/55_mfa_corpus_debug.sbatch",
+ "started": "2026-11-28T05:27:32+0530",
+ "worker": "17997"
+}

@@ -1,0 +1,43 @@
+pair,dataset,metric,base,fix,diff,lo,hi,n_clips,n_spk
+F1 SyncNet LSE-C -> cohort z,talkvid,frr_en,0.0244,0.1057,0.0813,0.029,0.1418,604,435
+F1 SyncNet LSE-C -> cohort z,talkvid,frr_nonen,0.0402,0.1392,0.099,0.0635,0.1345,604,435
+F1 SyncNet LSE-C -> cohort z,talkvid,gap_ja,0.0775,-0.0409,-0.1183,-0.2247,-0.0304,604,435
+F1 SyncNet LSE-C -> cohort z,talkvid,gap_macro,0.0158,0.0335,0.0177,-0.046,0.0849,604,435
+F1 SyncNet LSE-C -> cohort z,talkvid,frr_all,0.0341,0.1341,0.1,0.0693,0.1293,604,435
+F1 SyncNet LSE-C -> cohort z,talkvid,auc,0.9858,0.9474,-0.0384,-0.0576,-0.0219,604,435
+F2 PJ en -> PJ en+ja,talkvid,frr_en,0.0759,0.065,-0.0108,-0.0314,0.0098,604,435
+F2 PJ en -> PJ en+ja,talkvid,frr_nonen,0.0833,0.0839,0.0006,-0.0115,0.0224,604,435
+F2 PJ en -> PJ en+ja,talkvid,gap_ja,-0.0273,-0.0211,0.0062,-0.02,0.0391,604,435
+F2 PJ en -> PJ en+ja,talkvid,gap_macro,0.0074,0.0189,0.0115,-0.0105,0.0405,604,435
+F2 PJ en -> PJ en+ja,talkvid,frr_all,0.0853,0.0858,0.0005,-0.0124,0.0169,604,435
+F2 PJ en -> PJ en+ja,talkvid,auc,0.9776,0.9758,-0.0017,-0.0051,0.0011,604,435
+F3 SyncNet fine-tune en -> en+ja,talkvid,frr_en,0.0407,0.0352,-0.0054,-0.0289,0.0142,604,435
+F3 SyncNet fine-tune en -> en+ja,talkvid,frr_nonen,0.1145,0.0888,-0.0257,-0.049,-0.0025,604,435
+F3 SyncNet fine-tune en -> en+ja,talkvid,gap_ja,0.2487,0.1662,-0.0825,-0.1213,-0.0234,604,435
+F3 SyncNet fine-tune en -> en+ja,talkvid,gap_macro,0.0738,0.0536,-0.0203,-0.0471,0.0012,604,435
+F3 SyncNet fine-tune en -> en+ja,talkvid,frr_all,0.0874,0.0692,-0.0181,-0.0398,0.001,604,435
+F3 SyncNet fine-tune en -> en+ja,talkvid,auc,0.9736,0.9794,0.0058,0.0018,0.0101,604,435
+F3b pretrained -> fine-tune en (control),talkvid,frr_en,0.0244,0.0407,0.0163,-0.0099,0.0587,604,435
+F3b pretrained -> fine-tune en (control),talkvid,frr_nonen,0.0465,0.1145,0.068,0.0351,0.1133,604,435
+F3b pretrained -> fine-tune en (control),talkvid,gap_ja,0.0983,0.2487,0.1504,0.0763,0.2475,604,435
+F3b pretrained -> fine-tune en (control),talkvid,gap_macro,0.0221,0.0738,0.0518,0.0061,0.0963,604,435
+F3b pretrained -> fine-tune en (control),talkvid,frr_all,0.0387,0.0874,0.0487,0.0253,0.087,604,435
+F3b pretrained -> fine-tune en (control),talkvid,auc,0.9859,0.9736,-0.0122,-0.0198,-0.005,604,435
+F4 AV-HuBERT en -> ja,talkvid,frr_en,0.0244,0.0407,0.0163,0.0,0.0483,602,433
+F4 AV-HuBERT en -> ja,talkvid,frr_nonen,0.0209,0.0259,0.005,-0.0063,0.0253,602,433
+F4 AV-HuBERT en -> ja,talkvid,gap_ja,0.0312,0.0288,-0.0024,-0.0492,0.041,602,433
+F4 AV-HuBERT en -> ja,talkvid,gap_macro,-0.0035,-0.0148,-0.0113,-0.0423,0.012,602,433
+F4 AV-HuBERT en -> ja,talkvid,frr_all,0.0219,0.0316,0.0096,-0.0014,0.0293,602,433
+F4 AV-HuBERT en -> ja,talkvid,auc,0.9912,0.9876,-0.0035,-0.0079,-0.0007,602,433
+F4 AV-HuBERT en -> ja,multitalk,frr_en,0.037,0.2593,0.2222,0.0691,0.3446,222,197
+F4 AV-HuBERT en -> ja,multitalk,frr_nonen,0.1808,0.2668,0.086,0.0305,0.1231,222,197
+F4 AV-HuBERT en -> ja,multitalk,gap_ja,0.1425,-0.0798,-0.2222,-0.3446,-0.0691,222,197
+F4 AV-HuBERT en -> ja,multitalk,gap_macro,0.1438,0.0076,-0.1362,-0.2678,-0.0068,222,197
+F4 AV-HuBERT en -> ja,multitalk,frr_all,0.1421,0.2716,0.1294,0.0609,0.1765,222,197
+F4 AV-HuBERT en -> ja,multitalk,auc,0.8729,0.857,-0.0159,-0.0304,-0.0024,222,197
+F4 AV-HuBERT en -> ja,voxblink2,frr_en,0.0133,0.1267,0.1133,0.0425,0.1715,574,300
+F4 AV-HuBERT en -> ja,voxblink2,frr_nonen,0.0644,0.0622,-0.0022,-0.0276,0.0428,574,300
+F4 AV-HuBERT en -> ja,voxblink2,gap_ja,0.0933,-0.06,-0.1533,-0.2298,-0.042,574,300
+F4 AV-HuBERT en -> ja,voxblink2,gap_macro,0.0511,-0.0644,-0.1156,-0.1659,-0.0311,574,300
+F4 AV-HuBERT en -> ja,voxblink2,frr_all,0.0517,0.0783,0.0267,-0.0025,0.0642,574,300
+F4 AV-HuBERT en -> ja,voxblink2,auc,0.9866,0.9758,-0.0108,-0.0196,-0.0027,574,300

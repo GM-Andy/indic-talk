@@ -1,0 +1,21 @@
+id: chugh_mds_mm2020
+title: "Not made for each other: Audio-Visual Dissonance-based Deepfake Detection and Localization"
+authors: [Komal Chugh, et al.]
+year: 2020
+venue: ACM Multimedia 2020
+code: null
+depth: abstract
+cluster: deepfake
+question: "Modality Dissonance Score: per-chunk distance between audio and video embeddings flags fakes."
+method: not read in this session (web-fetch budget ran out); see claims for what is known
+data: not stated
+metric: "Judge use: feature and score (learned AV embedding distance, thresholded per video) [inference]"
+languages: not stated
+claims:
+  - text: "Name and venue from memory, not re-verified."
+    evidence: "Earliest widely cited AV dissonance detector with a threshold on a distance score, the same type of fixed-threshold judge we critique. Trained on DFDC and FakeAVCeleb, mostly English [inference]."
+    strength: weak
+limitations: "Card is abstract or title level only; numbers and protocol not verified by me."
+skeptic: "Not assessed at this depth."
+relevance: "fakeavceleb_neurips2021"
+links: []

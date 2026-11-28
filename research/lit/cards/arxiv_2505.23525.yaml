@@ -1,0 +1,21 @@
+id: arxiv_2505.23525
+title: "Hallo4: High-Fidelity Dynamic Portrait Animation via Direct Preference Optimization"
+authors: ["Jiahao Cui", "et al. (Yan Chen, Mingwang Xu, Jingdong Wang, Siyu Zhu)"]
+year: 2025
+venue: "arXiv preprint (v4; venue not stated in text I read)"
+code: null
+depth: skim
+cluster: gen_filtering
+question: "Preference optimization for audio-driven portrait animation to improve motion-audio alignment and fidelity."
+method: "DPO with pairs from five generators ranked by human annotators on a 5-point scale; composite reward is the mean of motion-video alignment and portrait fidelity; best-vs-worst pairing; DPO beta 2500."
+data: "220K source videos (220 h) from Celeb-V, HDTF and YouTube; 20K high-confidence preference pairs. Evaluation HDTF, CelebV-HQ, EMTD."
+metric: "Sync judge is NOT the reward. Human scores rank pairs. Sync-C and Sync-D only as evaluation metrics (cites Out of time). Pairs with minimal reward difference dropped, no number."
+languages: "Not stated."
+claims:
+  - text: "Preference reward comes from human annotators, not from SyncNet; Sync-C and Sync-D are only reported metrics."
+    evidence: "Method and metrics text."
+    strength: moderate
+limitations: "Annotator pool and languages not described in the text I read. Search found a related paper (arXiv 2508.11255) on RL or DPO for this task that I could not read because the fetch budget ran out."
+skeptic: "Using Sync-C only as a metric avoids circularity but then metric gains depend on the judge's bias."
+relevance: "A search for SyncNet-as-reward in DPO work returned only human-ranked preferences in what I could read; a SyncNet reward paper is still unconfirmed."
+links: ["arxiv_2412.00733"]

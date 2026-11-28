@@ -1,0 +1,21 @@
+id: arxiv_2212.06246
+title: "Jointly Learning Visual and Auditory Speech Representations from Raw Data (RAVEn)"
+authors: [Alexandros Haliassos, et al. (Ma, Mira, Petridis, Pantic)]
+year: 2022
+venue: arXiv preprint; the page names no venue
+code: https://github.com/ahaliassos/raven
+depth: abstract
+cluster: av_speech_lang
+question: Self-supervised audio and visual speech representations from raw data without handcrafted targets.
+method: Masked inputs, momentum-encoder targets. The audio stream predicts both visual and auditory targets, the visual stream predicts only auditory targets.
+data: LRS3 and its low and high resource labelled settings.
+metric: WER on LRS3. Judge use none.
+languages: English (LRS3).
+claims:
+  - text: Self-training with 30 h of labels beats a semi-supervised method trained on 90,000 h of non-public data for VSR.
+    evidence: Abstract.
+    strength: weak
+limitations: Abstract only. English only.
+skeptic: Unclear from the abstract how much of the gain is pretraining versus self-training.
+relevance: Alternative to AV-HuBERT as a representation for a sync judge or a cohort-normalised scorer; English trained.
+links: [arxiv_2404.02098, arxiv_2303.09455, arxiv_2201.02184]

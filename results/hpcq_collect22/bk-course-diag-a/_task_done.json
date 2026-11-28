@@ -1,0 +1,29 @@
+{
+ "after": [
+  "bk-course-diag-smoke"
+ ],
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/e4866b42f90c",
+ "cpus": 4,
+ "env": {
+  "JUDGES": "syncnet,stable",
+  "RESULTS": "{out}",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-27T23:43:09+0530",
+ "gpu": "any",
+ "gpu_gb": 10,
+ "gpu_name": "NVIDIA H200 NVL",
+ "hours": 4,
+ "id": "bk-course-diag-a",
+ "mem_gb": 32,
+ "minutes": 894.8,
+ "needs": [],
+ "note": "PREREG_COURSE N1,N2,P1,P2,P4: SyncNet BatchNorm/patching, StableSyncNet GroupNorm/attention, 577 clips",
+ "priority": 88,
+ "script": "hpc_next/40_course_diag.sbatch",
+ "started": "2026-11-27T08:48:24+0530",
+ "worker": "17629"
+}

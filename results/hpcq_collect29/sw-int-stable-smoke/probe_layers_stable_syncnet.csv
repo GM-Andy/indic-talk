@@ -1,0 +1,13 @@
+judge,layer,C,n,r2_lipspeed_all,r2_lipspeed_all_ctrl,r2_lipspeed_en,r2_lipspeed_ja,auc_lang_en_ja,auc_lang_en_rest,r2_score,r2_score_mean_only
+stable_syncnet,v|vis.down_blocks.0,64,14,,,,,,,,
+stable_syncnet,v|vis.down_blocks.2,256,14,,,,,,,,
+stable_syncnet,v|vis.down_blocks.4,512,14,,,,,,,,
+stable_syncnet,v|vis.down_blocks.5,512,14,,,,,,,,
+stable_syncnet,v|vis.down_blocks.7,1024,14,,,,,,,,
+stable_syncnet,v|vis.down_blocks.9,2048,14,,,,,,,,
+stable_syncnet,a|aud.down_blocks.0,32,14,,,,,,,,
+stable_syncnet,a|aud.down_blocks.2,128,14,,,,,,,,
+stable_syncnet,a|aud.down_blocks.3,256,14,,,,,,,,
+stable_syncnet,a|aud.down_blocks.5,512,14,,,,,,,,
+stable_syncnet,a|aud.down_blocks.6,512,14,,,,,,,,
+stable_syncnet,a|aud.down_blocks.8,2048,14,,,,,,,,

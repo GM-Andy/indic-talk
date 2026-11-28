@@ -1,0 +1,21 @@
+id: arxiv_2201.10474
+title: "Whose Language Counts as High Quality? Measuring Language Ideologies in Text Data Selection"
+authors: [Suchin Gururangan, et al. (Card, Dreier, Gade, Wang, Wang, Zettlemoyer, Smith)]
+year: 2022
+venue: "arXiv preprint (v2); venue not named on the page"
+code: null
+depth: abstract
+cluster: fairness_calib
+question: "Whom does a text quality classifier (the GPT-3 style filter) favour?"
+method: "Build a corpus of US high school newspaper articles and apply the GPT-3 quality filter, then relate its scores to school demographics."
+data: "US high school newspaper articles (size not in abstract)."
+metric: "Filter score and keep decisions. This is a learned-scorer data filter."
+languages: "English (US) [inference]"
+claims:
+  - text: "The filter favours articles from larger schools and from ZIP codes that are wealthier, more educated and urban, and its judgements do not align with factuality or literary acclaim."
+    evidence: "Abstract only, no numbers."
+    strength: moderate
+limitations: "Abstract only."
+skeptic: "School-level aggregates; confounds such as writing length are not addressed in the abstract."
+relevance: "Text-modality precedent: a data filter built on a learned scorer removes some groups. Cite with Hong et al. for vision-language and Dodge et al. for blocklists."
+links: [arxiv_2405.08209, arxiv_2104.08758, arxiv_2109.07445]

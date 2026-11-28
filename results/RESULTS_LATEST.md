@@ -39,17 +39,20 @@ en minus ja gap in pooled z (SD):
 | StableSyncNet | -0.06 (-0.28 to 0.15) | 0.70 |
 | Synchformer (p0) | -0.44 (-0.65 to -0.22) | 0.19 |
 
-The preregistered ordering holds numerically and passes both one-sided bounds (Holm adjusted
+The Synchformer p0 gap is a zero-point artefact (see the red-team file); use the offset-free
+scores instead. The preregistered ordering holds numerically and passes both one-sided bounds (Holm adjusted
 p = 0.024). But the StableSyncNet gap is zero here and the Synchformer p0 gap has the opposite
 sign. StableSyncNet rejects 6% of Japanese. Synchformer variants that use the classes near zero
 (p01, pmax) show a small positive gap, 0.40 to 0.44 SD [exploratory]. So the TalkVid
 StableSyncNet penalty did not replicate, and the Synchformer sign depends on the score used.
 
-### R3: failed
+### R3: failed as preregistered, but not interpretable
 SyncNet share of true pairs with |offset| <= 1 frame: ja 26.0%, en 44.0%. Difference -18.0
-points, 90% CI -26.8 to -9.1. Equivalence within 10 points is rejected (TOST p = 0.93). On
-TalkVid the two were equal (59% vs 57%). Here Japanese confidence is lower and offsets are
-also less often right, so "timing is fine, only confidence is off" does not hold on MultiTalk.
+points, 90% CI -26.8 to -9.1. Equivalence within 10 points is rejected (TOST p = 0.93). The
+red-team review (`results/replication/RED_TEAM.md`) shows offsets are centred at -2 frames
+in en and ja (zh 0, hi -1), so the |offset| <= 1 cut depends on the zero point. Within 1 frame
+of -2, ja is 91% and en 81%. A re-cut of 160 clips with an exact cut gave the same offsets, so
+the cut is not the cause. This result does not show that Japanese timing is worse.
 
 ### R4: discrimination is intact
 True vs swapped audio AUC. SyncNet is 0.98 to 1.00 in every language except hi (0.94). In
@@ -68,10 +71,11 @@ the highest speed (0.99) and 22% FRR, so lip speed alone does not explain the la
 - The Japanese SyncNet penalty is not a TalkVid artefact.
 - It is not unique to Japanese. Ukrainian, French, Russian, Hindi and Chinese are also high.
 - The StableSyncNet and Synchformer language effects did not replicate on this dataset.
-- Offset accuracy differs between ja and en here. R3 failed as preregistered.
+- R3 failed as preregistered, but the zero point is off by about 2 frames, so it says nothing about timing.
+- Japanese stands out in the tail (FRR), not in the mean: ja, hi and zh have similar mean z penalties.
 - Lip speed is a strong within-language predictor of SyncNet confidence.
 
 ### Not yet done
 HPC cross-check arm (`hpc_next/20_rep_judges.sbatch`, older 127-clip sample, reported
-separately). Red-team review. Causal tests (matched lip speed, ablations) are not part of this
+separately). StableSyncNet window test (queued by the plan thread on the HPC). Causal tests (matched lip speed, ablations) are not part of this
 study.

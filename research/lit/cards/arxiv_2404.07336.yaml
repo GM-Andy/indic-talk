@@ -1,0 +1,21 @@
+id: arxiv_2404.07336
+title: "PEAVS: Perceptual Evaluation of Audio-Visual Synchrony Grounded in Viewers' Opinion Scores"
+authors: ["Lucas Goncalves", "et al."]
+year: 2024
+venue: "ECCV 2024"
+code: not checked
+depth: abstract
+cluster: metrics_eval
+question: "A learned audio-visual synchrony score grounded in human opinion scores."
+method: "Not read this session (fetch budget exhausted). Title and venue confirmed by search results (ECCV 2024 poster page, Amazon Science PDF). Other cards in this sweep use PEAVS as a human-aligned proxy reference."
+data: not stated
+metric: "Learned metric trained on viewer opinion scores; used as reference by arxiv_2608.25157 and as baseline by SyncReward."
+languages: "not stated"
+claims:
+  - text: "A synchrony metric with human annotator agreement of about 0.71 Krippendorff alpha is cited by arxiv_2608.25157 (their number, not verified against the PEAVS paper)."
+    evidence: "Secondary citation."
+    strength: weak
+limitations: "Not read."
+skeptic: "Not assessed."
+relevance: "Human-grounded sync metric to cite and compare against; check its data languages in full before claiming a gap."
+links: [arxiv_2608.25157, arxiv_2610.16338]

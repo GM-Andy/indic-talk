@@ -1,0 +1,27 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/c6089afff374",
+ "cpus": 4,
+ "env": {
+  "EMB_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_emb",
+  "RESULTS": "{out}",
+  "SHARD": "0/8",
+  "SKIP_ANALYSIS": "1",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-28T01:41:45+0530",
+ "gpu": "any",
+ "gpu_gb": 8,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "hours": 3,
+ "id": "bk-embed-sh0",
+ "mem_gb": 2,
+ "minutes": 1.5,
+ "note": "25_embed per-window embeddings, shard i of 8 (resumable; existing npz skipped, so work already done by the first bk-embed is kept)",
+ "priority": 96,
+ "script": "hpc_next/25_embed.sbatch",
+ "started": "2026-11-28T01:40:15+0530",
+ "worker": "18004"
+}

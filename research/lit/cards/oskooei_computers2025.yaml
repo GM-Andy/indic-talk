@@ -1,0 +1,24 @@
+id: oskooei_computers2025
+title: "Seeing the Sound: Multilingual Lip Sync for Real-Time Face-to-Face Translation (expanded from ICCSA 2024 'Can One Model Fit All? Wav2Lip lip-syncing generalizability across culturally distinct languages')"
+authors: ["Amirkia Rafiei Oskooei", "Mehmet S. Aktas", "Mustafa Keles"]
+year: 2025
+venue: "Computers (MDPI) 14(1):7; doi 10.3390/computers14010007 (online 28 Dec 2024)"
+code: null
+depth: skim
+cluster: metrics_eval
+question: "Do Wav2Lip and GeneFace++ lip-sync equally well in Turkish, Persian and Arabic, and can they run in a real-time translation pipeline?"
+method: "Evaluate Wav2Lip and GeneFace++ on one 3-minute 512x512 target video with about 1 hour of audio per language, LSE-D/LSE-C from pretrained SyncNet plus native-speaker MOS (adequacy, naturalness). Fetch of the HTML page; tables 1, 4, 5, 6 were not in the text, so per-language cells were not read."
+data: "Turkish and Arabic from MediaSpeech (YouTube media), Persian from the Persian Speech Corpus (studio). About 1 h per language, one identity. Data on request."
+metric: "LSE-D and LSE-C as the main metric (judge as metric); MOS from native raters (number of raters not read)."
+languages: "Turkish, Persian, Arabic (test only; Wav2Lip expert trained on LRS2 English)."
+claims:
+  - text: "LSE-D ranges 6.235 (best) to 8.833; LSE-C 4.937 to 8.390 across models and languages. Persian best on LSE-D, then Arabic, Turkish worst."
+    evidence: "Text of results section; table cells not read."
+    strength: weak
+  - text: "Authors conclude no significant cross-language discrepancy for Wav2Lip."
+    evidence: "Their reading of the tables; no stats shown."
+    strength: weak
+limitations: "Three languages, one identity, small mixed-quality data, no statistics. Persian is studio audio while Turkish and Arabic are broadcast audio, so language is confounded with recording condition. Authors note SyncNet may be English-biased."
+skeptic: "The Persian advantage is explained by the authors as recording quality, so the language ranking is not separable from channel quality. 'No significant discrepancy' is asserted without a test."
+relevance: "Directly adjacent: multilingual LSE-C/D with Wav2Lip on non-English languages. It is the paper to cite when saying prior multilingual evaluation exists but is confounded and tiny. The Persian versus Turkish spread (LSE-D up to 2.6 range overall) supports that scores vary by language/condition. Does not test articulation, thresholds or normalisation."
+links: [arxiv_2008.10010, nayak2022_syncnet_full, arxiv_2510.06612]

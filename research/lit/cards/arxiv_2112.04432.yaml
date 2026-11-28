@@ -1,0 +1,21 @@
+id: arxiv_2112.04432
+title: Audio-Visual Synchronisation in the wild
+authors: [Honglie Chen, et al.]
+year: 2021
+venue: BMVC 2021 (per search listing of the BMVC archive); arXiv v1 2021-12-08
+code: null
+depth: abstract
+cluster: sync_models
+question: Are audio and video in sync for general in-the-wild video, not only speech?
+method: Transformer variants handling arbitrary-length audio and video with lower training memory; a new open-domain sync metric.
+data: Introduces VGG-Sound Sync (over 160 classes); also tests on LRS2 and LRS3.
+metric: Sync offset classification; judge is the model itself (benchmark, not a filter).
+languages: not stated
+claims:
+  - text: First benchmark on VGG-Sound Sync; model beats previous state of the art by a significant margin (no numbers in abstract).
+    evidence: abstract only
+    strength: weak
+limitations: Abstract only; no numbers read. Speech in VGG-Sound is a small fraction of classes [inference].
+skeptic: Unknown from abstract.
+relevance: Foundational general-video sync benchmark. Shows sync models were evaluated on LRS2/LRS3 only for speech (English). Cite as lineage of Synchformer.
+links: [arxiv_2210.07055, arxiv_2401.16423]

@@ -1,0 +1,30 @@
+id: arxiv_2609.06788
+title: "When Speech Meets Lips: Interpretable Audio-Visual Synchronization for L2 Pronunciation Assessment"
+authors: ["Bowen Yu et al."]
+year: not stated (arXiv id suggests 2026)
+venue: "not stated (arXiv preprint)"
+code: null
+depth: full
+cluster: other_uses
+question: "Can explicit modelling of speech-lip timing give interpretable diagnostic feedback on L2 pronunciation that audio-only assessment misses?"
+method: "Cross-attention between 80-band Mel audio and 25 fps lip landmarks. Lag is the argmax attention offset per frame. A Lag Stability Index (LSI = 1 - std(lag)/max lag) summarises sync. Visual analytics for teachers. No pretrained SyncNet-style judge."
+data: "Eight datasets of 6 to 20 speakers each (controlled studio, conversational, noisy, head motion, fast speech); user study with 30 people (10 instructors, 20 students), 5-point Likert. Per-group student counts not given."
+metric: "Own attention-lag LSI as the sync measure (not LSE-C/D, not SyncNet). No comparison to human pronunciation scores."
+languages: "L1 groups in user study: Mandarin, Hindi, Yoruba or Swahili, Spanish. L2 presumably English [inference]. Dataset languages not stated."
+claims:
+  - text: "LSI is above 0.92 on clean studio data (LabSpeech-A); native-like articulation 0.91, non-native accents 0.83, classroom ambient audio 0.79 (lowest); rapid articulation about 0.07 lower."
+    evidence: "Subgroup numbers in text; no CIs or tests reported."
+    strength: weak
+  - text: "African and South Asian speakers show greater lag variance on fast consonant transitions; East Asian speakers are more consistent but mildly delayed."
+    evidence: "Qualitative statement in results text; no table found."
+    strength: weak
+  - text: "Instructors rate the tool 4.25 to 4.63 out of 5 on usefulness dimensions (n=30)."
+    evidence: "Questionnaire; no variance or significance."
+    strength: weak
+  - text: "Method is about 20x faster than DTW on 900 frames (0.04 s vs 0.82 s)."
+    evidence: "Single timing comparison."
+    strength: weak
+limitations: "No code; dataset URL points to the Oxford VGG lip-reading page and does not clearly match. Many hyperparameters undefined (L_align, lambdas, thresholds). Argmax lag is not differentiable yet used in a loss. Complexity called linear but attention matrix is T x T. Audio 10 ms hop vs 25 fps video mapping unexplained. No ground-truth pronunciation labels. Sentences hard to parse; some citations loosely matched."
+skeptic: "Subgroup differences in LSI could come from recording conditions, speaking rate and articulation, not L1 or accent. Without matched controls or CIs the L1 differences are not established."
+relevance: "Closest in spirit: reports sync-stability differences across L1 groups (Hindi, Yoruba, Swahili, Mandarin, Spanish), but own measure, tiny data, no calibration or thresholding, no causal test. Weak evidence we can cite as 'sync measures vary by speaker group' with caveats. Not a threat to novelty (no LSE-C, no threshold rejection, no normalisation). Low quality; cite cautiously."
+links: ["arxiv_2505.21954"]

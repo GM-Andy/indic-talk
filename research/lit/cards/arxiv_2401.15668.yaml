@@ -1,0 +1,21 @@
+id: arxiv_2401.15668
+title: "Lips Are Lying: Spotting the Temporal Inconsistency between Audio and Visual in Lip-Syncing DeepFakes"
+authors: [Weifeng Liu, et al.]
+year: 2024
+venue: NeurIPS 2024
+code: null
+depth: abstract
+cluster: deepfake
+question: Detect lip-sync forgeries from audio-visual temporal inconsistency (LipFD) and release the AVLips dataset.
+method: not read in this session (web-fetch budget ran out); see claims for what is known
+data: not stated
+metric: "Judge use: feature (mel-spectrogram plus lip region crops, learned) [inference]"
+languages: not stated
+claims:
+  - text: "BioLip cites LipFD as over 95% accuracy on English and 72.53% accuracy on Chinese (secondhand, not verified)."
+    evidence: "Search listing and BioLip citation only."
+    strength: weak
+limitations: "Card is abstract or title level only; numbers and protocol not verified by me."
+skeptic: "Not assessed at this depth."
+relevance: "Secondhand hint that a sync-based lip-sync detector loses accuracy on Chinese. Verify in the original before citing."
+links: [arxiv_2604.16808]

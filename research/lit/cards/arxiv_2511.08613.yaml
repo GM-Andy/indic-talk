@@ -1,0 +1,21 @@
+id: arxiv_2511.08613
+title: "Assessing Identity Leakage in Talking Face Generation: Metrics and Evaluation Framework"
+authors: ["Dogucan Yaman", "Fevziye Irem Eyiokur", "Hazim Kemal Ekenel", "Alexander Waibel"]
+year: 2025
+venue: "not stated in text read"
+code: null
+depth: skim
+cluster: metrics_eval
+question: "Does lip motion come from the audio or leak from the identity reference in inpainting-based talking face generation?"
+method: "Silent-input LSE-C/D (high score on silent input means leakage) and LSD-CR / LSD-AR, the absolute difference in LSE between audio-matched and mismatched setups."
+data: "LRS2 only."
+metric: "LSE-C and LSE-D as measurement tool for leakage (judge as metric)."
+languages: "Not stated."
+claims:
+  - text: "Wav2Lip, PLGAN, Diff2Lip show lowest leakage; TalkLip (LSD-CR 4.16) and IPLAP (2.82) the most."
+    evidence: "Tables on LRS2."
+    strength: moderate
+limitations: "One dataset, SyncNet scores not validated against humans, some table cells empty in text read."
+skeptic: "Silent-input LSE confidence conflates leakage with SyncNet response to articulation shape."
+relevance: "Shows high LSE-C can be obtained without audio-driven motion, supporting that confidence reflects visible lip motion [inference]. Useful for our articulation-meter argument."
+links: [arxiv_2008.10010, arxiv_2412.09262]

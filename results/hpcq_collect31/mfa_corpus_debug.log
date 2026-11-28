@@ -1,0 +1,53 @@
+manifest en/ja: 526 with r100.wav: 509
+lang
+en    244
+ja    265
+20 clips in debug sample
+mt_en_16IrEk42fSo_16 ['swap.mp4', 'swap.wav', 'r100.mp4', 'r100.wav']
+mt_en_1LuC7kEwowM_1 ['swap.mp4', 'swap.wav', 'r100.mp4', 'r100.wav']
+mt_en_2QaEifJw0Ik_12 ['swap.mp4', 'swap.wav', 'r100.mp4', 'r100.wav']
+total 8684
+-rw-r--r-- 1 tanmay.mohan.ug24 course 27101 Nov 27 19:26 design_manifest_0of4.csv
+-rw-r--r-- 1 tanmay.mohan.ug24 course 26976 Nov 27 19:30 design_manifest_1of4.csv
+mt_en_16IrEk42fSo_16: 10 words
+mt_en_1LuC7kEwowM_1: 18 words
+mt_en_2QaEifJw0Ik_12: 22 words
+mt_en_44T_hxVY4sc_2: 12 words
+mt_en_7vdcVL-oji4_2: 18 words
+mt_en_8hTxyhkryk4_2: 15 words
+mt_en_Cio--MxQSMk_3: 17 words
+mt_en_De0G-Ba8ATU_30: 18 words
+mt_en_E6Wy7VFXlH0_23: 16 words
+mt_en_ErJaKGSGMjU_45: 11 words
+mt_ja_1Ec2LgaD4zM_0: 13 words
+mt_ja_1mClGynftlQ_51: 23 words
+mt_ja_1mClGynftlQ_74: 22 words
+mt_ja_25kp8rvWNJM_1: 7 words
+mt_ja_25kp8rvWNJM_2: 30 words
+mt_ja_31Dpskmg4GA_7: 16 words
+mt_ja_3kJlIMBpV94_27: 14 words
+mt_ja_3kJlIMBpV94_6: 17 words
+mt_ja_6Mt9n3bZAqo_12: 6 words
+mt_ja_6Mt9n3bZAqo_17: 12 words
+exit=0
+.lab: 20  .wav: 20
+/scratch/tanmay.mohan.ug24/indicsync_v2/tmp_mfa_debug/corpus
+/scratch/tanmay.mohan.ug24/indicsync_v2/tmp_mfa_debug/corpus/en
+/scratch/tanmay.mohan.ug24/indicsync_v2/tmp_mfa_debug/corpus/en/mt_ErJaKGSGMjU
+/scratch/tanmay.mohan.ug24/indicsync_v2/tmp_mfa_debug/corpus/en/mt_ErJaKGSGMjU/mt_en_ErJaKGSGMjU_45.txt.orig
+/scratch/tanmay.mohan.ug24/indicsync_v2/tmp_mfa_debug/corpus/en/mt_ErJaKGSGMjU/mt_en_ErJaKGSGMjU_45.wav
+/scratch/tanmay.mohan.ug24/indicsync_v2/tmp_mfa_debug/corpus/en/mt_ErJaKGSGMjU/mt_en_ErJaKGSGMjU_45.lab
+/scratch/tanmay.mohan.ug24/indicsync_v2/tmp_mfa_debug/corpus/en/mt_44T_hxVY4sc
+/scratch/tanmay.mohan.ug24/indicsync_v2/tmp_mfa_debug/corpus/en/mt_44T_hxVY4sc/mt_en_44T_hxVY4sc_2.wav
+/scratch/tanmay.mohan.ug24/indicsync_v2/tmp_mfa_debug/corpus/en/mt_44T_hxVY4sc/mt_en_44T_hxVY4sc_2.txt.orig
+/scratch/tanmay.mohan.ug24/indicsync_v2/tmp_mfa_debug/corpus/en/mt_44T_hxVY4sc/mt_en_44T_hxVY4sc_2.lab
+/scratch/tanmay.mohan.ug24/indicsync_v2/tmp_mfa_debug/corpus/en/mt_7vdcVL-oji4
+/scratch/tanmay.mohan.ug24/indicsync_v2/tmp_mfa_debug/corpus/en/mt_7vdcVL-oji4/mt_en_7vdcVL-oji4_2.lab
+/scratch/tanmay.mohan.ug24/indicsync_v2/tmp_mfa_debug/corpus/en/mt_7vdcVL-oji4/mt_en_7vdcVL-oji4_2.wav
+/scratch/tanmay.mohan.ug24/indicsync_v2/tmp_mfa_debug/corpus/en/mt_7vdcVL-oji4/mt_en_7vdcVL-oji4_2.txt.orig
+/scratch/tanmay.mohan.ug24/indicsync_v2/tmp_mfa_debug/corpus/en/mt_2QaEifJw0Ik
+/scratch/tanmay.mohan.ug24/indicsync_v2/tmp_mfa_debug/corpus/en/mt_2QaEifJw0Ik/mt_en_2QaEifJw0Ik_12.txt.orig
+/scratch/tanmay.mohan.ug24/indicsync_v2/tmp_mfa_debug/corpus/en/mt_2QaEifJw0Ik/mt_en_2QaEifJw0Ik_12.wav
+/scratch/tanmay.mohan.ug24/indicsync_v2/tmp_mfa_debug/corpus/en/mt_2QaEifJw0Ik/mt_en_2QaEifJw0Ik_12.lab
+/scratch/tanmay.mohan.ug24/indicsync_v2/tmp_mfa_debug/corpus/en/mt_8hTxyhkryk4
+/scratch/tanmay.mohan.ug24/indicsync_v2/tmp_mfa_debug/corpus/en/mt_8hTxyhkryk4/mt_en_8hTxyhkryk4_2.txt.orig

@@ -12,6 +12,10 @@ before the stock LSE-C rule:
              log motion gain (-log 2, 0, log 2) over the three versions of each window
   rand_r     control: a random r-dimensional subspace (5 draws, mean reported)
   varpc_r    control: the top-r principal directions of the embeddings themselves
+  mperp_r    motion_r after removing the span of varpc_r (motion directions that are not
+             high-variance directions)
+  vperp_r    varpc_r after removing the span of motion_r
+  erase_dirs.json also holds the principal angles (cosines) between motion_r and varpc_r.
 Output: OUT/erase_scores.csv (uid, lang, speaker, calib, cond, score, score_swap, score_g05,
 score_g2) and OUT/erase_dirs.json (share of D's energy captured by each rank).
 Usage: python erase.py --emb DIR --sample sample_used.csv --out OUT
@@ -78,10 +82,25 @@ def proj(U):
     return lambda x: x - (x - mu_all) @ U.T @ U
 
 
+def perp(U, W):
+    """orthonormal basis of span(U) with span(W) removed (W orthonormal rows)."""
+    R = U - (U @ W.T) @ W
+    q, s_, _ = np.linalg.svd(R.T, full_matrices=False)
+    return q[:, s_ > 1e-6].T
+
+
 erasers = {"stock": lambda x: x, "leace": lambda x: x - (x - mx) @ L_E.T}
+info["cos_motion_varpc"] = {}
 for r in ranks:
     erasers[f"motion_{r}"] = proj(U_D[:r])
     erasers[f"varpc_{r}"] = proj(U_V[:r])
+    if r <= 16:
+        info["cos_motion_varpc"][r] = [float(c) for c in np.linalg.svd(U_D[:r] @ U_V[:r].T, compute_uv=False)]
+        mp, vp = perp(U_D[:r], U_V[:r]), perp(U_V[:r], U_D[:r])
+        if len(mp):
+            erasers[f"mperp_{r}"] = proj(mp)
+        if len(vp):
+            erasers[f"vperp_{r}"] = proj(vp)
     for d in range(5):
         Qr = np.linalg.qr(np.random.default_rng(d).standard_normal((X.shape[1], r)))[0].T
         erasers[f"rand_{r}_d{d}"] = proj(Qr)

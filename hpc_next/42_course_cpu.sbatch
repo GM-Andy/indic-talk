@@ -23,5 +23,7 @@ case "${WHAT:?}" in
   decide) python course/decide.py --train "$WORK/fix/train_feats" --eval "$CW/eval/emb/pretrained_run" \
             --sample "$CW/sample_used.csv" --manifest fix/manifest_train.csv \
             --exclude hpc_next/results_hpc/judge_sample.csv --out "$RESULTS" --seeds "${SEEDS:-0,1,2}" ;;
-  erase)  python course/erase.py --emb "$CW/eval/emb/pretrained_run" --sample "$CW/sample_used.csv" --out "$RESULTS" ;;
+  erase)  python course/erase.py --emb "$CW/eval/emb/pretrained_run" --sample "$CW/sample_used.csv" --out "$RESULTS"
+          python course/erase_ci.py --scores "$RESULTS/erase_scores.csv" --out "$RESULTS" --B 2000 \
+            --conds stock,leace,motion_1,motion_2,motion_4,motion_8,varpc_1,varpc_2,varpc_4,varpc_8,mperp_2,mperp_4,mperp_8,vperp_2,vperp_4,vperp_8,rand_4 ;;
 esac

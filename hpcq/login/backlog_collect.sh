@@ -7,15 +7,29 @@
 set -uo pipefail
 B=${BACKLOG:-/scratch/$USER/hpcq/backlog}
 python3 - "$B" "$HPCQ_OUT" <<'PY'
-import glob, json, os, shutil, sys
+import glob, json, os, shutil, sys, time
 B, OUT = sys.argv[1], sys.argv[2]
 EXT = (".csv", ".tsv", ".json", ".jsonl", ".md", ".txt", ".log", ".out", ".yaml", ".yml", ".png", ".svg", ".pdf")
 budget, used = 22e6, 0
 ld = lambda d: sorted(f[:-5] for f in (os.listdir(f"{B}/{d}") if os.path.isdir(f"{B}/{d}") else []) if f.endswith(".json"))
 workers = {f[:-5]: json.load(open(f"{B}/workers/{f}")) for f in os.listdir(f"{B}/workers") if f.endswith(".json")}
+import subprocess
+try:                              # workers whose Slurm job is gone but never wrote "exited" (killed, cancelled) count as exited
+    q = subprocess.run(["squeue", "-h", "-u", os.environ.get("USER", ""), "-o", "%i"], capture_output=True, text=True, timeout=60)
+    alive = {x.strip().split("_")[0] for x in q.stdout.split()}
+    if q.returncode == 0 and alive:
+        for j, w in workers.items():
+            if "exited" not in w and str(w.get("job", j)) not in alive:
+                w["exited"] = time.strftime("%Y-%m-%dT%H:%M:%S%z") + " (job not in squeue)"
+                json.dump(w, open(f"{B}/workers/{j}.json", "w"))
+                print("worker job gone, marked exited", j)
+except Exception as e:
+    print("squeue check skipped", e)
 for i in ld("running"):          # orphaned by a worker that has exited
     t = json.load(open(f"{B}/running/{i}.json"))
-    if "exited" in workers.get(str(t.get("worker")), {}):
+    w = workers.get(str(t.get("worker")), {})
+    lost = "exited" not in w and "running" in w and i not in w["running"] and os.path.getmtime(f"{B}/running/{i}.json") < time.time() - 900
+    if "exited" in w or lost:      # lost: worker is alive but no longer lists it (worker job restarted)
         t.pop("started", None); t["requeued_orphan"] = t.get("worker")
         json.dump(t, open(f"{B}/todo/{i}.json", "w"), indent=1); os.remove(f"{B}/running/{i}.json")
         print("requeued orphan", i)

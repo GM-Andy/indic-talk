@@ -1,0 +1,48 @@
+training clips 2704, with a clear lag 2590
+eval clips (evaluation half) 305 {'ja': 66, 'en': 64, 'zh': 61, 'hi': 58, 'ko': 56}
+evid seed 0 epoch 0 val loss 0.3405
+evid seed 0 epoch 1 val loss 0.3396
+evid seed 0 epoch 2 val loss 0.3378
+evid seed 0 epoch 3 val loss 0.3378
+evid seed 0 epoch 4 val loss 0.3356
+evid seed 0 epoch 5 val loss 0.3369
+seed 0: tau 1.49
+ponder seed 0 epoch 0 loss 0.2425
+ponder seed 0 epoch 1 loss 0.0342
+ponder seed 0 epoch 2 loss 0.1115
+ponder seed 0 epoch 3 loss 0.0492
+ponder seed 0 epoch 4 loss 0.1191
+ponder seed 0 epoch 5 loss 0.1642
+ponder seed 0 epoch 6 loss 0.0623
+ponder seed 0 epoch 7 loss 0.0716
+evid seed 1 epoch 0 val loss 0.3440
+evid seed 1 epoch 1 val loss 0.3375
+evid seed 1 epoch 2 val loss 0.3395
+evid seed 1 epoch 3 val loss 0.3398
+evid seed 1 epoch 4 val loss 0.3362
+evid seed 1 epoch 5 val loss 0.3330
+seed 1: tau 1.39
+ponder seed 1 epoch 0 loss 0.1846
+ponder seed 1 epoch 1 loss 0.1384
+ponder seed 1 epoch 2 loss 0.1933
+ponder seed 1 epoch 3 loss 0.0385
+ponder seed 1 epoch 4 loss 0.0501
+ponder seed 1 epoch 5 loss 0.0173
+ponder seed 1 epoch 6 loss 0.1129
+ponder seed 1 epoch 7 loss 0.0743
+evid seed 2 epoch 0 val loss 0.3447
+evid seed 2 epoch 1 val loss 0.3390
+evid seed 2 epoch 2 val loss 0.3396
+evid seed 2 epoch 3 val loss 0.3376
+evid seed 2 epoch 4 val loss 0.3340
+evid seed 2 epoch 5 val loss 0.3356
+seed 2: tau 1.62
+ponder seed 2 epoch 0 loss 0.2342
+ponder seed 2 epoch 1 loss 0.0610
+ponder seed 2 epoch 2 loss 0.0826
+ponder seed 2 epoch 3 loss 0.0773
+ponder seed 2 epoch 4 loss 0.0280
+ponder seed 2 epoch 5 loss 0.0190
+ponder seed 2 epoch 6 loss 0.2087
+ponder seed 2 epoch 7 loss 0.0219
+done

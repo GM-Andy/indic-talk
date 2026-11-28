@@ -1,0 +1,27 @@
+id: arxiv_2512.14938
+title: "TalkVerse: Democratizing Minute-Long Audio-Driven Video Generation"
+authors: ["Zhenzhi Wang", "et al. (Jian Wang, Ke Ma, Dahua Lin, Bing Zhou)"]
+year: 2025
+venue: "arXiv preprint"
+code: null
+depth: full
+cluster: gen_filtering
+question: "Open, large audio-driven video corpus and a model, curated by a transparent pipeline, so that minute-long audio-driven generation is not limited to closed data."
+method: "Curate 2.3M clips (6.3k h) from over 60k hours (30M initial clips) with scene splitting, quality screening, DWPose single-person filters, captions, and a SyncNet filter on lip sync; train a model on it."
+data: "6.3k hours, 2.3M clips, from over 60k hours of video. Segments 5 to 50 s, 25 fps. Single person, bbox area above 0.2 of frame, head confidence above 0.9, hand confidence above 0.8."
+metric: "SyncNet used as a hard FILTER on training data. It gives a confidence and a temporal offset in frames. Keep a clip only if |offset| <= 3 frames and confidence > 1.6. Section 3.1.2."
+languages: "Not stated as a list in the text I read. A language distribution is shown in Figure 3 (middle) which I could not read as text. [fetch tool extracted text only]"
+claims:
+  - text: "Sync filter keeps clips with |offset| <= 3 frames and SyncNet confidence > 1.6."
+    evidence: "Section 3.1.2 text."
+    strength: strong
+  - text: "Authors say even a small amount of out-of-sync data degrades lip-sync learning (motivation for the strict filter)."
+    evidence: "Quote in Section 3.1.2; no ablation number seen by me."
+    strength: weak
+  - text: "Overall reduction from over 60k hours to 6.3k hours (about 90 percent of hours, [estimate] my arithmetic; also about 92 percent of clips from 30M to 2.3M). The share due to the sync filter alone is NOT stated."
+    evidence: "Abstract and Section 3 totals."
+    strength: moderate
+limitations: "No per-stage removal rate, so the sync filter share is unknown. No per-language breakdown of what the filter removed. Threshold 1.6 is on a SyncNet confidence scale whose version and offset search range I did not see. I read this through a page-extraction tool, appendix details not verified."
+skeptic: "The confidence > 1.6 cut may remove low-articulation or unfamiliar-language speakers who are in sync, which would shape the final language mix. The claim that out-of-sync data hurts is asserted, not shown by a controlled ablation (as far as I saw)."
+relevance: "Closest published example of a fixed SyncNet confidence cut plus an offset cut on a large corpus. Directly the practice we test. Confidence 1.6 is low compared with the common LSE-C < 3 rule, so compare. We should ask for or recompute per-language pass rates on their released IDs if any. Must cite."
+links: ["arxiv_2507.09862", "arxiv_2412.00115", "arxiv_2510.06612", "arxiv_2412.09262"]

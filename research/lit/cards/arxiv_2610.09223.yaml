@@ -1,0 +1,57 @@
+id: arxiv_2610.09223
+title: "PVSync: A Unified Lip-Sync Expert for Timing and Articulation"
+authors: [Kevin Stephen, et al. (Menon, Mertens, Drobyshev)]
+year: 2026
+venue: arXiv preprint (cs.CV, Oct 2026); USC and Cantina Inc.; code and benchmark promised on acceptance
+code: null
+depth: full
+cluster: fullread
+question: Clip-level scores such as LSE-C measure timing, not whether the mouth makes the right shape (/p/ closure, /f/ lip-teeth contact). The authors want one model for offset estimation and phoneme-level articulation scoring.
+method: >
+  Two-tower model. Video tower is AV-HuBERT Base (video only, 88x88 grayscale mouth ROI, 25 fps), audio tower is wav2vec2-base (layer 8).
+  A 12-frame (480 ms) window is mean-pooled per tower and projected by a two-layer head to 512-d; score is cosine.
+  Stage 1: window InfoNCE (tau 0.1, batch 512, 300k steps, 143M trainable params).
+  Stage 2: adds a viseme loss (20k steps, lambda 1) where forced-aligned phone spans (>= 80 ms, 8 viseme classes) are pulled toward same-class spans of OTHER clips; same-clip spans are masked.
+  Stage 3: freeze encoders, fine-tune only the projection heads (1.31M params) under the sync loss for 10k steps (tau 0.2).
+data: >
+  Train: VoxCeleb2 (967k clips, 2073 h, unfiltered) plus an internal talking-head set plus Hallo3, CelebV-HQ, CelebV-Text, VFHQ, MEAD, RAVDESS.
+  The internal and public sets total 420k clips (1055 h) AFTER a SyncNet filter. Stage 2 uses 1.88M forced-aligned phone spans from 77k filtered clips.
+  Test: 3698 held-out in-the-wild clips (Hallo3, CelebV-Text, CelebV-HQ, VFHQ, RAVDESS) for offset; LRS2 test (1243 clips); HDTF (805 clips, 292 speakers) for the viseme benchmark;
+  324 clips from 13 talking-head generators for human ranking (180 raters, 1620 ratings); 400 generated 12-frame chunks rated by 96 raters (350 yes, 50 no).
+metric: >
+  Offset accuracy (within one frame), per-window offset error, ROC AUC and retrieval for viseme match, Spearman with human ranking, ROC AUC against human chunk labels.
+  Judge use: (a) SyncNet clip filter with a hard threshold on the TRAINING data (confidence < 4, or offset more than 3 frames from the dataset mode; kept clips are shifted to the detected offset);
+  (b) SyncNet, LSE-C, MTD-VocaLiST and StableSyncNet as baselines; (c) every test clip is offset-corrected by SyncNet, so SyncNet is also the ground truth for offset tests.
+languages: >
+  Not stated. English-only is likely [inference]: the viseme map uses English phone symbols (ARPAbet/IPA-style, Table 5), alignment is MFA on Whisper transcripts, and RAVDESS and HDTF are English.
+  VoxCeleb2 and CelebV-Text contain other languages but no per-language result is given. No language or articulation breakdown anywhere.
+claims:
+  - text: Per-phone error rate (share of phones scoring below 0.28, a threshold fixed on real footage before the study) ranks 13 talking-head generators at Spearman 0.83 with human mean ratings; LSE-C gives 0.34.
+    evidence: Section 3.4, Fig. 1b; 180 blind raters, 1620 ratings. Only 13 models. Five good models ranked above all others, two mid-bad pairs of twelve misordered.
+    strength: moderate
+  - text: At a 16% false-flag rate on 400 human-labelled chunks, SyncNet LSE-C catches 38% of bad chunks (ROC AUC 0.705 [.624,.778]); SyncNet L2 0.664 [.581,.739]; MTD-VocaLiST 0.681 [.607,.754]; StableSyncNet cosine 0.794 [.722,.859] and 56%; PVSync window 0.788 [.711,.859] and 56%; PVSync worst-phoneme 0.836 [.781,.885] and 70%; a single rater 59%.
+    evidence: Table 6, clip-clustered bootstrap CIs. Only 50 of 400 chunks are bad, so CIs overlap heavily between StableSyncNet and PVSync window.
+    strength: moderate
+  - text: Offset within one frame at 12-frame context is 92.7% (PVSync stage 3), MTD-VocaLiST 87.4%, SyncNet 80.0%, StableSyncNet 90.6% at K=16 (PVSync stage 1 K=16 is 94.4%, stage 3 95.1%). Per-window error std is 1.93 frames for PVSync and 6.35 for SyncNet.
+    evidence: Tables 1 and 2. 3698 held-out clips; test clips were offset-aligned by SyncNet itself, so SyncNet is a self-consistency baseline and is disadvantaged only at window level.
+    strength: moderate
+  - text: On LRS2 test (VocaLiST protocol) PVSync not trained on LRS2 gets 99.2/99.5/99.6 at K=13/15/16; VocaLiST 99.6/99.8; SyncNet published 94.5/96.1, SyncNet their run 95.0/96.7/97.3; StableSyncNet their run 98.0 at K=16.
+    evidence: Table 3. All modern models exceed 99% at K=15, so the benchmark no longer separates them.
+    strength: strong
+  - text: Viseme loss lifts viseme-mismatch ROC AUC on HDTF from 0.694 (stage 1) to 0.960 (stage 2) and 0.909 (final, stage 3); at 10/5/1 percent false-flag rates final model flags 73.0/59.6/28.5 percent of bad pairs; viseme-loss-only gets 0.964 but offset accuracy drops to 0.210.
+    evidence: "Table 4 (4.6M pairs, 2163 spans, clip-clustered bootstrap CI for AUC .901-.918). Confusion in Table 5: bilabial 98%, labiodental 97%, dental/alveolar 78%, rounded 85%, open 75%, spread 74%, rhotic 56%, velar 33% (stage 3)."
+    strength: moderate
+limitations: >
+  Language not stated and no per-language or per-speaker breakdown. All viseme work is HDTF (clean, frontal, well-articulated speech). The human study is on generated faces only,
+  so it says nothing about false rejection of real in-sync speakers. Offset accuracy is measured on clips pre-aligned by SyncNet, which biases toward SyncNet-like behaviour on the test clips and removes natural offset.
+  Final flag threshold 0.28 was fixed on real footage but its recipe is not given in the text read. Only 13 generators, 50 bad chunks. Training data was filtered by SyncNet (confidence >= 4) for 1055 of 3000+ h,
+  so PVSync inherits any SyncNet bias in those subsets (VoxCeleb2 is not filtered). Code unreleased. Text was edited with Claude under the authors' direction (stated in Acknowledgements).
+skeptic: >
+  The headline 0.83 vs 0.34 compares a phone-level metric to a clip-level one on 13 systems; rank correlation on 13 items has a wide interval and no CI is reported for it.
+  Forced alignment needs a transcript and an English phone set, so the metric may degrade on accented, low-resource or fast speech, which is exactly where we claim judges fail. Viseme AUC may reflect speaker-independent phone identity, not lip shape.
+relevance: >
+  Closest published "sync judge" paper to our topic, but it does not threaten novelty: it never measures error rates of judges on real in-sync speech, by language or by articulation level.
+  Useful to cite: (1) a hard SyncNet confidence threshold of 4 is used to filter training data, a concrete example of the practice we critique (thresholds in other work are LSE-C > 3); (2) LSE-C agrees poorly with humans on generated video (Spearman 0.34), consistent with it being a weak quality signal;
+  (3) the viseme-class confusion shows lip-explicit phones are easy and velar/rhotic/open-spread are hard, which supports our articulation-meter reading [inference]; (4) the authors fix a flag threshold at a stated false-flag rate on human labels (16%), which is the same style of operating-point reporting we want.
+  Possible baseline: PVSync once released. Note the per-phone threshold 0.28 is a fixed threshold too, so it would face the same speaker-level calibration issue; we can test that when code appears.
+links: [arxiv_2510.10069, arxiv_2405.04327, syncnet_accv2016]

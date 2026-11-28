@@ -149,7 +149,7 @@
    "SAVE": "10",
    "TAG": "_smoke"
   },
-  "gpu_gb": 10,
+  "gpu_gb": 80,
   "cpus": 4,
   "mem_gb": 32,
   "hours": 0.5,
@@ -429,5 +429,405 @@
   ],
   "needs": [],
   "note": "centrepiece 1: sequential decision judge (SPRT, PonderNet halting), 3 seeds, CPU"
+ },
+ {
+  "id": "bk-course-mtprep",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "mtprep"
+  },
+  "gpu_gb": 0,
+  "cpus": 4,
+  "mem_gb": 16,
+  "hours": 2,
+  "priority": 85,
+  "gpu": "none",
+  "after": [],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/mt_train/lists/train_ja.txt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/mt_train/lists/train_en.txt"
+  ],
+  "note": "fix 2 data: MultiTalk fine-tune tracks (15_ft_prep output) to crops+wav+manifests, equal total tracks for en-only and en+ja arms"
+ },
+ {
+  "id": "bk-course-train-mt-en-s0",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "0",
+   "TAG": "_mt_en",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4,
+  "priority": 90,
+  "gpu": "any",
+  "after": [
+   "bk-course-mtprep"
+  ],
+  "needs": [],
+  "note": "PLAN_FIX fix 2: SyncNet fine-tune on MultiTalk, arm en, seed 0, softmax, 3,000 steps"
+ },
+ {
+  "id": "bk-course-train-mt-en-s1",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "1",
+   "TAG": "_mt_en",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4,
+  "priority": 90,
+  "gpu": "any",
+  "after": [
+   "bk-course-mtprep"
+  ],
+  "needs": [],
+  "note": "PLAN_FIX fix 2: SyncNet fine-tune on MultiTalk, arm en, seed 1, softmax, 3,000 steps"
+ },
+ {
+  "id": "bk-course-train-mt-en-s2",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "2",
+   "TAG": "_mt_en",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4,
+  "priority": 90,
+  "gpu": "any",
+  "after": [
+   "bk-course-mtprep"
+  ],
+  "needs": [],
+  "note": "PLAN_FIX fix 2: SyncNet fine-tune on MultiTalk, arm en, seed 2, softmax, 3,000 steps"
+ },
+ {
+  "id": "bk-course-train-mt-enja-s0",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "0",
+   "TAG": "_mt_enja",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4,
+  "priority": 90,
+  "gpu": "any",
+  "after": [
+   "bk-course-mtprep"
+  ],
+  "needs": [],
+  "note": "PLAN_FIX fix 2: SyncNet fine-tune on MultiTalk, arm enja, seed 0, softmax, 3,000 steps"
+ },
+ {
+  "id": "bk-course-train-mt-enja-s1",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "1",
+   "TAG": "_mt_enja",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4,
+  "priority": 90,
+  "gpu": "any",
+  "after": [
+   "bk-course-mtprep"
+  ],
+  "needs": [],
+  "note": "PLAN_FIX fix 2: SyncNet fine-tune on MultiTalk, arm enja, seed 1, softmax, 3,000 steps"
+ },
+ {
+  "id": "bk-course-train-mt-enja-s2",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "run",
+   "SEED": "2",
+   "TAG": "_mt_enja",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4,
+  "priority": 90,
+  "gpu": "any",
+  "after": [
+   "bk-course-mtprep"
+  ],
+  "needs": [],
+  "note": "PLAN_FIX fix 2: SyncNet fine-tune on MultiTalk, arm enja, seed 2, softmax, 3,000 steps"
+ },
+ {
+  "id": "bk-course-eval-mt",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "eval",
+   "RUNS": "run_s0_mt_en,run_s1_mt_en,run_s2_mt_en,run_s0_mt_enja,run_s1_mt_enja,run_s2_mt_enja,clip_conv_s0_mt_en,clip_conv_s1_mt_en,clip_conv_s2_mt_en,clip_conv_s0_mt_enja,clip_conv_s1_mt_enja,clip_conv_s2_mt_enja"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 83,
+  "gpu": "any",
+  "after": [
+   "bk-course-train-mt-en-s0",
+   "bk-course-train-mt-en-s1",
+   "bk-course-train-mt-en-s2",
+   "bk-course-train-mt-enja-s0",
+   "bk-course-train-mt-enja-s1",
+   "bk-course-train-mt-enja-s2",
+   "bk-course-eval-pre",
+   "bk-course-train-mtcn-en-s0",
+   "bk-course-train-mtcn-en-s1",
+   "bk-course-train-mtcn-en-s2",
+   "bk-course-train-mtcn-enja-s0",
+   "bk-course-train-mtcn-enja-s1",
+   "bk-course-train-mtcn-enja-s2"
+  ],
+  "needs": [],
+  "note": "score fix 2 runs on the 577 study clips (true, swap, motion gain)"
+ },
+ {
+  "id": "bk-course-train-mtcn-en-s0",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "clip_conv",
+   "SEED": "0",
+   "TAG": "_mt_en",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4,
+  "priority": 70,
+  "gpu": "any",
+  "after": [
+   "bk-course-mtprep",
+   "bk-course-fix-smoke"
+  ],
+  "needs": [],
+  "note": "2x2 cell: per-clip-norm (clip_conv) SyncNet fine-tune on MultiTalk arm en, seed 0; control is the norm=run run with the same data and seed"
+ },
+ {
+  "id": "bk-course-train-mtcn-en-s1",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "clip_conv",
+   "SEED": "1",
+   "TAG": "_mt_en",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4,
+  "priority": 70,
+  "gpu": "any",
+  "after": [
+   "bk-course-mtprep",
+   "bk-course-fix-smoke"
+  ],
+  "needs": [],
+  "note": "2x2 cell: per-clip-norm (clip_conv) SyncNet fine-tune on MultiTalk arm en, seed 1; control is the norm=run run with the same data and seed"
+ },
+ {
+  "id": "bk-course-train-mtcn-en-s2",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "clip_conv",
+   "SEED": "2",
+   "TAG": "_mt_en",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4,
+  "priority": 70,
+  "gpu": "any",
+  "after": [
+   "bk-course-mtprep",
+   "bk-course-fix-smoke"
+  ],
+  "needs": [],
+  "note": "2x2 cell: per-clip-norm (clip_conv) SyncNet fine-tune on MultiTalk arm en, seed 2; control is the norm=run run with the same data and seed"
+ },
+ {
+  "id": "bk-course-train-mtcn-enja-s0",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "clip_conv",
+   "SEED": "0",
+   "TAG": "_mt_enja",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4,
+  "priority": 70,
+  "gpu": "any",
+  "after": [
+   "bk-course-mtprep",
+   "bk-course-fix-smoke"
+  ],
+  "needs": [],
+  "note": "2x2 cell: per-clip-norm (clip_conv) SyncNet fine-tune on MultiTalk arm enja, seed 0; control is the norm=run run with the same data and seed"
+ },
+ {
+  "id": "bk-course-train-mtcn-enja-s1",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "clip_conv",
+   "SEED": "1",
+   "TAG": "_mt_enja",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4,
+  "priority": 70,
+  "gpu": "any",
+  "after": [
+   "bk-course-mtprep",
+   "bk-course-fix-smoke"
+  ],
+  "needs": [],
+  "note": "2x2 cell: per-clip-norm (clip_conv) SyncNet fine-tune on MultiTalk arm enja, seed 1; control is the norm=run run with the same data and seed"
+ },
+ {
+  "id": "bk-course-train-mtcn-enja-s2",
+  "script": "hpc_next/41_course_fix.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "train",
+   "NORM": "clip_conv",
+   "SEED": "2",
+   "TAG": "_mt_enja",
+   "CROPS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/crops",
+   "LOG_FILES": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/log.csv",
+   "MANIFEST": "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_enja.csv"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4,
+  "priority": 70,
+  "gpu": "any",
+  "after": [
+   "bk-course-mtprep",
+   "bk-course-fix-smoke"
+  ],
+  "needs": [],
+  "note": "2x2 cell: per-clip-norm (clip_conv) SyncNet fine-tune on MultiTalk arm enja, seed 2; control is the norm=run run with the same data and seed"
  }
 ]

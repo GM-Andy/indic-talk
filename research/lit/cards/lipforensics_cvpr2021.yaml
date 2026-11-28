@@ -1,0 +1,21 @@
+id: lipforensics_cvpr2021
+title: "Lips Don't Lie: A Generalisable and Robust Approach to Face Forgery Detection"
+authors: [Alexandros Haliassos, et al.]
+year: 2021
+venue: CVPR 2021
+code: null
+depth: abstract
+cluster: deepfake
+question: Detect face forgeries from semantic mouth-movement irregularities, using a lipreading network.
+method: not read in this session (web-fetch budget ran out); see claims for what is known
+data: not stated
+metric: "Judge use: none (lipreading features, no audio)"
+languages: not stated
+claims:
+  - text: "From memory plus Feng et al. Table 1: LipForensics AVG-FV AP/AUC 89.4/91.1 on FakeAVCeleb and 89.5/86.6 on KoDF (retrained on FakeAVCeleb)."
+    evidence: "Visual-only mouth-motion detector, so also sensitive to how much the mouth moves [inference]. Baseline for lip-based detectors."
+    strength: weak
+limitations: "Card is abstract or title level only; numbers and protocol not verified by me."
+skeptic: "Not assessed at this depth."
+relevance: "arxiv_2301.01767, realforensics_cvpr2022"
+links: []

@@ -1,0 +1,140 @@
+[
+ {
+  "id": "bm-attr-tv-0",
+  "script": "hpc_next/70_clip_attributes.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "SAMPLE": "{code}/hpc_next/results_hpc/judge_sample.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions",
+   "SHARD": "0/2",
+   "OUT_NAME": "attr_tv_0"
+  },
+  "gpu_gb": 0,
+  "cpus": 4,
+  "mem_gb": 8,
+  "hours": 3,
+  "priority": 90,
+  "gpu": "none",
+  "note": "BENCHMARK: face size, head pose, lighting, sharpness, age/gender (insightface), audio SNR for TalkVid 604 (CPU)"
+ },
+ {
+  "id": "bm-attr-tv-1",
+  "script": "hpc_next/70_clip_attributes.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "SAMPLE": "{code}/hpc_next/results_hpc/judge_sample.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions",
+   "SHARD": "1/2",
+   "OUT_NAME": "attr_tv_1"
+  },
+  "gpu_gb": 0,
+  "cpus": 4,
+  "mem_gb": 8,
+  "hours": 3,
+  "priority": 90,
+  "gpu": "none",
+  "note": "BENCHMARK: face size, head pose, lighting, sharpness, age/gender (insightface), audio SNR for TalkVid 604 (CPU)"
+ },
+ {
+  "id": "bm-attr-d2-0",
+  "script": "hpc_next/70_clip_attributes.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "SHARD": "0/2",
+   "OUT_NAME": "attr_d2_0"
+  },
+  "gpu_gb": 0,
+  "cpus": 4,
+  "mem_gb": 8,
+  "hours": 3,
+  "priority": 90,
+  "gpu": "none",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6"
+  ],
+  "note": "BENCHMARK: attributes for design v2 TalkVid+MultiTalk dev clips (CPU)"
+ },
+ {
+  "id": "bm-attr-d2-1",
+  "script": "hpc_next/70_clip_attributes.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "SHARD": "1/2",
+   "OUT_NAME": "attr_d2_1"
+  },
+  "gpu_gb": 0,
+  "cpus": 4,
+  "mem_gb": 8,
+  "hours": 3,
+  "priority": 90,
+  "gpu": "none",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6"
+  ],
+  "note": "BENCHMARK: attributes for design v2 TalkVid+MultiTalk dev clips (CPU)"
+ },
+ {
+  "id": "bm-attr-vb2-0",
+  "script": "hpc_next/70_clip_attributes.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_vb2_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "SHARD": "0/2",
+   "OUT_NAME": "attr_vb2_0"
+  },
+  "gpu_gb": 0,
+  "cpus": 4,
+  "mem_gb": 8,
+  "hours": 3,
+  "priority": 90,
+  "gpu": "none",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+  ],
+  "note": "BENCHMARK: attributes for design VoxBlink2 dev clips (CPU)"
+ },
+ {
+  "id": "bm-attr-vb2-1",
+  "script": "hpc_next/70_clip_attributes.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_vb2_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "SHARD": "1/2",
+   "OUT_NAME": "attr_vb2_1"
+  },
+  "gpu_gb": 0,
+  "cpus": 4,
+  "mem_gb": 8,
+  "hours": 3,
+  "priority": 90,
+  "gpu": "none",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+  ],
+  "note": "BENCHMARK: attributes for design VoxBlink2 dev clips (CPU)"
+ }
+]

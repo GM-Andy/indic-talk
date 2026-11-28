@@ -1,0 +1,21 @@
+id: arxiv_2505.22581
+title: "Tell me Habibi, is it Real or Fake?"
+authors: [not verified]
+year: 2025
+venue: ICLR 2026
+code: null
+depth: abstract
+cluster: deepfake
+question: Audio-only Arabic deepfake speech detection with dialect coverage (per search listing).
+method: not read in this session (web-fetch budget ran out); see claims for what is known
+data: not stated
+metric: "Judge use: none (audio only)"
+languages: not stated
+claims:
+  - text: "Title, venue and topic from search result only."
+    evidence: "Audio-only, so not a sync paper. Shows language-specific deepfake sets are being built; peripheral."
+    strength: weak
+limitations: "Card is abstract or title level only; numbers and protocol not verified by me."
+skeptic: "Not assessed at this depth."
+relevance: ""
+links: []

@@ -1,0 +1,27 @@
+id: arxiv_2403.06421
+title: "A Comparative Study of Perceptual Quality Metrics for Audio-driven Talking Head Videos"
+authors: ["Weixia Zhang", "Chengguang Zhu", "Jingnan Gao", "Yichao Yan", "Guangtao Zhai", "Xiaokang Yang"]
+year: 2024
+venue: "arXiv preprint (venue not stated)"
+code: "github.com/zwx8981/ADTH-QA (stated as will be released)"
+depth: full
+cluster: metrics_eval
+question: "Which objective image, video and lip-sync metrics agree with human preference on audio-driven talking head videos?"
+method: "Generate talking head videos with 4 methods for 10 real identities, collect 2AFC human votes in three sessions (visual quality, lip-audio sync, head movement), then score each objective metric by agreement with the human pairwise votes. Read through a fetch summary of the PDF."
+data: "10 source videos (HDTF, YouTube, Bilibili), 256x256, 25 fps, 10 to 15 s test clips. Methods: Wav2Lip, MakeItTalk, AD-NeRF, DFA-NeRF. 15 raters, 2,700 annotations (inferred from counts)."
+metric: "LSE-D, LSE-C, LSE-O, SparseSync and LMD_l scored by 2AFC agreement with human lip-sync votes (judge as metric under test)."
+languages: "Six spoken languages: French, German, Mandarin, English, Japanese, Spanish. Per-language counts and per-language results not given."
+claims:
+  - text: "Lip-sync 2AFC agreement with humans: LMD_l 0.7556, SparseSync 0.6778, LSE-O 0.5815, LSE-D 0.2815, LSE-C 0.2333. LSE-D and LSE-C are below the 0.5 chance level."
+    evidence: "Table 3. Only pairs with human preference p >= 0.75 used."
+    strength: moderate
+  - text: "Authors conclude SyncNet-based metrics may not match human judgments; only LSE-O is moderately effective."
+    evidence: "Take-home list, Table 3."
+    strength: moderate
+  - text: "Human lip-sync votes show no dominant method (Wav2Lip 0.3089, AD-NeRF 0.3133, MakeItTalk 0.2256, DFA-NeRF 0.1522) and raters agree less on lip sync than on visual or head motion."
+    evidence: "Table 1 normalized votes."
+    strength: weak
+limitations: "10 identities, 4 methods, 15 raters, 256x256. No correlation coefficients, CIs or significance tests. No per-language analysis even though six languages are present. LSE-D/LSE-C below chance may reflect the strict p >= 0.75 pair filter and that Wav2Lip is trained on the SyncNet expert (inference)."
+skeptic: "With 10 identities and 4 systems the pair set is small and dominated by Wav2Lip, which optimises SyncNet directly; below-chance LSE agreement may reflect that circularity, not a general metric failure [inference]."
+relevance: "Evidence we can cite that LSE-C/LSE-D can disagree with human lip-sync preference. It is system ranking, not real in-sync speech, and no language split. Does not threaten our novelty. Gives a human-grounded baseline metric (LMD, LSE-O, SparseSync) to mention."
+links: [arxiv_2008.10010, arxiv_2405.04327, arxiv_2511.04520, arxiv_2005.03201]

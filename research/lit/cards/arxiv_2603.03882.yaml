@@ -1,0 +1,21 @@
+id: arxiv_2603.03882
+title: "UniSync: Towards Generalizable and High-Fidelity Lip Synchronization for Challenging Scenarios"
+authors: ["Ruidi Fan", "Yang Zhou", "Siyuan Wang", "et al."]
+year: 2026
+venue: "arXiv preprint"
+code: null
+depth: skim
+cluster: metrics_eval
+question: "Mouth-region video dubbing that stays robust in hard scenes."
+method: "LoRA fine-tune of a pretrained audio-image-to-video model on about 5,000 videos."
+data: "HDTF and a RealWorld-LipSync benchmark."
+metric: "LSE-C reported as a metric (judge as metric); computation not described in text read."
+languages: "Not stated."
+claims:
+  - text: "HDTF LSE-C: UniSync 7.047 versus LatentSync 8.050, OmniSync 7.309, IP-LAP 7.260, Diff2Lip 7.140. RealWorld-LipSync: UniSync 5.091 versus OmniSync 4.983."
+    evidence: "Table 2."
+    strength: moderate
+limitations: "Final part of the text not read; no limitation discussion seen."
+skeptic: "LSE-C is compared across methods with no human check."
+relevance: "Typical example of LSE-C as headline sync metric; LSE-C level differs by benchmark (7 on HDTF, 5 on real-world), which a fixed threshold would treat differently."
+links: [arxiv_2412.09262, arxiv_2511.04520]

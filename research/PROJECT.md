@@ -1,32 +1,26 @@
-# Project: sync judges confuse synchrony with articulatory salience
+# Project: sync judges measure evidence, not only synchrony
 
-Target venue: Interspeech 2027 (main track); stretch: ICASSP/ACL-speech-track style analysis + method paper.
-Protocol: tanmayBeginsJourney/autoresearch-lab (stages, cards, prereg, red-team). `researchctl` is not installed; the same artifacts live here by hand.
+Target venue: Interspeech 2027 (draft 21 Dec, submission end of January 2027).
+Protocol: tanmayBeginsJourney/autoresearch-lab (stages, cards, prereg, red-team). researchctl does not run
+from the cloud; the hpc-queue workflow replaces it.
 
 ## Stage
-2 literature review done (22 cards, 7 full, novelty audit). Now 3 reproduce.
+6 experiment loop (exploratory) on dev, with the fix stage reopened. Literature done (140 cards, novelty audit
+in research/lit/novelty.md). Gates: confirmatory pass only after PREREG_CONFIRMATORY.md and the owner's go.
 
-## Problem
-Lip-sync judges (SyncNet LSE-C, StableSyncNet, Synchformer) filter and evaluate talking-head data. On in-sync Japanese speech SyncNet gives low confidence (66% below the 10%-English cutoff in the lost 577-clip run). Claim to test: confidence measures lip-motion salience, not just synchrony, so it penalises low-salience languages and styles. See `lit/novelty.md` for what is and is not new.
-
-## Current understanding (from 577-clip run, unverified on this account)
-- Gap is in confidence, not offset. Gap shrinks with judge window (1.47, 0.70, 0.19 SD).
-- Speeding clips raises confidence in every language; speeding Japanese removes ~45% of its excess rejection.
-- Japanese does not speak slower (word rate).
-- Japanese phonetic shares from `09_phonetic` are invalid (uroman reads kanji as Mandarin).
+## Problem, current understanding, next steps
+See `START_HERE.md` (status, decisions, open items) and `research/lit/NARRATIVE.md` (argument and kill rules).
+Withdrawn claims and parameter changes: `research/LEDGER.md`.
 
 ## Open questions
-1. Do viseme-matched windows close the gap? (`PREREG_VISEME.md`)
-2. Within Synchformer, does shortening the window reopen the gap? (other thread)
-3. Does it replicate on MultiTalk?
-4. Is the residual from English training (fine-tune test)?
-5. Fix: salience-invariant confidence that still rejects swapped audio.
-
-## Next steps
-1. Rebuild env and clips on this account; reproduce the headline (`repro/headline/`).
-2. Viseme smoke (3 clips), then full.
-3. Synchformer zero-point check vs `example.py`; window sweep.
-4. MultiTalk replication. 5. Fine-tune test (h200). 6. Architecture.
+1. Does an evidence-conditioned three-way judge route unfamiliar and low-evidence in-sync clips to abstain
+   without letting swaps through? (PREREG_SELECTIVE Part A)
+2. Does dose-augmented multilingual training cut degraded-clip false rejects beyond plain multilingual
+   training? (Part B)
+3. Does PJ pass its kill gate?
 
 ## Last two weeks
-26 Nov: env rebuild on scratch (home over quota), lit review with 3 reader agents.
+21 to 26 Nov: 577-clip causal study, MultiTalk and VB2 replications, 11-judge tables.
+27 Nov: dose ladders, training-language swaps, EASJ (failed), course fine-tunes and erasure.
+28 Nov: lag-contrast withdrawn (offset confound), internals sweep, benchmark, lit sweep, methodology audit,
+throughput switch, branch consolidation, fix prereg draft.

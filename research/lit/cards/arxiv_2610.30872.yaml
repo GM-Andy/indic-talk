@@ -1,0 +1,37 @@
+id: arxiv_2610.30872
+title: "Lip-Focused Audio-Visual Consistency Detects Speech-Content Manipulation beyond Coarse Synchronization"
+authors: [Jian Zong, et al.; Tianjin University and Shenzhen Institutes of Advanced Technology (CAS)]
+year: 2026
+venue: arXiv preprint (Oct 2026); venue not stated
+code: null
+depth: full
+cluster: fullread
+question: Retalking models such as Wav2Lip are trained to repair lip sync, so coarse sync scores fail to expose speech-content replacement. Does a frame-level audio-lip consistency signal still work after speaker identity and coarse sync are controlled?
+method: >
+  SyncSpeech benchmark (from LRS3) with real clips, audio-splicing cheapfakes and Wav2Lip attacks, each with same-speaker and different-speaker replacement. C-MIND (SyncLip-C): mouth crop (96x96 gray, 2 s at 25 fps) and 80-bin log-mel audio, frame-aligned embeddings combined by concatenation, product and absolute difference, pooled, MLP, binary cross-entropy. Encoders initialised from the authors' own lip-motion speaker-verification model and frozen.
+data: >
+  SyncSpeech train 20,000 real and 20,000 fake; test 320 real (160 seen, 160 unseen speakers) and 1,280 fake. Video-Retalking test 627 fakes. FakeAVCeleb train 8,255 real and 8,268 fake, test subset 70 real and 210 fake. Clip lengths 0.54 to 6.98 s. English LRS3 (TED).
+metric: >
+  Scenario accuracy and AUC; Wilson 95% CIs for accuracies. Judge use: SyncNet is a reproduced baseline classifier for real vs manipulated; its decision threshold is not stated in the text read. Model threshold for C-MIND fixed at the balanced-accuracy optimum on validation data.
+languages: English only (LRS3 TED talks; FakeAVCeleb English). Human raters high English proficiency.
+claims:
+  - text: Reproduced SyncNet baseline accepts only 25.6% of REAL LRS3 clips (scenario 0 accuracy 25.625), against 99.06% for C-MIND. On fakes SyncNet scores 79.1% (cheapfakes), 79.7% (Wav2Lip), 80.2% (Video-Retalking); group-averaged accuracy 66.15% vs C-MIND 92.96%.
+    evidence: Table 4 (SyncSpeech plus Video-Retalking). The authors write that SyncNet "rejects many genuine samples", their largest gap. The SyncNet threshold or score used is not given in the text read, so the 74% real rejection may reflect their threshold choice on 2 s clips.
+    strength: weak
+  - text: Pretrained SyncLip-C gets 95.813% mean accuracy and AUC 0.9943 on SyncSpeech; unseen speakers 94.375% vs seen 97.250%; Wilson 95% CI 94.72 to 96.69 on 1,600 videos.
+    evidence: Tables 2 and 3, Section 5.4.
+    strength: moderate
+  - text: Lip-region input beats full-face (Face-C mean accuracy 56.0%, AUC 0.53, vs Lip-C 94.3%, AUC 0.987) and frame-level beats sentence-level fusion (Lip-A 54.3%, AUC 0.74).
+    evidence: Table 2 ablation, single run.
+    strength: moderate
+  - text: "The detector is generator sensitive: 82.775% (519 of 627, CI 79.62 to 85.53) on unseen Video-Retalking, only moderately above SyncNet's 80.2%."
+    evidence: Section 5.2 and 5.4.
+    strength: moderate
+limitations: >
+  English LRS3 only; no language or articulation breakdown. SyncNet baseline details (score, threshold, clip length) missing. Real test clips only 320. Single run, no seeds, no bootstrap AUC intervals; no compression, noise or codec stress tests; FakeAVCeleb subset is tiny (280). Strongest self-supervised detectors not compared. Human study with 10 raters.
+skeptic: The large SyncNet false-rejection on real clips may be an artefact of short 2 s inputs and an uncalibrated threshold, not a property of SyncNet. Real-class accuracy for C-MIND is high because its threshold was tuned on the same distribution.
+relevance: >
+  Closest evidence anywhere in the sweep for our core worry that a sync judge rejects real in-sync speech: SyncNet accepts only 25.6% of real LRS3 clips in this setup, which is an uncalibrated threshold effect on short clips [inference].
+  It does not break down real rejections by language, speaker or articulation, and it frames SyncNet as a forensic detector, so it is a partial neighbour, not a threat. Cite as supporting anecdote and as a reason to report operating points at a stated false-accept rate.
+  Contrast: they train a new detector; we audit existing judges and fix calibration with cohort normalisation. Also note it argues lip-region frame-level comparison beats clip-level pooling, relevant to our LSE-C lag contrast argument.
+links: [arxiv_2610.09223, arxiv_2610.06339]

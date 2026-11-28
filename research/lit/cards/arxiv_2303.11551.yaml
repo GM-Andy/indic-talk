@@ -1,0 +1,21 @@
+id: arxiv_2303.11551
+title: "ModEFormer: Modality-Preserving Embedding for Audio-Video Synchronization using Transformers"
+authors: [Akash Gupta, et al.]
+year: 2023
+venue: ICASSP 2023 (signalprocessingsociety listing in search results); arXiv 2303.11551
+code: null
+depth: abstract
+cluster: sync_models
+question: Detect audio-video desynchronisation in broadcast and video calls.
+method: Separate audio and video transformers (modality-preserving), larger batches with more negatives for contrastive learning.
+data: LRS2, LRS3
+metric: Offset detection accuracy; model as benchmark.
+languages: not stated (LRS2/LRS3 are English)
+claims:
+  - text: 94.5% accuracy on LRS2 and 90.9% on LRS3.
+    evidence: abstract
+    strength: moderate
+limitations: Abstract only.
+skeptic: Unknown.
+relevance: One more English-only LRS benchmark result; baseline family. Shows the field reports LRS2/LRS3 only.
+links: [arxiv_2204.02090, arxiv_2210.15563, arxiv_2409.00971]

@@ -1,0 +1,20 @@
+[1100/1103] vb2_zh_id197610_1
+lipspeed -> /scratch/tanmay.mohan.ug24/hpcq/backlog/out/bk-design-mfa/lipspeed.csv
+no TextGrids: reference failed
+######## /scratch/tanmay.mohan.ug24/hpcq/backlog/out/bk-design-mfa/task.log
+[1050/1103] vb2_zh_id106315_0
+[1100/1103] vb2_zh_id197610_1
+lipspeed -> /scratch/tanmay.mohan.ug24/hpcq/backlog/out/bk-design-mfa/lipspeed.csv
+no TextGrids: reference failed
+{'exit_code': 1, 'worker': '17999', 'started': '2026-11-28T03:25:45+0530', 'finished': '2026-11-28T03:31:16+0530', 'gpu_name': 'NVIDIA RTX PRO 6000 Blackwell Server Edition'}
+######## corpus
+/scratch/tanmay.mohan.ug24/indicsync_v2/design_mfa_corpus
+en: lab=0 wav=0 TextGrid=0
+total lab=0 TextGrid=0
+/scratch/tanmay.mohan.ug24/indicsync_v2/design_mfa
+textgrids: lab=0 wav=0 TextGrid=0
+win: lab=0 wav=0 TextGrid=0
+total lab=0 TextGrid=0
+/scratch/tanmay.mohan.ug24/indicsync_v2/design_mfa_corpus
+en: lab=0 wav=0 TextGrid=0
+total lab=0 TextGrid=0

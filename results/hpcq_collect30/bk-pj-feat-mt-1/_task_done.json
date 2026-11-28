@@ -1,0 +1,29 @@
+{
+ "after": [],
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/144e19588914",
+ "cpus": 4,
+ "env": {
+  "MODE": "feat_mt",
+  "RESULTS": "{out}",
+  "SHARD": "1/2",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-28T05:16:45+0530",
+ "gpu": "any",
+ "gpu_gb": 6,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+ "hours": 4,
+ "id": "bk-pj-feat-mt-1",
+ "mem_gb": 16,
+ "minutes": 26.0,
+ "needs": [],
+ "note": "PJ features: SyncNet v2 + MMS for MultiTalk train tracks (training data, speakers disjoint from design)",
+ "on": "hpc",
+ "priority": 94,
+ "script": "hpc_next/60_pj.sbatch",
+ "started": "2026-11-28T04:50:42+0530",
+ "worker": "18043"
+}

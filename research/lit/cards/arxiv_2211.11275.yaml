@@ -1,0 +1,21 @@
+id: arxiv_2211.11275
+title: "VATLM: Visual-Audio-Text Pre-Training with Unified Masked Prediction for Speech Representation Learning"
+authors: [Qiushi Zhu, et al. (Zhou, Zhang, Liu, Wei)]
+year: 2022
+venue: arXiv; DOI suggests IEEE Transactions on Multimedia [inference]
+code: https://aka.ms/vatlm
+depth: abstract
+cluster: av_speech_lang
+question: One shared backbone for visual, audio and text speech representation.
+method: Three lightweight modality front ends, shared backbone, masked prediction over unified tokens.
+data: not named on the page.
+metric: AVSR and VSR. Judge use none.
+languages: not stated.
+claims:
+  - text: Outperforms prior models including AV-HuBERT on AVSR and VSR. No numbers read.
+    evidence: Abstract only.
+    strength: weak
+limitations: Abstract only.
+skeptic: Unknown.
+relevance: Alternative AV representation; no language analysis found in what we read.
+links: [arxiv_2201.02184, arxiv_2207.07036]

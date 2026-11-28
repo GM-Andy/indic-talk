@@ -64,7 +64,7 @@ W_ARG=()
 if [ "$ARM" != pretrained ]; then
   if [ ! -s "$RUN/final.pt" ]; then
     python e2e_syncnet.py --crops "$FIXW/train_crops" --log "$(ls "$FIXW"/train_feats/extract_log_*.csv | paste -sd,)" \
-      --manifest "$MANIFEST_TRAIN" --exclude_speakers "$EVAL_MANIFEST" --syncnet_dir "$SYNCNET_DIR" \
+      --manifest "$MANIFEST_TRAIN" --exclude_speakers "${EXCLUDE_MANIFEST:-$EVAL_MANIFEST}" --syncnet_dir "$SYNCNET_DIR" \
       --arm "$ARM" --seed "$SEED" --out "$RUN" --steps "${STEPS:-3000}" --bs "${BS:-16}" --L "${WIN_L:-16}" \
       --save_every "${SAVE:-250}" --workers "${NUM_WORKERS:-5}" 2>&1 | tee -a "$RUN/train.out" | grep -E "val|resumed|final|clips|Error|diverged"
     [ "${PIPESTATUS[0]}" = 0 ] || { cp "$RUN/train_log.csv" "$RESULTS/" 2>/dev/null; echo "training failed" >&2; exit 4; }

@@ -1,0 +1,37 @@
+{
+ "after": [
+  "bk-e2e-prep"
+ ],
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/7237165d396e",
+ "cpus": 6,
+ "env": {
+  "ARM": "softmax_decor",
+  "EVAL_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample_devA.csv",
+  "EXCLUDE_MANIFEST": "{code}/hpc_next/results_hpc/judge_sample.csv",
+  "LIMIT": "3",
+  "MODE": "run",
+  "RESULTS": "{out}",
+  "SAVE": "10",
+  "SCORE": "0",
+  "SEED": "0",
+  "SMOKE_TAG": "_smoke",
+  "STEPS": "20",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 4,
+ "finished": "2026-11-27T23:16:34+0530",
+ "gpu": "any",
+ "gpu_gb": 16,
+ "gpu_name": "NVIDIA H200 NVL",
+ "hours": 0.5,
+ "id": "bk-e2e-smoke",
+ "mem_gb": 24,
+ "minutes": 1.0,
+ "note": "smoke: 20 steps, peak_gb and step time in train_log.csv, 3 eval clips per rate [dev split: eval on speaker half A only; half B is the test split, untouched; all eval speakers excluded from training]",
+ "priority": 55,
+ "script": "hpc_next/29_e2e_syncnet.sbatch",
+ "started": "2026-11-27T23:15:34+0530",
+ "worker": "17629"
+}

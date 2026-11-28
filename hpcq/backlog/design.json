@@ -1,0 +1,603 @@
+[
+ {
+  "id": "bk-design-smoke",
+  "script": "hpc_next/50_design_versions.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_manifest.csv",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_smoke",
+   "LIMIT": "2",
+   "SHARD": "0/1",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 1,
+  "priority": 99,
+  "gpu": "any",
+  "note": "DESIGN smoke: 2 clips per dataset x language through the one pipeline (S3FD crop, 5.0 s, other-speaker swap). Check face_rate, short-track drops and clip paths for the three datasets before the full run."
+ },
+ {
+  "id": "bk-design-vers-0",
+  "script": "hpc_next/50_design_versions.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_manifest.csv",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "SHARD": "0/4",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 98,
+  "gpu": "any",
+  "after": [
+   "bk-design-smoke"
+  ],
+  "note": "DESIGN step 1: all 2,202 clips (dev and test) through the one preprocessing path; only dev is scored until the freeze commit"
+ },
+ {
+  "id": "bk-design-vers-1",
+  "script": "hpc_next/50_design_versions.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_manifest.csv",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "SHARD": "1/4",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 98,
+  "gpu": "any",
+  "after": [
+   "bk-design-smoke"
+  ],
+  "note": "DESIGN step 1: all 2,202 clips (dev and test) through the one preprocessing path; only dev is scored until the freeze commit"
+ },
+ {
+  "id": "bk-design-vers-2",
+  "script": "hpc_next/50_design_versions.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_manifest.csv",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "SHARD": "2/4",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 98,
+  "gpu": "any",
+  "after": [
+   "bk-design-smoke"
+  ],
+  "note": "DESIGN step 1: all 2,202 clips (dev and test) through the one preprocessing path; only dev is scored until the freeze commit"
+ },
+ {
+  "id": "bk-design-vers-3",
+  "script": "hpc_next/50_design_versions.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_manifest.csv",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "SHARD": "3/4",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 98,
+  "gpu": "any",
+  "after": [
+   "bk-design-smoke"
+  ],
+  "note": "DESIGN step 1: all 2,202 clips (dev and test) through the one preprocessing path; only dev is scored until the freeze commit"
+ },
+ {
+  "id": "bk-design-score-r100-0",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "UIDS": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "RESULTS": "{out}",
+   "VERSIONS": "r100",
+   "SHIFTS": "0,-2,2,-5,5,-10,10",
+   "SHARD": "0/2",
+   "OUT_NAME": "design_r100_0"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 10,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+  ],
+  "note": "DESIGN step 2: all judges, true clips with known shifts 0, +-2, +-5, +-10 frames, one scorer"
+ },
+ {
+  "id": "bk-design-score-swap-0",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "UIDS": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "RESULTS": "{out}",
+   "VERSIONS": "swap",
+   "SHIFTS": "0",
+   "SHARD": "0/2",
+   "OUT_NAME": "design_swap_0"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 6,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+  ],
+  "note": "DESIGN step 2: same clips with another speaker's audio (known negatives)"
+ },
+ {
+  "id": "bk-design-score-r100-1",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "UIDS": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "RESULTS": "{out}",
+   "VERSIONS": "r100",
+   "SHIFTS": "0,-2,2,-5,5,-10,10",
+   "SHARD": "1/2",
+   "OUT_NAME": "design_r100_1"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 10,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+  ],
+  "note": "DESIGN step 2: all judges, true clips with known shifts 0, +-2, +-5, +-10 frames, one scorer"
+ },
+ {
+  "id": "bk-design-score-swap-1",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "UIDS": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "RESULTS": "{out}",
+   "VERSIONS": "swap",
+   "SHIFTS": "0",
+   "SHARD": "1/2",
+   "OUT_NAME": "design_swap_1"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 6,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+  ],
+  "note": "DESIGN step 2: same clips with another speaker's audio (known negatives)"
+ },
+ {
+  "id": "bk-design-f0",
+  "script": "hpc_next/39_f0_stats.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions"
+  },
+  "gpu_gb": 0,
+  "cpus": 2,
+  "mem_gb": 8,
+  "hours": 2,
+  "priority": 97,
+  "gpu": "none",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+  ],
+  "note": "DESIGN covariates for the pooled model: F0 level, F0 spread, voiced share, speech rate for every design clip (CPU)"
+ },
+ {
+  "id": "bk-design-mfa",
+  "script": "hpc_next/53_design_mfa.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "MANIFEST": "{code}/hpc_next/results_hpc/design_manifest.csv",
+   "LANGS": "en,ja",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 8,
+  "hours": 6,
+  "priority": 97,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/mfa_env/bin/mfa",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/face_landmarker.task"
+  ],
+  "note": "DESIGN judge-free reference, en and ja: whisper -> MFA phones -> bilabial closures vs lip aperture, with injected shifts 0,+-3,+-6 (51_native_offset). Output native_offset.csv"
+ },
+ {
+  "id": "bk-design-bil-vers",
+  "script": "hpc_next/50_design_versions.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_bilingual_manifest.csv",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil",
+   "SHARD": "0/1",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 2,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/bil1_clips"
+  ],
+  "note": "DESIGN same-speaker control: bilingual VoxBlink2 clips (en-ja, en-zh; strict language check) through the one pipeline"
+ },
+ {
+  "id": "bk-design-bil-score-r100",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "UIDS": "{code}/hpc_next/results_hpc/design_bilingual_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil",
+   "VERSIONS": "r100",
+   "SHIFTS": "0,-2,2,-5,5,-10,10",
+   "OUT_NAME": "design_bil_r100",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil/DONE_1"
+  ],
+  "note": "DESIGN same-speaker control, dev speakers, all judges"
+ },
+ {
+  "id": "bk-design-bil-score-swap",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "UIDS": "{code}/hpc_next/results_hpc/design_bilingual_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil",
+   "VERSIONS": "swap",
+   "SHIFTS": "0",
+   "OUT_NAME": "design_bil_swap",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil/DONE_1"
+  ],
+  "note": "DESIGN same-speaker control, dev speakers, all judges"
+ },
+ {
+  "id": "bk-design-bil2-vers",
+  "script": "hpc_next/50_design_versions.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "CLIP_TABLE": "{code}/hpc_next/results_hpc/design_bilingual2_manifest.csv",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2",
+   "SHARD": "0/1",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 2,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/bil2_clips"
+  ],
+  "note": "DESIGN same-speaker control, second pass: en-ko and en-hi bilingual speakers"
+ },
+ {
+  "id": "bk-design-bil2-score-r100",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "UIDS": "{code}/hpc_next/results_hpc/design_bilingual2_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2",
+   "VERSIONS": "r100",
+   "SHIFTS": "0,-2,2,-5,5,-10,10",
+   "OUT_NAME": "design_bil2_r100",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2/DONE_1"
+  ],
+  "note": "DESIGN same-speaker control en-ko, en-hi, dev speakers"
+ },
+ {
+  "id": "bk-design-bil2-score-swap",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "UIDS": "{code}/hpc_next/results_hpc/design_bilingual2_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2",
+   "VERSIONS": "swap",
+   "SHIFTS": "0",
+   "OUT_NAME": "design_bil2_swap",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2/DONE_1"
+  ],
+  "note": "DESIGN same-speaker control en-ko, en-hi, dev speakers"
+ },
+ {
+  "id": "bk-design-core-smoke",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "RESULTS": "{out}",
+   "LIMIT": "3",
+   "OUT_NAME": "design_core_smoke",
+   "SHIFTS": "0,5"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 1,
+  "priority": 99,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+  ],
+  "note": "DESIGN core judges smoke: 3 clips, shifts 0 and 5"
+ },
+ {
+  "id": "bk-design-core-0",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "RESULTS": "{out}",
+   "SHARD": "0/3",
+   "OUT_NAME": "design_core_0"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 10,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+  ],
+  "note": "DESIGN: SyncNet, StableSyncNet, Synchformer on all dev clips, shifts 0,+-2,+-5,+-10 and swap (the extra judges are scored by bk-design-score-*)"
+ },
+ {
+  "id": "bk-design-core-1",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "RESULTS": "{out}",
+   "SHARD": "1/3",
+   "OUT_NAME": "design_core_1"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 10,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+  ],
+  "note": "DESIGN: SyncNet, StableSyncNet, Synchformer on all dev clips, shifts 0,+-2,+-5,+-10 and swap (the extra judges are scored by bk-design-score-*)"
+ },
+ {
+  "id": "bk-design-core-2",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+   "RESULTS": "{out}",
+   "SHARD": "2/3",
+   "OUT_NAME": "design_core_2"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 10,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+  ],
+  "note": "DESIGN: SyncNet, StableSyncNet, Synchformer on all dev clips, shifts 0,+-2,+-5,+-10 and swap (the extra judges are scored by bk-design-score-*)"
+ },
+ {
+  "id": "bk-design-core-bil",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_bilingual_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil",
+   "RESULTS": "{out}",
+   "OUT_NAME": "design_core_bil"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil/DONE_1"
+  ],
+  "note": "DESIGN core judges, bilingual en-ja en-zh dev speakers"
+ },
+ {
+  "id": "bk-design-core-bil2",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_bilingual2_manifest_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2",
+   "RESULTS": "{out}",
+   "OUT_NAME": "design_core_bil2"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 98,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_bil2/DONE_1"
+  ],
+  "note": "DESIGN core judges, bilingual en-ko en-hi dev speakers"
+ },
+ {
+  "id": "bk-design-mfa2",
+  "script": "hpc_next/53_design_mfa.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "MANIFEST": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+   "LANGS": "en,ja",
+   "RESULTS": "{out}",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2"
+  },
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 8,
+  "hours": 8,
+  "priority": 97,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/mfa_env/bin/mfa",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/face_landmarker.task",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/cache/huggingface/whisper_large_v3.ok"
+  ],
+  "note": "DESIGN judge-free reference, en and ja, dev clips only (D2), on the design2 rebuilt versions (after the clock fix). Output native_offset.csv"
+ },
+ {
+  "id": "bk-mfa-corpus-debug",
+  "script": "hpc_next/55_mfa_corpus_debug.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "MANIFEST": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 0,
+  "cpus": 4,
+  "mem_gb": 16,
+  "hours": 0.5,
+  "priority": 99,
+  "gpu": "none",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/cache/huggingface/whisper_large_v3.ok"
+  ],
+  "note": "CPU debug of the whisper corpus step on 10 en + 10 ja dev clips: stderr, wav listing, .lab count"
+ }
+]

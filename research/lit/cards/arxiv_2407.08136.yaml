@@ -1,0 +1,21 @@
+id: arxiv_2407.08136
+title: "EchoMimic: Lifelike Audio-Driven Portrait Animations through Editable Landmark Conditions"
+authors: ["Zhiyuan Chen", "et al. (Jiajiong Cao, Chenguang Ma)"]
+year: 2024
+venue: "arXiv preprint (venue not stated in text I read)"
+code: "https://github.com/antgroup/echomimic"
+depth: skim
+cluster: gen_filtering
+question: "Audio and landmark conditioned portrait animation."
+method: "Diffusion with audio and facial landmark conditions."
+data: "About 540 h, about 130,000 clips of about 15 s from the internet, plus HDTF and CelebV-HQ."
+metric: "No sync filter, threshold or loss stated. Cleaning is qualitative: single speaker with strong lip-audio correlation."
+languages: "Not stated."
+claims:
+  - text: "Training set cleaned for single speaker and strong lip-audio correlation, with no automated sync score reported."
+    evidence: "Data section."
+    strength: weak
+limitations: "No number for share removed."
+skeptic: "Qualitative filtering may hide a SyncNet step."
+relevance: "Example of unreported sync filtering. Evidence that threshold disclosure is rare."
+links: ["arxiv_2406.08801"]

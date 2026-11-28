@@ -29,10 +29,10 @@ TMP = Path(os.environ["STREAM_TMP"]); TMP.mkdir(parents=True, exist_ok=True)
 si, sk = (int(x) for x in os.environ.get("SHARD", "0/1").split("/"))
 OUTF = Path(os.environ["RESULTS"]) / f"streams{'' if sk == 1 else f'_{si}of{sk}'}.csv"
 
-from stream_edits import AUDIO, VIDEO, write_mp4, seed_of, librosa, pyworld  # noqa: E402
+from stream_edits import AUDIO, VIDEO, DOSE_NEW, write_mp4, seed_of, librosa, pyworld  # noqa: E402
 
 ALL = list(AUDIO) + list(VIDEO)
-CONDS = [c for c in os.environ.get("CONDS", ",".join(ALL)).split(",") if c]
+CONDS = [c for c in os.environ.get("CONDS", ",".join(c for c in ALL if not c.startswith("a_pl_") and c not in DOSE_NEW)).split(",") if c]
 bad = [c for c in CONDS if c not in ALL]
 assert not bad, f"unknown conditions: {bad}"
 
@@ -47,6 +47,19 @@ def synch_probs(prep):
     with torch.autocast("cuda", enabled=bool(cfg.training.use_half_precision)):
         _, logits = synch(b["video"].to(DEV), b["audio"].to(DEV))
     return torch.softmax(logits[0].float(), -1).cpu().numpy()
+
+
+if os.environ.get("FAST_JUDGES") == "1":          # speedup/README.md: identical scores, cached Synchformer visual features
+    import sys as _sys
+    _sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(os.environ["REPO_DIR"] + "/x")), "..", "speedup"))
+    import fast_judges as _fj
+    _sc = _fj.SynchVisCache(synch, tf, cfg, DEV, GRID, FPS)
+    synch_score = _sc.score
+    if os.environ.get("FAST_SYNCNET") == "1":      # not approved for tables: LSE-C differs by up to 5e-4 on GPU
+        syncnet_score = _fj.syncnet_score
+    if "synch_probs" in globals():
+        synch_probs = _sc.probs
+    print("FAST_JUDGES=1: Synchformer visual cache; fast SyncNet", os.environ.get("FAST_SYNCNET") == "1", flush=True)
 
 
 I0 = int(np.argmin(np.abs(GRID)))                   # true class (offset 0)

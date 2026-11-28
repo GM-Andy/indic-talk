@@ -1,0 +1,50 @@
+id: arxiv_2201.02184
+title: "Learning Audio-Visual Speech Representation by Masked Multimodal Cluster Prediction (AV-HuBERT)"
+authors: [Bowen Shi, et al. (Hsu, Lakhotia, Mohamed)]
+year: 2022
+venue: ICLR 2022
+code: https://github.com/facebookresearch/av_hubert
+depth: full
+cluster: av_speech_lang
+question: Learn joint audio-visual speech representations without labels, so lip reading and ASR work with little transcribed data.
+method: >
+  Masked prediction of cluster targets over fused audio and video frames. Targets start as MFCC k-means
+  and are refined for 5 iterations using features from the previous model. Modality dropout (pm=0.5, pa=0.5)
+  lets one model take audio, video or both. Visual encoder is a ResNet-18 with 3D first conv, audio is one linear layer.
+data: >
+  LRS3 (433 h English TED, 403 h pretrain split, 30 h trainval as low-resource labelled set).
+  VoxCeleb2 (2,442 h multilingual, no transcripts); only English kept by default (1,326 h after filtering).
+  Total unlabelled 1,759 h. Ablation adds 1,116 h of non-English.
+metric: >
+  WER on LRS3 test. Judge use: none in the paper. Relevant to us because AV-HuBERT features are later used
+  as a sync scorer (see arxiv_2405.04327). Preprocessing: dlib 68 landmarks, affine align, 96x96 mouth ROI, grayscale,
+  random 88x88 crop; audio 26-dim log filterbank at 10 ms, 4 frames stacked to 25 Hz.
+languages: >
+  Fine-tune and test English only. Pretraining English only by default. VoxCeleb2 English filter:
+  an LibriSpeech character ASR (1.9/3.5 WER clean/other) is run greedily and an utterance is kept if more than
+  60% of its words are valid English. Non-English only in one ablation.
+claims:
+  - text: Lip reading WER on LRS3 is 28.6% with 433 h labels and 26.9% with self-training (LARGE, S2S), against 33.6% for a prior system using 31,000 h labels.
+    evidence: Main results table; from-scratch baselines 92.3% (30 h) and 62.3% (433 h).
+    strength: strong
+  - text: With 30 h labels, 1,759 h unlabelled pretraining gives 32.5% VSR WER (LARGE S2S), and 46.1% for BASE.
+    evidence: Low-resource table.
+    strength: strong
+  - text: Cluster targets get much better with audio-visual iterations. MFCC clusters have 30.3% phone purity and 21.5% NMI, iteration-5 AV clusters have 68.8% purity and 44.2% NMI.
+    evidence: Appendix Table E.1.
+    strength: moderate
+  - text: Adding 1,116 h of non-English pretraining data helps when English data is scarce (0 to 100 h) but hurts with all 1,759 h of English (WER 64.3% vs 59.9% in that ablation).
+    evidence: Appendix Table 3, language mixing ablation.
+    strength: moderate
+limitations: >
+  Everything downstream is English LRS3. The language-mixing ablation is a single data-mixture comparison,
+  with no per-language VSR results. VoxCeleb2 English selection depends on an English ASR so it may favour
+  clean, high-articulation speech [inference]. Speaker-seen test (18.0 WER) shows speaker overlap matters.
+skeptic: >
+  The language-mixing result may reflect domain mismatch and data volume, not language as such. No test on
+  a non-English language, so nothing here shows an English-trained model transfers worse.
+relevance: >
+  Direct evidence that the standard AV-HuBERT checkpoints are English-trained by design (English-only filter),
+  which supports our claim that training-language familiarity is a confound for AV-HuBERT-based judges.
+  The mixing ablation is the only published language-composition ablation we found for it. Cite for training data facts.
+links: [arxiv_2405.04327, muavic, xlavs_r, arxiv_2606.07259, arxiv_2207.07036]

@@ -1,0 +1,32 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/6c735d3c94a3",
+ "cpus": 4,
+ "env": {
+  "LIMIT": "3",
+  "OUT_NAME": "design_core_smoke",
+  "RESULTS": "{out}",
+  "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+  "SHIFTS": "0,5",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-27T23:51:40+0530",
+ "gpu": "any",
+ "gpu_gb": 10,
+ "gpu_name": "NVIDIA H200 NVL",
+ "hours": 1,
+ "id": "bk-design-core-smoke",
+ "mem_gb": 2,
+ "minutes": 6.0,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+ ],
+ "note": "DESIGN core judges smoke: 3 clips, shifts 0 and 5",
+ "priority": 99,
+ "script": "hpc_next/54_design_core.sbatch",
+ "started": "2026-11-27T23:45:39+0530",
+ "worker": "17630"
+}

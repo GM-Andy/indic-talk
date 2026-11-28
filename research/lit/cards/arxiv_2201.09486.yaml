@@ -1,0 +1,21 @@
+id: arxiv_2201.09486
+title: "Bias in Automated Speaker Recognition"
+authors: [Wiebke Toussaint Hutiri, Aaron Ding]
+year: 2022
+venue: "ACM (DOI 10.1145/3531146.3533089, likely FAccT 2022 [inference]); arXiv v2 June 2022"
+code: null
+depth: abstract
+cluster: fairness_calib
+question: "Where does bias enter speaker verification, studied through VoxCeleb and its challenge?"
+method: "Apply a framework of sources of harm to data generation, model building and implementation in the VoxCeleb Speaker Recognition Challenge."
+data: "VoxCeleb ecosystem."
+metric: "Performance by gender and nationality. Judge use: none."
+languages: "not stated in the abstract"
+claims:
+  - text: "Female speakers and non-US nationalities see the most degradation, and bias appears at every stage."
+    evidence: "Abstract only, no numbers."
+    strength: moderate
+limitations: "Abstract only."
+skeptic: "Nationality is a proxy for language and accent."
+relevance: "Speech-biometric precedent that non-US speakers get worse scores with a shared model and threshold. Cite for the speaker verification side."
+links: [arxiv_2110.09150, matejka_interspeech2017, nist_ir8280_2019]

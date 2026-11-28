@@ -1,0 +1,21 @@
+id: arxiv_2406.02951
+title: "AVFF: Audio-Visual Feature Fusion for Video Deepfake Detection"
+authors: [Trevine Oorloff, et al.]
+year: 2024
+venue: CVPR 2024
+code: null
+depth: abstract
+cluster: deepfake
+question: Detect audio-visual deepfakes using fused audio and visual features with self-supervised correspondence learning.
+method: not read in this session (web-fetch budget ran out); see claims for what is known
+data: not stated
+metric: "Judge use: none (learned AV correspondence, not a SyncNet threshold) [inference]"
+languages: not stated
+claims:
+  - text: "Two-stage learned audio-visual correspondence plus classifier; evaluated on FakeAVCeleb and DeepfakeTIMIT per the search listing only."
+    evidence: "Title and venue from search result; content from memory, unverified."
+    strength: weak
+limitations: "Card is abstract or title level only; numbers and protocol not verified by me."
+skeptic: "Not assessed at this depth."
+relevance: "A baseline detector. In MAVOS-DD it is the best fine-tuned detector (AUC 0.95 in-domain, 0.90 open-set language). No language analysis in the original paper that I know of [inference]."
+links: [arxiv_2505.11109]

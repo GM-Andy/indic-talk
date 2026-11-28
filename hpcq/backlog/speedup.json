@@ -1,0 +1,21 @@
+[
+ {
+  "id": "sp-bench-1",
+  "script": "hpc_next/70_speedup_bench.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 24,
+  "hours": 1.5,
+  "priority": 85,
+  "gpu": "any",
+  "after": [],
+  "needs": [],
+  "note": "speedup/README.md: old vs fast scoring and fine-tune code on real clips; read-only, one lane"
+ }
+]

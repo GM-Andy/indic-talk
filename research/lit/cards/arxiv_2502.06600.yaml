@@ -1,0 +1,21 @@
+id: arxiv_2502.06600
+title: "Evaluation of Multilingual Image Captioning: How far can we get with CLIP models?"
+authors: [Goncalo Gomes, et al. (Zerva, Martins)]
+year: 2025
+venue: "arXiv preprint (v2, Feb 2025); no peer-reviewed venue listed on the page [NAACL Findings 2025 per search result link, unverified]"
+code: null
+depth: abstract
+cluster: fairness_calib
+question: "Can CLIPScore variants evaluate captions in many languages?"
+method: "Multilingual CLIPScore variants tested on quality-aware machine-translated data with human judgements and on natively multilingual data."
+data: "not detailed in abstract."
+metric: "Correlation of CLIPScore with human judgement per language. A learned metric across languages."
+languages: "multilingual, not named in the abstract"
+claims:
+  - text: "Finetuned multilingual CLIPScore models keep high correlation with human judgements across languages on translated data, and native multilingual data supports this."
+    evidence: "Abstract only, no numbers."
+    strength: weak
+limitations: "Abstract only. Translated data may hide native-language effects [inference]."
+skeptic: "Positive result, so it is not evidence of bias; it shows the metric needed multilingual fine-tuning to behave, which implies the English-only version does not [inference, not stated]."
+relevance: "Closest precedent found for learned metrics needing language-specific adaptation. Weak. We found no clear study that measures a language penalty by CLIPScore, FID, BERTScore or MOS predictors."
+links: [arxiv_2405.08209]

@@ -1,0 +1,33 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/27be4a27c98b",
+ "cpus": 4,
+ "env": {
+  "OUT_NAME": "design2_r100_1",
+  "RESULTS": "{out}",
+  "SHARD": "1/2",
+  "SHIFTS": "0,-2,2,-5,5,-10,10",
+  "UIDS": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "VERSIONS": "r100",
+  "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 1,
+ "finished": "2026-11-28T05:18:48+0530",
+ "gpu": "any",
+ "gpu_gb": 12,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+ "hours": 3,
+ "id": "bk-design2-score-r100-1",
+ "mem_gb": 2,
+ "minutes": 17.5,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6"
+ ],
+ "note": "DESIGN v2: six extra judges, TalkVid and MultiTalk dev clips, aligned versions",
+ "priority": 99,
+ "script": "hpc_next/20_more_judges.sbatch",
+ "started": "2026-11-28T05:01:16+0530",
+ "worker": "18045"
+}

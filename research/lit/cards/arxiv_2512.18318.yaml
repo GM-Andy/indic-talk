@@ -1,0 +1,21 @@
+id: arxiv_2512.18318
+title: Asynchronous Pipeline Parallelism for Real-Time Multilingual Lip Synchronization in Video Communication Systems
+authors: [Eren Caglar, et al.]
+year: 2025
+venue: arXiv preprint 2512.18318 (DOI prefix suggests IEEE BigData 2025, unconfirmed)
+code: null
+depth: abstract
+cluster: sync_models
+question: Real-time multilingual lip sync for video calls.
+method: Pipeline-parallel system; up to 3.1x lower end-to-end latency than sequential.
+data: not read
+metric: Latency; sync metric not named in abstract.
+languages: multilingual, languages not named
+claims:
+  - text: Up to 3.1x latency reduction.
+    evidence: abstract
+    strength: weak
+limitations: Abstract only; says nothing about sync accuracy by language.
+skeptic: Unknown.
+relevance: Low. Application of multilingual lip-sync generation, which would be scored by LSE-style judges.
+links: [arxiv_2510.06612]

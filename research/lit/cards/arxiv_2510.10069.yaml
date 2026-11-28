@@ -1,0 +1,48 @@
+id: arxiv_2510.10069
+title: "SyncLipMAE: Contrastive Masked Pretraining for Audio-Visual Talking-Face Representation"
+authors: [Zeyu Ling, et al.]
+year: 2025
+venue: arXiv preprint (cs.AI, cs.MM), v2 2026-01-06; no peer-reviewed venue stated
+code: null
+depth: full
+cluster: fullread
+question: Learn one self-supervised talking-face representation that gives token-level audio-visual sync and also serves expression recognition, visual speech recognition (VSR) and visual dubbing.
+method: >
+  Sapiens-0.3B ViT visual encoder with three per-frame prompt tokens (identity, vocal motion, ambient motion); ViTMAE-B decoder with cross-attention to the prompts.
+  Two masking views (75% uniform for identity/context, 75% face-preserving with photometric jitter for motion tokens). Frozen wav2vec2-base audio, all layers concatenated then adapted.
+  Loss = pixel MSE for a video-driven and an audio-driven decode + CLIP-style symmetric InfoNCE aligning audio tokens to vocal-motion tokens (multi-positive within +-k) + cross-covariance decorrelation.
+  Pretrained on 128 GPUs for 400k steps (about 15 days). Dubbing uses WanVACE-1.3B with an AudioPack (30k steps, 3 days).
+data: >
+  Pretraining mix: Hallo3, CelebV-HQ, CelebV-Text, MEAD, VFHQ, HDTF, RAVDESS (sizes not given in the text read). Official splits where available, otherwise 100 val and 100 test instances sampled at random.
+  Sync tests: Hallo3, VFHQ (main), CelebV-HQ, CelebV-Text, MEAD, RAVDESS (appendix). CelebV-HQ emotion (8-way) and action (35 labels); VSR on VFHQ, Hallo3, HDTF.
+metric: >
+  Sync: lag detection by sliding offset (argmin of mean feature distance), Acc within K frames (K=1,5,15), mean absolute offset, and audio-to-video R-precision@k with pool size 32.
+  Dubbing: Syncconf, which the paper says is identical to LSE-C, computed with the StableSyncNet evaluator from LatentSync (they state vanilla SyncNet scores were less reliable in their experiments), plus FID and FVD.
+  Judge use: StableSyncNet-Syncconf as the dubbing metric; SyncNet, VocaLiST (LRS2-trained), StableSyncNet as sync baselines. No filtering threshold.
+languages: "Not stated. Data are celebrity/talking-face corpora (RAVDESS is North American English; HDTF, MEAD English) [inference: mostly English]. No per-language results."
+claims:
+  - text: On Hallo3, SyncLipMAE with single-frame input gets Acc 52.5/68.4/82.3 percent at K=1/5/15 and R-precision top-1 40.2; StableSyncNet (16-frame) gets 28.0/28.6/31.7 and 14.4; SyncNet 20.4/24.2/30.0 and 7.5; VocaLiST 21.9/24.6/28.8 and 8.8.
+    evidence: Table 1. The very low baseline accuracies suggest the lag protocol and ground-truth lags differ from the baselines' own design [inference]; the construction of the true lag is not described in the text read.
+    strength: weak
+  - text: Gains are dataset dependent. On VFHQ K=15 is 61.8 vs StableSyncNet 35.4. On CelebV-HQ at K=1 StableSyncNet (32.95) is about equal to SyncLipMAE (32.63); on MEAD StableSyncNet is better at K=1 (57.5 vs 45.9) and K=5 (60.4 vs 56.2).
+    evidence: Tables 2, 7 to 10. Offsets (mean absolute frames) on CelebV-HQ and CelebV-Text are 3.5 to 5, worse than on Hallo3.
+    strength: moderate
+  - text: In dubbing, A-SyncLipMAE reaches Syncconf 0.7830 (VFHQ) and 0.8027 (Hallo3) against LatentSync-1.5 0.7681 and 0.7725 and MuseTalk 0.6820 and 0.6904.
+    evidence: Table 4. These Syncconf values are on a 0-1 style scale, unlike the LSE-C scale of 6 to 9 used in most papers, so the metric is not the standard LSE-C [inference].
+    strength: weak
+  - text: VSR WER 7.37 (VFHQ), 5.99 (Hallo3), 5.78 (HDTF) against Auto-AVSR 8.13, 6.23, 5.91 and AV-HuBERT 14.29, 16.57, 15.28.
+    evidence: Table 5, single run.
+    strength: moderate
+limitations: >
+  No language or speaker breakdown. Authors themselves note lag signals become weak or ambiguous in silence and with very small mouth motion (why they add R-precision), and that RAVDESS has two fixed sentences and CelebV sets contain non-speech spans.
+  No seeds or confidence intervals. Lag ground truth and test construction unclear. Baselines evaluated at 5 or 16 frames while SyncLipMAE uses 1 frame plus smoothing window K, so comparisons are not like for like.
+  Code not released. 128-GPU, 15-day pretraining is not reproducible for us.
+skeptic: >
+  The baseline numbers (20 to 30 percent accuracy at K=1) are far below what the baselines achieve in their own papers (PVSync reports 80 to 90 percent for SyncNet and StableSyncNet on offset-corrected clips), so the sync SOTA claim depends on a custom protocol.
+  Syncconf is not the standard LSE-C scale, so dubbing numbers cannot be compared with other papers.
+relevance: >
+  Not a threat to novelty: no per-language or per-articulation analysis of judge errors, no filter-threshold study.
+  Citable evidence: (1) independent statement that lag-based sync signal is weak in silence and with very small mouth motion, consistent with our articulation-meter finding; (2) they replace vanilla SyncNet with StableSyncNet because vanilla scores are unreliable;
+  (3) defines Syncconf as the median-minus-min distance gap, the same quantity we use for LSE-C; (4) all training and test data are talking-face English-dominant sets, so any multilingual claim is absent.
+  A candidate feature judge, but weights and code are not released, so not a baseline we can run.
+links: [arxiv_2610.09223, arxiv_2401.16423, arxiv_2204.02090]

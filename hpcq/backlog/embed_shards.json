@@ -1,0 +1,191 @@
+[
+ {
+  "id": "bk-embed-sh0",
+  "script": "hpc_next/25_embed.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "EMB_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_emb",
+   "RESULTS": "{out}",
+   "SHARD": "0/8",
+   "SKIP_ANALYSIS": "1"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 96,
+  "gpu": "any",
+  "note": "25_embed per-window embeddings, shard i of 8 (resumable; existing npz skipped, so work already done by the first bk-embed is kept)"
+ },
+ {
+  "id": "bk-embed-sh1",
+  "script": "hpc_next/25_embed.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "EMB_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_emb",
+   "RESULTS": "{out}",
+   "SHARD": "1/8",
+   "SKIP_ANALYSIS": "1"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 96,
+  "gpu": "any",
+  "note": "25_embed per-window embeddings, shard i of 8 (resumable; existing npz skipped, so work already done by the first bk-embed is kept)"
+ },
+ {
+  "id": "bk-embed-sh2",
+  "script": "hpc_next/25_embed.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "EMB_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_emb",
+   "RESULTS": "{out}",
+   "SHARD": "2/8",
+   "SKIP_ANALYSIS": "1"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 96,
+  "gpu": "any",
+  "note": "25_embed per-window embeddings, shard i of 8 (resumable; existing npz skipped, so work already done by the first bk-embed is kept)"
+ },
+ {
+  "id": "bk-embed-sh3",
+  "script": "hpc_next/25_embed.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "EMB_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_emb",
+   "RESULTS": "{out}",
+   "SHARD": "3/8",
+   "SKIP_ANALYSIS": "1"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 96,
+  "gpu": "any",
+  "note": "25_embed per-window embeddings, shard i of 8 (resumable; existing npz skipped, so work already done by the first bk-embed is kept)"
+ },
+ {
+  "id": "bk-embed-sh4",
+  "script": "hpc_next/25_embed.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "EMB_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_emb",
+   "RESULTS": "{out}",
+   "SHARD": "4/8",
+   "SKIP_ANALYSIS": "1"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 96,
+  "gpu": "any",
+  "note": "25_embed per-window embeddings, shard i of 8 (resumable; existing npz skipped, so work already done by the first bk-embed is kept)"
+ },
+ {
+  "id": "bk-embed-sh5",
+  "script": "hpc_next/25_embed.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "EMB_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_emb",
+   "RESULTS": "{out}",
+   "SHARD": "5/8",
+   "SKIP_ANALYSIS": "1"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 96,
+  "gpu": "any",
+  "note": "25_embed per-window embeddings, shard i of 8 (resumable; existing npz skipped, so work already done by the first bk-embed is kept)"
+ },
+ {
+  "id": "bk-embed-sh6",
+  "script": "hpc_next/25_embed.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "EMB_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_emb",
+   "RESULTS": "{out}",
+   "SHARD": "6/8",
+   "SKIP_ANALYSIS": "1"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 96,
+  "gpu": "any",
+  "note": "25_embed per-window embeddings, shard i of 8 (resumable; existing npz skipped, so work already done by the first bk-embed is kept)"
+ },
+ {
+  "id": "bk-embed-sh7",
+  "script": "hpc_next/25_embed.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "EMB_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_emb",
+   "RESULTS": "{out}",
+   "SHARD": "7/8",
+   "SKIP_ANALYSIS": "1"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 96,
+  "gpu": "any",
+  "note": "25_embed per-window embeddings, shard i of 8 (resumable; existing npz skipped, so work already done by the first bk-embed is kept)"
+ },
+ {
+  "id": "bk-embed",
+  "script": "hpc_next/25_embed.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "EMB_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_emb",
+   "RESULTS": "{out}",
+   "ONLY_ANALYSIS": "1"
+  },
+  "gpu_gb": 0,
+  "cpus": 4,
+  "mem_gb": 16,
+  "hours": 3,
+  "priority": 96,
+  "gpu": "none",
+  "after": [
+   "bk-embed-sh0",
+   "bk-embed-sh1",
+   "bk-embed-sh2",
+   "bk-embed-sh3",
+   "bk-embed-sh4",
+   "bk-embed-sh5",
+   "bk-embed-sh6",
+   "bk-embed-sh7"
+  ],
+  "note": "25b embedding decomposition after all shards; REPLACES the single 20 h bk-embed. d3-windows, int-syncnet, int-gain, score-grid depend on this id"
+ }
+]

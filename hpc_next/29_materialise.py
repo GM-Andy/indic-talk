@@ -17,12 +17,12 @@ import numpy as np, pandas as pd
 from scipy.io import wavfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from stream_edits import AUDIO, VIDEO, write_mp4, seed_of   # noqa: E402
+from stream_edits import AUDIO, VIDEO, DOSE_NEW, write_mp4, seed_of   # noqa: E402
 
 SRC, OUT = Path(os.environ["SRC_VERSIONS"]), Path(os.environ["OUT_VERSIONS"])
 V, SEED = "r100", int(os.environ.get("SEED", "0"))
 N_SAME, N_CROSS, N_SWAP = (int(os.environ.get(k, d)) for k, d in (("N_SAME", "3"), ("N_CROSS", "1"), ("N_SWAP", "1")))
-CONDS = [c for c in os.environ.get("CONDS", ",".join(list(AUDIO) + list(VIDEO))).split(",") if c]
+CONDS = [c for c in os.environ.get("CONDS", ",".join(c for c in list(AUDIO) + list(VIDEO) if c not in DOSE_NEW)).split(",") if c]
 si, sk = (int(x) for x in os.environ.get("SHARD", "0/1").split("/"))
 
 s = pd.read_csv(os.environ["SAMPLE"], dtype={"uid": str})

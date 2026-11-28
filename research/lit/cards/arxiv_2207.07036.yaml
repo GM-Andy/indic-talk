@@ -1,0 +1,21 @@
+id: arxiv_2207.07036
+title: "u-HuBERT: Unified Mixed-Modal Speech Pretraining and Zero-Shot Transfer to Unlabeled Modality"
+authors: [Wei-Ning Hsu, Bowen Shi]
+year: 2022
+venue: arXiv preprint (v2 Nov 2022); the page names no venue
+code: https://github.com/facebookresearch/av_hubert
+depth: abstract
+cluster: av_speech_lang
+question: One pretrained model for audio, visual and audio-visual speech, with zero-shot transfer to the unlabelled modality.
+method: Masked cluster prediction on mixed multimodal and unimodal data with modality dropout.
+data: LRS3 named; pretraining corpora not specified on the page.
+metric: LRS3 WER. Judge use none.
+languages: not stated.
+claims:
+  - text: Single model reaches 1.2% (AV), 1.4% (audio) and 27.2% (visual) WER on LRS3.
+    evidence: Abstract.
+    strength: weak
+limitations: Abstract only.
+skeptic: Zero-shot modality transfer is shown on English only as far as we read.
+relevance: Same codebase as AV-HuBERT. Gives a modality-transfer analogue to our language-transfer question.
+links: [arxiv_2201.02184, arxiv_2211.11275]

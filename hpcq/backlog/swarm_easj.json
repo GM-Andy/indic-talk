@@ -1,0 +1,47 @@
+[
+ {
+  "id": "sw-easj-stable",
+  "script": "hpc_next/43_easj.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "JUDGE": "stable",
+   "EMB": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_emb/stable",
+   "NULLS": "both,shift",
+   "CALIBS": "en",
+   "BOOT": "2000"
+  },
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 89,
+  "gpu": "none",
+  "after": [],
+  "needs": [],
+  "note": "swarm decision judge (research/swarm/decision_judge/PREREG_EASJ.md) on StableSyncNet per-frame embeddings from bk-embed, CPU"
+ },
+ {
+  "id": "sw-easj-s1-stable",
+  "script": "hpc_next/44_easj_s1.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "EMB": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_emb/stable",
+   "BOOT": "2000"
+  },
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 88,
+  "gpu": "none",
+  "after": [],
+  "needs": [],
+  "note": "swarm decision judge: S1 (slowed/sped versions with r100 thresholds) and window decomposition on StableSyncNet embeddings, CPU"
+ }
+]

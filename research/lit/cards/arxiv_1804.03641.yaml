@@ -1,0 +1,21 @@
+id: arxiv_1804.03641
+title: Audio-Visual Scene Analysis with Self-Supervised Multisensory Features
+authors: [Andrew Owens, et al.]
+year: 2018
+venue: ECCV 2018 (ECVA listing in search results); arXiv 1804.03641
+code: "http://andrewowens.com/multisensory"
+depth: abstract
+cluster: sync_models
+question: Learn a fused audio-visual representation without labels.
+method: Train a network to predict whether video frames and audio are temporally aligned; use features for sound source localisation, AV action recognition, on/off-screen source separation.
+data: not read
+metric: Sync prediction as pretext task, not a judge.
+languages: not stated
+claims:
+  - text: Sync prediction as pretext gives features useful for three downstream tasks (abstract).
+    evidence: abstract only
+    strength: weak
+limitations: Abstract only.
+skeptic: Unknown.
+relevance: Origin of sync as self-supervised signal; background citation only.
+links: [arxiv_1807.00230, syncnet_accv2016]

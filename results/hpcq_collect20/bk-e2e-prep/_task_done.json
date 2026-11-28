@@ -1,0 +1,29 @@
+{
+ "after": [],
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/7237165d396e",
+ "cpus": 6,
+ "env": {
+  "MODE": "prep",
+  "RESULTS": "{out}",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-27T22:59:16+0530",
+ "gpu": "any",
+ "gpu_gb": 8,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "hours": 3,
+ "id": "bk-e2e-prep",
+ "mem_gb": 16,
+ "minutes": 135.3,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/train_raw/DONE"
+ ],
+ "note": "research/fix/PREREG_E2E.md: S3FD 224 crops of the training clips (resumable) [dev split: eval on speaker half A only; half B is the test split, untouched; all eval speakers excluded from training]",
+ "priority": 55,
+ "script": "hpc_next/29_e2e_syncnet.sbatch",
+ "started": "2026-11-27T20:44:01+0530",
+ "worker": "17631"
+}

@@ -1,0 +1,31 @@
+id: arxiv_2607.09091
+title: "Beyond Time Shifts: Adapting Omni-LLM as a Reference-Free Evaluator for Generative Audio-Visual Models"
+authors: [Yijie Qian, et al. (Juncheng Wang, Chao Xu and others); Zhejiang University, PolyU HK, IROOTECH]
+year: 2026
+venue: arXiv preprint (Jul 2026); venue not stated
+code: "project page https://chenhaoqcdyq.github.io/BeyondTimeShifts (code status not checked)"
+depth: full
+cluster: fullread
+question: Metrics such as SyncNet, offset detectors and ImageBind similarity assume audio and video are correct up to a time shift, so they fail on generated clips with structural hallucinations. Build a reference-free scalar score distilled from human pairwise rankings.
+method: >
+  Qwen2.5-Omni-3B with its language head replaced by a continuous projection MLP, trained by pairwise Bradley-Terry-Luce preference learning (curriculum), then Real-Valued GRPO (Gaussian policy over scores, listwise K=6, 12 samples, sigma^2 2.5, 100 epochs).
+  Inputs 5 s at 140x140 and 12 FPS. The estimator is used for a SyncBench ranking of audio-visual generators and as a reward for best-of-N selection with LTX-2.
+data: >
+  SynthSync: outputs of 10 video-to-audio models on source videos from VGGSound and FoleyBench test splits, with pairwise human rankings of authentic generative failures; clips with occluded sources, confounding background audio or editing removed by humans.
+metric: >
+  NDCG, MRR, Kendall, Spearman, top-1 and bottom-1 accuracy, pair accuracy against human rankings. Baselines include DeSync (Synchformer), AV-Align, JavisScore, RALI, zero-shot Omni-LLMs. Judge use: SyncNet is only named in related work as a speech-lip offset metric; the learned metric is the judge.
+languages: Not applicable (sound effects and foley, not speech lip sync); no language analysis.
+claims:
+  - text: The learned continuous metric reaches the best human-preference alignment on SynthSync among off-the-shelf Omni-LLMs, non-LLM sync metrics and other trained evaluators; zero-shot Qwen2.5-Omni 3B has pair accuracy 51.0 and 7B 57.1.
+    evidence: Table 2 (SynthSync); the proposed metric's full row not read in detail.
+    strength: weak
+  - text: Used as a reward for best-of-N selection, the learned metric generalises better across other metrics (off-diagonal) than AV-Align, JavisScore, DeSync or RALI.
+    evidence: Table 3, BoN scaling with LTX-2.
+    strength: weak
+limitations: >
+  Evaluates generated sound effects against video, not real lip-sync judgement. No threshold, filter or false-reject analysis, no language or speaker analysis. Human labels are relative rankings only; score scale is only relative.
+skeptic: Pairwise human ranking labels fix the rank order but not the operating threshold, so the continuous score is not calibrated for filtering, and the 3B model was trained on one family of V2A failures.
+relevance: >
+  No threat to novelty. Related only in that it argues SyncNet-style offset scores are inadequate for generated audio-visual content; our paper argues something different (inadequate for real in-sync speech from low-articulation or unfamiliar-language speakers).
+  The named learned evaluator, AVSyncEvaluator (Qian et al., 2026), appears as a baseline in 2610.22321 and scores close to chance there (pairwise 0.502), so general-purpose learned sync scorers are not a ready replacement for lip-sync judges. Cite at most in one sentence on the metric landscape.
+links: [arxiv_2610.22321, arxiv_2607.00726]

@@ -16,7 +16,7 @@
   },
   "gpu_gb": 4,
   "cpus": 4,
-  "mem_gb": 24,
+  "mem_gb": 12,
   "hours": 0.5,
   "priority": 84,
   "gpu": "any",
@@ -35,7 +35,7 @@
   },
   "gpu_gb": 6,
   "cpus": 8,
-  "mem_gb": 48,
+  "mem_gb": 24,
   "hours": 6,
   "priority": 80,
   "gpu": "any",
@@ -60,7 +60,7 @@
   },
   "gpu_gb": 10,
   "cpus": 4,
-  "mem_gb": 32,
+  "mem_gb": 16,
   "hours": 0.5,
   "priority": 83,
   "gpu": "any",
@@ -78,7 +78,7 @@
   },
   "gpu_gb": 10,
   "cpus": 6,
-  "mem_gb": 48,
+  "mem_gb": 24,
   "hours": 5,
   "priority": 79,
   "gpu": "any",
@@ -103,7 +103,7 @@
   },
   "gpu_gb": 10,
   "cpus": 4,
-  "mem_gb": 32,
+  "mem_gb": 16,
   "hours": 1,
   "priority": 82,
   "gpu": "any",
@@ -122,9 +122,9 @@
   },
   "gpu_gb": 10,
   "cpus": 8,
-  "mem_gb": 64,
+  "mem_gb": 32,
   "hours": 10,
-  "priority": 77,
+  "priority": 95,
   "gpu": "any",
   "note": "PREREG_INTERNALS I4: motion-gain transfer function for all nine judges",
   "after": [
@@ -146,7 +146,7 @@
   },
   "gpu_gb": 12,
   "cpus": 4,
-  "mem_gb": 32,
+  "mem_gb": 16,
   "hours": 0.5,
   "priority": 81,
   "gpu": "any",
@@ -164,13 +164,33 @@
   },
   "gpu_gb": 12,
   "cpus": 8,
-  "mem_gb": 64,
+  "mem_gb": 32,
   "hours": 8,
-  "priority": 76,
+  "priority": 95,
   "gpu": "any",
   "note": "PREREG_INTERNALS I9: AV-HuBERT (en, vox, ja, large) score, factors and swap AUC at every encoder layer",
   "after": [
    "bk-int-avh-smoke"
+  ]
+ },
+ {
+  "id": "bk-int-synch-excl",
+  "script": "hpc_next/31c_synch_reanalyse.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "BOOT": "2000"
+  },
+  "cpus": 4,
+  "mem_gb": 16,
+  "hours": 1,
+  "priority": 80,
+  "gpu": "none",
+  "note": "Synchformer I6-I8 re-analysis on the 577-clip headline set (CPU)",
+  "after": [
+   "bk-int-synch"
   ]
  }
 ]

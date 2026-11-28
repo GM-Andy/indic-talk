@@ -23,7 +23,7 @@ import internals_lib as L  # noqa: E402
 
 RES, SAMPLE = Path(sys.argv[1]), sys.argv[2]
 B = int(sys.argv[3]) if len(sys.argv) > 3 else 1000
-s = pd.read_csv(SAMPLE, dtype={"uid": str}); s["lang"] = s.group; s["speaker"] = s.group + "_" + s.speaker_id.astype(str)
+s = L.headline_keep(pd.read_csv(SAMPLE, dtype={"uid": str})); s["lang"] = s.group; s["speaker"] = s.group + "_" + s.speaker_id.astype(str)
 tabs = []
 if (RES / "judges_extra.csv").exists():
     j = pd.read_csv(RES / "judges_extra.csv"); j = j[j.error.isna() & (j.audio_shift == 0)]

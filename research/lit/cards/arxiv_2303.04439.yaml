@@ -1,0 +1,21 @@
+id: arxiv_2303.04439
+title: "A Light Weight Model for Active Speaker Detection (Light-ASD)"
+authors: ["Junhua Liao et al."]
+year: 2023
+venue: "not stated (arXiv; likely CVPR 2023 [inference, unverified])"
+code: "https://github.com/Junhua-Liao/Light-ASD"
+depth: abstract
+cluster: other_uses
+question: "Reach ASD accuracy with far less compute and memory."
+method: "Fewer input candidates, separated 2D and 3D convolutions for AV features, GRU for cross-modal modelling."
+data: "AVA-ActiveSpeaker, Columbia."
+metric: "ASD model itself."
+languages: "not stated"
+claims:
+  - text: "94.1% mAP on AVA-ActiveSpeaker vs 94.2% for state of the art, with 1.0M parameters (vs 22.5M) and 0.6 GFLOPs (vs 2.6)."
+    evidence: "Abstract."
+    strength: moderate
+limitations: "Abstract only read."
+skeptic: "Efficiency claims depend on which baseline and input setting is counted."
+relevance: "Cheap ASD judge that could run at scale for a language audit; no language evaluation known."
+links: ["arxiv_2107.06592", "arxiv_2301.08237"]

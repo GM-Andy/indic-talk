@@ -1,0 +1,36 @@
+id: nayak2022_syncnet_full
+title: "A Deep Dive Into Neural Synchrony Evaluation for Audio-visual Translation (full-text card; supersedes the abstract card nayak2022_syncnet)"
+authors: ["Shravan Nayak", "Christian Schuler", "Debjoy Saha", "Timo Baumann"]
+year: 2022
+venue: "ICMI 2022"
+code: null
+depth: full
+cluster: metrics_eval
+question: "How reliably does SyncNet mimic human judgments of AV synchrony, does it carry biases from data distribution, and can it separate good from bad dubbing?"
+method: "Measure SyncNet LSE-D/LSE-C across datasets and input properties (duration, pose). MUSHRA-style human study on German Merkel clips with synthetic shifts. Gradient and Integrated Gradients attribution, FGSM attack, and a dubbed English/German TV-series (Heroes) analysis. Full text read via the author PDF (fetch summary, not page images)."
+data: "Table 1 reuses published LSE numbers for LRW, LRS2, LRS3, GRID, VoxCeleb2, Lip2Wav, Merkel (German), Heroes. Own subsets of LRS3, Merkel, Heroes (sizes not reported). Human study: 83 recruited, 70 kept, 6,930 observations after quality control."
+metric: "SyncNet LSE-D and LSE-C used as the object of study (judge as metric), compared with human ratings. No threshold used or proposed; offset search range not stated."
+languages: "English (most datasets), German (Merkel, Heroes dub). Human study German only."
+claims:
+  - text: "Mean LSE-D/LSE-C on German Merkel (7.81 / 6.29) is worse than on English LRS2 (6.74 / 7.84), LRS3 (6.96 / 7.59) and GRID (6.87 / 7.68). The authors say this questions SyncNet language independence."
+    evidence: "Table 1 (numbers aggregated from other papers, not one controlled run; Merkel is a single speaker studio podcast)."
+    strength: weak
+  - text: "On Heroes on-screen clips, English originals score LSE-D 8.6 / LSE-C 3.6 and German dubs 10.5 / 1.9. Off-screen clips are about equal (LSE-C 1.5 both)."
+    evidence: "Table 2, density plots. Pose, lighting, encoding and very short clips are confounds."
+    strength: moderate
+  - text: "Humans tolerate small audio shifts more than SyncNet does; both rate larger video shifts lower."
+    evidence: "Figure 2 only; no numeric ratings, correlations or significance tests."
+    strength: weak
+  - text: "A pixel perturbation of magnitude 3 raises mean LSE-D by about 1.5 with no visible change; attacks that lower LSE-D give only small decreases."
+    evidence: "FGSM experiment; unit of magnitude not defined."
+    strength: weak
+  - text: "Dubbed speech scores about as poorly as fully asynchronous speech, so SyncNet cannot separate reasonable from bad dubbing."
+    evidence: "Heroes analysis, Table 2."
+    strength: moderate
+  - text: "Scores are roughly invariant to clip duration (more variance when short) and face pose. LSE-C and LSE-D correlate at r = -0.74 (LRS3) and -0.78 (Merkel)."
+    evidence: "LRS3 and Merkel subset plots."
+    strength: moderate
+limitations: "No sample sizes for the subsets, no offset range or thresholds, no CIs or tests, human result only as a figure, human study limited to German with synthetic manipulations, language comparison mixes datasets and recording conditions, off-screen clips resized to 224x224 without a face. Section 2 mislabels /t d n/ as labio-dental."
+skeptic: "The German gap may be a speaker, recording or dataset effect, not a language effect: Merkel is one speaker and Table 1 numbers come from different papers and protocols. The Heroes dub gap may be dub-induced real asynchrony plus pose and short clips."
+relevance: "Closest prior SyncNet audit. It raises a language-independence question (German) but never isolates language, never tests articulation or speaker confidence, never proposes normalisation. Cite as prior, partial evidence that SyncNet scores differ by language/dataset. Our contribution (controlled language effect on in-sync speech, articulation confound, cohort normalisation) is not covered. No threshold analysis here."
+links: [nayak2022_syncnet, syncnet_accv2016, arxiv_2008.10010, arxiv_2204.02090, oskooei_computers2025]

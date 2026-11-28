@@ -1,0 +1,31 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/7237165d396e",
+ "cpus": 4,
+ "env": {
+  "CLIPS": "/scratch/tanmay.mohan.ug24/indicsync_v2/lang_clips",
+  "LIMIT": "0",
+  "OUT_NAME": "judges_lang_1",
+  "SAMPLE_IN": "{code}/hpc_next/results_hpc/lang_sample.csv",
+  "SHARD": "1/2",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-27T21:27:07+0530",
+ "gpu": "any",
+ "gpu_gb": 8,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "hours": 3,
+ "id": "bk-lang-score-1",
+ "mem_gb": 16,
+ "minutes": 78.2,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/hpcq/runs/lang-dl-2/exit_code"
+ ],
+ "note": "PREREG_LANGS shard 1/2",
+ "priority": 70,
+ "script": "hpc_next/20_rep_judges.sbatch",
+ "started": "2026-11-27T20:08:56+0530",
+ "worker": "17631"
+}

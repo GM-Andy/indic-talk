@@ -1,0 +1,21 @@
+id: arxiv_2107.06592
+title: "Is Someone Speaking? Exploring Long-term Temporal Features for Audio-visual Active Speaker Detection (TalkNet)"
+authors: ["Ruijie Tao et al."]
+year: 2021
+venue: "ACM Multimedia 2021 [inference from ACM DOI prefix; abstract page gives no venue]"
+code: "https://github.com/TaoRuijie/TalkNet_ASD"
+depth: abstract
+cluster: other_uses
+question: "Active speaker detection needs long-term temporal context, not only short-term lip-audio match."
+method: "Audio and visual temporal encoders, cross-attention between modalities, self-attention for long-term context."
+data: "AVA-ActiveSpeaker and Columbia ASD."
+metric: "ASD score per face; model is the sync judge itself (trained, not SyncNet-based scoring)."
+languages: "not stated (English data in practice [inference])"
+claims:
+  - text: "Improves over prior state of the art by 3.5% on AVA-ActiveSpeaker and 2.2% on Columbia, per abstract."
+    evidence: "Abstract only."
+    strength: moderate
+limitations: "Abstract only read. Columbia is a small panel-discussion set."
+skeptic: "Gains may depend on dataset-specific cues; later work (UniTalk) shows large drops across datasets."
+relevance: "Default open ASD model used for data pipelines (e.g. AnnoTheia uses TalkNet-ASD). Candidate alternative judge in our audit; no language analysis."
+links: ["arxiv_2303.04439", "arxiv_2301.08237", "arxiv_2402.13152"]
