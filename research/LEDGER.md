@@ -58,6 +58,7 @@ Status words: `adopted` (in force), `proposed` (waiting for the owner), `withdra
 | 28 Nov | Negatives | 1 to 3 swaps per clip | 20 swap donors per clip + hard shifts | adopted in PREREG_SELECTIVE; elsewhere proposed | 1% FA cutoff rests on too few negatives | METHODOLOGY_AUDIT.md |
 | 28 Nov | CLAUDE.md compute rule | "rtx 1g.24gb slices. Never the H200." | H200 allowed for bottleneck jobs; owner approval per job stays | adopted (owner approved 28 Nov) | Rule contradicted the project instructions; packed fine-tunes are faster on H200 | this PR |
 | 28 Nov | MultiTalk replication CIs | clustered on video_id | clustered on channel_id | adopted (owner approved 28 Nov) | Same uploader across videos | expert review 28 Nov |
+| 28 Nov | In-sync truth for confirmatory claims | none (judge best-lag or the unvalidated MFA reference) | hand-measured gold set v1: 100 dev clips per language (en, ja, ko, zh), one per speaker, hash-drawn, lip-opening frame vs burst on a 760 ms strip, 10% hidden catch shifts, 0.5x two-choice fallback; label rule and accuracy gate frozen before labelling | adopted (owner asked for the page 28 Nov) | Audit F1, F2: no verified in-sync truth | research/gold/PROTOCOL.md |
 
 | 28 Nov 14:45 | Fix design | none | research/fix/PREREG_SELECTIVE.md frozen | adopted | owner approved | this file |
 | 28 Nov 14:45 | Queue | QUEUE_TRIAGE keep/cancel list | cancel list applied | adopted | owner approved | QUEUE_TRIAGE.md |

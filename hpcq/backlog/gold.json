@@ -1,0 +1,26 @@
+[
+ {
+  "id": "gold-bundle-v1",
+  "script": "hpc_next/56_gold_bundle.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "N_PER_LANG": "100",
+   "NJ": "8"
+  },
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 16,
+  "hours": 3,
+  "priority": 98,
+  "gpu": "none",
+  "on": "hpc",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/face_landmarker.task"
+  ],
+  "note": "In-sync gold set bundle (research/gold/PROTOCOL.md): 100 dev clips per language en/ja/ko/zh, one per speaker, random by hash, plus 10% catch copies; frame strips, spectrograms, 0.5x 2AFC copies. CPU only, no judge. Media stay on scratch."
+ }
+]

@@ -1,0 +1,438 @@
+<title>Lip-Sync Gold Labeller</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one instrument panel. Header with progress, then the measuring strip (mouth frames over a spectrogram on one time axis), then controls. */
+:root {
+  --bg: #f3f5f4; --panel: #ffffff; --fg: #18211f; --muted: #5d6b67; --line: #d5dcd9;
+  --accent: #0f7a6c; --accent-soft: #d9efeb; --burst: #d4462a; --guess: #8a6d00; --warn: #a15c00; --ok: #1f7a3a;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --spec-filter: none;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111816; --panel: #19221f; --fg: #e3ebe8; --muted: #93a39e; --line: #2c3935;
+  --accent: #45c2ad; --accent-soft: #173a34; --burst: #ff7a5c; --guess: #e2bf4a; --warn: #f0a640; --ok: #5fcf7e;
+  --spec-filter: invert(0.9) hue-rotate(180deg); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111816; --panel: #19221f; --fg: #e3ebe8; --muted: #93a39e; --line: #2c3935;
+  --accent: #45c2ad; --accent-soft: #173a34; --burst: #ff7a5c; --guess: #e2bf4a; --warn: #f0a640; --ok: #5fcf7e;
+  --spec-filter: invert(0.9) hue-rotate(180deg); color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); }
+.wrap { max-width: 1480px; margin: 0 auto; padding-block: 12px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 14px; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+h1 { font-size: 1.15rem; margin: 0; font-weight: 600; letter-spacing: .01em; }
+h2 { font-size: 1rem; margin: 0 0 6px; font-weight: 600; text-wrap: balance; }
+.grow { flex: 1 1 auto; }
+.pill { font: 12px/1 var(--mono); padding: 6px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.pill.ok { color: var(--ok); border-color: currentColor; } .pill.warn { color: var(--warn); border-color: currentColor; }
+button, .btn { font: 500 14px/1 var(--sans); padding: 9px 13px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
+button:hover, .btn:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--panel); border-color: var(--accent); }
+button:focus-visible, input:focus-visible, label.btn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary kbd { background: transparent; color: inherit; border-color: currentColor; }
+.loupe { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 10px; }
+.loupe figure { margin: 0; display: grid; gap: 4px; justify-items: center; font: 12px var(--mono); color: var(--muted); }
+.loupe canvas { width: min(240px, 28vw); height: auto; border-radius: 6px; background: #000; border: 2px solid transparent; }
+.loupe figure.mid canvas { border-color: var(--accent); }
+kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 1px 5px; background: var(--panel); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.muted { color: var(--muted); } .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; flex: 1 1 160px; min-width: 120px; }
+.bar > i { display: block; height: 100%; background: var(--accent); width: 0; }
+/* measuring strip */
+.scroller { overflow-x: auto; padding-bottom: 4px; }
+.meter { position: relative; width: 100%; min-width: 860px; user-select: none; }
+.meter img { display: block; width: 100%; height: auto; }
+.strip { position: relative; cursor: pointer; }
+.tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); }
+.tiles > div { border-right: 1px solid rgba(255,255,255,.35); }
+.tiles > div.sel { outline: 3px solid var(--accent); outline-offset: -3px; background: rgba(15,122,108,.12); }
+.tiles > div.cur { box-shadow: inset 0 -4px 0 var(--accent); }
+.ruler { display: grid; grid-template-columns: repeat(var(--n), 1fr); font: 11px/1.6 var(--mono); color: var(--muted); text-align: center; }
+.spec { position: relative; cursor: crosshair; margin-top: 2px; }
+.spec img { filter: var(--spec-filter); }
+.grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); pointer-events: none; }
+.grid > div { border-right: 1px dotted rgba(127,127,127,.45); }
+.vline { position: absolute; top: 0; bottom: 0; width: 0; pointer-events: none; }
+.vline.burst { border-left: 2px solid var(--burst); }
+.vline.guess { border-left: 2px dashed var(--guess); opacity: .9; }
+.vline.open { border-left: 2px solid var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.sw { display: inline-block; width: 18px; height: 0; vertical-align: middle; margin-right: 6px; }
+.sw.b { border-top: 2px solid var(--burst); } .sw.g { border-top: 2px dashed var(--guess); } .sw.o { border-top: 3px solid var(--accent); }
+.side { display: grid; grid-template-columns: 160px 1fr; gap: 14px; align-items: start; }
+.side img, .side video { width: 160px; border-radius: 6px; background: #000; }
+.keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 16px; font-size: 14px; }
+.afc { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.afc figure { margin: 0; display: grid; gap: 8px; justify-items: center; }
+.afc video { width: 100%; max-width: 360px; border-radius: 8px; background: #000; }
+.checks { display: grid; gap: 8px; }
+.checks label { display: flex; gap: 10px; align-items: center; }
+input[type=text] { font: 14px var(--sans); padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); width: 100%; max-width: 560px; }
+.flag { font: 12px var(--mono); color: var(--warn); }
+.prose { max-width: 72ch; } .prose p, .prose li { margin: .35em 0; }
+ol.prose { padding-left: 1.3em; }
+code { font: 13px var(--mono); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; word-break: break-all; }
+.toast { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 14px; border-radius: 8px; font-size: 14px; }
+@media (max-width: 640px) { .side { grid-template-columns: 1fr; } .afc { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Lip-sync gold labeller</h1>
+    <span class="pill mono" id="pos">demo</span>
+    <div class="bar" aria-hidden="true"><i id="barfill"></i></div>
+    <span class="pill mono" id="timer">0:00</span>
+    <span class="pill" id="store">not loaded</span>
+    <label class="btn" for="folder">Choose clip folder<input id="folder" type="file" webkitdirectory directory multiple hidden></label>
+    <button id="exportBtn" type="button">Export labels</button>
+    <button id="helpBtn" type="button">How to label</button>
+  </header>
+
+  <section class="panel prose" id="help" hidden>
+    <h2>How to measure an offset</h2>
+    <p>You cannot see an 80 ms offset in real time. People miss audio that leads by up to about 45 ms or lags by up to about 125 ms. So you measure it instead.</p>
+    <ol class="prose">
+      <li>The top row shows 19 frames of the mouth, 40 ms each. Click the <b>first frame where the lips are apart</b> after being closed. Arrow keys move the choice one frame.</li>
+      <li>The picture below covers the same 760 ms of sound. Dark is loud. The dashed line is the computer's guess for the burst (the click of a p or b, or the start of an m or vowel). If it is wrong, click where the sound starts. <kbd>Shift</kbd> + arrows nudge it by 4 ms.</li>
+      <li>Press <kbd>Enter</kbd>. If there is no clear opening in this strip, press <kbd>N</kbd>. If you are guessing, press <kbd>U</kbd> before <kbd>Enter</kbd>.</li>
+      <li>After two good openings the page moves on. Some clips then ask which of two slowed copies looks in sync. Pick one, or say you cannot tell.</li>
+      <li>Last, tick any problem with the clip and press <kbd>Enter</kbd>.</li>
+    </ol>
+    <p>You never see the offset or any model score. Sound is off unless you play the clip. About one item in ten is a copy with a known shift, which measures how accurate the method is in your hands. Answer it like any other item.</p>
+    <p class="muted">Getting the clips: run <code>scp hpc:/scratch/tanmay.mohan.ug24/indicsync_v2/gold_v1/gold_bundle_v1.tar .</code> then <code>tar -xf gold_bundle_v1.tar</code>, and choose the <code>gold_v1</code> folder above. Labels save as you go.</p>
+  </section>
+
+  <section class="panel" id="work">
+    <div class="row" style="justify-content:space-between">
+      <h2 id="itemTitle">Practice strip</h2>
+      <span class="muted" id="phaseNote"></span>
+    </div>
+
+    <div id="eventView">
+      <div class="loupe" id="loupe" aria-label="Enlarged frames around your choice">
+        <figure><canvas width="256" height="192" id="L0"></canvas><figcaption id="C0">before</figcaption></figure>
+        <figure class="mid"><canvas width="256" height="192" id="L1"></canvas><figcaption id="C1">your frame</figcaption></figure>
+        <figure><canvas width="256" height="192" id="L2"></canvas><figcaption id="C2">after</figcaption></figure>
+        <span class="muted" style="max-width:34ch;font-size:13px">Enlarged: the frame you picked with its neighbours. The first open frame should show closed lips on its left.</span>
+      </div>
+      <div class="scroller">
+        <div class="meter" id="meter" style="--n:19">
+          <div class="strip" id="strip"><img id="stripImg" alt="Mouth frames, 40 ms each, left to right"><div class="tiles" id="tiles"></div></div>
+          <div class="ruler" id="ruler"></div>
+          <div class="spec" id="spec"><img id="specImg" alt="Waveform and spectrogram of the same 760 ms"><div class="grid" id="grid"></div>
+            <div class="vline guess" id="guessLine"></div><div class="vline open" id="openLine"></div><div class="vline burst" id="burstLine"></div></div>
+        </div>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:8px">
+        <div class="legend"><span><i class="sw o"></i>lips open (your frame)</span><span><i class="sw b"></i>burst (your mark)</span><span><i class="sw g"></i>computer's burst guess</span></div>
+        <span class="flag" id="unsureFlag" hidden>marked unsure</span>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="acceptBtn" type="button">Save opening <kbd>Enter</kbd></button>
+        <button id="noneBtn" type="button">No clear opening <kbd>N</kbd></button>
+        <button id="unsureBtn" type="button">Unsure <kbd>U</kbd></button>
+        <button id="ctxBtn" type="button">Play clip at 0.5x <kbd>P</kbd></button>
+        <button id="backBtn" type="button">Previous item</button>
+      </div>
+    </div>
+
+    <div id="afcView" hidden>
+      <p class="prose">Both copies play at half speed. Watch the lips against the sound and pick the one that looks in sync. If they look the same, say so.</p>
+      <div class="afc">
+        <figure><video id="vx" playsinline preload="auto"></video><figcaption><button id="px" type="button">Play left <kbd>Q</kbd></button></figcaption></figure>
+        <figure><video id="vy" playsinline preload="auto"></video><figcaption><button id="py" type="button">Play right <kbd>W</kbd></button></figcaption></figure>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="primary" id="ax" type="button">Left looks in sync <kbd>1</kbd></button>
+        <button class="primary" id="ay" type="button">Right looks in sync <kbd>2</kbd></button>
+        <button id="a0" type="button">Can't tell <kbd>0</kbd></button>
+      </div>
+    </div>
+
+    <div id="checkView" hidden>
+      <div class="side">
+        <video id="ctxVid" playsinline preload="auto" controls></video>
+        <div class="checks">
+          <label><input type="checkbox" id="fV"> The visible face is not the one speaking (voice-over, interviewer) <kbd>V</kbd></label>
+          <label><input type="checkbox" id="fH"> Mouth hidden for much of the clip (hand, mic, crop) <kbd>H</kbd></label>
+          <label><input type="checkbox" id="fM"> More than one voice, or music over speech <kbd>M</kbd></label>
+          <label><input type="checkbox" id="fD"> Other problem (frozen frames, dubbing, wrong crop) <kbd>D</kbd></label>
+          <input type="text" id="note" placeholder="Note (optional)" autocomplete="off">
+          <div class="row"><button class="primary" id="nextBtn" type="button">Save and next <kbd>Enter</kbd></button></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="doneView" hidden class="prose">
+      <h2>All items labelled</h2>
+      <p>Your labels are saved. Tell Claude in the project thread that labelling is done; it reads them from this page and joins them to the hidden key.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="keys" id="keys">
+      <span><kbd>←</kbd> <kbd>→</kbd> move the open frame</span>
+      <span><kbd>Shift</kbd>+<kbd>←</kbd> <kbd>→</kbd> nudge the burst 4 ms</span>
+      <span><kbd>Enter</kbd> save, <kbd>N</kbd> no opening, <kbd>U</kbd> unsure</span>
+      <span><kbd>P</kbd> play the clip at half speed with sound</span>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const VERSION_KEY = "goldlab:";
+let M = null;              // manifest
+let urls = {};             // relative path -> object URL
+let items = [];            // manifest items, or the practice item
+let labels = {};           // id -> record
+let db = null, dlcap = null;
+let st = { i: 0, phase: "event", ev: 0, afcT: 0, rec: null, tile: 9, burst: null, unsure: false };
+let demo = true, tSit = Date.now();
+
+const toast = msg => { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast._h); toast._h = setTimeout(() => t.hidden = true, 2200); };
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+
+// ------------------------------------------------------------- practice item drawn on canvas
+function practice() {
+  const n = 19, tw = 128, th = 96, open = 9, burstMs = open * 40 + 12;
+  const c = document.createElement("canvas"); c.width = n * tw; c.height = th; const g = c.getContext("2d");
+  for (let i = 0; i < n; i++) {
+    const x0 = i * tw; g.fillStyle = "#c99a82"; g.fillRect(x0, 0, tw, th);
+    const ap = i < open - 3 ? 10 + 6 * Math.abs(Math.sin(i)) : i < open ? 0 : Math.min(22, 6 + (i - open) * 5);
+    g.fillStyle = "#7a2e2a"; g.beginPath(); g.ellipse(x0 + tw / 2, th / 2, 40, 6 + ap / 2, 0, 0, 2 * Math.PI); g.fill();
+    if (ap > 1) { g.fillStyle = "#2a0d0c"; g.beginPath(); g.ellipse(x0 + tw / 2, th / 2, 30, ap / 2, 0, 0, 2 * Math.PI); g.fill(); }
+    else { g.strokeStyle = "#4a1715"; g.lineWidth = 3; g.beginPath(); g.moveTo(x0 + 26, th / 2); g.lineTo(x0 + tw - 26, th / 2); g.stroke(); }
+  }
+  const s = document.createElement("canvas"); s.width = n * tw; s.height = 190; const h = s.getContext("2d");
+  h.fillStyle = "#fff"; h.fillRect(0, 0, s.width, s.height);
+  const bx = burstMs / 760 * s.width, rng = (k => () => (k = (k * 16807) % 2147483647) / 2147483647)(7);
+  for (let x = 0; x < s.width; x += 2) {
+    const t = x / s.width * 760; let e = t < (open - 3) * 40 ? 0.55 : t < burstMs ? 0.05 : t < burstMs + 18 ? 0.9 : 0.65;
+    const amp = e * (0.6 + 0.4 * rng()); h.fillStyle = "#464646"; h.fillRect(x, 20 - amp * 18, 2, amp * 36);
+    for (let y = 40; y < 190; y += 3) {
+      const f = 1 - (y - 40) / 150; let v = e * (t > burstMs && t < burstMs + 18 ? 0.95 : (f < 0.35 ? 0.9 : 0.35)) * (0.6 + 0.4 * rng());
+      h.fillStyle = `rgb(${255 - v * 230 | 0},${255 - v * 230 | 0},${255 - v * 230 | 0})`; h.fillRect(x, y, 2, 3);
+    }
+  }
+  return { id: "practice", demo: true, events: [{ stripURL: c.toDataURL("image/jpeg", .9), specURL: s.toDataURL(), start_frame: 40, burst_guess_ms: burstMs - 60 }], afc: [] };
+}
+
+// ------------------------------------------------------------- loading
+$("folder").addEventListener("change", async ev => {
+  const files = [...ev.target.files]; if (!files.length) return;
+  const mf = files.find(f => /(^|\/)manifest\.json$/.test(f.webkitRelativePath || f.name));
+  if (!mf) { toast("No manifest.json in that folder. Choose the gold_v1 folder from the bundle."); return; }
+  const root = (mf.webkitRelativePath || "").replace(/manifest\.json$/, "");
+  Object.values(urls).forEach(u => URL.revokeObjectURL(u)); urls = {};
+  for (const f of files) { const p = (f.webkitRelativePath || f.name); if (p.startsWith(root)) urls[p.slice(root.length)] = f; }
+  try { M = JSON.parse(await mf.text()); } catch (e) { toast("manifest.json could not be read."); return; }
+  items = M.items; demo = false;
+  await loadLabels();
+  const first = items.findIndex(it => !(labels[it.id] && labels[it.id].done));
+  st.i = first < 0 ? items.length : first; tSit = Date.now();
+  $("help").hidden = true; startItem();
+});
+const media = (it, name) => { const k = `clips/${it.id}/${name}`; const f = urls[k]; if (!f) return ""; if (typeof f === "string") return f; const u = URL.createObjectURL(f); urls[k] = u; return u; };
+
+async function loadLabels() {
+  const key = VERSION_KEY + (M.version || "gold");
+  labels = lsGet(key) || {};
+  if (db) {
+    try {
+      const snap = await db.collection("labels").get();
+      snap.docs.forEach(d => { const r = d.data(); if (r && r.version === M.version && (!labels[d.id] || (r.saved_at || "") >= (labels[d.id].saved_at || ""))) labels[d.id] = r; });
+      setStore("Saving to this page", "ok");
+    } catch (e) { setStore("Saving in this browser only", "warn"); }
+  } else setStore(window.claude ? "Saving in this browser only" : "Saving in this browser only (export when done)", "warn");
+}
+function setStore(t, cls) { const s = $("store"); s.textContent = t; s.className = "pill " + (cls || ""); }
+
+async function saveRec(rec) {
+  rec.saved_at = new Date().toISOString(); rec.version = M.version; labels[rec.id] = rec;
+  lsSet(VERSION_KEY + M.version, labels);
+  if (db) { try { await db.doc("labels/" + rec.id).set(JSON.parse(JSON.stringify(rec))); setStore("Saved to this page", "ok"); }
+            catch (e) { setStore("Page save failed, kept in this browser", "warn"); } }
+}
+
+// ------------------------------------------------------------- item flow
+function startItem() {
+  show(null);
+  if (st.i >= items.length) { show("doneView"); updateHeader(); return; }
+  const it = items[st.i];
+  st.rec = { id: it.id, events: [], afc: [], flags: {}, note: "", t0: Date.now(), done: false };
+  st.ev = 0; st.afcT = 0; nextEvent();
+}
+function cur() { return items[st.i]; }
+function nextEvent() {
+  const it = cur();
+  const good = st.rec.events.filter(e => !e.skipped && !e.unsure).length;
+  if (st.ev >= it.events.length || good >= 2) return afterEvents();
+  const e = it.events[st.ev]; const n = (M && M.nstrip) || 19;
+  st.tile = Math.floor(n / 2); st.burst = e.burst_guess_ms; st.unsure = false; st.touched = false;
+  $("stripImg").src = e.stripURL || media(it, e.strip); $("specImg").src = e.specURL || media(it, e.spec);
+  $("meter").style.setProperty("--n", n);
+  $("tiles").innerHTML = ""; $("grid").innerHTML = ""; $("ruler").innerHTML = "";
+  for (let k = 0; k < n; k++) {
+    const d = document.createElement("div"); d.dataset.k = k; $("tiles").appendChild(d);
+    $("grid").appendChild(document.createElement("div"));
+    const r = document.createElement("span"); r.textContent = e.start_frame + k; $("ruler").appendChild(r);
+  }
+  $("guessLine").style.left = (e.burst_guess_ms / (n * 40) * 100) + "%";
+  $("itemTitle").textContent = it.demo ? "Practice strip (drawn, not a real clip)" : `Item ${it.id}`;
+  $("phaseNote").textContent = it.demo ? "Try it: click the first open frame, check the burst line, press Enter" : `Lip opening ${st.ev + 1} of up to ${it.events.length}`;
+  show("eventView"); draw(); updateHeader();
+}
+function draw() {
+  const n = (M && M.nstrip) || 19;
+  [...$("tiles").children].forEach((d, k) => { d.classList.toggle("sel", st.touched && k === st.tile); d.classList.toggle("cur", !st.touched && k === st.tile); });
+  $("openLine").style.left = (st.tile / n * 100) + "%"; $("openLine").hidden = !st.touched;
+  $("burstLine").style.left = (st.burst / (n * 40) * 100) + "%";
+  $("unsureFlag").hidden = !st.unsure;
+  const img = $("stripImg"), e = cur() && cur().events[st.ev];
+  if (img.complete && img.naturalWidth && e) {
+    const tw = img.naturalWidth / n, th = img.naturalHeight;
+    for (let j = 0; j < 3; j++) {
+      const k = st.tile - 1 + j, c = $("L" + j), g = c.getContext("2d");
+      g.fillStyle = "#000"; g.fillRect(0, 0, c.width, c.height);
+      if (k >= 0 && k < n) g.drawImage(img, k * tw, 0, tw, th, 0, 0, c.width, c.height);
+      $("C" + j).textContent = k >= 0 && k < n ? `frame ${e.start_frame + k}` + (j === 1 ? (st.touched ? " (your pick)" : " (cursor)") : "") : "";
+    }
+  }
+}
+function saveEvent(skipped) {
+  const it = cur(), e = it.events[st.ev];
+  if (!skipped && !st.touched) { toast("Click the first frame where the lips are apart, or press N."); return; }
+  const rec = { k: st.ev, start_frame: e.start_frame, skipped: !!skipped, unsure: !!st.unsure, guess_ms: e.burst_guess_ms };
+  if (!skipped) { rec.open_tile = st.tile; rec.burst_ms = Math.round(st.burst * 10) / 10; rec.burst_moved = Math.abs(st.burst - e.burst_guess_ms) > 0.5; }
+  if (it.demo) {
+    const off = st.tile * 40 - st.burst;
+    toast(skipped ? "Skipped. Choose a clip folder to start." : `Practice offset ${off.toFixed(0)} ms (true about -12 ms). Real items never show this.`);
+    st.touched = false; draw(); return;
+  }
+  st.rec.events.push(rec); st.ev++; nextEvent();
+}
+function afterEvents() {
+  const it = cur(); const good = st.rec.events.filter(e => !e.skipped && !e.unsure).length;
+  if ((it.afc_always || good === 0) && it.afc && it.afc.length) { st.afcT = 0; return showAfc(); }
+  showCheck();
+}
+function showAfc() {
+  const it = cur(), t = it.afc[st.afcT];
+  $("vx").src = media(it, t.x); $("vy").src = media(it, t.y);
+  $("phaseNote").textContent = `Which copy is in sync? ${st.afcT + 1} of ${it.afc.length}`;
+  show("afcView"); updateHeader();
+}
+function afcChoose(c) {
+  const it = cur(), t = it.afc[st.afcT];
+  $("vx").pause(); $("vy").pause();
+  st.rec.afc.push({ x: t.x, y: t.y, choice: c });
+  st.afcT++; st.afcT < it.afc.length ? showAfc() : showCheck();
+}
+function showCheck() {
+  const it = cur(); ["fV", "fH", "fM", "fD"].forEach(k => $(k).checked = false); $("note").value = "";
+  $("ctxVid").src = media(it, it.ctx); $("ctxVid").playbackRate = 0.5;
+  $("phaseNote").textContent = "Any problem with this clip?"; show("checkView"); updateHeader();
+}
+async function finishItem() {
+  st.rec.flags = { not_speaker: $("fV").checked, mouth_hidden: $("fH").checked, multi_voice: $("fM").checked, other: $("fD").checked };
+  st.rec.note = $("note").value.slice(0, 300); st.rec.secs = Math.round((Date.now() - st.rec.t0) / 1000); st.rec.done = true;
+  $("ctxVid").pause();
+  await saveRec(st.rec); st.i++; startItem();
+}
+function show(id) { ["eventView", "afcView", "checkView", "doneView"].forEach(v => $(v).hidden = v !== id); }
+function updateHeader() {
+  if (demo) { $("pos").textContent = "practice"; return; }
+  const done = items.filter(it => labels[it.id] && labels[it.id].done).length;
+  $("pos").textContent = `${done} / ${items.length} done`; $("barfill").style.width = (100 * done / items.length) + "%";
+}
+setInterval(() => { const s = Math.floor((Date.now() - tSit) / 1000); $("timer").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, 1000);
+
+// ------------------------------------------------------------- input
+$("strip").addEventListener("click", ev => {
+  const r = $("strip").getBoundingClientRect(), n = (M && M.nstrip) || 19;
+  st.tile = Math.max(0, Math.min(n - 1, Math.floor((ev.clientX - r.left) / r.width * n))); st.touched = true; draw();
+});
+$("spec").addEventListener("click", ev => {
+  const r = $("spec").getBoundingClientRect(), n = (M && M.nstrip) || 19;
+  st.burst = Math.max(0, Math.min(n * 40, (ev.clientX - r.left) / r.width * n * 40)); draw();
+});
+$("acceptBtn").onclick = () => saveEvent(false);
+$("noneBtn").onclick = () => saveEvent(true);
+$("unsureBtn").onclick = () => { st.unsure = !st.unsure; draw(); };
+$("ax").onclick = () => afcChoose("x"); $("ay").onclick = () => afcChoose("y"); $("a0").onclick = () => afcChoose("none");
+$("px").onclick = () => playV($("vx")); $("py").onclick = () => playV($("vy"));
+$("nextBtn").onclick = finishItem;
+$("helpBtn").onclick = () => { $("help").hidden = !$("help").hidden; };
+$("backBtn").onclick = () => { if (demo || st.i === 0) return; st.i--; startItem(); toast("Relabelling the previous item. Your new answer replaces the old one."); };
+$("ctxBtn").onclick = playCtx;
+function playV(v) { v.currentTime = 0; v.muted = false; v.play().catch(() => {}); }
+let ctxEl = null;
+function playCtx() {
+  const it = cur(); if (!it || it.demo) { toast("The practice strip has no clip to play."); return; }
+  if (!ctxEl) { ctxEl = document.createElement("video"); ctxEl.playsInline = true; ctxEl.style.cssText = "width:160px;border-radius:6px;margin-top:8px"; $("eventView").appendChild(ctxEl); }
+  ctxEl.src = media(it, it.ctx); ctxEl.playbackRate = 0.5; ctxEl.defaultPlaybackRate = 0.5; ctxEl.controls = true; ctxEl.play().catch(() => {});
+}
+document.addEventListener("keydown", ev => {
+  if (ev.target && ev.target.id === "note") { if (ev.key === "Enter") { ev.preventDefault(); finishItem(); } return; }
+  const k = ev.key, n = (M && M.nstrip) || 19;
+  if (!$("eventView").hidden) {
+    if (k === "ArrowLeft" || k === "ArrowRight") {
+      ev.preventDefault(); const d = k === "ArrowLeft" ? -1 : 1;
+      if (ev.shiftKey) st.burst = Math.max(0, Math.min(n * 40, st.burst + 4 * d)); else { st.tile = Math.max(0, Math.min(n - 1, st.tile + d)); st.touched = true; }
+      draw();
+    } else if (k === "Enter") { ev.preventDefault(); saveEvent(false); }
+    else if (k === "n" || k === "N") saveEvent(true);
+    else if (k === "u" || k === "U") { st.unsure = !st.unsure; draw(); }
+    else if (k === "p" || k === "P") playCtx();
+  } else if (!$("afcView").hidden) {
+    if (k === "1") afcChoose("x"); else if (k === "2") afcChoose("y"); else if (k === "0") afcChoose("none");
+    else if (k === "q" || k === "Q") playV($("vx")); else if (k === "w" || k === "W") playV($("vy"));
+  } else if (!$("checkView").hidden) {
+    const map = { v: "fV", h: "fH", m: "fM", d: "fD" }; const t = map[k.toLowerCase()];
+    if (t) { $(t).checked = !$(t).checked; ev.preventDefault(); }
+    else if (k === "Enter") { ev.preventDefault(); finishItem(); }
+  }
+});
+
+// ------------------------------------------------------------- export (offsets computed here, never shown while labelling)
+function rows() {
+  const out = [["id", "event", "start_frame", "skipped", "unsure", "open_tile", "burst_ms", "guess_ms", "burst_moved", "offset_ms", "afc", "not_speaker", "mouth_hidden", "multi_voice", "other", "note", "secs", "saved_at"]];
+  for (const it of items) {
+    const r = labels[it.id]; if (!r || !r.done) continue;
+    const afc = (r.afc || []).map(a => `${a.x}|${a.y}|${a.choice}`).join(";");
+    const f = r.flags || {}; const tail = [afc, +!!f.not_speaker, +!!f.mouth_hidden, +!!f.multi_voice, +!!f.other, JSON.stringify(r.note || ""), r.secs, r.saved_at];
+    if (!r.events.length) out.push([it.id, "", "", "", "", "", "", "", "", "", ...tail]);
+    for (const e of r.events) {
+      const off = e.skipped ? "" : (e.open_tile * 40 - e.burst_ms).toFixed(1);
+      out.push([it.id, e.k, e.start_frame, +e.skipped, +e.unsure, e.skipped ? "" : e.open_tile, e.skipped ? "" : e.burst_ms, e.guess_ms, e.skipped ? "" : +e.burst_moved, off, ...tail]);
+    }
+  }
+  return out.map(r => r.join(",")).join("\n") + "\n";
+}
+$("exportBtn").onclick = async () => {
+  if (demo) { toast("Nothing to export yet. Choose the clip folder first."); return; }
+  const csv = rows(), name = `gold_labels_${M.version}.csv`;
+  if (dlcap) { try { await dlcap.save({ filename: name, data: csv }); return; } catch (e) { /* fall through */ } }
+  if (!window.claude) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = name; a.click(); return; }
+  try { await navigator.clipboard.writeText(csv); toast("CSV copied to the clipboard."); } catch (e) { toast("Export blocked here. Labels are still saved to this page."); }
+};
+
+// ------------------------------------------------------------- boot
+st.rec = { events: [] }; items = [practice()]; nextEvent(); $("help").hidden = false;
+$("stripImg").addEventListener("load", draw);
+if (window.claude && window.claude.use) {
+  window.claude.use("db").then(d => { db = d; if (!d) setStore("Saving in this browser only", "warn"); else setStore("Ready to save to this page", "ok"); });
+  window.claude.use("downloads").then(d => { dlcap = d; });
+} else setStore("Offline copy: saves in this browser", "warn");
+})();
+</script>
