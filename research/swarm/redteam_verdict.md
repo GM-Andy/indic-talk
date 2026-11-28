@@ -199,8 +199,13 @@ language is confounded with who uploads videos in that language. Only the swap i
   rejects are en 1.6% vs ja 2.5% (excess 1.0 point, -3.2 to 5.9) for raw and edited English AV-HuBERT:
   on clean clips the gap is a score shift without decision-level harm, which matches the dose result
   that the harm appears under degradation. S5c rank sweep (drop-top-k control) queued.
-  Synchformer-AudioSet erase (60%, 25 to 228, held out) stands with my objections: that checkpoint has
-  little gap, and the LRS3 checkpoint shows nothing.
+  S7 (commit b093fa5): the Synchformer-AudioSet visual-L0 erase (60%, 22 to 237, half B) lives entirely
+  in the clip-static part, transfers to ko and zh but not hi, and the raw judge has no significant ja
+  false-reject excess (1.7 points, -1.6 to 4.9): read as an appearance or recording-domain confound,
+  not a lip or language mechanism. LRS3 Synchformer: no erase removes more than 12% on clean clips.
+  SyncNet: ja projects like English slowed to 0.74x or mouth gain 0.56x (language direction near -amp,
+  cos -0.9), consistent with the slow-speech ladder, but erases fail S1 (best 14%, 8 to 20, margin
+  0.12). Pattern: every clean-clip gap is a score shift without decision harm at 5% FA.
   Prereg S8 tests erases against the degradation-exposed false rejects.
 
 ## Claim 1: preference for more lip speed
