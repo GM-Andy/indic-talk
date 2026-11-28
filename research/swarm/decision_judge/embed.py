@@ -15,6 +15,7 @@ ap.add_argument("--versions", required=True); ap.add_argument("--sample", requir
 ap.add_argument("--syncnet_dir", required=True); ap.add_argument("--out", required=True)
 ap.add_argument("--vers", default="r100"); ap.add_argument("--max_frames", type=int, default=250)
 ap.add_argument("--shard", type=int, default=0); ap.add_argument("--nshards", type=int, default=1)
+ap.add_argument("--flat", type=int, default=0, help="1: crops at VERSIONS/<uid>.mp4/.wav (course/mt layout), version ignored")
 A = ap.parse_args()
 sys.path.insert(0, A.syncnet_dir)
 from SyncNetModel import S as SyncS  # noqa: E402
@@ -30,13 +31,14 @@ net.load_state_dict(sd if isinstance(sd, dict) else sd.state_dict()); net = net.
 
 
 def load(uid, ver, maxf):
-    cap, fr = cv2.VideoCapture(str(VD / uid / f"{ver}.mp4")), []
+    stem = VD / uid if A.flat else VD / uid / ver
+    cap, fr = cv2.VideoCapture(f"{stem}.mp4"), []
     while len(fr) < maxf:
         ok, f = cap.read()
         if not ok:
             break
         fr.append(f)
-    _, au = wavfile.read(str(VD / uid / f"{ver}.wav"))
+    _, au = wavfile.read(f"{stem}.wav")
     au = (au[:, 0] if au.ndim > 1 else au)[:int(len(fr) / FPS * SR)].astype(np.int16)
     return np.stack(fr), au
 
@@ -70,7 +72,7 @@ for n, r in enumerate(S.itertuples()):
             fr, au = load(r.uid, ver, int(A.max_frames * {"r076": 1 / 0.76, "r132": 1 / 1.32}.get(ver, 1)))
             last = min(len(fr), math.floor(len(au) / 640)) - 5
             d = {"v": lip(fr[:last + 5], last), "a": aud(au, last)}
-            if ver == "r100" and isinstance(r.partner, str) and r.partner != "nan":
+            if ver == "r100" and isinstance(getattr(r, "partner", None), str) and r.partner != "nan":
                 aus = load(r.partner, "r100", A.max_frames)[1]
                 aus = np.pad(aus, (0, max(0, len(au) - len(aus))))[:len(au)]
                 d["a_swap"] = aud(aus, last)

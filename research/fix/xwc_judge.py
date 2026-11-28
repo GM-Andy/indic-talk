@@ -141,8 +141,17 @@ def logit_fit(X, y, C=1.0):
 def decide(A):
     df = pd.read_csv(A.feats, dtype={"uid": str, "speaker": str, "audio": str})
     z = np.load(Path(A.feats).with_suffix(".npz"), allow_pickle=True)
-    D, MW, amu, vmu = z["D"], z["mw"], z["amu"].astype(np.float32), z["vmu"].astype(np.float32)
-    df["half"] = np.where(df.calib == 1, df.speaker.map(spk_half), 2)   # 0 train, 1 cal, 2 eval
+    D, MW, amu, vmu = list(z["D"]), list(z["mw"]), z["amu"].astype(np.float32), z["vmu"].astype(np.float32)
+    if A.train_feats:   # dev run: English train = separate training speakers (MultiTalk fine-tune tracks)
+        df["half"] = np.where(df.calib == 1, 1, 2)
+        t = pd.read_csv(A.train_feats, dtype={"uid": str, "speaker": str, "audio": str})
+        zt = np.load(Path(A.train_feats).with_suffix(".npz"), allow_pickle=True)
+        t["half"], t["lang"] = 0, "en"
+        df = pd.concat([df, t], ignore_index=True)
+        D += list(zt["D"]); MW += list(zt["mw"])
+        amu = np.concatenate([amu, zt["amu"].astype(np.float32)]); vmu = np.concatenate([vmu, zt["vmu"].astype(np.float32)])
+    else:               # smoke: split English calib == 1 speakers into train and cal halves
+        df["half"] = np.where(df.calib == 1, df.speaker.map(spk_half), 2)   # 0 train, 1 cal, 2 eval
     en = df.lang.eq("en")
     tr = en & df.half.eq(0)
     cal = en & df.half.eq(1)
@@ -244,6 +253,6 @@ if __name__ == "__main__":
     f.add_argument("--donors", type=int, default=20)
     d = sp.add_parser("decide")
     d.add_argument("--feats", required=True); d.add_argument("--out", required=True)
-    d.add_argument("--smoke", type=int, default=0)
+    d.add_argument("--smoke", type=int, default=0); d.add_argument("--train_feats", default="")
     A = ap.parse_args()
     features(A) if A.cmd == "features" else decide(A)
