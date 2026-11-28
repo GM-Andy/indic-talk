@@ -45,3 +45,9 @@ Primary: false-reject difference (language minus English) at the frozen 1% Engli
 offset-invariant scores, mixed logistic model with speaker random effect; Holm over the 4 language
 contrasts per judge; 20 swap donors per clip plus hard shifts as negatives. Secondary: low minus high
 articulation tercile. Analysis code is run once on permuted language labels before unblinding.
+
+## Known deviation from wave 1 (found in the smoke run, before any score)
+The HPC login node uses yt-dlp's android client, which serves combined streams at 360p (640x360), so the
+face box is cut from a 360p frame and scaled to 512x512 (box_scale 0.5). Wave 1 was fetched at up to 720p.
+All wave 2 languages share this path, so between-language contrasts within wave 2 are unaffected, but wave 2
+is not pooled with wave 1 without a resolution covariate, and source height is recorded per clip.
