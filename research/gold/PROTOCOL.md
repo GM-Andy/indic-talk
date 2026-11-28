@@ -21,6 +21,7 @@ At 25 fps one frame is 40 ms, so a 2-frame offset is a 2-tile gap.
 - Excluded by code: the design test split, VoxBlink2 split B, VoxBlink2 wave 2, VividHead.
 - Languages: en, ja, ko, zh. 100 clips per language, one clip per speaker, so clip and speaker are the same unit.
   Within a language, datasets get equal quotas (topped up if one is short; ko has no MultiTalk).
+  Built 28 Nov: en, ja, zh 100 each; ko 93 (the ko dev pool has 93 distinct speakers); 39 catch copies; 432 items.
 - Draw and order use an md5 hash of the clip id only. No judge score, reference offset or lip speed is used.
   Items come in blocks of four (one per language, shuffled), so any prefix is balanced.
 - Catch items: 10% of clips get a second copy with the audio shifted by a known amount (-120, -80, -60, +60,
