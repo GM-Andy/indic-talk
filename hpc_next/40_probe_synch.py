@@ -11,9 +11,10 @@ STEP=dump       DUMP/synch_<exp>/<uid>.npz in the same key format as 40_probe_co
 STEP=intervene  erase / steer at one layer on the positions of one tower; swap negatives are the
                 same edited forward with audio tokens from 2 same-language other-speaker clips.
 Env: STEP, SY_DIR, SY_EXPS (default 23-12-23T18-33-57), SYNCH_EMB, DUMP, DIRS (for exp; a
-     '{exp}' placeholder is replaced), SAMPLE, RESULTS, LIMIT, SHARD, INT_LANGS.
+     '{exp}' placeholder is replaced), SAMPLE, RESULTS, LIMIT, SHARD, INT_LANGS, INT_VER, COND_RX.
 """
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -34,6 +35,9 @@ RES = Path(os.environ.get("RESULTS", ".")); RES.mkdir(parents=True, exist_ok=Tru
 LIMIT = int(os.environ.get("LIMIT", "0"))
 si, sk = (int(x) for x in os.environ.get("SHARD", "0/1").split("/"))
 VERS = ["r076", "r100", "r132"]
+INT_VER = os.environ.get("INT_VER", "r100")          # version scored in the intervention pass (dose: v_crf40 ...)
+VSUF = "" if INT_VER == "r100" else f"@{INT_VER}"
+COND_RX = os.environ.get("COND_RX", "")              # keep only conditions whose name matches
 
 
 def sample():
@@ -129,7 +133,7 @@ def main():
         D = dict(np.load(os.environ["DIRS"].replace("{exp}", exp)))
         langs = os.environ.get("INT_LANGS", "en,ja,ko").split(",")
         s2 = s[s.lang.isin(langs)].reset_index(drop=True)
-        TK = {u: load_tokens(exp, u, "r100") for u in s2.uid}
+        TK = {u: load_tokens(exp, u, INT_VER) for u in s2.uid}
         s2 = s2[[TK[u] is not None for u in s2.uid]].reset_index(drop=True)
         rng = np.random.default_rng(0); partners = {}
         for _, r in s2.iterrows():
@@ -154,6 +158,10 @@ def main():
                         rd = np.random.default_rng(1000 + sd).standard_normal(len(d)); rd /= np.linalg.norm(rd)
                         conds.append((f"steer|{tl}|rand{sd}_for_{nm}", "steer", (li, tower, P.steer_fn(rd.astype(np.float32), b))))
 
+        if COND_RX:
+            conds = [c for c in conds if re.search(COND_RX, c[0])]
+        print(f"version {INT_VER}: {len(s2)} clips with tokens, {len(conds)} conditions", flush=True)
+
         def sc(V, A, edit):
             return mzp(forward(tr, V, A, edit)[0], grid)
 
@@ -169,7 +177,7 @@ def main():
                 if mode == "steer" and r.lang != "ja":
                     continue
                 rows.append(dict(uid=r.uid, cond=name, pos=sc(V, A, edit), **{f"neg{k}": sc(V, a, edit) for k, a in enumerate(negA)}))
-        pd.DataFrame(rows).to_csv(RES / f"probe_int_{TAG}_{exp}_{si}of{sk}.csv", index=False)
+        pd.DataFrame(rows).to_csv(RES / f"probe_int_{TAG}_{exp}{VSUF}_{si}of{sk}.csv", index=False)
         print(f"synch {exp}: {len(rows)} rows, {len(conds)} conditions", flush=True)
 
 

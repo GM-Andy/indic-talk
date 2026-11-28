@@ -142,6 +142,8 @@ def main():
                 except Exception as e:  # noqa: BLE001
                     nfail += 1; print("failed", exp, r.uid, ver, type(e).__name__, str(e)[:160], flush=True)
         print(f"{exp}: pass 1 done, failures {nfail}", flush=True)
+        if os.environ.get("PASS1_ONLY") == "1":
+            continue
         # pass 2: re-implemented transformer, interventions
         Z = {}
         for f in out_dir.glob("*.npz"):

@@ -85,6 +85,33 @@ stable_graft)
   python "$REPO_DIR/44_stable_graft.py" > "$RESULTS/stable_graft.log" 2>&1 || rc=1; tail -n 40 "$RESULTS/stable_graft.log"
   STEP=summary JUDGES=stable_graft_en,stable_graft_ja python "$REPO_DIR/40b_probe_analyse.py" > "$RESULTS/summary_stable_graft.log" 2>&1 || rc=1
   tail -n 60 "$RESULTS/summary_stable_graft.log" ;;
+dose_synch)  # S8: erase on degraded video (DOSE_SPECS="dir=ver1,ver2 dir2=ver3"), language-selective false rejects
+  export SYNCH_EMB=${SYNCH_EMB:-$INT_ROOT/synch}; TAGS=synch${SCORE:-pmax}
+  JS=$(echo "${SY_EXPS:-23-12-23T18-33-57}" | sed "s/[^,]*/${TAGS}_&/g")
+  for spec in ${DOSE_SPECS:-}; do
+    echo "== tokens ${spec#*=} from ${spec%%=*}"
+    EMB_OUT=$SYNCH_EMB VERSIONS_DIR=${spec%%=*} VERSIONS=${spec#*=} PASS1_ONLY=1 python "$REPO_DIR/31_synch_internals.py" > "$RESULTS/tokens_$(echo ${spec#*=} | tr , _).log" 2>&1 || rc=1
+    tail -n 2 "$RESULTS/tokens_$(echo ${spec#*=} | tr , _).log"
+  done
+  STEP=dirs JUDGES=$JS python "$REPO_DIR/40b_probe_analyse.py" > "$RESULTS/dirs_synch.log" 2>&1 || rc=1; tail -n 3 "$RESULTS/dirs_synch.log"
+  for v in r100 $(for spec in ${DOSE_SPECS:-}; do echo ${spec#*=} | tr , ' '; done); do
+    echo "== intervene $v"; INT_VER=$v STEP=intervene DIRS="$DIRS_OUT/${TAGS}_{exp}_dirs.npz" par "int_synch_$v" python "$REPO_DIR/40_probe_synch.py"
+  done
+  JUDGES=$JS OUT_TAG=synch python "$REPO_DIR/40c_dose_summary.py" > "$RESULTS/dose_summary_synch.log" 2>&1 || rc=1
+  tail -n 60 "$RESULTS/dose_summary_synch.log" ;;
+dose_conv)  # S8 for a conv judge whose dump exists (JUDGE); visual-tower edits on degraded video
+  if [ "$JUDGE" = stable_syncnet ]; then
+    export JUDGE_LIB=${HPCQ_RUN:-$RESULTS}/judge_lib.py
+    sed -n "/^python - <<'PY'$/,/^syncnet_score = hook()$/p" "$REPO_DIR/08_judges.sbatch" | sed 1d > "$JUDGE_LIB"
+  fi
+  STEP=dirs JUDGES=$JUDGE python "$REPO_DIR/40b_probe_analyse.py" > "$RESULTS/dirs_$JUDGE.log" 2>&1 || rc=1; tail -n 3 "$RESULTS/dirs_$JUDGE.log"
+  export COND_TOWERS=v
+  echo "== intervene r100"; INT_VER=r100 STEP=intervene DIRS=$DIRS_OUT/${JUDGE}_dirs.npz par "int_${JUDGE}_r100" python "$REPO_DIR/40_probe_conv.py"
+  for spec in ${DOSE_SPECS:-}; do for v in $(echo ${spec#*=} | tr , ' '); do
+    echo "== intervene $v"; INT_VDIR=${spec%%=*} INT_VER=$v STEP=intervene DIRS=$DIRS_OUT/${JUDGE}_dirs.npz par "int_${JUDGE}_$v" python "$REPO_DIR/40_probe_conv.py"
+  done; done
+  JUDGES=$JUDGE OUT_TAG=$JUDGE python "$REPO_DIR/40c_dose_summary.py" > "$RESULTS/dose_summary_$JUDGE.log" 2>&1 || rc=1
+  tail -n 60 "$RESULTS/dose_summary_$JUDGE.log" ;;
 avh_probe)
   AVH_EMB=${AVH_EMB:-$INT_ROOT/avh} python "$REPO_DIR/42_avh_layer_probe.py" > "$RESULTS/avh_probe.log" 2>&1 || rc=1; tail -n 5 "$RESULTS/avh_probe.log" ;;
 *) echo "unknown MODE $MODE" >&2; exit 2 ;;

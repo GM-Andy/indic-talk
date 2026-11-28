@@ -49,3 +49,16 @@ Decision rules, recipient en-FT: the effect of the Japanese fine-tune is "in the
 S5b matched-fidelity stitch control (`43_avh_stitch.py`, condition `stitch|self_v_lowfid`). The donor video stitch reaches only held-out English R^2 of about 0.35. A self stitch is passed through a rank-k PCA bottleneck, k picked so its held-out English R^2 is closest to the donor's. Rule: the donor video front end counts as carrying the gap only if donor_v removes at least 15 points more of the gap than self_v_lowfid, with the paired speaker-bootstrap CI above 0. If self_v_lowfid removes as much, the 41% is information loss, not a language-specific front end.
 
 S7 Synchformer follow-up (pmax score, both checkpoints, langs en, ja, ko, zh, hi). (a) Held-out speakers: every share is also reported on speaker half B only, the half not used to fit directions. The visual-L0 lang erase result counts only if it passes the S1 rule on half B. (b) Static vs dynamic: at layers 0 and 1 the lang and rate erases are split into the clip-mean component along the direction (static) and the within-clip deviations (dynamic). If static removes at least 2/3 of what the full erase removes, the direction is read as a per-clip appearance or recording-domain offset, not a lip-motion feature. (c) Transfer: the ja minus en direction is applied unchanged to ko, zh and hi clips. A gap share above 30% with CI above 0 in a language not used to fit the direction counts as evidence for a shared "unfamiliar data" axis. Nothing here is confirmatory.
+
+## Addendum S8 (28 Nov 2026, 03:40 UTC, after the red-team note on dose results, before any run)
+Question: does an internal edit remove the language-selective false rejects that degraded video causes? This is the harm the red team measured, for example LRS3 Synchformer at crf 40 (false-reject change en +4.9, ja +25.7 points). The AudioSet clean-clip gap is small, so S8 matters more than S1 for Synchformer.
+- Judges: Synchformer LRS3 and AudioSet (pmax), SyncNet v2, StableSyncNet. Versions: clean r100 and degraded v_crf34, v_crf40, v_fps8, v_occ75 (degraded video, clean audio). Languages en, ja, ko, zh, hi.
+- Edits: the same erases as S1, with directions fit on clean half-A English clips (no refit on degraded data). Synchformer: every tapped layer, both towers, plus the static and dynamic split. Conv judges: visual tower only.
+- Metric (`40c_dose_summary.py`): for each edited judge, the threshold is re-set to its 10th percentile on clean English. Then compute dFRR = FRR(degraded) - FRR(clean) per language, and excess = dFRR(l) - dFRR(en). Cut = 1 - excess(edit) / excess(raw). Speaker-clustered bootstrap, 1000 draws.
+- Rule: an edit counts if all of these hold, for ja on v_crf40 and at least one other degradation:
+  - raw excess has CI > 0;
+  - cut >= 50% with CI > 0;
+  - margin over the best rank-matched random or PC control >= 20 points with CI > 0;
+  - swap AUC drops by <= 0.02 at that version.
+- Transfer to ko, zh and hi is reported, not required.
+- If no edit passes on LRS3 Synchformer or SyncNet, we report that the degradation penalty is not carried by a single linear direction at the tapped layers.

@@ -434,5 +434,169 @@
   "priority": 87,
   "gpu": "any",
   "note": "PREREG_SWEEP S5b: AV-HuBERT stitching rerun with matched-fidelity self stitch control (self_v_lowfid)"
+ },
+ {
+  "id": "sw-int-dose-synch-smoke",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "dose_synch",
+   "SCORE": "pmax",
+   "SY_EXPS": "23-12-23T18-33-57,24-01-04T16-39-21",
+   "INT_LANGS": "en,ja,ko,zh,hi",
+   "COND_RX": "^erase[a-z]*\\|.*\\|(lang|rate|rand1s\\d|pc1)$",
+   "DOSE_SPECS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions=v_crf40 /scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose=v_crf34,v_fps8,v_occ75",
+   "NSHARDS": "2",
+   "LIMIT": "3",
+   "BOOT": "50",
+   "MIN_CLIPS": "3"
+  },
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1,
+  "priority": 92,
+  "gpu": "any",
+  "note": "S8 smoke"
+ },
+ {
+  "id": "sw-int-dose-synch",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "dose_synch",
+   "SCORE": "pmax",
+   "SY_EXPS": "23-12-23T18-33-57,24-01-04T16-39-21",
+   "INT_LANGS": "en,ja,ko,zh,hi",
+   "COND_RX": "^erase[a-z]*\\|.*\\|(lang|rate|rand1s\\d|pc1)$",
+   "DOSE_SPECS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions=v_crf40 /scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose=v_crf34,v_fps8,v_occ75",
+   "NSHARDS": "2"
+  },
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 10,
+  "priority": 91,
+  "gpu": "any",
+  "note": "PREREG_SWEEP S8: Synchformer erases on degraded video; language-selective false rejects (red-team decisive test)",
+  "after": [
+   "sw-int-dose-synch-smoke"
+  ]
+ },
+ {
+  "id": "sw-int-dose-syncnet-smoke",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "dose_conv",
+   "JUDGE": "syncnet_v2",
+   "INT_LANGS": "en,ja,ko,zh,hi",
+   "COND_RX": "^erase\\|.*\\|(lang|rate|amp|artic|rand1s\\d|pc1)$",
+   "DOSE_SPECS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions=v_crf40 /scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose=v_crf34,v_fps8,v_occ75",
+   "NSHARDS": "3",
+   "LIMIT": "3",
+   "BOOT": "50",
+   "MIN_CLIPS": "3"
+  },
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1,
+  "priority": 92,
+  "gpu": "any",
+  "note": "S8 smoke",
+  "after": [
+   "sw-int-syncnet"
+  ]
+ },
+ {
+  "id": "sw-int-dose-syncnet",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "dose_conv",
+   "JUDGE": "syncnet_v2",
+   "INT_LANGS": "en,ja,ko,zh,hi",
+   "COND_RX": "^erase\\|.*\\|(lang|rate|amp|artic|rand1s\\d|pc1)$",
+   "DOSE_SPECS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions=v_crf40 /scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose=v_crf34,v_fps8,v_occ75",
+   "NSHARDS": "3"
+  },
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 14,
+  "priority": 90,
+  "gpu": "any",
+  "note": "PREREG_SWEEP S8: syncnet_v2 visual-tower erases on degraded video",
+  "after": [
+   "sw-int-dose-syncnet-smoke"
+  ]
+ },
+ {
+  "id": "sw-int-dose-stable-smoke",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "dose_conv",
+   "JUDGE": "stable_syncnet",
+   "INT_LANGS": "en,ja,ko,zh,hi",
+   "COND_RX": "^erase\\|.*\\|(lang|rate|amp|artic|rand1s\\d|pc1)$",
+   "DOSE_SPECS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions=v_crf40 /scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose=v_crf34,v_fps8,v_occ75",
+   "NSHARDS": "3",
+   "LIMIT": "3",
+   "BOOT": "50",
+   "MIN_CLIPS": "3"
+  },
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1,
+  "priority": 92,
+  "gpu": "any",
+  "note": "S8 smoke",
+  "after": [
+   "sw-int-stable"
+  ]
+ },
+ {
+  "id": "sw-int-dose-stable",
+  "script": "hpc_next/40_probe.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "dose_conv",
+   "JUDGE": "stable_syncnet",
+   "INT_LANGS": "en,ja,ko,zh,hi",
+   "COND_RX": "^erase\\|.*\\|(lang|rate|amp|artic|rand1s\\d|pc1)$",
+   "DOSE_SPECS": "/scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions=v_crf40 /scratch/tanmay.mohan.ug24/indicsync_v2/bk_versions_dose=v_crf34,v_fps8,v_occ75",
+   "NSHARDS": "3"
+  },
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 14,
+  "priority": 90,
+  "gpu": "any",
+  "note": "PREREG_SWEEP S8: stable_syncnet visual-tower erases on degraded video",
+  "after": [
+   "sw-int-dose-stable-smoke"
+  ]
  }
 ]

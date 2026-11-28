@@ -25,6 +25,7 @@ Env: JUDGE, STEP, SAMPLE, VERSIONS_DIR, DUMP, DIRS, RESULTS, LIMIT (clips per la
      SHARD i/k, MAXL (layers per tower, default 6), INT_LANGS (default en,ja,ko).
 """
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -49,6 +50,11 @@ LIMIT = int(os.environ.get("LIMIT", "0"))
 MAXL = int(os.environ.get("MAXL", "6"))
 si, sk = (int(x) for x in os.environ.get("SHARD", "0/1").split("/"))
 VERS = ["r076", "r100", "r132"]
+INT_VER = os.environ.get("INT_VER", "r100")          # dose: score a degraded video version, clean audio
+INT_VDIR = Path(os.environ.get("INT_VDIR", str(VDIR)))
+VSUF = "" if INT_VER == "r100" else f"@{INT_VER}"
+COND_RX = os.environ.get("COND_RX", "")
+COND_TOWERS = os.environ.get("COND_TOWERS", "v,a").split(",")
 GAINS = [0.5, 1.5]
 
 
@@ -265,15 +271,24 @@ def intervene():
     for i, r in s.iterrows():
         cand = s[(s.lang == r.lang) & (s.speaker != r.speaker)].uid.values
         partners[r.uid] = list(rng.choice(cand, size=min(2, len(cand)), replace=False))
-    conds = list(conditions(D, None))
+    conds = [c for c in conditions(D, None) if c[1] in COND_TOWERS and (not COND_RX or re.search(COND_RX, c[0]))]
+    if INT_VER != "r100":
+        assert COND_TOWERS == ["v"], "dose runs edit the visual tower only (negatives keep clean partner audio)"
     print(f"{len(s)} clips, {len(conds)} conditions", flush=True)
     rows = []
     mine = s.iloc[si::sk]
     for r in mine.itertuples():
         t0 = time.time()
-        fr, w = load_clip(r.uid, "r100")
+        if INT_VER == "r100":
+            fr, w = load_clip(r.uid, "r100")
+        else:
+            vid = INT_VDIR / r.uid / f"{INT_VER}.mp4"
+            fr = read_frames(vid) if vid.exists() else None
         if fr is None:
             continue
+        if INT_VER != "r100":                  # degraded video, clean audio embedding from the dump
+            with torch.no_grad():
+                VE[r.uid] = A.video(fr)
         neg = lambda v, a, pick: [A.score(v, AE[j]) if pick == "v" else A.score(VE[j], a) for j in partners[r.uid]]
         rows.append(dict(uid=r.uid, cond="raw", pos=A.score(VE[r.uid], AE[r.uid]),
                          **{f"neg{k}": x for k, x in enumerate(neg(VE[r.uid], AE[r.uid], "v"))}))
@@ -290,7 +305,7 @@ def intervene():
             rows.append(dict(uid=r.uid, cond=cond, pos=A.score(v, a),
                              **{f"neg{k}": x for k, x in enumerate(neg(v, a, tower))}))
         print(f"{r.uid} {time.time() - t0:.1f}s", flush=True)
-    pd.DataFrame(rows).to_csv(RES / f"probe_int_{JUDGE}_{si}of{sk}.csv", index=False)
+    pd.DataFrame(rows).to_csv(RES / f"probe_int_{JUDGE}{VSUF}_{si}of{sk}.csv", index=False)
     print(f"intervene {JUDGE}: {len(rows)} rows", flush=True)
 
 
