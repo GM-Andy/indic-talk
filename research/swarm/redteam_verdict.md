@@ -76,6 +76,15 @@ untouched r100).
   all with CIs below 0). Swap AUC stays at 0.96 to 0.98 at r076, so it is a confidence shift, not lost
   discrimination.
 - Mouth amplitude boosts (k140, k170, k200) change no judge (slopes 0.00, CIs within +-0.02).
+- **8 extra judges (`ladder_extra.py`, `ladder_extra.out`, all 604 clips): the slow-side penalty holds for
+  every one.** r076 minus r099: AV-HuBERT en, en_rz, VoxCeleb, large VSR -0.20 to -0.21, ja and ja_meta
+  -0.42 and -0.41, Synchformer-AudioSet -0.45 (-0.49 to -0.41), Wav2Lip -0.23; all CIs below 0, in en and ja
+  separately. So **11 of 11 judges penalise slowed speech.** The fast side has no common direction:
+  Synchformer-AS +0.27 and Wav2Lip +0.22 at r132 minus r101, AV-HuBERT VoxCeleb -0.19 and large VSR -0.15.
+  Amplitude boosts lower AV-HuBERT slightly (k200 minus k1null -0.06 to -0.11). Caveats: r099 vs r101
+  fails the 0.1 SD bar for the two ja-trained AV-HuBERTs (+0.13), so for them only r076 and r132 are read.
+  The extra judges' scores do not separate in-sync from +-5 frame shifts here (AUC about 0.5, likely an
+  offset search inside the score), so discrimination per dose comes from the core judges only.
 Reading: "judges prefer more lip speed" is wrong as stated. What holds causally is "judges penalise slow,
 low-articulation speech", which matches the observational lip-speed slope (driven by the slow tail).
 The old H1 and H2 numbers stay retired. Ladder2 (r050, r062, mouth damping k000 to k070) is queued to
@@ -201,7 +210,7 @@ Conclusive (exploratory data, but large, replicated across two datasets, Holm-si
 1. Training language causally sets a judge's confidence (AV-HuBERT swap, own-language pull).
 2. SyncNet and English AV-HuBERT judges score non-English (except Hindi) in-sync speech lower.
 3. Within a language, 8 of 11 judges give lower confidence to clips with less lip motion.
-4. Slowing speech causally lowers confidence for all 3 core judges in every language, with AUC intact
+4. Slowing speech causally lowers confidence for all 11 judges (core judges: in every language, AUC intact)
    (processing-matched ladder). Speeding up does not raise it.
 5. Under ordinary quality loss, false rejects rise selectively for languages outside the judge's
    training data; swapping the training language flips which languages pay (AV-HuBERT), and
