@@ -1,0 +1,106 @@
+[{"stream_name":"stdout","time":1.130334801,"data":"[    0.0s] RUN: /usr/bin/python3 -m pip install -q python_speech_features\n"}
+,{"stream_name":"stdout","time":8.541068563,"data":"[    7.4s] RUN: git clone -q https://github.com/joonson/syncnet_python.git /kaggle/tmp/indicsync_scale/syncnet_python\n"}
+,{"stream_name":"stdout","time":9.356735744,"data":"[    8.2s] RUN: git checkout -q 907c0b5\n"}
+,{"stream_name":"stdout","time":9.362759885,"data":"[    8.2s] RUN: wget -q -O /kaggle/tmp/indicsync_scale/syncnet_python/detectors/s3fd/weights/sfd_face.pth https://www.robots.ox.ac.uk/~vgg/software/lipsync/data/sfd_face.pth\n"}
+,{"stream_name":"stdout","time":9.892462837,"data":"[    8.8s] RUN: wget -q -O /kaggle/tmp/indicsync_scale/syncnet_python/data/syncnet_v2.model https://www.robots.ox.ac.uk/~vgg/software/lipsync/data/syncnet_v2.model\n"}
+,{"stream_name":"stdout","time":20.213541012,"data":"[   19.1s] PyTorch 2.11.0+cu130 | Device: cuda | GPUs: 2\n"}
+,{"stream_name":"stdout","time":20.220649472,"data":"[   19.1s] GPU 0: Tesla T4\n"}
+,{"stream_name":"stdout","time":20.220902005,"data":"[   19.1s] Downloading VividHead metadata.jsonl...\n"}
+,{"stream_name":"stdout","time":23.358903214,"data":"[   22.2s] Streaming https://huggingface.co/datasets/Soul-AILab/VividHead/resolve/main/batch_1.tar | got={}\n"}
+,{"stream_name":"stdout","time":27.66665588,"data":"[   26.5s]   streamed 200 VividHead clips: {'en_white': 125, 'zh': 25, 'en_other': 24, 'en_asian': 23, 'hi': 2, 'es': 1}\n"}
+,{"stream_name":"stdout","time":29.855183366,"data":"[   28.7s]   streamed 400 VividHead clips: {'en_white': 233, 'zh': 56, 'en_other': 53, 'en_asian': 52, 'hi': 3, 'es': 3}\n"}
+,{"stream_name":"stdout","time":32.14638177,"data":"[   31.0s]   streamed 600 VividHead clips: {'en_white': 372, 'zh': 69, 'en_other': 76, 'en_asian': 76, 'hi': 3, 'es': 4}\n"}
+,{"stream_name":"stdout","time":33.040186991,"data":"[   31.9s]   streamed 800 VividHead clips: {'en_white': 518, 'zh': 80, 'en_other': 98, 'en_asian': 94, 'hi': 4, 'es': 6}\n"}
+,{"stream_name":"stdout","time":35.439032816,"data":"[   34.3s]   streamed 1000 VividHead clips: {'en_white': 666, 'zh': 80, 'en_other': 119, 'en_asian': 120, 'hi': 7, 'es': 8}\n"}
+,{"stream_name":"stdout","time":42.322466465,"data":"[   41.2s]   streamed 1200 VividHead clips: {'en_white': 780, 'zh': 80, 'en_other': 199, 'en_asian': 120, 'hi': 9, 'es': 12}\n"}
+,{"stream_name":"stdout","time":332.065431299,"data":"[  330.9s] Streaming https://huggingface.co/datasets/Soul-AILab/VividHead/resolve/main/batch_2.tar | got={'en_white': 780, 'zh': 80, 'en_other': 200, 'en_asian': 120, 'hi': 80, 'es': 70, 'fr': 8}\n"}
+,{"stream_name":"stdout","time":598.618562574,"data":"[  597.5s]   streamed 1400 VividHead clips: {'en_white': 780, 'zh': 80, 'en_other': 200, 'en_asian': 120, 'hi': 80, 'es': 70, 'fr': 20, 'ja': 30, 'ko': 20}\n"}
+,{"stream_name":"stdout","time":623.366133759,"data":"[  622.2s] VividHead streaming done in 600.0s -\u003e 1421 clips: {'en_white': 780, 'zh': 80, 'en_other': 200, 'en_asian': 120, 'hi': 80, 'es': 70, 'fr': 23, 'ja': 41, 'ko': 27}\n"}
+,{"stream_name":"stdout","time":623.479656121,"data":"[  622.3s] TalkVid input dataset not found; skipping TalkVid.\n"}
+,{"stream_name":"stdout","time":623.480870877,"data":"[  622.4s] === 3-CLIP SMOKE TEST ===\n"}
+,{"stream_name":"stdout","time":635.484725683,"data":"[  634.4s] SMOKE TEST PASSED (3/3 clips).\n"}
+,{"stream_name":"stdout","time":635.484763873,"data":"[  634.4s] === CROPPING 1421 CLIPS (VividHead=1421, TalkVid=0) ===\n"}
+,{"stream_name":"stdout","time":1039.612015724,"data":"[ 1038.5s]   cropped 200/1421 -\u003e valid=200\n"}
+,{"stream_name":"stdout","time":1454.14162568,"data":"[ 1453.0s]   cropped 400/1421 -\u003e valid=400\n"}
+,{"stream_name":"stdout","time":1876.101762186,"data":"[ 1875.0s]   cropped 600/1421 -\u003e valid=600\n"}
+,{"stream_name":"stdout","time":2299.745065274,"data":"[ 2298.6s]   cropped 800/1421 -\u003e valid=800\n"}
+,{"stream_name":"stdout","time":2724.917370574,"data":"[ 2723.8s]   cropped 1000/1421 -\u003e valid=1000\n"}
+,{"stream_name":"stdout","time":3149.045052763,"data":"[ 3147.9s]   cropped 1200/1421 -\u003e valid=1200\n"}
+,{"stream_name":"stdout","time":3613.858784144,"data":"[ 3612.7s]   cropped 1400/1421 -\u003e valid=1399\n"}
+,{"stream_name":"stdout","time":3680.907054499,"data":"[ 3679.8s]   cropped 1421/1421 -\u003e valid=1420\n"}
+,{"stream_name":"stdout","time":3681.065509136,"data":"[ 3679.9s] VividHead -\u003e train(en)=955 val(en)=40 test=425 ({'en': 105, 'zh': 80, 'hi': 80, 'es': 70, 'ja': 40, 'ko': 27, 'fr': 23})\n"}
+,{"stream_name":"stdout","time":3681.065537666,"data":"[ 3679.9s] === EXTRACTING STOCK SYNCNET EMBEDDINGS ===\n"}
+,{"stream_name":"stdout","time":3765.768851116,"data":"[ 3764.6s]   embedded 300/1420\n"}
+,{"stream_name":"stdout","time":3850.750595719,"data":"[ 3849.6s]   embedded 600/1420\n"}
+,{"stream_name":"stdout","time":3935.098753902,"data":"[ 3934.0s]   embedded 900/1420\n"}
+,{"stream_name":"stdout","time":4013.074653153,"data":"[ 4011.9s]   embedded 1200/1420\n"}
+,{"stream_name":"stdout","time":4080.608039894,"data":"[ 4079.5s]   embedded 1420/1420\n"}
+,{"stream_name":"stdout","time":4092.792016057,"data":"[ 4091.7s]   [VH] Stock SyncNet v2 (LSE-C)                       | ja FRR=82.5% (57.9-93.6) | gap=1.87 | AUC=0.996/1.0 | FAR1ja=0.0%\n"}
+,{"stream_name":"stdout","time":4105.468004334,"data":"[ 4104.3s]   [VH] Delta-Cosine (Zero-Train)                      | ja FRR=72.5% (50.0-88.4) | gap=1.67 | AUC=0.996/1.0 | FAR1ja=0.0%\n"}
+,{"stream_name":"stdout","time":4105.46827221,"data":"[ 4104.3s] === TRAINING PhaseSync-Lite (VH 900+ en, 3s) ===\n"}
+,{"stream_name":"stdout","time":4236.485762539,"data":"[ 4235.4s]   [VH] PhaseSync-Lite (VH 900+ en, 3s)                | ja FRR=57.5% | gap=1.48 | FAR1ja=10.0%\n"}
+,{"stream_name":"stdout","time":4236.485805547,"data":"[ 4235.4s] === TRAINING PhaseSync-XAttn (VH 900+ en, 3s) ===\n"}
+,{"stream_name":"stderr","time":4236.4982781,"data":"/kaggle/src/script.py:546: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True\n"}
+,{"stream_name":"stderr","time":4236.498297939,"data":"  enc = lambda: nn.TransformerEncoder(\n"}
+,{"stream_name":"stderr","time":4289.005565256,"data":"/kaggle/src/script.py:546: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True\n"}
+,{"stream_name":"stderr","time":4289.005611438,"data":"  enc = lambda: nn.TransformerEncoder(\n"}
+,{"stream_name":"stderr","time":4341.48001062,"data":"/kaggle/src/script.py:546: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True\n"}
+,{"stream_name":"stderr","time":4341.480051369,"data":"  enc = lambda: nn.TransformerEncoder(\n"}
+,{"stream_name":"stdout","time":4404.331541722,"data":"[ 4403.2s]   [VH] PhaseSync-XAttn (VH 900+ en, 3s)               | ja FRR=70.0% | gap=1.52 | FAR1ja=20.0%\n"}
+,{"stream_name":"stdout","time":4404.331596069,"data":"[ 4403.2s] === PRECOMPUTING PITCH-SHIFTED MFCCS FOR 955 ENGLISH TRAIN CLIPS ===\n"}
+,{"stream_name":"stdout","time":4478.855845502,"data":"[ 4477.7s]   pitch-shifted MFCCs: 250/955 (74.5s)\n"}
+,{"stream_name":"stdout","time":4527.703835308,"data":"[ 4526.6s]   pitch-shifted MFCCs: 500/955 (123.4s)\n"}
+,{"stream_name":"stdout","time":4576.702623941,"data":"[ 4575.6s]   pitch-shifted MFCCs: 750/955 (172.4s)\n"}
+,{"stream_name":"stdout","time":4616.647713453,"data":"[ 4615.5s]   pitch-shifted MFCCs: 955/955 (212.3s)\n"}
+,{"stream_name":"stdout","time":4616.732233719,"data":"[ 4615.6s] === TRAINING E2E-AmpAtten (1000+ en) (3 seeds) ===\n"}
+,{"stream_name":"stdout","time":4827.774969052,"data":"[ 4826.6s]   [E2E-AmpAtten s=0] ep=1/4 loss=3.800 val_auc=1.000 val_acc=0.525\n"}
+,{"stream_name":"stdout","time":5019.423222913,"data":"[ 5018.3s]   [E2E-AmpAtten s=0] ep=2/4 loss=3.357 val_auc=1.000 val_acc=0.525\n"}
+,{"stream_name":"stdout","time":5198.599897111,"data":"[ 5197.5s]   [E2E-AmpAtten s=0] ep=3/4 loss=3.289 val_auc=1.000 val_acc=0.525\n"}
+,{"stream_name":"stdout","time":5374.175315764,"data":"[ 5373.0s]   [E2E-AmpAtten s=0] ep=4/4 loss=3.191 val_auc=1.000 val_acc=0.525\n"}
+,{"stream_name":"stderr","time":5749.866437554,"data":"/kaggle/src/script.py:546: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True\n"}
+,{"stream_name":"stderr","time":5749.866574022,"data":"  enc = lambda: nn.TransformerEncoder(\n"}
+,{"stream_name":"stdout","time":5984.402848834,"data":"[ 5983.3s]   [E2E-AmpAtten s=1] ep=1/4 loss=3.699 val_auc=1.000 val_acc=0.550\n"}
+,{"stream_name":"stdout","time":6150.431269854,"data":"[ 6149.3s]   [E2E-AmpAtten s=1] ep=2/4 loss=3.367 val_auc=1.000 val_acc=0.525\n"}
+,{"stream_name":"stdout","time":6306.849951726,"data":"[ 6305.7s]   [E2E-AmpAtten s=1] ep=3/4 loss=3.298 val_auc=1.000 val_acc=0.525\n"}
+,{"stream_name":"stdout","time":6462.268356703,"data":"[ 6461.1s]   [E2E-AmpAtten s=1] ep=4/4 loss=3.236 val_auc=1.000 val_acc=0.550\n"}
+,{"stream_name":"stderr","time":6829.734638462,"data":"/kaggle/src/script.py:546: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True\n"}
+,{"stream_name":"stderr","time":6829.734782379,"data":"  enc = lambda: nn.TransformerEncoder(\n"}
+,{"stream_name":"stdout","time":7048.487130783,"data":"[ 7047.4s]   [E2E-AmpAtten s=2] ep=1/4 loss=3.792 val_auc=1.000 val_acc=0.525\n"}
+,{"stream_name":"stdout","time":7202.580535468,"data":"[ 7201.5s]   [E2E-AmpAtten s=2] ep=2/4 loss=3.347 val_auc=1.000 val_acc=0.525\n"}
+,{"stream_name":"stdout","time":7354.416768865,"data":"[ 7353.3s]   [E2E-AmpAtten s=2] ep=3/4 loss=3.252 val_auc=1.000 val_acc=0.550\n"}
+,{"stream_name":"stdout","time":7508.394646813,"data":"[ 7507.3s]   [E2E-AmpAtten s=2] ep=4/4 loss=3.161 val_auc=1.000 val_acc=0.550\n"}
+,{"stream_name":"stderr","time":7897.028852986,"data":"/kaggle/src/script.py:546: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True\n"}
+,{"stream_name":"stderr","time":7897.029077182,"data":"  enc = lambda: nn.TransformerEncoder(\n"}
+,{"stream_name":"stdout","time":7961.432242088,"data":"[ 7960.3s]   [VH] E2E-AmpAtten (1000+ en) + Delta-Cos            | ja FRR=70.0% (45.4-86.2) | gap=1.61 | FAR1ja=5.0%\n"}
+,{"stream_name":"stdout","time":7972.470906436,"data":"[ 7971.3s]   [VH] E2E-AmpAtten (1000+ en) + PhaseSync-Lite       | ja FRR=62.5% (42.9-83.3) | gap=1.67 | FAR1ja=10.0%\n"}
+,{"stream_name":"stdout","time":7983.402766295,"data":"[ 7982.3s]   [VH] E2E-AmpAtten (1000+ en) + PhaseSync-XAttn      | ja FRR=65.0% (48.3-85.4) | gap=1.63 | FAR1ja=30.0%\n"}
+,{"stream_name":"stdout","time":7983.402809513,"data":"[ 7982.3s] === TRAINING E2E-AmpAtten+PitchAug (1000+ en) (3 seeds) ===\n"}
+,{"stream_name":"stdout","time":8165.867703252,"data":"[ 8164.7s]   [E2E-AmpAtten+PitchAug s=0] ep=1/4 loss=3.811 val_auc=1.000 val_acc=0.525\n"}
+,{"stream_name":"stdout","time":8323.906498613,"data":"[ 8322.8s]   [E2E-AmpAtten+PitchAug s=0] ep=2/4 loss=3.476 val_auc=1.000 val_acc=0.550\n"}
+,{"stream_name":"stdout","time":8476.951710791,"data":"[ 8475.8s]   [E2E-AmpAtten+PitchAug s=0] ep=3/4 loss=3.416 val_auc=1.000 val_acc=0.525\n"}
+,{"stream_name":"stdout","time":8632.248722043,"data":"[ 8631.1s]   [E2E-AmpAtten+PitchAug s=0] ep=4/4 loss=3.354 val_auc=1.000 val_acc=0.525\n"}
+,{"stream_name":"stderr","time":9007.452304663,"data":"/kaggle/src/script.py:546: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True\n"}
+,{"stream_name":"stderr","time":9007.455821907,"data":"  enc = lambda: nn.TransformerEncoder(\n"}
+,{"stream_name":"stdout","time":9227.781653762,"data":"[ 9226.7s]   [E2E-AmpAtten+PitchAug s=1] ep=1/4 loss=3.836 val_auc=1.000 val_acc=0.550\n"}
+,{"stream_name":"stdout","time":9379.759003646,"data":"[ 9378.6s]   [E2E-AmpAtten+PitchAug s=1] ep=2/4 loss=3.448 val_auc=1.000 val_acc=0.550\n"}
+,{"stream_name":"stdout","time":9532.680259239,"data":"[ 9531.6s]   [E2E-AmpAtten+PitchAug s=1] ep=3/4 loss=3.354 val_auc=1.000 val_acc=0.550\n"}
+,{"stream_name":"stdout","time":9688.097010911,"data":"[ 9687.0s]   [E2E-AmpAtten+PitchAug s=1] ep=4/4 loss=3.299 val_auc=1.000 val_acc=0.525\n"}
+,{"stream_name":"stderr","time":10083.03454285,"data":"/kaggle/src/script.py:546: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True\n"}
+,{"stream_name":"stderr","time":10083.034737789,"data":"  enc = lambda: nn.TransformerEncoder(\n"}
+,{"stream_name":"stdout","time":10334.839680389,"data":"[10333.7s]   [E2E-AmpAtten+PitchAug s=2] ep=1/4 loss=3.870 val_auc=1.000 val_acc=0.500\n"}
+,{"stream_name":"stdout","time":10498.726749533,"data":"[10497.6s]   [E2E-AmpAtten+PitchAug s=2] ep=2/4 loss=3.470 val_auc=1.000 val_acc=0.550\n"}
+,{"stream_name":"stdout","time":10652.154524165,"data":"[10651.0s]   [E2E-AmpAtten+PitchAug s=2] ep=3/4 loss=3.374 val_auc=1.000 val_acc=0.575\n"}
+,{"stream_name":"stdout","time":10805.779678909,"data":"[10804.6s]   [E2E-AmpAtten+PitchAug s=2] ep=4/4 loss=3.289 val_auc=1.000 val_acc=0.575\n"}
+,{"stream_name":"stderr","time":11206.745613003,"data":"/kaggle/src/script.py:546: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True\n"}
+,{"stream_name":"stderr","time":11206.745666012,"data":"  enc = lambda: nn.TransformerEncoder(\n"}
+,{"stream_name":"stdout","time":11275.999853701,"data":"[11274.9s]   [VH] E2E-AmpAtten+PitchAug (1000+ en) + Delta-Cos   | ja FRR=72.5% (50.0-89.7) | gap=1.71 | FAR1ja=2.5%\n"}
+,{"stream_name":"stdout","time":11287.924381318,"data":"[11286.8s]   [VH] E2E-AmpAtten+PitchAug (1000+ en) + PhaseSync-Lite | ja FRR=50.0% (35.5-75.6) | gap=1.58 | FAR1ja=12.5%\n"}
+,{"stream_name":"stdout","time":11299.280850844,"data":"[11298.2s]   [VH] E2E-AmpAtten+PitchAug (1000+ en) + PhaseSync-XAttn | ja FRR=57.5% (41.6-86.0) | gap=1.55 | FAR1ja=10.0%\n"}
+,{"stream_name":"stdout","time":11299.446845251,"data":"[11298.3s] === COMPLETE in 188.31 min ===\n"}
+,{"stream_name":"stderr","time":11308.031131673,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":11308.031171995,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":11308.305608751,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":11308.305642728,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":11309.255289138,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":11310.479525028,"data":"[NbConvertApp] Writing 591237 bytes to __results__.html\n"}
+]
