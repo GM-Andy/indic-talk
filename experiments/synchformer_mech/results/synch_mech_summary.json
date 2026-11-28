@@ -1,0 +1,2311 @@
+{
+  "runtime_min": 7.27,
+  "layers": [
+    {
+      "model": "synch_lrs3",
+      "stage": "0_input",
+      "n": 577,
+      "gap_p_near": 0.213,
+      "gap_p_near_ci": [
+        -0.639,
+        0.639
+      ],
+      "gap_p_peak": -0.597,
+      "gap_p_peak_ci": [
+        -2.402,
+        1.086
+      ],
+      "gap_p0": 0.471,
+      "gap_p0_ci": [
+        -0.542,
+        0.473
+      ],
+      "gap_margin_med": -23.842,
+      "gap_margin_med_ci": [
+        -23.842,
+        0.956
+      ],
+      "gap_margin_top2": -0.853,
+      "gap_margin_top2_ci": [
+        -2.98,
+        2.98
+      ],
+      "gap_entropy": 1.463,
+      "gap_entropy_ci": [
+        -47.684,
+        23.842
+      ],
+      "gap_logit_std": -1.707,
+      "gap_logit_std_ci": [
+        -6.109,
+        1.707
+      ],
+      "gap_norm": -381.47,
+      "gap_norm_ci": [
+        -381.47,
+        0.993
+      ],
+      "ja_frr_p_near": 0.0,
+      "ja_frr_p_near_ci": [
+        0.0,
+        0.0
+      ],
+      "ja_frr_margin": 0.0,
+      "ja_frr_margin_ci": [
+        0.0,
+        0.0
+      ],
+      "auc_margin_en": 0.5,
+      "auc_pnear_en": 0.5,
+      "auc_margin_ja": 0.5,
+      "auc_pnear_ja": 0.5,
+      "en_margin_mean": 1.27,
+      "ja_margin_mean": 1.27,
+      "en_pnear_mean": 0.056,
+      "ja_pnear_mean": 0.056
+    },
+    {
+      "model": "synch_lrs3",
+      "stage": "B0_attn",
+      "n": 577,
+      "gap_p_near": -0.344,
+      "gap_p_near_ci": [
+        -0.66,
+        -0.086
+      ],
+      "gap_p_peak": -0.385,
+      "gap_p_peak_ci": [
+        -0.702,
+        -0.124
+      ],
+      "gap_p0": -0.526,
+      "gap_p0_ci": [
+        -0.836,
+        -0.264
+      ],
+      "gap_margin_med": -0.511,
+      "gap_margin_med_ci": [
+        -0.85,
+        -0.246
+      ],
+      "gap_margin_top2": -0.039,
+      "gap_margin_top2_ci": [
+        -0.305,
+        0.169
+      ],
+      "gap_entropy": 0.45,
+      "gap_entropy_ci": [
+        0.156,
+        0.797
+      ],
+      "gap_logit_std": -0.298,
+      "gap_logit_std_ci": [
+        -0.633,
+        -0.02
+      ],
+      "gap_norm": -0.913,
+      "gap_norm_ci": [
+        -1.328,
+        -0.567
+      ],
+      "ja_frr_p_near": 5.9,
+      "ja_frr_p_near_ci": [
+        1.7,
+        15.9
+      ],
+      "ja_frr_margin": 5.9,
+      "ja_frr_margin_ci": [
+        1.0,
+        10.5
+      ],
+      "auc_margin_en": 0.487,
+      "auc_pnear_en": 0.529,
+      "auc_margin_ja": 0.486,
+      "auc_pnear_ja": 0.537,
+      "en_margin_mean": 1.04,
+      "ja_margin_mean": 1.16,
+      "en_pnear_mean": 0.056,
+      "ja_pnear_mean": 0.059
+    },
+    {
+      "model": "synch_lrs3",
+      "stage": "B0_mlp",
+      "n": 577,
+      "gap_p_near": -0.299,
+      "gap_p_near_ci": [
+        -0.595,
+        -0.025
+      ],
+      "gap_p_peak": -0.688,
+      "gap_p_peak_ci": [
+        -1.051,
+        -0.383
+      ],
+      "gap_p0": -0.55,
+      "gap_p0_ci": [
+        -0.837,
+        -0.303
+      ],
+      "gap_margin_med": -0.647,
+      "gap_margin_med_ci": [
+        -0.966,
+        -0.379
+      ],
+      "gap_margin_top2": -0.263,
+      "gap_margin_top2_ci": [
+        -0.605,
+        0.022
+      ],
+      "gap_entropy": 0.619,
+      "gap_entropy_ci": [
+        0.318,
+        1.01
+      ],
+      "gap_logit_std": -0.496,
+      "gap_logit_std_ci": [
+        -0.876,
+        -0.183
+      ],
+      "gap_norm": -0.531,
+      "gap_norm_ci": [
+        -0.828,
+        -0.231
+      ],
+      "ja_frr_p_near": 7.6,
+      "ja_frr_p_near_ci": [
+        1.8,
+        16.7
+      ],
+      "ja_frr_margin": 4.2,
+      "ja_frr_margin_ci": [
+        1.4,
+        12.2
+      ],
+      "auc_margin_en": 0.487,
+      "auc_pnear_en": 0.525,
+      "auc_margin_ja": 0.486,
+      "auc_pnear_ja": 0.535,
+      "en_margin_mean": 0.8,
+      "ja_margin_mean": 0.93,
+      "en_pnear_mean": 0.085,
+      "ja_pnear_mean": 0.087
+    },
+    {
+      "model": "synch_lrs3",
+      "stage": "B1_attn",
+      "n": 577,
+      "gap_p_near": 0.984,
+      "gap_p_near_ci": [
+        0.73,
+        1.296
+      ],
+      "gap_p_peak": 0.838,
+      "gap_p_peak_ci": [
+        0.614,
+        1.08
+      ],
+      "gap_p0": 0.305,
+      "gap_p0_ci": [
+        0.097,
+        0.494
+      ],
+      "gap_margin_med": 0.892,
+      "gap_margin_med_ci": [
+        0.652,
+        1.16
+      ],
+      "gap_margin_top2": 0.568,
+      "gap_margin_top2_ci": [
+        0.349,
+        0.78
+      ],
+      "gap_entropy": -0.905,
+      "gap_entropy_ci": [
+        -1.145,
+        -0.679
+      ],
+      "gap_logit_std": 1.122,
+      "gap_logit_std_ci": [
+        0.852,
+        1.449
+      ],
+      "gap_norm": 0.156,
+      "gap_norm_ci": [
+        -0.123,
+        0.449
+      ],
+      "ja_frr_p_near": 40.7,
+      "ja_frr_p_near_ci": [
+        29.1,
+        54.6
+      ],
+      "ja_frr_margin": 39.0,
+      "ja_frr_margin_ci": [
+        19.6,
+        53.6
+      ],
+      "auc_margin_en": 0.877,
+      "auc_pnear_en": 0.982,
+      "auc_margin_ja": 0.635,
+      "auc_pnear_ja": 0.864,
+      "en_margin_mean": 3.31,
+      "ja_margin_mean": 2.31,
+      "en_pnear_mean": 0.517,
+      "ja_pnear_mean": 0.3
+    },
+    {
+      "model": "synch_lrs3",
+      "stage": "B1_mlp",
+      "n": 577,
+      "gap_p_near": 0.975,
+      "gap_p_near_ci": [
+        0.742,
+        1.269
+      ],
+      "gap_p_peak": 0.758,
+      "gap_p_peak_ci": [
+        0.543,
+        0.983
+      ],
+      "gap_p0": 0.366,
+      "gap_p0_ci": [
+        0.172,
+        0.552
+      ],
+      "gap_margin_med": 0.834,
+      "gap_margin_med_ci": [
+        0.594,
+        1.104
+      ],
+      "gap_margin_top2": 0.456,
+      "gap_margin_top2_ci": [
+        0.244,
+        0.662
+      ],
+      "gap_entropy": -0.837,
+      "gap_entropy_ci": [
+        -1.066,
+        -0.629
+      ],
+      "gap_logit_std": 1.048,
+      "gap_logit_std_ci": [
+        0.794,
+        1.366
+      ],
+      "gap_norm": 0.023,
+      "gap_norm_ci": [
+        -0.27,
+        0.308
+      ],
+      "ja_frr_p_near": 41.5,
+      "ja_frr_p_near_ci": [
+        29.1,
+        57.6
+      ],
+      "ja_frr_margin": 39.0,
+      "ja_frr_margin_ci": [
+        19.4,
+        51.8
+      ],
+      "auc_margin_en": 0.85,
+      "auc_pnear_en": 0.983,
+      "auc_margin_ja": 0.6,
+      "auc_pnear_ja": 0.862,
+      "en_margin_mean": 2.86,
+      "ja_margin_mean": 2.05,
+      "en_pnear_mean": 0.453,
+      "ja_pnear_mean": 0.263
+    },
+    {
+      "model": "synch_lrs3",
+      "stage": "B2_attn",
+      "n": 577,
+      "gap_p_near": 0.595,
+      "gap_p_near_ci": [
+        0.221,
+        1.643
+      ],
+      "gap_p_peak": 1.277,
+      "gap_p_peak_ci": [
+        0.781,
+        2.065
+      ],
+      "gap_p0": 0.131,
+      "gap_p0_ci": [
+        -0.163,
+        0.348
+      ],
+      "gap_margin_med": 1.714,
+      "gap_margin_med_ci": [
+        1.275,
+        2.334
+      ],
+      "gap_margin_top2": 0.657,
+      "gap_margin_top2_ci": [
+        0.375,
+        0.964
+      ],
+      "gap_entropy": -1.875,
+      "gap_entropy_ci": [
+        -2.755,
+        -1.259
+      ],
+      "gap_logit_std": 1.591,
+      "gap_logit_std_ci": [
+        1.133,
+        2.259
+      ],
+      "gap_norm": 0.875,
+      "gap_norm_ci": [
+        0.543,
+        1.242
+      ],
+      "ja_frr_p_near": 39.8,
+      "ja_frr_p_near_ci": [
+        21.5,
+        59.3
+      ],
+      "ja_frr_margin": 58.5,
+      "ja_frr_margin_ci": [
+        41.4,
+        72.7
+      ],
+      "auc_margin_en": 0.991,
+      "auc_pnear_en": 0.984,
+      "auc_margin_ja": 0.867,
+      "auc_pnear_ja": 0.971,
+      "en_margin_mean": 13.24,
+      "ja_margin_mean": 9.58,
+      "en_pnear_mean": 0.951,
+      "ja_pnear_mean": 0.839
+    },
+    {
+      "model": "synch_lrs3",
+      "stage": "B2_mlp_final",
+      "n": 577,
+      "gap_p_near": 0.441,
+      "gap_p_near_ci": [
+        0.109,
+        1.384
+      ],
+      "gap_p_peak": 1.071,
+      "gap_p_peak_ci": [
+        0.559,
+        1.968
+      ],
+      "gap_p0": 0.122,
+      "gap_p0_ci": [
+        -0.179,
+        0.341
+      ],
+      "gap_margin_med": 1.782,
+      "gap_margin_med_ci": [
+        1.282,
+        2.503
+      ],
+      "gap_margin_top2": 0.623,
+      "gap_margin_top2_ci": [
+        0.334,
+        0.924
+      ],
+      "gap_entropy": -1.599,
+      "gap_entropy_ci": [
+        -2.633,
+        -0.968
+      ],
+      "gap_logit_std": 1.618,
+      "gap_logit_std_ci": [
+        1.113,
+        2.396
+      ],
+      "gap_norm": 1.317,
+      "gap_norm_ci": [
+        0.92,
+        1.797
+      ],
+      "ja_frr_p_near": 36.4,
+      "ja_frr_p_near_ci": [
+        20.7,
+        61.9
+      ],
+      "ja_frr_margin": 58.5,
+      "ja_frr_margin_ci": [
+        37.7,
+        70.3
+      ],
+      "auc_margin_en": 0.991,
+      "auc_pnear_en": 0.981,
+      "auc_margin_ja": 0.869,
+      "auc_pnear_ja": 0.971,
+      "en_margin_mean": 16.77,
+      "ja_margin_mean": 12.54,
+      "en_pnear_mean": 0.956,
+      "ja_pnear_mean": 0.873
+    },
+    {
+      "model": "synch_lrs3",
+      "stage": "abl_no_B2_attn",
+      "n": 577,
+      "gap_p_near": 1.106,
+      "gap_p_near_ci": [
+        0.813,
+        1.484
+      ],
+      "gap_p_peak": 0.969,
+      "gap_p_peak_ci": [
+        0.72,
+        1.258
+      ],
+      "gap_p0": 0.259,
+      "gap_p0_ci": [
+        0.044,
+        0.448
+      ],
+      "gap_margin_med": 0.952,
+      "gap_margin_med_ci": [
+        0.716,
+        1.225
+      ],
+      "gap_margin_top2": 0.639,
+      "gap_margin_top2_ci": [
+        0.424,
+        0.85
+      ],
+      "gap_entropy": -0.999,
+      "gap_entropy_ci": [
+        -1.283,
+        -0.76
+      ],
+      "gap_logit_std": 1.104,
+      "gap_logit_std_ci": [
+        0.852,
+        1.411
+      ],
+      "gap_norm": 0.195,
+      "gap_norm_ci": [
+        -0.082,
+        0.474
+      ],
+      "ja_frr_p_near": 45.8,
+      "ja_frr_p_near_ci": [
+        27.8,
+        60.6
+      ],
+      "ja_frr_margin": 40.7,
+      "ja_frr_margin_ci": [
+        26.0,
+        53.9
+      ],
+      "auc_margin_en": 0.908,
+      "auc_pnear_en": 0.986,
+      "auc_margin_ja": 0.675,
+      "auc_pnear_ja": 0.866,
+      "en_margin_mean": 4.29,
+      "ja_margin_mean": 2.83,
+      "en_pnear_mean": 0.66,
+      "ja_pnear_mean": 0.379
+    },
+    {
+      "model": "synch_lrs3",
+      "stage": "abl_B2_head0",
+      "n": 577,
+      "gap_p_near": 0.466,
+      "gap_p_near_ci": [
+        0.123,
+        1.606
+      ],
+      "gap_p_peak": 0.955,
+      "gap_p_peak_ci": [
+        0.462,
+        1.718
+      ],
+      "gap_p0": 0.133,
+      "gap_p0_ci": [
+        -0.16,
+        0.353
+      ],
+      "gap_margin_med": 1.755,
+      "gap_margin_med_ci": [
+        1.268,
+        2.488
+      ],
+      "gap_margin_top2": 0.59,
+      "gap_margin_top2_ci": [
+        0.306,
+        0.883
+      ],
+      "gap_entropy": -1.481,
+      "gap_entropy_ci": [
+        -2.42,
+        -0.865
+      ],
+      "gap_logit_std": 1.634,
+      "gap_logit_std_ci": [
+        1.123,
+        2.416
+      ],
+      "gap_norm": 1.318,
+      "gap_norm_ci": [
+        0.921,
+        1.789
+      ],
+      "ja_frr_p_near": 34.7,
+      "ja_frr_p_near_ci": [
+        19.6,
+        60.4
+      ],
+      "ja_frr_margin": 56.8,
+      "ja_frr_margin_ci": [
+        37.8,
+        68.8
+      ],
+      "auc_margin_en": 0.993,
+      "auc_pnear_en": 0.981,
+      "auc_margin_ja": 0.884,
+      "auc_pnear_ja": 0.971,
+      "en_margin_mean": 16.65,
+      "ja_margin_mean": 12.42,
+      "en_pnear_mean": 0.96,
+      "ja_pnear_mean": 0.877
+    },
+    {
+      "model": "synch_lrs3",
+      "stage": "abl_B2_head1",
+      "n": 577,
+      "gap_p_near": 0.399,
+      "gap_p_near_ci": [
+        0.074,
+        1.323
+      ],
+      "gap_p_peak": 1.2,
+      "gap_p_peak_ci": [
+        0.622,
+        2.257
+      ],
+      "gap_p0": 0.093,
+      "gap_p0_ci": [
+        -0.209,
+        0.318
+      ],
+      "gap_margin_med": 1.791,
+      "gap_margin_med_ci": [
+        1.31,
+        2.507
+      ],
+      "gap_margin_top2": 0.65,
+      "gap_margin_top2_ci": [
+        0.369,
+        0.955
+      ],
+      "gap_entropy": -1.697,
+      "gap_entropy_ci": [
+        -2.789,
+        -1.022
+      ],
+      "gap_logit_std": 1.663,
+      "gap_logit_std_ci": [
+        1.164,
+        2.436
+      ],
+      "gap_norm": 1.326,
+      "gap_norm_ci": [
+        0.934,
+        1.798
+      ],
+      "ja_frr_p_near": 36.4,
+      "ja_frr_p_near_ci": [
+        21.6,
+        62.1
+      ],
+      "ja_frr_margin": 61.0,
+      "ja_frr_margin_ci": [
+        40.5,
+        73.1
+      ],
+      "auc_margin_en": 0.994,
+      "auc_pnear_en": 0.983,
+      "auc_margin_ja": 0.89,
+      "auc_pnear_ja": 0.969,
+      "en_margin_mean": 16.39,
+      "ja_margin_mean": 12.19,
+      "en_pnear_mean": 0.958,
+      "ja_pnear_mean": 0.883
+    },
+    {
+      "model": "synch_lrs3",
+      "stage": "abl_B2_head2",
+      "n": 577,
+      "gap_p_near": 0.549,
+      "gap_p_near_ci": [
+        0.183,
+        1.58
+      ],
+      "gap_p_peak": 1.459,
+      "gap_p_peak_ci": [
+        0.825,
+        2.62
+      ],
+      "gap_p0": 0.127,
+      "gap_p0_ci": [
+        -0.169,
+        0.347
+      ],
+      "gap_margin_med": 1.785,
+      "gap_margin_med_ci": [
+        1.299,
+        2.486
+      ],
+      "gap_margin_top2": 0.704,
+      "gap_margin_top2_ci": [
+        0.423,
+        1.005
+      ],
+      "gap_entropy": -2.012,
+      "gap_entropy_ci": [
+        -3.135,
+        -1.272
+      ],
+      "gap_logit_std": 1.651,
+      "gap_logit_std_ci": [
+        1.169,
+        2.368
+      ],
+      "gap_norm": 1.228,
+      "gap_norm_ci": [
+        0.844,
+        1.69
+      ],
+      "ja_frr_p_near": 39.8,
+      "ja_frr_p_near_ci": [
+        23.1,
+        62.7
+      ],
+      "ja_frr_margin": 58.5,
+      "ja_frr_margin_ci": [
+        40.8,
+        72.7
+      ],
+      "auc_margin_en": 0.992,
+      "auc_pnear_en": 0.984,
+      "auc_margin_ja": 0.856,
+      "auc_pnear_ja": 0.971,
+      "en_margin_mean": 16.0,
+      "ja_margin_mean": 11.57,
+      "en_pnear_mean": 0.953,
+      "ja_pnear_mean": 0.846
+    },
+    {
+      "model": "synch_lrs3",
+      "stage": "abl_B2_head3",
+      "n": 577,
+      "gap_p_near": 0.574,
+      "gap_p_near_ci": [
+        0.204,
+        1.703
+      ],
+      "gap_p_peak": 0.861,
+      "gap_p_peak_ci": [
+        0.427,
+        1.589
+      ],
+      "gap_p0": 0.138,
+      "gap_p0_ci": [
+        -0.153,
+        0.36
+      ],
+      "gap_margin_med": 1.706,
+      "gap_margin_med_ci": [
+        1.235,
+        2.344
+      ],
+      "gap_margin_top2": 0.584,
+      "gap_margin_top2_ci": [
+        0.308,
+        0.873
+      ],
+      "gap_entropy": -1.558,
+      "gap_entropy_ci": [
+        -2.391,
+        -0.979
+      ],
+      "gap_logit_std": 1.625,
+      "gap_logit_std_ci": [
+        1.15,
+        2.319
+      ],
+      "gap_norm": 1.243,
+      "gap_norm_ci": [
+        0.881,
+        1.685
+      ],
+      "ja_frr_p_near": 38.1,
+      "ja_frr_p_near_ci": [
+        23.2,
+        65.6
+      ],
+      "ja_frr_margin": 61.0,
+      "ja_frr_margin_ci": [
+        40.0,
+        72.4
+      ],
+      "auc_margin_en": 0.99,
+      "auc_pnear_en": 0.983,
+      "auc_margin_ja": 0.864,
+      "auc_pnear_ja": 0.967,
+      "en_margin_mean": 15.81,
+      "ja_margin_mean": 11.54,
+      "en_pnear_mean": 0.957,
+      "ja_pnear_mean": 0.849
+    },
+    {
+      "model": "synch_lrs3",
+      "stage": "abl_B2_head4",
+      "n": 577,
+      "gap_p_near": 0.507,
+      "gap_p_near_ci": [
+        0.161,
+        1.56
+      ],
+      "gap_p_peak": 1.25,
+      "gap_p_peak_ci": [
+        0.651,
+        2.623
+      ],
+      "gap_p0": 0.136,
+      "gap_p0_ci": [
+        -0.166,
+        0.352
+      ],
+      "gap_margin_med": 1.73,
+      "gap_margin_med_ci": [
+        1.237,
+        2.414
+      ],
+      "gap_margin_top2": 0.691,
+      "gap_margin_top2_ci": [
+        0.403,
+        1.002
+      ],
+      "gap_entropy": -1.895,
+      "gap_entropy_ci": [
+        -3.186,
+        -1.133
+      ],
+      "gap_logit_std": 1.581,
+      "gap_logit_std_ci": [
+        1.105,
+        2.317
+      ],
+      "gap_norm": 1.259,
+      "gap_norm_ci": [
+        0.875,
+        1.732
+      ],
+      "ja_frr_p_near": 35.6,
+      "ja_frr_p_near_ci": [
+        20.7,
+        62.4
+      ],
+      "ja_frr_margin": 60.2,
+      "ja_frr_margin_ci": [
+        38.1,
+        70.4
+      ],
+      "auc_margin_en": 0.991,
+      "auc_pnear_en": 0.981,
+      "auc_margin_ja": 0.87,
+      "auc_pnear_ja": 0.972,
+      "en_margin_mean": 16.45,
+      "ja_margin_mean": 12.23,
+      "en_pnear_mean": 0.958,
+      "ja_pnear_mean": 0.864
+    },
+    {
+      "model": "synch_lrs3",
+      "stage": "abl_B2_head5",
+      "n": 577,
+      "gap_p_near": 0.493,
+      "gap_p_near_ci": [
+        0.146,
+        1.505
+      ],
+      "gap_p_peak": 1.169,
+      "gap_p_peak_ci": [
+        0.611,
+        2.145
+      ],
+      "gap_p0": 0.122,
+      "gap_p0_ci": [
+        -0.183,
+        0.342
+      ],
+      "gap_margin_med": 1.751,
+      "gap_margin_med_ci": [
+        1.261,
+        2.435
+      ],
+      "gap_margin_top2": 0.649,
+      "gap_margin_top2_ci": [
+        0.362,
+        0.949
+      ],
+      "gap_entropy": -1.722,
+      "gap_entropy_ci": [
+        -2.841,
+        -1.037
+      ],
+      "gap_logit_std": 1.624,
+      "gap_logit_std_ci": [
+        1.134,
+        2.353
+      ],
+      "gap_norm": 1.254,
+      "gap_norm_ci": [
+        0.869,
+        1.693
+      ],
+      "ja_frr_p_near": 34.7,
+      "ja_frr_p_near_ci": [
+        21.9,
+        64.9
+      ],
+      "ja_frr_margin": 53.4,
+      "ja_frr_margin_ci": [
+        41.4,
+        67.3
+      ],
+      "auc_margin_en": 0.992,
+      "auc_pnear_en": 0.978,
+      "auc_margin_ja": 0.865,
+      "auc_pnear_ja": 0.968,
+      "en_margin_mean": 16.22,
+      "ja_margin_mean": 11.95,
+      "en_pnear_mean": 0.957,
+      "ja_pnear_mean": 0.863
+    },
+    {
+      "model": "synch_lrs3",
+      "stage": "abl_B2_head6",
+      "n": 577,
+      "gap_p_near": 0.516,
+      "gap_p_near_ci": [
+        0.167,
+        1.545
+      ],
+      "gap_p_peak": 1.205,
+      "gap_p_peak_ci": [
+        0.66,
+        2.251
+      ],
+      "gap_p0": 0.119,
+      "gap_p0_ci": [
+        -0.181,
+        0.338
+      ],
+      "gap_margin_med": 1.769,
+      "gap_margin_med_ci": [
+        1.278,
+        2.493
+      ],
+      "gap_margin_top2": 0.662,
+      "gap_margin_top2_ci": [
+        0.381,
+        0.96
+      ],
+      "gap_entropy": -1.787,
+      "gap_entropy_ci": [
+        -2.898,
+        -1.102
+      ],
+      "gap_logit_std": 1.609,
+      "gap_logit_std_ci": [
+        1.114,
+        2.389
+      ],
+      "gap_norm": 1.283,
+      "gap_norm_ci": [
+        0.898,
+        1.751
+      ],
+      "ja_frr_p_near": 38.1,
+      "ja_frr_p_near_ci": [
+        23.4,
+        62.8
+      ],
+      "ja_frr_margin": 59.3,
+      "ja_frr_margin_ci": [
+        40.9,
+        71.8
+      ],
+      "auc_margin_en": 0.989,
+      "auc_pnear_en": 0.982,
+      "auc_margin_ja": 0.86,
+      "auc_pnear_ja": 0.97,
+      "en_margin_mean": 16.17,
+      "ja_margin_mean": 11.83,
+      "en_pnear_mean": 0.955,
+      "ja_pnear_mean": 0.857
+    },
+    {
+      "model": "synch_lrs3",
+      "stage": "abl_B2_head7",
+      "n": 577,
+      "gap_p_near": 0.482,
+      "gap_p_near_ci": [
+        0.143,
+        1.435
+      ],
+      "gap_p_peak": 0.839,
+      "gap_p_peak_ci": [
+        0.42,
+        1.597
+      ],
+      "gap_p0": 0.11,
+      "gap_p0_ci": [
+        -0.192,
+        0.333
+      ],
+      "gap_margin_med": 1.693,
+      "gap_margin_med_ci": [
+        1.225,
+        2.337
+      ],
+      "gap_margin_top2": 0.628,
+      "gap_margin_top2_ci": [
+        0.363,
+        0.917
+      ],
+      "gap_entropy": -1.445,
+      "gap_entropy_ci": [
+        -2.397,
+        -0.855
+      ],
+      "gap_logit_std": 1.564,
+      "gap_logit_std_ci": [
+        1.108,
+        2.232
+      ],
+      "gap_norm": 1.135,
+      "gap_norm_ci": [
+        0.786,
+        1.575
+      ],
+      "ja_frr_p_near": 35.6,
+      "ja_frr_p_near_ci": [
+        18.6,
+        59.6
+      ],
+      "ja_frr_margin": 60.2,
+      "ja_frr_margin_ci": [
+        40.8,
+        71.5
+      ],
+      "auc_margin_en": 0.991,
+      "auc_pnear_en": 0.981,
+      "auc_margin_ja": 0.881,
+      "auc_pnear_ja": 0.968,
+      "en_margin_mean": 15.99,
+      "ja_margin_mean": 11.82,
+      "en_pnear_mean": 0.955,
+      "ja_pnear_mean": 0.866
+    },
+    {
+      "model": "synch_audioset",
+      "stage": "0_input",
+      "n": 577,
+      "gap_p_near": 1.705,
+      "gap_p_near_ci": [
+        -0.895,
+        2.235
+      ],
+      "gap_p_peak": -0.298,
+      "gap_p_peak_ci": [
+        -0.895,
+        1.279
+      ],
+      "gap_p0": -0.314,
+      "gap_p0_ci": [
+        -0.314,
+        0.314
+      ],
+      "gap_margin_med": 0.46,
+      "gap_margin_med_ci": [
+        -1.572,
+        11.921
+      ],
+      "gap_margin_top2": 2.98,
+      "gap_margin_top2_ci": [
+        -0.746,
+        2.98
+      ],
+      "gap_entropy": -47.684,
+      "gap_entropy_ci": [
+        -47.684,
+        0.975
+      ],
+      "gap_logit_std": 0.853,
+      "gap_logit_std_ci": [
+        -5.96,
+        5.96
+      ],
+      "gap_norm": 0.993,
+      "gap_norm_ci": [
+        -381.47,
+        1.986
+      ],
+      "ja_frr_p_near": 0.0,
+      "ja_frr_p_near_ci": [
+        0.0,
+        0.0
+      ],
+      "ja_frr_margin": 0.0,
+      "ja_frr_margin_ci": [
+        0.0,
+        0.0
+      ],
+      "auc_margin_en": 0.5,
+      "auc_pnear_en": 0.5,
+      "auc_margin_ja": 0.5,
+      "auc_pnear_ja": 0.5,
+      "en_margin_mean": 0.89,
+      "ja_margin_mean": 0.89,
+      "en_pnear_mean": 0.072,
+      "ja_pnear_mean": 0.072
+    },
+    {
+      "model": "synch_audioset",
+      "stage": "B0_attn",
+      "n": 577,
+      "gap_p_near": -1.011,
+      "gap_p_near_ci": [
+        -1.368,
+        -0.688
+      ],
+      "gap_p_peak": 0.428,
+      "gap_p_peak_ci": [
+        0.127,
+        0.75
+      ],
+      "gap_p0": -0.994,
+      "gap_p0_ci": [
+        -1.389,
+        -0.669
+      ],
+      "gap_margin_med": 0.433,
+      "gap_margin_med_ci": [
+        0.148,
+        0.729
+      ],
+      "gap_margin_top2": -0.248,
+      "gap_margin_top2_ci": [
+        -0.55,
+        0.015
+      ],
+      "gap_entropy": -0.449,
+      "gap_entropy_ci": [
+        -0.705,
+        -0.198
+      ],
+      "gap_logit_std": 0.513,
+      "gap_logit_std_ci": [
+        0.232,
+        0.803
+      ],
+      "gap_norm": -0.77,
+      "gap_norm_ci": [
+        -1.181,
+        -0.409
+      ],
+      "ja_frr_p_near": 3.4,
+      "ja_frr_p_near_ci": [
+        0.0,
+        6.5
+      ],
+      "ja_frr_margin": 26.3,
+      "ja_frr_margin_ci": [
+        15.4,
+        39.9
+      ],
+      "auc_margin_en": 0.508,
+      "auc_pnear_en": 0.504,
+      "auc_margin_ja": 0.503,
+      "auc_pnear_ja": 0.5,
+      "en_margin_mean": 1.25,
+      "ja_margin_mean": 1.1,
+      "en_pnear_mean": 0.072,
+      "ja_pnear_mean": 0.084
+    },
+    {
+      "model": "synch_audioset",
+      "stage": "B0_mlp",
+      "n": 577,
+      "gap_p_near": -0.784,
+      "gap_p_near_ci": [
+        -1.099,
+        -0.525
+      ],
+      "gap_p_peak": 0.38,
+      "gap_p_peak_ci": [
+        0.121,
+        0.625
+      ],
+      "gap_p0": -0.608,
+      "gap_p0_ci": [
+        -0.907,
+        -0.322
+      ],
+      "gap_margin_med": 0.418,
+      "gap_margin_med_ci": [
+        0.151,
+        0.681
+      ],
+      "gap_margin_top2": -0.042,
+      "gap_margin_top2_ci": [
+        -0.342,
+        0.217
+      ],
+      "gap_entropy": -0.349,
+      "gap_entropy_ci": [
+        -0.578,
+        -0.126
+      ],
+      "gap_logit_std": 0.434,
+      "gap_logit_std_ci": [
+        0.166,
+        0.7
+      ],
+      "gap_norm": -0.106,
+      "gap_norm_ci": [
+        -0.441,
+        0.22
+      ],
+      "ja_frr_p_near": 2.5,
+      "ja_frr_p_near_ci": [
+        0.0,
+        9.5
+      ],
+      "ja_frr_margin": 25.4,
+      "ja_frr_margin_ci": [
+        12.7,
+        40.5
+      ],
+      "auc_margin_en": 0.499,
+      "auc_pnear_en": 0.5,
+      "auc_margin_ja": 0.497,
+      "auc_pnear_ja": 0.5,
+      "en_margin_mean": 0.32,
+      "ja_margin_mean": 0.29,
+      "en_pnear_mean": 0.128,
+      "ja_pnear_mean": 0.131
+    },
+    {
+      "model": "synch_audioset",
+      "stage": "B1_attn",
+      "n": 577,
+      "gap_p_near": 0.347,
+      "gap_p_near_ci": [
+        0.103,
+        0.63
+      ],
+      "gap_p_peak": 0.206,
+      "gap_p_peak_ci": [
+        -0.074,
+        0.474
+      ],
+      "gap_p0": 0.311,
+      "gap_p0_ci": [
+        0.081,
+        0.571
+      ],
+      "gap_margin_med": 0.212,
+      "gap_margin_med_ci": [
+        -0.059,
+        0.47
+      ],
+      "gap_margin_top2": 0.007,
+      "gap_margin_top2_ci": [
+        -0.28,
+        0.249
+      ],
+      "gap_entropy": -0.157,
+      "gap_entropy_ci": [
+        -0.422,
+        0.14
+      ],
+      "gap_logit_std": 0.202,
+      "gap_logit_std_ci": [
+        -0.095,
+        0.506
+      ],
+      "gap_norm": -0.157,
+      "gap_norm_ci": [
+        -0.559,
+        0.202
+      ],
+      "ja_frr_p_near": 20.3,
+      "ja_frr_p_near_ci": [
+        12.3,
+        32.6
+      ],
+      "ja_frr_margin": 24.6,
+      "ja_frr_margin_ci": [
+        12.7,
+        35.1
+      ],
+      "auc_margin_en": 0.366,
+      "auc_pnear_en": 0.997,
+      "auc_margin_ja": 0.39,
+      "auc_pnear_ja": 0.95,
+      "en_margin_mean": 0.49,
+      "ja_margin_mean": 0.46,
+      "en_pnear_mean": 0.186,
+      "ja_pnear_mean": 0.178
+    },
+    {
+      "model": "synch_audioset",
+      "stage": "B1_mlp",
+      "n": 577,
+      "gap_p_near": 0.658,
+      "gap_p_near_ci": [
+        0.359,
+        1.012
+      ],
+      "gap_p_peak": 0.511,
+      "gap_p_peak_ci": [
+        0.224,
+        0.808
+      ],
+      "gap_p0": 0.596,
+      "gap_p0_ci": [
+        0.317,
+        0.911
+      ],
+      "gap_margin_med": 0.54,
+      "gap_margin_med_ci": [
+        0.267,
+        0.83
+      ],
+      "gap_margin_top2": 0.18,
+      "gap_margin_top2_ci": [
+        -0.075,
+        0.428
+      ],
+      "gap_entropy": -0.371,
+      "gap_entropy_ci": [
+        -0.672,
+        -0.095
+      ],
+      "gap_logit_std": 0.406,
+      "gap_logit_std_ci": [
+        0.095,
+        0.759
+      ],
+      "gap_norm": -0.437,
+      "gap_norm_ci": [
+        -0.873,
+        -0.084
+      ],
+      "ja_frr_p_near": 32.2,
+      "ja_frr_p_near_ci": [
+        21.8,
+        42.1
+      ],
+      "ja_frr_margin": 23.7,
+      "ja_frr_margin_ci": [
+        15.8,
+        34.2
+      ],
+      "auc_margin_en": 0.84,
+      "auc_pnear_en": 1.0,
+      "auc_margin_ja": 0.749,
+      "auc_pnear_ja": 0.961,
+      "en_margin_mean": 0.61,
+      "ja_margin_mean": 0.52,
+      "en_pnear_mean": 0.213,
+      "ja_pnear_mean": 0.2
+    },
+    {
+      "model": "synch_audioset",
+      "stage": "B2_attn",
+      "n": 577,
+      "gap_p_near": 1.053,
+      "gap_p_near_ci": [
+        0.151,
+        11.818
+      ],
+      "gap_p_peak": 0.287,
+      "gap_p_peak_ci": [
+        -0.045,
+        0.679
+      ],
+      "gap_p0": 0.051,
+      "gap_p0_ci": [
+        -0.199,
+        0.384
+      ],
+      "gap_margin_med": 0.875,
+      "gap_margin_med_ci": [
+        0.522,
+        1.369
+      ],
+      "gap_margin_top2": 0.153,
+      "gap_margin_top2_ci": [
+        -0.1,
+        0.411
+      ],
+      "gap_entropy": -0.625,
+      "gap_entropy_ci": [
+        -1.191,
+        -0.183
+      ],
+      "gap_logit_std": 0.99,
+      "gap_logit_std_ci": [
+        0.6,
+        1.512
+      ],
+      "gap_norm": -0.017,
+      "gap_norm_ci": [
+        -0.345,
+        0.312
+      ],
+      "ja_frr_p_near": 32.2,
+      "ja_frr_p_near_ci": [
+        20.0,
+        47.5
+      ],
+      "ja_frr_margin": 37.3,
+      "ja_frr_margin_ci": [
+        20.6,
+        45.8
+      ],
+      "auc_margin_en": 1.0,
+      "auc_pnear_en": 1.0,
+      "auc_margin_ja": 0.978,
+      "auc_pnear_ja": 0.981,
+      "en_margin_mean": 9.56,
+      "ja_margin_mean": 8.6,
+      "en_pnear_mean": 0.992,
+      "ja_pnear_mean": 0.957
+    },
+    {
+      "model": "synch_audioset",
+      "stage": "B2_mlp_final",
+      "n": 577,
+      "gap_p_near": 1.052,
+      "gap_p_near_ci": [
+        0.275,
+        5.145
+      ],
+      "gap_p_peak": 0.53,
+      "gap_p_peak_ci": [
+        0.209,
+        0.925
+      ],
+      "gap_p0": 0.165,
+      "gap_p0_ci": [
+        -0.082,
+        0.495
+      ],
+      "gap_margin_med": 1.012,
+      "gap_margin_med_ci": [
+        0.707,
+        1.454
+      ],
+      "gap_margin_top2": 0.345,
+      "gap_margin_top2_ci": [
+        0.11,
+        0.581
+      ],
+      "gap_entropy": -0.912,
+      "gap_entropy_ci": [
+        -1.438,
+        -0.518
+      ],
+      "gap_logit_std": 1.06,
+      "gap_logit_std_ci": [
+        0.699,
+        1.568
+      ],
+      "gap_norm": -0.471,
+      "gap_norm_ci": [
+        -0.766,
+        -0.181
+      ],
+      "ja_frr_p_near": 37.3,
+      "ja_frr_p_near_ci": [
+        23.6,
+        51.1
+      ],
+      "ja_frr_margin": 36.4,
+      "ja_frr_margin_ci": [
+        23.4,
+        49.2
+      ],
+      "auc_margin_en": 1.0,
+      "auc_pnear_en": 1.0,
+      "auc_margin_ja": 0.973,
+      "auc_pnear_ja": 0.982,
+      "en_margin_mean": 9.24,
+      "ja_margin_mean": 7.94,
+      "en_pnear_mean": 0.984,
+      "ja_pnear_mean": 0.94
+    },
+    {
+      "model": "synch_audioset",
+      "stage": "abl_no_B2_attn",
+      "n": 577,
+      "gap_p_near": 0.598,
+      "gap_p_near_ci": [
+        0.301,
+        0.927
+      ],
+      "gap_p_peak": 0.468,
+      "gap_p_peak_ci": [
+        0.176,
+        0.771
+      ],
+      "gap_p0": 0.518,
+      "gap_p0_ci": [
+        0.25,
+        0.821
+      ],
+      "gap_margin_med": 0.492,
+      "gap_margin_med_ci": [
+        0.209,
+        0.784
+      ],
+      "gap_margin_top2": 0.145,
+      "gap_margin_top2_ci": [
+        -0.114,
+        0.387
+      ],
+      "gap_entropy": -0.343,
+      "gap_entropy_ci": [
+        -0.634,
+        -0.069
+      ],
+      "gap_logit_std": 0.383,
+      "gap_logit_std_ci": [
+        0.07,
+        0.729
+      ],
+      "gap_norm": -0.308,
+      "gap_norm_ci": [
+        -0.696,
+        0.03
+      ],
+      "ja_frr_p_near": 31.4,
+      "ja_frr_p_near_ci": [
+        22.3,
+        41.3
+      ],
+      "ja_frr_margin": 23.7,
+      "ja_frr_margin_ci": [
+        13.8,
+        35.2
+      ],
+      "auc_margin_en": 0.852,
+      "auc_pnear_en": 1.0,
+      "auc_margin_ja": 0.768,
+      "auc_pnear_ja": 0.963,
+      "en_margin_mean": 0.68,
+      "ja_margin_mean": 0.59,
+      "en_pnear_mean": 0.225,
+      "ja_pnear_mean": 0.211
+    },
+    {
+      "model": "synch_audioset",
+      "stage": "abl_B2_head0",
+      "n": 577,
+      "gap_p_near": 1.109,
+      "gap_p_near_ci": [
+        0.358,
+        3.939
+      ],
+      "gap_p_peak": 0.572,
+      "gap_p_peak_ci": [
+        0.259,
+        0.951
+      ],
+      "gap_p0": 0.197,
+      "gap_p0_ci": [
+        -0.054,
+        0.532
+      ],
+      "gap_margin_med": 0.974,
+      "gap_margin_med_ci": [
+        0.692,
+        1.383
+      ],
+      "gap_margin_top2": 0.371,
+      "gap_margin_top2_ci": [
+        0.139,
+        0.613
+      ],
+      "gap_entropy": -0.922,
+      "gap_entropy_ci": [
+        -1.418,
+        -0.545
+      ],
+      "gap_logit_std": 1.002,
+      "gap_logit_std_ci": [
+        0.645,
+        1.479
+      ],
+      "gap_norm": -0.523,
+      "gap_norm_ci": [
+        -0.823,
+        -0.254
+      ],
+      "ja_frr_p_near": 33.9,
+      "ja_frr_p_near_ci": [
+        22.0,
+        49.6
+      ],
+      "ja_frr_margin": 37.3,
+      "ja_frr_margin_ci": [
+        24.3,
+        48.9
+      ],
+      "auc_margin_en": 1.0,
+      "auc_pnear_en": 1.0,
+      "auc_margin_ja": 0.971,
+      "auc_pnear_ja": 0.982,
+      "en_margin_mean": 9.02,
+      "ja_margin_mean": 7.67,
+      "en_pnear_mean": 0.98,
+      "ja_pnear_mean": 0.93
+    },
+    {
+      "model": "synch_audioset",
+      "stage": "abl_B2_head1",
+      "n": 577,
+      "gap_p_near": 1.021,
+      "gap_p_near_ci": [
+        0.249,
+        5.079
+      ],
+      "gap_p_peak": 0.521,
+      "gap_p_peak_ci": [
+        0.202,
+        0.914
+      ],
+      "gap_p0": 0.167,
+      "gap_p0_ci": [
+        -0.079,
+        0.5
+      ],
+      "gap_margin_med": 0.987,
+      "gap_margin_med_ci": [
+        0.679,
+        1.426
+      ],
+      "gap_margin_top2": 0.344,
+      "gap_margin_top2_ci": [
+        0.109,
+        0.584
+      ],
+      "gap_entropy": -0.906,
+      "gap_entropy_ci": [
+        -1.428,
+        -0.511
+      ],
+      "gap_logit_std": 1.041,
+      "gap_logit_std_ci": [
+        0.678,
+        1.559
+      ],
+      "gap_norm": -0.429,
+      "gap_norm_ci": [
+        -0.713,
+        -0.135
+      ],
+      "ja_frr_p_near": 35.6,
+      "ja_frr_p_near_ci": [
+        22.8,
+        51.0
+      ],
+      "ja_frr_margin": 38.1,
+      "ja_frr_margin_ci": [
+        21.2,
+        50.0
+      ],
+      "auc_margin_en": 1.0,
+      "auc_pnear_en": 1.0,
+      "auc_margin_ja": 0.975,
+      "auc_pnear_ja": 0.983,
+      "en_margin_mean": 9.1,
+      "ja_margin_mean": 7.87,
+      "en_pnear_mean": 0.985,
+      "ja_pnear_mean": 0.941
+    },
+    {
+      "model": "synch_audioset",
+      "stage": "abl_B2_head2",
+      "n": 577,
+      "gap_p_near": 1.031,
+      "gap_p_near_ci": [
+        0.268,
+        4.963
+      ],
+      "gap_p_peak": 0.516,
+      "gap_p_peak_ci": [
+        0.205,
+        0.909
+      ],
+      "gap_p0": 0.167,
+      "gap_p0_ci": [
+        -0.081,
+        0.492
+      ],
+      "gap_margin_med": 0.949,
+      "gap_margin_med_ci": [
+        0.641,
+        1.391
+      ],
+      "gap_margin_top2": 0.334,
+      "gap_margin_top2_ci": [
+        0.097,
+        0.571
+      ],
+      "gap_entropy": -0.899,
+      "gap_entropy_ci": [
+        -1.416,
+        -0.503
+      ],
+      "gap_logit_std": 1.018,
+      "gap_logit_std_ci": [
+        0.641,
+        1.541
+      ],
+      "gap_norm": -0.412,
+      "gap_norm_ci": [
+        -0.708,
+        -0.122
+      ],
+      "ja_frr_p_near": 36.4,
+      "ja_frr_p_near_ci": [
+        23.0,
+        51.0
+      ],
+      "ja_frr_margin": 35.6,
+      "ja_frr_margin_ci": [
+        21.2,
+        48.4
+      ],
+      "auc_margin_en": 1.0,
+      "auc_pnear_en": 1.0,
+      "auc_margin_ja": 0.979,
+      "auc_pnear_ja": 0.982,
+      "en_margin_mean": 8.82,
+      "ja_margin_mean": 7.72,
+      "en_pnear_mean": 0.983,
+      "ja_pnear_mean": 0.939
+    },
+    {
+      "model": "synch_audioset",
+      "stage": "abl_B2_head3",
+      "n": 577,
+      "gap_p_near": 0.986,
+      "gap_p_near_ci": [
+        0.262,
+        5.001
+      ],
+      "gap_p_peak": 0.572,
+      "gap_p_peak_ci": [
+        0.246,
+        0.964
+      ],
+      "gap_p0": 0.165,
+      "gap_p0_ci": [
+        -0.079,
+        0.489
+      ],
+      "gap_margin_med": 1.03,
+      "gap_margin_med_ci": [
+        0.726,
+        1.474
+      ],
+      "gap_margin_top2": 0.363,
+      "gap_margin_top2_ci": [
+        0.129,
+        0.598
+      ],
+      "gap_entropy": -0.942,
+      "gap_entropy_ci": [
+        -1.457,
+        -0.548
+      ],
+      "gap_logit_std": 1.074,
+      "gap_logit_std_ci": [
+        0.711,
+        1.597
+      ],
+      "gap_norm": -0.514,
+      "gap_norm_ci": [
+        -0.811,
+        -0.232
+      ],
+      "ja_frr_p_near": 35.6,
+      "ja_frr_p_near_ci": [
+        21.6,
+        51.5
+      ],
+      "ja_frr_margin": 33.9,
+      "ja_frr_margin_ci": [
+        24.0,
+        50.4
+      ],
+      "auc_margin_en": 1.0,
+      "auc_pnear_en": 1.0,
+      "auc_margin_ja": 0.972,
+      "auc_pnear_ja": 0.982,
+      "en_margin_mean": 9.26,
+      "ja_margin_mean": 7.93,
+      "en_pnear_mean": 0.982,
+      "ja_pnear_mean": 0.935
+    },
+    {
+      "model": "synch_audioset",
+      "stage": "abl_B2_head4",
+      "n": 577,
+      "gap_p_near": 1.268,
+      "gap_p_near_ci": [
+        0.42,
+        4.267
+      ],
+      "gap_p_peak": 0.555,
+      "gap_p_peak_ci": [
+        0.239,
+        0.93
+      ],
+      "gap_p0": 0.205,
+      "gap_p0_ci": [
+        -0.043,
+        0.523
+      ],
+      "gap_margin_med": 1.01,
+      "gap_margin_med_ci": [
+        0.698,
+        1.441
+      ],
+      "gap_margin_top2": 0.32,
+      "gap_margin_top2_ci": [
+        0.085,
+        0.556
+      ],
+      "gap_entropy": -1.009,
+      "gap_entropy_ci": [
+        -1.553,
+        -0.601
+      ],
+      "gap_logit_std": 0.961,
+      "gap_logit_std_ci": [
+        0.613,
+        1.433
+      ],
+      "gap_norm": -0.428,
+      "gap_norm_ci": [
+        -0.718,
+        -0.145
+      ],
+      "ja_frr_p_near": 39.8,
+      "ja_frr_p_near_ci": [
+        22.9,
+        51.9
+      ],
+      "ja_frr_margin": 34.7,
+      "ja_frr_margin_ci": [
+        24.1,
+        46.9
+      ],
+      "auc_margin_en": 1.0,
+      "auc_pnear_en": 1.0,
+      "auc_margin_ja": 0.972,
+      "auc_pnear_ja": 0.983,
+      "en_margin_mean": 8.43,
+      "ja_margin_mean": 7.26,
+      "en_pnear_mean": 0.981,
+      "ja_pnear_mean": 0.933
+    },
+    {
+      "model": "synch_audioset",
+      "stage": "abl_B2_head5",
+      "n": 577,
+      "gap_p_near": 0.976,
+      "gap_p_near_ci": [
+        0.257,
+        4.428
+      ],
+      "gap_p_peak": 0.513,
+      "gap_p_peak_ci": [
+        0.211,
+        0.902
+      ],
+      "gap_p0": 0.184,
+      "gap_p0_ci": [
+        -0.067,
+        0.509
+      ],
+      "gap_margin_med": 0.955,
+      "gap_margin_med_ci": [
+        0.661,
+        1.373
+      ],
+      "gap_margin_top2": 0.343,
+      "gap_margin_top2_ci": [
+        0.114,
+        0.579
+      ],
+      "gap_entropy": -0.894,
+      "gap_entropy_ci": [
+        -1.408,
+        -0.516
+      ],
+      "gap_logit_std": 0.986,
+      "gap_logit_std_ci": [
+        0.633,
+        1.481
+      ],
+      "gap_norm": -0.482,
+      "gap_norm_ci": [
+        -0.779,
+        -0.205
+      ],
+      "ja_frr_p_near": 35.6,
+      "ja_frr_p_near_ci": [
+        23.8,
+        49.6
+      ],
+      "ja_frr_margin": 35.6,
+      "ja_frr_margin_ci": [
+        24.4,
+        47.9
+      ],
+      "auc_margin_en": 1.0,
+      "auc_pnear_en": 1.0,
+      "auc_margin_ja": 0.976,
+      "auc_pnear_ja": 0.982,
+      "en_margin_mean": 9.01,
+      "ja_margin_mean": 7.76,
+      "en_pnear_mean": 0.982,
+      "ja_pnear_mean": 0.938
+    },
+    {
+      "model": "synch_audioset",
+      "stage": "abl_B2_head6",
+      "n": 577,
+      "gap_p_near": 1.041,
+      "gap_p_near_ci": [
+        0.274,
+        5.402
+      ],
+      "gap_p_peak": 0.523,
+      "gap_p_peak_ci": [
+        0.2,
+        0.911
+      ],
+      "gap_p0": 0.155,
+      "gap_p0_ci": [
+        -0.088,
+        0.483
+      ],
+      "gap_margin_med": 1.042,
+      "gap_margin_med_ci": [
+        0.727,
+        1.49
+      ],
+      "gap_margin_top2": 0.33,
+      "gap_margin_top2_ci": [
+        0.093,
+        0.571
+      ],
+      "gap_entropy": -0.923,
+      "gap_entropy_ci": [
+        -1.463,
+        -0.519
+      ],
+      "gap_logit_std": 1.103,
+      "gap_logit_std_ci": [
+        0.723,
+        1.636
+      ],
+      "gap_norm": -0.429,
+      "gap_norm_ci": [
+        -0.722,
+        -0.139
+      ],
+      "ja_frr_p_near": 37.3,
+      "ja_frr_p_near_ci": [
+        23.4,
+        51.8
+      ],
+      "ja_frr_margin": 35.6,
+      "ja_frr_margin_ci": [
+        23.7,
+        50.4
+      ],
+      "auc_margin_en": 1.0,
+      "auc_pnear_en": 1.0,
+      "auc_margin_ja": 0.973,
+      "auc_pnear_ja": 0.982,
+      "en_margin_mean": 9.15,
+      "ja_margin_mean": 7.9,
+      "en_pnear_mean": 0.984,
+      "ja_pnear_mean": 0.939
+    },
+    {
+      "model": "synch_audioset",
+      "stage": "abl_B2_head7",
+      "n": 577,
+      "gap_p_near": 1.038,
+      "gap_p_near_ci": [
+        0.284,
+        5.315
+      ],
+      "gap_p_peak": 0.533,
+      "gap_p_peak_ci": [
+        0.211,
+        0.927
+      ],
+      "gap_p0": 0.159,
+      "gap_p0_ci": [
+        -0.081,
+        0.488
+      ],
+      "gap_margin_med": 1.005,
+      "gap_margin_med_ci": [
+        0.698,
+        1.443
+      ],
+      "gap_margin_top2": 0.338,
+      "gap_margin_top2_ci": [
+        0.098,
+        0.579
+      ],
+      "gap_entropy": -0.931,
+      "gap_entropy_ci": [
+        -1.456,
+        -0.532
+      ],
+      "gap_logit_std": 1.091,
+      "gap_logit_std_ci": [
+        0.721,
+        1.615
+      ],
+      "gap_norm": -0.482,
+      "gap_norm_ci": [
+        -0.782,
+        -0.205
+      ],
+      "ja_frr_p_near": 37.3,
+      "ja_frr_p_near_ci": [
+        25.4,
+        52.1
+      ],
+      "ja_frr_margin": 34.7,
+      "ja_frr_margin_ci": [
+        23.5,
+        50.0
+      ],
+      "auc_margin_en": 1.0,
+      "auc_pnear_en": 1.0,
+      "auc_margin_ja": 0.973,
+      "auc_pnear_ja": 0.981,
+      "en_margin_mean": 9.24,
+      "ja_margin_mean": 7.93,
+      "en_pnear_mean": 0.984,
+      "ja_pnear_mean": 0.939
+    }
+  ],
+  "temps": [
+    {
+      "model": "synch_lrs3",
+      "T": 0.25,
+      "gap_p_near": 0.294,
+      "gap_p_near_ci": [
+        -0.013,
+        1.1
+      ],
+      "gap_p_peak": 0.762,
+      "gap_p_peak_ci": [
+        0.167,
+        4.871
+      ],
+      "gap_entropy": -0.8,
+      "gap_entropy_ci": [
+        -2.965,
+        -0.221
+      ],
+      "ja_frr_p_near": 30.5,
+      "ja_frr_p_near_ci": [
+        17.3,
+        40.8
+      ]
+    },
+    {
+      "model": "synch_lrs3",
+      "T": 0.5,
+      "gap_p_near": 0.321,
+      "gap_p_near_ci": [
+        0.018,
+        1.17
+      ],
+      "gap_p_peak": 0.813,
+      "gap_p_peak_ci": [
+        0.301,
+        2.101
+      ],
+      "gap_entropy": -0.967,
+      "gap_entropy_ci": [
+        -1.938,
+        -0.431
+      ],
+      "ja_frr_p_near": 37.3,
+      "ja_frr_p_near_ci": [
+        18.4,
+        59.7
+      ]
+    },
+    {
+      "model": "synch_lrs3",
+      "T": 1.0,
+      "gap_p_near": 0.441,
+      "gap_p_near_ci": [
+        0.109,
+        1.384
+      ],
+      "gap_p_peak": 1.071,
+      "gap_p_peak_ci": [
+        0.559,
+        1.968
+      ],
+      "gap_entropy": -1.599,
+      "gap_entropy_ci": [
+        -2.633,
+        -0.968
+      ],
+      "ja_frr_p_near": 36.4,
+      "ja_frr_p_near_ci": [
+        20.7,
+        61.9
+      ]
+    },
+    {
+      "model": "synch_lrs3",
+      "T": 2.0,
+      "gap_p_near": 0.808,
+      "gap_p_near_ci": [
+        0.382,
+        1.983
+      ],
+      "gap_p_peak": 1.415,
+      "gap_p_peak_ci": [
+        0.923,
+        2.154
+      ],
+      "gap_entropy": -2.009,
+      "gap_entropy_ci": [
+        -2.972,
+        -1.381
+      ],
+      "ja_frr_p_near": 39.0,
+      "ja_frr_p_near_ci": [
+        24.8,
+        62.5
+      ]
+    },
+    {
+      "model": "synch_lrs3",
+      "T": 4.0,
+      "gap_p_near": 1.224,
+      "gap_p_near_ci": [
+        0.787,
+        2.058
+      ],
+      "gap_p_peak": 1.426,
+      "gap_p_peak_ci": [
+        1.018,
+        1.941
+      ],
+      "gap_entropy": -1.615,
+      "gap_entropy_ci": [
+        -2.221,
+        -1.173
+      ],
+      "ja_frr_p_near": 47.5,
+      "ja_frr_p_near_ci": [
+        29.6,
+        63.5
+      ]
+    },
+    {
+      "model": "synch_lrs3",
+      "T": 8.0,
+      "gap_p_near": 1.173,
+      "gap_p_near_ci": [
+        0.795,
+        1.747
+      ],
+      "gap_p_peak": 1.401,
+      "gap_p_peak_ci": [
+        1.025,
+        1.869
+      ],
+      "gap_entropy": -1.458,
+      "gap_entropy_ci": [
+        -1.945,
+        -1.077
+      ],
+      "ja_frr_p_near": 44.1,
+      "ja_frr_p_near_ci": [
+        30.2,
+        61.2
+      ]
+    },
+    {
+      "model": "synch_audioset",
+      "T": 0.25,
+      "gap_p_near": 5.608,
+      "gap_p_near_ci": [
+        0.973,
+        2154.009
+      ],
+      "gap_p_peak": 0.248,
+      "gap_p_peak_ci": [
+        -0.052,
+        0.728
+      ],
+      "gap_entropy": -0.439,
+      "gap_entropy_ci": [
+        -1.003,
+        -0.013
+      ],
+      "ja_frr_p_near": 32.2,
+      "ja_frr_p_near_ci": [
+        19.3,
+        48.2
+      ]
+    },
+    {
+      "model": "synch_audioset",
+      "T": 0.5,
+      "gap_p_near": 1.469,
+      "gap_p_near_ci": [
+        0.214,
+        45.848
+      ],
+      "gap_p_peak": 0.365,
+      "gap_p_peak_ci": [
+        0.033,
+        0.781
+      ],
+      "gap_entropy": -0.628,
+      "gap_entropy_ci": [
+        -1.182,
+        -0.192
+      ],
+      "ja_frr_p_near": 32.2,
+      "ja_frr_p_near_ci": [
+        18.8,
+        51.0
+      ]
+    },
+    {
+      "model": "synch_audioset",
+      "T": 1.0,
+      "gap_p_near": 1.052,
+      "gap_p_near_ci": [
+        0.275,
+        5.145
+      ],
+      "gap_p_peak": 0.53,
+      "gap_p_peak_ci": [
+        0.209,
+        0.925
+      ],
+      "gap_entropy": -0.912,
+      "gap_entropy_ci": [
+        -1.438,
+        -0.518
+      ],
+      "ja_frr_p_near": 37.3,
+      "ja_frr_p_near_ci": [
+        23.6,
+        51.1
+      ]
+    },
+    {
+      "model": "synch_audioset",
+      "T": 2.0,
+      "gap_p_near": 1.051,
+      "gap_p_near_ci": [
+        0.609,
+        1.819
+      ],
+      "gap_p_peak": 0.723,
+      "gap_p_peak_ci": [
+        0.45,
+        1.057
+      ],
+      "gap_entropy": -0.942,
+      "gap_entropy_ci": [
+        -1.325,
+        -0.661
+      ],
+      "ja_frr_p_near": 39.8,
+      "ja_frr_p_near_ci": [
+        25.0,
+        52.7
+      ]
+    },
+    {
+      "model": "synch_audioset",
+      "T": 4.0,
+      "gap_p_near": 0.947,
+      "gap_p_near_ci": [
+        0.63,
+        1.418
+      ],
+      "gap_p_peak": 0.795,
+      "gap_p_peak_ci": [
+        0.55,
+        1.106
+      ],
+      "gap_entropy": -0.867,
+      "gap_entropy_ci": [
+        -1.149,
+        -0.631
+      ],
+      "ja_frr_p_near": 39.0,
+      "ja_frr_p_near_ci": [
+        26.4,
+        51.9
+      ]
+    },
+    {
+      "model": "synch_audioset",
+      "T": 8.0,
+      "gap_p_near": 0.954,
+      "gap_p_near_ci": [
+        0.625,
+        1.43
+      ],
+      "gap_p_peak": 0.849,
+      "gap_p_peak_ci": [
+        0.596,
+        1.18
+      ],
+      "gap_entropy": -0.876,
+      "gap_entropy_ci": [
+        -1.168,
+        -0.625
+      ],
+      "ja_frr_p_near": 40.7,
+      "ja_frr_p_near_ci": [
+        26.5,
+        50.9
+      ]
+    }
+  ]
+}
