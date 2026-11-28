@@ -1,0 +1,20 @@
+fairness_calib: Jones Selective classification can magnify disparities across groups ICLR 2021 arXiv
+fairness_calib: CLIP filtering bias removes non-English or minority content web-scale dataset filtering study
+fairness_calib: Koenecke racial disparities in automated speech recognition PNAS 2020
+fairness_calib: Udandarao No zero-shot without exponential data pretraining concept frequency arXiv 2404.04125
+fairness_calib: Hutiri Ding Bias in automated speaker recognition FAccT 2022 arXiv
+fairness_calib: Terhorst Post-comparison mitigation of demographic bias in face recognition using fair score normalization
+fairness_calib: NIST IR 8280 Face Recognition Vendor Test Part 3 Demographic Effects Grother 2019 false positive differentials
+fairness_calib: Welbl Challenges in Detoxifying Language Models toxicity filtering marginalizes minority dialect
+fairness_calib: Matejka AS-norm Analysis of score normalization in multilingual speaker recognition Interspeech 2017
+fairness_calib: Mandasari Quality measure functions for calibration of speaker recognition systems in various duration conditions 2013
+fairness_calib: CLIPScore language bias non-English captions evaluation metric penalizes multilingual image captioning metric bias
+fairness_calib: fair selective classification abstention group fairness conformal prediction group coverage disparities
+fairness_calib: Krishnapriya Albiero Bowyer Characterizing the variability in face recognition accuracy relative to race impostor score distribution threshold
+fairness_calib: learned evaluation metric bias against non-native speakers or dialect MOS predictor language bias UTMOS cross-lingual
+fairness_calib: reference-free metric bias language BERTScore COMET MT evaluation metrics biased across languages
+fairness_calib: speech dataset filtering with ASR confidence or quality scorer removes accented speakers non-native data filtering bias
+fairness_calib: Lee Bu Sattigeri Fair Selective Classification Via Sufficiency arXiv
+fairness_calib: language model confidence increases with sequence length calibration length bias evidence amount
+fairness_calib: (also fetched arXiv abs pages for 2106.03761, 2110.09150, 2407.14087, 2201.10474, 2104.08758, 2311.03449, 2304.14108)
+fairness_calib: NOTE web-fetch budget ran out before leads below could be opened

@@ -1,0 +1,24 @@
+id: arxiv_2512.09299
+title: "VABench: A Comprehensive Benchmark for Audio-Video Generation"
+authors: ["Daili Hua", "Xizhi Wang", "Bohan Zeng", "et al."]
+year: 2025
+venue: "arXiv v2 (Apr 2026); a CVPR 2026 poster page appeared in search"
+code: "github.com/tanabcc/VABench"
+depth: skim
+cluster: metrics_eval
+question: "How to benchmark text/image-to-audio-video generators across semantics, sync and realism."
+method: "Benchmark with T2AV, I2AV and stereo tracks. Sync measured by Synchformer DeSync (first and last 4.8 s, as in MMAudio), a LatentSync-inspired Lip-Sync confidence on talking-head clips, and ImageBind audio-visual alignment (semantic only)."
+data: "Prompt sets by category; stereo track 116 prompts. Six professional raters on a subset from 3 systems."
+metric: "Judge as metric: Synchformer DeSync, Lip-Sync confidence, ImageBind similarity."
+languages: "Not stated."
+claims:
+  - text: "T2AV Desync: Wan2.5 0.4622, Veo3 0.5184, Sora2 0.7167; Lip-Sync: Wan2.5 3.671, Veo3 3.294, Sora2 2.655."
+    evidence: "Table 1."
+    strength: moderate
+  - text: "Authors report strong correlation between benchmark metrics and human win rates; coefficient only in a figure."
+    evidence: "Six raters, three systems, pairwise win rate Pearson."
+    strength: weak
+limitations: "Tiny user study, lip-sync only on detected talking heads, languages unstated, prompt edits for audio models."
+skeptic: "Three systems and six raters cannot validate a metric across speakers or languages."
+relevance: "Example of a lip-sync confidence score used to rank generators with no language or speaker stratification. Supports our point that raw confidence is reported as a quality number."
+links: [arxiv_2401.16423, arxiv_2412.09262, arxiv_2607.00726]

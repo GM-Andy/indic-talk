@@ -1,0 +1,21 @@
+id: arxiv_2412.16530
+title: "Improving Lip-synchrony in Direct Audio-Visual Speech-to-Speech Translation"
+authors: ["Lucas Goncalves et al."]
+year: 2024
+venue: "not stated (arXiv preprint)"
+code: null
+depth: abstract
+cluster: other_uses
+question: "Translated speech should match lips."
+method: "Lip-synchrony loss added to AV speech-to-speech translation training."
+data: "Four language pairs (not named in abstract)."
+metric: "LSE-D as metric and a lip-sync loss in training."
+languages: "Four language pairs, not named"
+claims:
+  - text: "Average LSE-D 10.67, a 9.2% reduction over a strong baseline across four language pairs."
+    evidence: "Abstract."
+    strength: moderate
+limitations: "Abstract only read; language pairs unknown, so cannot tell whether LSE-D behaves differently across target languages."
+skeptic: "LSE-D trained against can be gamed (loss and metric share the judge)."
+relevance: "Application of SyncNet-family score as loss and metric across languages without calibration; target for our argument that cross-language scores need normalisation."
+links: ["arxiv_2305.15403", "nayak2022_syncnet"]

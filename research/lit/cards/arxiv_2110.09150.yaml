@@ -1,0 +1,21 @@
+id: arxiv_2110.09150
+title: "Tackling the Score Shift in Cross-Lingual Speaker Verification by Exploiting Language Information"
+authors: [Jenthe Thienpondt, et al. (Desplanques, Demuynck)]
+year: 2021
+venue: "ICASSP 2022 (inferred from DOI 10.1109/ICASSP43922.2022.9746210); arXiv v2 June 2022"
+code: null
+depth: abstract
+cluster: fairness_calib
+question: "Speaker embeddings underestimate similarity for same-speaker trials across languages. How to correct the score shift?"
+method: "IDLab VoxSRC-21 analysis. (1) Mini-batch sampling for large-margin fine-tuning with more cross-lingual same-speaker samples. (2) Logistic regression calibration that adds language information, using soft and hard decision quality metrics from a VoxLingua107 language ID model."
+data: "VoxSRC-21 cross-lingual evaluation; VoxLingua107 language ID."
+metric: "Verification error (relative improvement). Judge use: none."
+languages: "not listed on the abstract page; VoxLingua107 covers 107 languages"
+claims:
+  - text: "Same-speaker cross-language trials get lower scores, and adding language information to calibration gives an 11.7 percent relative improvement over baseline on the VoxSRC-21 test set (third place)."
+    evidence: "Abstract; the 11.7 percent combines both techniques as far as I can tell [inference]."
+    strength: moderate
+limitations: "Abstract only. Does not isolate the calibration effect from the fine-tuning effect in the abstract."
+skeptic: "Gain is from a challenge system with many components."
+relevance: "Direct speaker verification precedent for a cross-language score shift fixed by language-aware calibration. Strongly related to our claim that confidence shifts with language and that calibration closes it. Must cite; our difference is the sync-judge setting, in-sync real speech, and the articulation confound."
+links: [matejka_interspeech2017, mandasari_taslp2013, arxiv_2106.03761]

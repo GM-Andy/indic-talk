@@ -1,0 +1,21 @@
+id: av_deepfake1m
+title: "AV-Deepfake1M: A Large-Scale LLM-Driven Audio-Visual Deepfake Dataset"
+authors: [Zhixi Cai, et al.]
+year: 2024
+venue: ACM Multimedia 2024
+code: null
+depth: abstract
+cluster: deepfake
+question: Over one million audio-visual fakes with content manipulation for detection and localisation.
+method: not read in this session (web-fetch budget ran out); see claims for what is known
+data: not stated
+metric: "Judge use: none"
+languages: not stated
+claims:
+  - text: "Name and venue from memory; BabelFake shows AVH-Align trained on it is below chance (about 17 to 21 AUC)."
+    evidence: "Large English-centric set [inference]. Dataset shortcut warning via AVH-Align."
+    strength: weak
+limitations: "Card is abstract or title level only; numbers and protocol not verified by me."
+skeptic: "Not assessed at this depth."
+relevance: "arxiv_2412.00175"
+links: []

@@ -1,0 +1,21 @@
+id: arxiv_2301.06375
+title: "OLKAVS: An Open Large-Scale Korean Audio-Visual Speech Dataset"
+authors: [Jeongkyun Park, et al. (Hwang, Choi, Lee, Ahn, Park, Park)]
+year: 2023
+venue: arXiv preprint (v2 Aug 2025); no venue named on the page
+code: null
+depth: abstract
+cluster: av_speech_lang
+question: A large non-English audio-visual corpus that does not depend on other models for preparation.
+method: Studio recordings from nine camera angles with noise conditions, plus AVSR and lip-reading baselines.
+data: 1,150 hours of transcribed audio, 1,107 Korean speakers, nine viewpoints. (The follow-up arxiv_2609.28988 reports about 727 h and 1,000 speakers, so sizes should be verified.)
+metric: AVSR and lipreading error. Judge use none.
+languages: Korean.
+claims:
+  - text: Multi-modal and multi-view training outperform uni-modal and frontal-only training. No numbers read.
+    evidence: Abstract.
+    strength: weak
+limitations: Abstract only. Studio speech, so not in the wild.
+skeptic: Size figures disagree across versions.
+relevance: Candidate Korean data with per-speaker identity for checking judge calibration by speaker. Public licence terms not read.
+links: [arxiv_2609.28988]

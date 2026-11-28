@@ -1,0 +1,21 @@
+id: arxiv_2101.03149
+title: "VisualVoice: Audio-Visual Speech Separation with Cross-Modal Consistency"
+authors: ["Ruohan Gao et al."]
+year: 2021
+venue: "not stated (arXiv; CVPR 2021 [unverified])"
+code: "http://vision.cs.utexas.edu/projects/VisualVoice/"
+depth: abstract
+cluster: other_uses
+question: "Separation using face appearance as a cue to voice, beyond lip motion."
+method: "Joint separation and cross-modal speaker embedding learning from unlabelled video."
+data: "Five AV separation and enhancement benchmarks."
+metric: "None for sync; relies on identity cues."
+languages: "not stated"
+claims:
+  - text: "State of the art on five AV separation and enhancement benchmarks, per abstract."
+    evidence: "Abstract."
+    strength: weak
+limitations: "Abstract only read."
+skeptic: "None read."
+relevance: "Shows separation work moved from lip sync to identity cues; sync judge not needed."
+links: ["arxiv_1804.03619"]

@@ -1,0 +1,21 @@
+id: arxiv_2503.06273
+title: "Zero-AVSR: Zero-Shot Audio-Visual Speech Recognition with LLMs by Learning Language-Agnostic Speech Representations"
+authors: [Jeong Hun Yeo, et al. (Kim, Kim, Petridis, Ro)]
+year: 2025
+venue: ICCV 2025 (listed on the ICCV 2025 virtual site; arXiv v2 July 2025)
+code: null
+depth: abstract
+cluster: av_speech_lang
+question: Recognise speech in languages that have no audio-visual training data.
+method: AV-Romanizer predicts Roman text as a language-agnostic target; an LLM maps Roman text to language-specific graphemes (cascaded) or a unified variant feeds representations to the LLM.
+data: MARC, 2,916 h of audio-visual speech over 82 languages, transcribed in graphemes and Roman text.
+metric: not read. Judge use none.
+languages: 82 languages, list not on the page.
+claims:
+  - text: Zero-shot language support beyond the languages used to train the AV-Romanizer is reported as possible. No numbers read.
+    evidence: Abstract only.
+    strength: weak
+limitations: Abstract only. Per-language results unknown.
+skeptic: Romanisation may hide visual-language differences by working on a shared script.
+relevance: Large multilingual AV corpus (82 languages) that could supply cross-language real in-sync speech for judge calibration. Also assumes language-agnostic AV representations, which our result questions.
+links: [arxiv_2308.09311, arxiv_2406.00038, muavic]

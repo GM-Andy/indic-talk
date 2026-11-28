@@ -1,0 +1,36 @@
+id: arxiv_2607.00726
+title: "AV-SyncBench: Decoupled Benchmarking of Temporal and Semantic Audio-Visual Synchronization"
+authors: [Tianhong (surname not shown in the HTML text read), et al.; Alibaba, Tsinghua, Fudan]
+year: 2026
+venue: arXiv preprint (Jul 2026); venue not stated
+code: "project page https://fgt7t6g.github.io/AV-SyncBench (code and data stated as available)"
+depth: full
+cluster: fullread
+question: Evaluations of audio-visual feature extractors mix semantic matching with temporal offset detection. Separate the two, so that each can be diagnosed alone.
+method: >
+  Curate in-the-wild videos, then make temporal challenges (global offset 50 to 500 ms, local jitter 30 to 700 ms, global speed 0.8x to 1.25x) and semantic challenges at fixed timing (timbre replacement with OpenVoice V2 for voice, DDSP timbre transfer for instruments).
+  Videos and audio are cut into 0.64 s chunks; score is mean diagonal cosine similarity (or p(offset=0) for offset classifiers); a prediction is correct when the original pair scores higher than the perturbed pair.
+data: >
+  3,269 clips (3 to 13 s), 38,390 samples; three domains (Voice, Music, Sound) and 10 scenarios (e.g. Single Speaker 448, Dialogue 319, Group Vocalisation 392, Singing 158). Filtered with Gemini 3 Flash then checked by 5 annotators (3 per clip). Voice timbre samples: 592 from 323 videos.
+metric: >
+  Binary accuracy of original vs perturbed. Models: Synchformer, SparseSync, ImageBind, CAV-MAE, CAV-MAE-Sync, all pretrained and unmodified, no thresholds. Judge use: sync models as feature extractors under test; no lip-sync judge (SyncNet, StableSyncNet, LSE-C) is evaluated.
+languages: Not stated and not analysed. The voice scenarios are general in-the-wild speech.
+claims:
+  - text: Offset detection is near chance for small shifts. Global-offset overall accuracy is Synchformer 0.583, SparseSync 0.569, ImageBind 0.505, CAV-MAE 0.506, CAV-MAE-Sync 0.500; at 50 ms all are 0.49 to 0.52, at 500 ms the best is 0.662 (Synchformer).
+    evidence: Table 2, 15,000 samples per global task; no confidence intervals.
+    strength: moderate
+  - text: Average accuracy by domain is Synchformer 0.656 (music), 0.646 (sound), 0.641 overall; SparseSync best on voice average 0.676 and overall 0.673; Synchformer on single-speaker voice 0.683 and group vocalisation 0.603.
+    evidence: Table 3, category columns. Voice sub-scenario spread of about 8 points inside one model.
+    strength: weak
+  - text: Timbre replacement exposes semantic insensitivity. Voice average accuracy is ImageBind 0.935, CAV-MAE 0.804, Synchformer 0.750, CAV-MAE-Sync 0.491, SparseSync 0.457 (below chance).
+    evidence: Table 4. Timbre swap uses OpenVoice with reference voices across gender and age groups; effect by gender or age not reported.
+    strength: moderate
+limitations: >
+  Generic sound benchmark, not talking-head lip sync. Voice is a subset (Single Speaker, Dialogue, Group, Singing). No language, accent or articulation analysis. No false-accept or false-reject rates at a threshold; the decision is pairwise (original beats perturbed), not an absolute score, so it cannot say how a fixed threshold treats unperturbed real clips.
+  Semantic edits use generative tools (OpenVoice, DDSP) whose artefacts could be what the models detect. Offsets are all positive-only global shifts with zero padding.
+skeptic: >
+  Pairwise accuracy on a clip pair removes between-clip differences, which is exactly the variation (speaker, articulation, language) that breaks fixed thresholds. So good pairwise accuracy here does not imply good absolute calibration.
+relevance: >
+  No threat to novelty. Not about lip sync on speech and not about thresholds or filters. It does motivate our framing in one line: the introduction says high-quality sync-aligned data selection needs a robust AV alignment feature extractor and cites another source for filtering, so judges-as-filters is a recognised use.
+  Citable as: a pairwise benchmark of five sync and alignment models that is blind to between-clip calibration, which our absolute false-reject analysis complements. Synchformer small-offset accuracy near 0.5 at 50 to 100 ms is a datapoint for judge resolution.
+links: [arxiv_2401.16423, arxiv_2607.09091, arxiv_2610.22321]

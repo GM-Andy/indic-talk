@@ -1,0 +1,21 @@
+id: arxiv_2411.07650
+title: "Understanding Audiovisual Deepfake Detection: Techniques, Challenges, Human Factors and Perceptual Insights"
+authors: [not verified]
+year: 2024
+venue: arXiv survey
+code: null
+depth: abstract
+cluster: deepfake
+question: Survey of audiovisual deepfake detection.
+method: not read in this session (web-fetch budget ran out); see claims for what is known
+data: not stated
+metric: "Judge use: n/a survey"
+languages: not stated
+claims:
+  - text: "Title from search result only."
+    evidence: "Use as a pointer to sync-based detectors and datasets for the related work; check whether it discusses language or fairness."
+    strength: weak
+limitations: "Card is abstract or title level only; numbers and protocol not verified by me."
+skeptic: "Not assessed at this depth."
+relevance: "arxiv_2405.08838"
+links: []

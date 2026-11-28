@@ -1,0 +1,28 @@
+id: arxiv_2505.21954
+title: "UniTalk: Towards Universal Active Speaker Detection in Real World Scenarios"
+authors: ["Le Thien Phuc Nguyen et al."]
+year: 2025
+venue: "not stated (arXiv preprint)"
+code: "https://github.com/plnguyen2908/UniTalk-ASD-code (dataset: huggingface plnguyen2908/UniTalk-ASD)"
+depth: skim
+cluster: other_uses
+question: "Existing ASD benchmarks (AVA) are movie-centric and English-heavy; build a harder, more diverse benchmark."
+method: "New YouTube dataset annotated with AVA definition of speaking; evaluates ASDNet, ASC, TalkNet, LoCoNet, TalkNCE with subgroup breakdowns (language, noise, crowded, hard)."
+data: "44.5 h, 48,693 face tracks, about 4.0M face crops; 33.4 h train, 11.1 h test, video-level split. Test composition: 28.0% language, 21.5% crowded, 16.1% noise, 34.4% hard. Speakers 44.2% White, 34.2% Asian, 21.6% Black."
+metric: "ASD mAP per subgroup. ASD models are the judge being evaluated; no LSE-C."
+languages: "English dominant; Chinese, Korean, Japanese, Vietnamese, Arabic mentioned; full list not given. Sourcing keywords translated into multiple languages."
+claims:
+  - text: "Models trained on AVA drop on UniTalk: TalkNCE 95.5 mAP on AVA vs 77.5 on UniTalk; trained on UniTalk gives 83.2 on UniTalk and 88.0 on AVA."
+    evidence: "Table 4 cross-dataset."
+    strength: moderate
+  - text: "TalkNCE (UniTalk-trained) 83.2 overall, 86.7 language subset; TalkNet 75.7 overall, 80.1 language subset; LoCoNet 82.2."
+    evidence: "Table 2."
+    strength: moderate
+  - text: "Language subset scores are higher than overall for every model, so 'underrepresented language' was not the hardest axis in this data."
+    evidence: "Table 2 comparison [inference from numbers]."
+    strength: weak
+limitations: "Language subset is only 28% of test and per-language numbers are not given. Language is confounded with source video type. Authors admit English skew and exclusion of some non-English content."
+skeptic: "Subgroup scores are pooled, so a per-language gap could be hidden; language subset difficulty depends on which languages and video types are in it."
+relevance: "Shows ASD (a sync-based judge) is evaluated by language subset in a recent benchmark, with no per-language drop found. Evidence for dataset-shift effects, not language effects. Useful to cite as the nearest multilingual ASD benchmark; does not test calibration or threshold bias."
+links: ["arxiv_2309.12306", "arxiv_2301.08237", "arxiv_2107.06592"]
+# title check 28 Nov: arXiv API now lists this id under a different title (likely a version rename); verify the version cited.

@@ -1,0 +1,27 @@
+id: arxiv_2010.14134
+title: "Selective Classification Can Magnify Disparities Across Groups"
+authors: [Erik Jones, et al. (Sagawa, Koh, Kumar, Liang)]
+year: 2020
+venue: "ICLR 2021 (per the ICLR virtual site listing returned by search); arXiv preprint 2010.14134"
+code: https://github.com/ejones313/worst-group-sc
+depth: full
+cluster: fairness_calib
+question: "Does abstaining on low-confidence predictions (selective classification) raise accuracy within every group, or can it widen the gap between groups?"
+method: "Study softmax-response (and MC dropout) confidence with a threshold, over accuracy-coverage curves per group. Margin distribution analysis (margin = confidence if correct, minus confidence if wrong) with propositions linking left-log-concave margins to monotone curves. Compare against a group-agnostic reference that keeps the same number of right and wrong predictions but assigns them to groups at random, and against a group-aware Robin Hood reference. Remedy tested: group DRO, which needs group labels at training."
+data: "CelebA 202,599 (smallest group, blond males, 1,387 in train); Waterbirds 11,788 (smallest group 56 in train); CheXpert-device 156,848 (custom subsample, 90 percent device/label correlation); CivilComments 448,000; MultiNLI 412,349."
+metric: "Group accuracy versus coverage. Judge use: none (image and text classifiers). The thresholded quantity is the model's own confidence."
+languages: "English text for CivilComments and MultiNLI; vision datasets have no language."
+claims:
+  - text: "On the worst group, selective classification can lower accuracy as coverage drops, and worst-group accuracy under softmax response falls below the group-agnostic reference. Example in text: MultiNLI worst-group accuracy rises from 65 to 75 percent from full to 50 percent coverage while the second-worst group rises from 77 to 95 percent, so the gap widens."
+    evidence: "Figures 2 to 4 and text; exact per-group values mostly only in figures. Five datasets, two confidence measures."
+    strength: moderate
+  - text: "The cause is the shape of the margin distribution: the worst group has lower full-coverage accuracy and its margin distribution is not left-log-concave or is skewed (reported skewness -0.30 Waterbirds, -0.33 CheXpert-device), so thresholding removes a larger share of its correct predictions."
+    evidence: "Propositions 1 to 4 (symmetric and skew-symmetric margins), skewness numbers; Gaussian mixture simulations are in Appendix F, which I did not see."
+    strength: moderate
+  - text: "Group DRO shrinks full-coverage disparities, after which worst-group accuracy improves as coverage falls."
+    evidence: "Figures only; no numbers in text."
+    strength: weak
+limitations: "Only softmax response and MC dropout. Five datasets, small worst groups (56 examples for Waterbirds) so worst-group curves are noisy. Number of seeds and confidence intervals not reported in the text I read. CivilComments and MultiNLI low-coverage anomalies are explained post hoc by label noise (17 of 20 inspected high-confidence MultiNLI examples were mislabeled). Hyperparameters for some datasets chosen from a set and best reported, validation protocol not fully specified. Treats abstention cost and coverage equity as future work. Does not consider that confidence also encodes the amount of evidence."
+skeptic: "The mechanism is stated for a classifier confidence with a margin that is correct or wrong. Our judge is not a classifier of correct/incorrect, and the mechanism there (low-articulation or unfamiliar-language clips get lower confidence even when in sync) is a different route to the same outcome. If we cite Jones as the general mechanism we must not claim their theory covers our case."
+relevance: "Primary citation for the general fact that thresholding a confidence score can hit a lower-accuracy group disproportionately. Our setting differs: the group effect comes from evidence quantity (lip motion, language familiarity), not from group accuracy gaps alone. Cite as precedent, do not claim the abstention-disparity idea. [inference] Their group-agnostic reference is a useful template for our filter analysis: compare the clips a threshold drops with a random drop of equal size."
+links: [arxiv_2405.08209, nist_ir8280_2019, arxiv_2410.01888]

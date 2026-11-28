@@ -1,0 +1,24 @@
+id: arxiv_2303.14307
+title: "Auto-AVSR: Audio-Visual Speech Recognition with Automatic Labels"
+authors: [Pingchuan Ma, et al.]
+year: 2023
+venue: ICASSP 2023
+code: null
+depth: skim
+cluster: av_speech_lang
+question: Does adding auto-transcribed unlabelled audio-visual data improve ASR, VSR and AVSR?
+method: Transcribe unlabelled data with pretrained ASR models, then train audio, visual and audio-visual Conformer models (about 243M to 250M params, 5,000 SentencePiece units).
+data: LRS2 (225 h), LRS3 (439 h), AVSpeech English-filtered (1,323 h of 4,700 h), VoxCeleb2 English (1,307 h of 2,300 h).
+metric: WER. Judge use none.
+languages: English only. Title, authors and venue are from memory because the fetched text was a LaTeX fragment without metadata; verify before citing.
+claims:
+  - text: LRS3 WER is 19.1% visual-only, 1.0% audio-only, 0.9% audio-visual; LRS2 is 14.6, 1.5, 1.5.
+    evidence: Results from the fetched text.
+    strength: moderate
+  - text: Visual-only 19.1% on LRS3 is close to a prior 17.0% that used 26 times more training data.
+    evidence: Comparison in the text.
+    strength: moderate
+limitations: English filtering of AVSpeech and VoxCeleb2 removes other languages. Pseudo-labels carry ASR errors.
+skeptic: Gains may reflect domain overlap between AVSpeech and the test sets (cf. arxiv_2606.07259 on shared video IDs).
+relevance: Its mouth-ROI pipeline is reused by arxiv_2606.07259. Another English-only training set, so English bias in downstream AV models.
+links: [arxiv_2606.07259, arxiv_2201.02184]

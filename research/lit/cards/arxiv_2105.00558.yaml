@@ -1,0 +1,21 @@
+id: arxiv_2105.00558
+title: "An Examination of Fairness of AI Models for Deepfake Detection"
+authors: [Loc Trinh, et al. (Yan Liu)]
+year: 2021
+venue: IJCAI 2021
+code: null
+depth: abstract
+cluster: deepfake
+question: Audit deepfake detectors for demographic bias across race and gender.
+method: not read in this session (web-fetch budget ran out); see claims for what is known
+data: not stated
+metric: "Judge use: none (visual detectors)"
+languages: not stated
+claims:
+  - text: "Title and venue from search result; abstract not read."
+    evidence: "Reported from memory: error rates differ by race and gender subgroups, unverified."
+    strength: weak
+limitations: "Card is abstract or title level only; numbers and protocol not verified by me."
+skeptic: "Not assessed at this depth."
+relevance: "Foundation for fairness framing. Visual-only, so no sync or language angle."
+links: [arxiv_2207.10246]

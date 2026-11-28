@@ -1,0 +1,21 @@
+id: arxiv_2406.00038
+title: "ViSpeR: Multilingual Audio-Visual Speech Recognition"
+authors: [Sanath Narayan, et al. (Djilali, Singh, Le Bihan, Hacid)]
+year: 2024
+venue: arXiv preprint (May 2024); no venue named on the page
+code: https://github.com/YasserdahouML/visper
+depth: abstract
+cluster: av_speech_lang
+question: Large-scale supervised AVSR and VSR for languages other than English.
+method: Collected large datasets for four non-English languages and trained a single multilingual supervised model.
+data: sizes not stated on the page we read.
+metric: WER per language. Judge use none.
+languages: Chinese, Spanish, English, Arabic, French.
+claims:
+  - text: A single multilingual model is competitive on new per-language benchmarks. No numbers read.
+    evidence: Abstract only.
+    strength: weak
+limitations: Abstract only. No Japanese, Korean or Indic languages.
+skeptic: Cannot tell from the abstract whether visual-only WER differs systematically by language.
+relevance: Read in full for per-language VSR WER, which would give indirect evidence on visual informativeness by language. Released data and models could serve as a multilingual source for checking judges.
+links: [muavic, arxiv_2606.07259, arxiv_2503.06273]

@@ -1,0 +1,27 @@
+id: arxiv_2507.09862
+title: "SpeakerVid-5M: A Large-Scale High-Quality Dataset for Audio-Visual Dyadic Interactive Human Generation"
+authors: ["Youliang Zhang", "et al. (Zhaoyang Li, Duomin Wang, Xiu Li, Gang Yu)"]
+year: 2025
+venue: "arXiv 2507.09862; also listed at ICLR 2026 (poster page found in search)"
+code: null
+depth: full
+cluster: gen_filtering
+question: "A large dataset of dyadic audio-visual conversation (speaking and listening) for interactive avatar generation."
+method: "Collect about 153K YouTube videos (64,386 h), then run a multi-stage pipeline: SceneDetect, 3D-Speaker diarization, YOLO person tracks, SyncNet to match each speaker ID to a bounding box, ArcFace ID correction, luminance, DOVER, clarity, blur, and Whisper-based audio filters."
+data: "Final over 5.2M clips, 8,743 h. Dialogue branch 770K clip pairs, 1.8K h, 16K speaker IDs. Single branch 5.2M clips, 83K speaker IDs, 8.7K h. SFT subset 571K clips, 1,368 h. VidChatBench 500 test pairs."
+metric: "SyncNet is used to ASSIGN the speaking person to a face box (confidence scores) and its audio-visual offset is stored as metadata. No numeric SyncNet confidence threshold is given for dropping clips. Other numeric filters: luminance outside [10,210] removed; DOVER fused below 0.25 removed; bottom 5 percent clarity removed; face or hand blur below 0.1 removed; Whisper avg logprob below -1.5, no-speech prob above 0.8, compression ratio above 2.5 removed; clips whose detected language differs from metadata language removed."
+languages: "No language breakdown reported. Language ID is used only to drop clips that disagree with metadata. Source is YouTube (interviews, news, seminars, TV, debates), uploads 2006 to June 2025."
+claims:
+  - text: "SyncNet here is used for speaker-to-box matching and offset metadata, not as a pass/fail threshold in the main pipeline."
+    evidence: "Section 3 pipeline description."
+    strength: moderate
+  - text: "Audio filters (Whisper confidence, language-ID agreement) remove clips; Whisper log-prob below -1.5 could correlate with language and accent. [inference]"
+    evidence: "Thresholds stated in Section 3."
+    strength: weak
+  - text: "SFT subset selection uses blur, DOVER above 0.6, motion above 2, ASR confidence above -1 (571K clips, 1,368 h)."
+    evidence: "Section 4.1."
+    strength: moderate
+limitations: "Share removed per stage not reported. Listening and multi-turn branch thresholds only called 'predefined'. Last 9.8K characters of the HTML (end of paper and likely appendix) were not read. Read through a page-extraction tool."
+skeptic: "Because Whisper confidence and language-ID agreement are language-dependent, the final language mix could be skewed toward high-resource languages even without a SyncNet cut. [inference]"
+relevance: "Evidence that a 2025 flagship corpus uses SyncNet as an assignment tool plus offset annotation, and applies ASR-confidence filters that are language-sensitive. Offers a second, non-SyncNet route by which unfamiliar languages are removed. Cite as an example; ask whether stored offsets could allow our per-language analysis."
+links: ["arxiv_2512.14938", "arxiv_2412.00115"]

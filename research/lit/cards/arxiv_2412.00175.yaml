@@ -1,0 +1,21 @@
+id: arxiv_2412.00175
+title: "Circumventing shortcuts in audio-visual deepfake detection datasets with unsupervised learning"
+authors: [Dragos-Alexandru Smeu, et al.]
+year: 2025
+venue: CVPR 2025
+code: null
+depth: abstract
+cluster: deepfake
+question: Show that audio-visual deepfake datasets contain shortcuts (for example silence at clip starts) and train an unsupervised detector on real data to avoid them.
+method: not read in this session (web-fetch budget ran out); see claims for what is known
+data: not stated
+metric: "Judge use: feature (AV-HuBERT based alignment features, AVH-Align) [inference]"
+languages: not stated
+claims:
+  - text: "Title and venue from search result; author list not verified."
+    evidence: "Authors name from memory, unverified. In BabelFake, AVH-Align trained on AV-Deepfake1M scores 16.9 to 21.5 AUC across five languages, below chance."
+    strength: weak
+limitations: "Card is abstract or title level only; numbers and protocol not verified by me."
+skeptic: "Not assessed at this depth."
+relevance: "Shows sync-type detectors can be driven by dataset shortcuts, a caution for any threshold set on one dataset. Cite with BabelFake numbers."
+links: [arxiv_2610.06339]

@@ -1,0 +1,21 @@
+id: lavdf_ba_tfd
+title: "Do You Really Mean That? Content Driven Audio-Visual Deepfake Dataset and Multimodal Method for Temporal Forgery Localization (LAV-DF, BA-TFD)"
+authors: [Zhixi Cai, et al.]
+year: 2022
+venue: DICTA 2022
+code: null
+depth: abstract
+cluster: deepfake
+question: Content-driven audio-visual fake dataset and boundary-aware temporal forgery localisation.
+method: not read in this session (web-fetch budget ran out); see claims for what is known
+data: not stated
+metric: "Judge use: none (learned multimodal)"
+languages: not stated
+claims:
+  - text: "Name and venue from memory."
+    evidence: "Common benchmark, English only to my knowledge [inference]. Not a language study."
+    strength: weak
+limitations: "Card is abstract or title level only; numbers and protocol not verified by me."
+skeptic: "Not assessed at this depth."
+relevance: "arxiv_2301.01767"
+links: []

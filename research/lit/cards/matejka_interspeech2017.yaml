@@ -1,0 +1,21 @@
+id: matejka_interspeech2017
+title: "Analysis of Score Normalization in Multilingual Speaker Recognition"
+authors: [Pavel Matejka, et al. (Novotny, Plchot, Burget, Diez Sanchez, Cernocky)]
+year: 2017
+venue: "Interspeech 2017, pp. 1567-1571"
+code: null
+depth: abstract
+cluster: fairness_calib
+question: "Which score normalisation works under multilingual, mismatched conditions (motivated by NIST SRE 2016)?"
+method: "Compare score normalisation techniques with a PLDA classifier; adaptive s-norm (AS-norm) picks a cohort per trial from the highest scoring files."
+data: "NIST SRE 2016 style multilingual data (not detailed on the page)."
+metric: "Verification error. Judge use: none."
+languages: "multilingual, not named on the page"
+claims:
+  - text: "AS-norm gives a 30 percent relative improvement over no normalisation; in 68 percent of cases the selected cohort matches the language of enrollment and test, and in 92 percent the speaker gender."
+    evidence: "Abstract."
+    strength: moderate
+limitations: "Abstract only. Cohort language and domain matching helps, so a cohort that lacks a language may not fix it [inference]."
+skeptic: "Gains are for PLDA scores on NIST data."
+relevance: "The reference for AS-norm and for the fact that adaptive cohorts self-select same-language files. Our cohort normalisation for sync judges is this known idea applied to a new score; cite and do not claim the method."
+links: [arxiv_2110.09150, mandasari_taslp2013, arxiv_2407.14087]

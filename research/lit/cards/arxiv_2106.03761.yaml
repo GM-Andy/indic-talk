@@ -1,0 +1,21 @@
+id: arxiv_2106.03761
+title: "FairCal: Fairness Calibration for Face Verification"
+authors: [Tiago Salvador, et al. (Cairns, Voleti, Marshall, Oberman)]
+year: 2021
+venue: "arXiv preprint (v4, March 2022); no venue named on the page [ICLR 2022 per my memory, unverified]"
+code: null
+depth: abstract
+cluster: fairness_calib
+question: "Face verification gives different false positive rates across groups at one threshold. Can this be fixed post hoc without sensitive attributes, retraining or retuning?"
+method: "Post-training calibration method that, according to the abstract, needs no sensitive attribute, no retraining and no extra model. Details not read."
+data: "not stated in the abstract"
+metric: "Accuracy, calibration of probabilities and false positive rate gaps. Judge use: none."
+languages: "not applicable (faces)"
+claims:
+  - text: "FairCal improves accuracy, gives fairly calibrated probabilities and narrows false positive rate gaps across groups, without attributes or retraining."
+    evidence: "Abstract only, no numbers in the abstract."
+    strength: weak
+limitations: "Abstract only. The mechanism (I believe cluster-based calibration) is [inference] and was not read."
+skeptic: "State-of-the-art claim is on face verification benchmarks with demographic labels, may not transfer to a score driven by evidence quantity."
+relevance: "Precedent that a post-hoc, attribute-free score calibration closes cross-group threshold disparities. Our cohort normalisation is in the same family; cite and state which known idea we apply."
+links: [arxiv_2407.14087, arxiv_2002.03592, matejka_interspeech2017]

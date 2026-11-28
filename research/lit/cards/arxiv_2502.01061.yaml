@@ -1,0 +1,24 @@
+id: arxiv_2502.01061
+title: "OmniHuman-1: Rethinking the Scaling-Up of One-Stage Conditioned Human Animation Models"
+authors: ["Gaojie Lin", "et al. (Jianwen Jiang, Jiaqi Yang, Zerong Zheng, Chao Liang)"]
+year: 2025
+venue: "arXiv preprint (v3 Jun 2025)"
+code: null
+depth: skim
+cluster: gen_filtering
+question: "Scale up human animation by mixing conditions of different strength during training."
+method: "Omni-conditions training; weaker conditions are trained on data that fails the strict criteria for stronger ones."
+data: "18.7K hours of in-house human data filtered by aesthetics, quality, motion. Of this, 13 percent selected using lipsync and pose visibility criteria for audio and pose modalities."
+metric: "Lip-sync as a data SELECTOR (13 percent kept, about 2,430 h by my arithmetic [estimate]); judge, threshold and offset not given. Sync-C as metric: CelebV-HQ 5.199, RAVDESS 5.255, body 7.443."
+languages: "Not stated."
+claims:
+  - text: "Only 13 percent of the 18.7K hours passes the lipsync and pose criteria used for audio training."
+    evidence: "Data section text."
+    strength: moderate
+  - text: "Sync-C 5.199 on CelebV-HQ versus Loopy 4.849."
+    evidence: "Portrait comparison table."
+    strength: moderate
+limitations: "Judge and threshold hidden. In-house data. Language not reported."
+skeptic: "The 13 percent may mix pose and lip-sync failures; the sync-only share is unknown."
+relevance: "A lip-sync criterion plus pose removes up to 87 percent of data at a top industrial lab, and weakly-synced data is reused for other conditions. Useful for the cost argument against biased filters."
+links: ["arxiv_2409.02634"]

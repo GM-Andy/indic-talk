@@ -1,0 +1,21 @@
+id: arxiv_2407.14087
+title: "Score Normalization for Demographic Fairness in Face Recognition"
+authors: [Yu Linghu, et al. (de Freitas Pereira, Ecabert, Marcel, Guenther)]
+year: 2024
+venue: "arXiv preprint v2 (July 2024); venue not stated"
+code: "stated as available, no link on page"
+depth: abstract
+cluster: fairness_calib
+question: "Can score post-processing give similar error rates across demographic groups at one threshold?"
+method: "Extend Z-norm and T-norm to use demographic information and explore cohort similarities for genuine and impostor pairs."
+data: "Two datasets (gender, ethnicity), five pretrained face recognition networks."
+metric: "Fairness of FMR/FNMR at a shared threshold. Judge use: none."
+languages: "not applicable (faces). Note: this is a face paper, not a speaker verification paper as the brief assumed."
+claims:
+  - text: "Standard Z-norm and T-norm do not improve fairness at high-security operating points, while the demographic-aware variants improve fairness without hurting accuracy."
+    evidence: "Abstract only."
+    strength: weak
+limitations: "Abstract only."
+skeptic: "Needs demographic labels in the extended variants."
+relevance: "Shows cohort score normalisation is already used for demographic fairness in face verification, so we cannot claim cohort normalisation for fairness as new. It also warns that plain Z/T-norm may fail at strict thresholds, which is a risk for our filter-threshold results [inference]."
+links: [arxiv_2106.03761, arxiv_2002.03592, matejka_interspeech2017]

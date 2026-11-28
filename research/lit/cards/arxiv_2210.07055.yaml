@@ -1,0 +1,21 @@
+id: arxiv_2210.07055
+title: "Sparse in Space and Time: Audio-visual Synchronisation with Trainable Selectors"
+authors: [Vladimir Iashin, et al.]
+year: 2022
+venue: BMVC 2022 (per BMVC 2022 site in search results); arXiv 2022-10-13
+code: "https://github.com/v-iashin/SparseSync"
+depth: abstract
+cluster: sync_models
+question: Sync in general video where cues are sparse in space and time.
+method: Multi-modal transformer with trainable selectors that condense long audio and visual streams; identifies codec artefacts that models exploit; curated sparse-sync dataset.
+data: dense and sparse datasets (details not read)
+metric: Offset classification accuracy; model as benchmark.
+languages: not stated
+claims:
+  - text: Codec (compression) artefacts can be exploited by sync models, so benchmarks need care (abstract claim).
+    evidence: abstract only
+    strength: weak
+limitations: Abstract only.
+skeptic: Unknown.
+relevance: Precedent that sync models learn shortcuts (codec). Supports our argument that sync scores can reflect non-sync properties. Predecessor of Synchformer and StreamSync.
+links: [arxiv_2401.16423, streamsync_wacv2025, arxiv_2112.04432]

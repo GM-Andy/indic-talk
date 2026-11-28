@@ -1,0 +1,24 @@
+id: arxiv_2404.04125
+title: "No 'Zero-Shot' Without Exponential Data: Pretraining Concept Frequency Determines Multimodal Model Performance"
+authors: [Vishaal Udandarao, et al. (Prabhu, Ghosh, Sharma, Torr, Bibi, Albanie, Bethge)]
+year: 2024
+venue: "arXiv preprint v3 (October 2024); page did not name a venue [NeurIPS 2024 poster listing appeared in search results]"
+code: null
+depth: abstract
+cluster: fairness_calib
+question: "How does the frequency of a concept in pretraining data relate to zero-shot performance on that concept?"
+method: "Count concept frequency in pretraining sets and relate it to downstream zero-shot accuracy for 34 models over five pretraining datasets; release a long-tailed test set, Let it Wag!"
+data: "CC-3M, CC-12M, YFCC-15M, LAION-400M, LAION-Aesthetics; 34 models; more than 300GB of artifacts."
+metric: "Zero-shot accuracy versus log concept frequency. Judge use: none."
+languages: "not stated in the abstract"
+claims:
+  - text: "Zero-shot performance grows log-linearly with concept frequency, so linear gains need exponentially more data, and the trend holds after controlling for sample-level similarity and on synthetic distributions."
+    evidence: "34 models, 5 datasets (abstract level only)."
+    strength: moderate
+  - text: "Models do poorly on long-tailed concepts, shown with the Let it Wag! benchmark."
+    evidence: "Abstract."
+    strength: moderate
+limitations: "Abstract only. Concept counting depends on text matching, so it is noisy for non-English text [inference]."
+skeptic: "Frequency and difficulty can be confounded (rare concepts may also be harder). The paper says it controls similarity, but I did not read how."
+relevance: "General evidence for 'pretraining frequency governs behaviour'. Supports framing that unfamiliar languages are a long-tail effect for the judge. Our own result is causal (AV-HuBERT training-language swap), which is stronger than this correlational frequency trend. Cite as the text-image analogue."
+links: [arxiv_2405.08209]

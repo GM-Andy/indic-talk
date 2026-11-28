@@ -1,0 +1,21 @@
+id: arxiv_2002.03592
+title: "Post-Comparison Mitigation of Demographic Bias in Face Recognition Using Fair Score Normalization"
+authors: [Philipp Terhoerst, et al. (Kolf, Damer, Kirchbuchner, Kuijper)]
+year: 2020
+venue: "arXiv preprint (v3, Nov 2020); venue not stated on the page"
+code: null
+depth: abstract
+cluster: fairness_calib
+question: "Can bias be reduced after comparison, by normalising scores, without losing accuracy?"
+method: "Unsupervised fair score normalisation based on individual fairness (similar individuals treated similarly)."
+data: "Three public datasets, controlled and in the wild."
+metric: "Bias and verification performance at FMR levels. Judge use: none."
+languages: "not applicable (faces)"
+claims:
+  - text: "Bias reduction of up to 82.7 percent when gender is considered, and overall performance gains up to 53.2 percent at FMR 0.001 and up to 82.9 percent at FMR 0.00001."
+    evidence: "Abstract only."
+    strength: weak
+limitations: "Abstract only. Authors say it is not limited to face biometrics."
+skeptic: "Gains are relative and may depend on the baseline model."
+relevance: "Earlier precedent for score normalisation as a fairness fix; cite alongside FairCal. Do not claim post-hoc score normalisation for fairness as new."
+links: [arxiv_2106.03761, arxiv_2407.14087]

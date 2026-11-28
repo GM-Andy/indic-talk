@@ -1,0 +1,21 @@
+id: arxiv_2311.03449
+title: "Into the LAIONs Den: Investigating Hate in Multimodal Datasets"
+authors: [Abeba Birhane, et al. (Prabhu, Han, Boddeti, Luccioni)]
+year: 2023
+venue: "arXiv preprint (v1); venue not named on the page"
+code: https://github.com/vinayprabhu/hate_scaling
+depth: abstract
+cluster: fairness_calib
+question: "Does scaling LAION from 400M to 2B increase hateful content, and does image-based NSFW filtering remove it?"
+method: "Qualitative and quantitative audit using a Hate Content Rate (HCR) metric."
+data: "LAION-400M and LAION-2B."
+metric: "HCR. A learned NSFW scorer on images is the filter under audit."
+languages: "not stated in the abstract"
+claims:
+  - text: "Hate content rises by nearly 12 percent with dataset size, and image-only NSFW filtering does not remove all harmful alt-text."
+    evidence: "Abstract only."
+    strength: moderate
+limitations: "Abstract only. About leftover harm, not about who is wrongly removed."
+skeptic: "HCR depends on the hate classifier."
+relevance: "Shows a modality-mismatched learned filter (image score, text harm) misses content, a different failure than ours. Context only; weak support for our claim."
+links: [arxiv_2405.08209, arxiv_2304.14108]

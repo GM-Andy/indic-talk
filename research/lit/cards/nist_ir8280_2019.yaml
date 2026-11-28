@@ -1,0 +1,24 @@
+id: nist_ir8280_2019
+title: "Face Recognition Vendor Test (FRVT) Part 3: Demographic Effects (NIST IR 8280)"
+authors: [Patrick Grother, et al. (Ngan, Hanaoka)]
+year: 2019
+venue: "NIST Interagency/Internal Report 8280, December 2019"
+code: null
+depth: skim
+cluster: fairness_calib
+question: "How do face recognition accuracy and error rates differ by sex, age, race and country of birth?"
+method: "Evaluation of 189 mostly commercial algorithms from 99 developers on 1:1 and 1:N tasks, reporting false match and false non-match rates by demographic at fixed thresholds."
+data: "Four US government image sets (mugshots, immigration applications, visas, border crossings), 18.27M images of 8.49M people; country of birth limited to 24 countries in 7 regions."
+metric: "FMR and FNMR by group. Judge use: none."
+languages: "not applicable"
+claims:
+  - text: "False positive rates often differ by factors of 10 to over 100 across demographics; women get 2 to 5 times more false positives than men; false negative differentials are usually within a factor of 3."
+    evidence: "Executive summary as read via fetch; per-algorithm results vary and no cross-algorithm averages are given."
+    strength: strong
+  - text: "Differentials are differences in genuine or impostor score distributions that matter when they change outcomes at the threshold, so FNMR and FMR must both be reported at the operating threshold."
+    evidence: "Report discussion."
+    strength: moderate
+limitations: "No causal analysis, no retraining, skin tone not measured. Some algorithms (for example Idemia and NEC) show undetectable false positive differentials, so effects are algorithm-specific. I read a summary extraction, not the full 79 page report."
+skeptic: "Group definitions rely on metadata (country of birth) that proxies for appearance."
+relevance: "Canonical evidence that one fixed threshold on a shared score yields group-dependent error because score distributions shift by group. This is the strongest face-recognition precedent for our threshold claim. Image quality also matters there (lower quality images raise false negatives), which parallels evidence quantity [inference]."
+links: [arxiv_2106.03761, arxiv_2407.14087, arxiv_2002.03592]

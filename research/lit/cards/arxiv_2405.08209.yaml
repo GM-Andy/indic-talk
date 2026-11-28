@@ -1,0 +1,27 @@
+id: arxiv_2405.08209
+title: "Who's in and who's out? A case study of multimodal CLIP-filtering in DataComp"
+authors: [Rachel Hong, et al. (Agnew, Kohno, Morgenstern)]
+year: 2024
+venue: "arXiv preprint (venue not stated in the text I read)"
+code: https://github.com/hongrachel/clip-filteringbias/ [exact URL differs between sections, verify]
+depth: full
+cluster: fairness_calib
+question: "In what ways does CLIP-score filtering of DataComp CommonPool exclude or include different kinds of data?"
+method: "Audit of the small CommonPool (12.8M pairs). Filter: OpenAI CLIP ViT-L/14 image-text cosine similarity, threshold 0.243, keeps the top 30 percent (3.84M pairs). Pass rates are compared across imputed demographics (identity keywords, Amazon Rekognition on a 100,000 image subsample, CLIP kNN with the Chicago Face Database), language (langdetect on 100,000 samples), geography (country domains and IP2Location on 1M samples), and website category (Cloudflare API on 100,000 sites)."
+data: "DataComp CommonPool small, 12.8M image-text pairs; full pool 12.8B. Other thresholds cited: DataComp ViT-B/32 0.281, LAION-400M 0.3, LAION-2B-en 0.28."
+metric: "Pass rate of a learned scorer (CLIP score) at a fixed threshold, by group. This is the exact pattern of a learned-scorer data filter; no lip-sync judge involved."
+languages: "Language of alt text: English is 35.5 percent of raw pairs with pass rate 0.48 against a global pass rate of 0.30, so non-English text passes less often [inference from those two numbers; per-language rates are in figures I did not see]."
+claims:
+  - text: "CLIP-score filtering keeps English text at a higher rate than average: 0.48 pass rate for English versus 0.30 overall."
+    evidence: "Text numbers; langdetect on a 100,000 sample."
+    strength: moderate
+  - text: "Imputed-male images pass about 3.8 points more often than imputed-female (Rekognition, 11,000 single-face images); Asian-imputed images are filtered out the most, then White, Latino, Black (CLIP kNN)."
+    evidence: "Text and figures; demographics are imputed, not true labels."
+    strength: weak
+  - text: "Filtering does not remove all explicit text: of 211 sexually explicit text samples, 11 pass CLIP. Sample counts on NSFW-categorised sites go from 4,104 to 1,038 after CLIP."
+    evidence: "Cloudflare category sample; English text only."
+    strength: weak
+limitations: "Correlational: pass-rate differences may come from alt-text practices in the raw data, not from CLIP itself. Imputed demographics and face-attribute predictors have their own error disparities. IP geolocation is a noisy proxy. Only the small pool for most analyses. Geography and LGBTQ+ keyword results are only in figures. I read about the first 100,000 of 120,848 characters of the HTML and not the appendices."
+skeptic: "Without a control for text quality, 'English passes more' could be explained by CLIP being a better similarity judge on English, which would be a genuine quality effect and not a bias. The paper does not separate the two."
+relevance: "Closest precedent in another modality for 'a data filter built on a learned scorer removes non-English data'. Use it as the vision-language analogue of our claim. It does not test whether the score is calibrated across languages, and it has no cohort-normalisation fix, so our calibration result is not pre-empted. Cite with the caveat that it is an audit with imputed labels."
+links: [arxiv_2304.14108, arxiv_2311.03449, arxiv_2404.04125, arxiv_2201.10474, arxiv_2104.08758, arxiv_2010.14134]

@@ -1,0 +1,43 @@
+id: arxiv_2505.11109
+title: "MAVOS-DD: Multilingual Audio-Video Open-Set Deepfake Detection Benchmark"
+authors: [Florinel-Alin Croitoru, et al.]
+year: 2025
+venue: arXiv preprint (venue not stated on page read)
+code: null
+depth: full
+cluster: fullread
+question: Audio-video deepfake detectors reach 99% on old benchmarks but are tested in-domain. Build a multilingual benchmark with open-set generator and open-set language splits.
+method: >
+  Collect real YouTube clips (news channels, street interviews such as EasyLanguages), cut to single speakers with TalkNet active speaker detection, drop clips where fewer than half of sampled frames (step 15) contain a face.
+  Fakes: EchoMimic, Memo, Sonic (audio-driven talking heads from a portrait and real speech audio), LivePortrait (lip-only expression transfer), Inswapper, HifiFace, Roop (face swaps). Identities from 500 FLUX portraits, FFHQ, CelebAMask-HQ and real-video faces.
+  Fine-tune AVFF, MRDF (audio-video) and TALL (video only) on the train split. Test on four sets: in-domain, open-set model, open-set language, open-set full.
+data: >
+  60,364 videos, 252.5 h (25,195 real, 35,169 fake). Eight languages: Arabic, English, German, Hindi, Mandarin, Romanian, Russian, Spanish. Train and in-domain test use six core languages and four methods; German and Hindi are held out as the only unseen languages; Sonic, HifiFace, Roop are unseen generators.
+  Real counts: train 10,297 (38.5 h), val 1,715, in-domain test 5,185 (19.3 h), extra-language real 7,998 (German and Hindi pooled, 27 h). Fake: train 9,473, in-domain test 4,701, extra-language fake 4,287. CC BY-NC-SA 4.0.
+metric: >
+  mAP, AUC, accuracy; McNemar test only between pre-trained and fine-tuned versions. Judge use: none. AVFF and MRDF are learned AV-consistency detectors, not SyncNet scores. Reports total counts of real videos called fake for MRDF, not rates, and no per-language table.
+languages: Eight (Arabic, English, German, Hindi, Mandarin, Romanian, Russian, Spanish). Only German and Hindi are unseen in training and they are reported pooled, never separately.
+claims:
+  - text: Fine-tuned AVFF AUC/acc is 0.95/86.93 in-domain, 0.89/75.34 open-set model, 0.90/84.26 open-set language, 0.89/77.68 open-set full. MRDF 0.90/84.27, 0.88/78.32, 0.88/82.15, 0.86/78.87. TALL (video only) AUC 0.86, 0.84, 0.80, 0.79.
+    evidence: Table 3 (alignment of flattened extraction checked for AVFF and MRDF; TALL accuracy not read). No CIs or seeds.
+    strength: moderate
+  - text: Off-the-shelf pre-trained AVFF, MRDF and TALL are at chance on all splits (AUC 0.41 to 0.52).
+    evidence: Table 3. McNemar p below 0.001 for each fine-tuned vs pre-trained pair.
+    strength: strong
+  - text: Fine-tuned MRDF calls 596 real videos fake in-domain (5,185 real, 11.5%) and 1,974 in the open-set language set (13,183 real, 15.0%). The raw count rises 3.3 times but the real pool is 2.5 times larger, so the false-positive rate rises 3.5 points. If the 596 core-language errors are unchanged [inference], German and Hindi real clips are flagged about 17.2% (1,378 of 7,998).
+    evidence: Error analysis in Section 4 and Table 2 counts. The authors' own reading is that real speech in an unseen language looks fake; they do not give rates or separate German from Hindi.
+    strength: weak
+  - text: Hardest fakes for MRDF are LivePortrait and Roop (about 80% labelled real). LivePortrait only re-syncs lips and leaves the rest of the video as original.
+    evidence: Error analysis, Fig. 5. Detectors lean on audio-visual consistency for audio-driven fakes.
+    strength: weak
+limitations: >
+  No per-language results at all; German and Hindi pooled. False-positive reporting is counts for one detector, one training run. Open-set language is partly confounded: the unseen-language real and fake pools have different real/fake ratio (7,998 real vs 4,287 fake) and the fake generators weak outside English and Mandarin (EchoMimic). Real clips come from news and interview channels, so speaking style and recording quality differ by language.
+  Fake audio is the real audio of another clip, so fake and real share language by construction.
+skeptic: >
+  The rise in false positives on unseen-language real speech could come from channel or recording-style shift (different YouTube sources per language) rather than from language, and the modest rate change (11.5% to 15.0%) is within what a source shift could give.
+  Detectors were fine-tuned on this set, so errors on unseen languages mix label shift and training coverage.
+relevance: >
+  Best published hint that learned audio-video detectors reject real speech in an unseen language (rate 11.5% to 15.0%, German and Hindi about 17% [inference]). Hindi is in scope for indic-talk. It does not test sync judges (SyncNet, LSE-C), speakers' articulation, or thresholds, and gives no per-language real false-reject rates, so it does not threaten our novelty.
+  Correct the earlier skim claim of 3.3 times: the rate ratio is about 1.3 times, not 3.3.
+  Cite as motivation and contrast. We could request per-language real-only outputs from the authors, or compute them ourselves on the public release.
+links: [arxiv_2406.02951, arxiv_2610.06339, arxiv_2604.16808]

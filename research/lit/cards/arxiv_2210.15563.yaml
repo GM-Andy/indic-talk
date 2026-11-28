@@ -1,0 +1,21 @@
+id: arxiv_2210.15563
+title: Multimodal Transformer Distillation for Audio-Visual Synchronization
+authors: [Xuanjun Chen, et al.]
+year: 2022
+venue: arXiv preprint (v2 2023-12-20); no venue stated
+code: null
+depth: abstract
+cluster: sync_models
+question: A small, fast version of VocaLiST.
+method: MTDVocaLiST, distilled from VocaLiST by mimicking cross-attention and value relations, with uncertainty weighting across layers.
+data: not read (VocaLiST setting, LRS2 [inference])
+metric: Offset accuracy.
+languages: not stated
+claims:
+  - text: Beats SyncNet by 15.65% and Perfect Match by 3.35%, and cuts VocaLiST size by 83.52% at similar performance.
+    evidence: abstract
+    strength: moderate
+limitations: Abstract only.
+skeptic: Unknown.
+relevance: Used as baseline in PVSync. Candidate lightweight judge to test for language effects.
+links: [arxiv_2204.02090, arxiv_2610.09223]

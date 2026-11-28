@@ -1,0 +1,21 @@
+id: arxiv_2212.01686
+title: "A subjective study of the perceptual acceptability of audio-video desynchronization in sports videos"
+authors: ["Joshua Peter Ebenezer"]
+year: 2022
+venue: "not stated (arXiv preprint)"
+code: null
+depth: abstract
+cluster: other_uses
+question: "How much A/V offset do viewers accept in sports video?"
+method: "Subjective test with 8 offsets applied to 5 source contents."
+data: "45 test videos, 20 participants."
+metric: "Human acceptability ratings; no sync judge."
+languages: "not stated"
+claims:
+  - text: "Viewers are more sensitive to offsets in speech; complex sports events tolerate larger offsets, per abstract (no numbers)."
+    evidence: "Abstract."
+    strength: weak
+limitations: "Abstract only read; small panel."
+skeptic: "Sports not talking heads."
+relevance: "Human tolerance depends on content, supporting that any single threshold is content dependent."
+links: ["itu_bt1359"]

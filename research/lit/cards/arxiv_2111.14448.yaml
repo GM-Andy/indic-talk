@@ -1,0 +1,21 @@
+id: arxiv_2111.14448
+title: "AVA-AVD: Audio-Visual Speaker Diarization in the Wild"
+authors: ["Eric Zhongcong Xu et al."]
+year: 2022
+venue: "ACM Multimedia 2022 [inference from ACM DOI]"
+code: "https://github.com/showlab/AVA-AVD"
+depth: abstract
+cluster: other_uses
+question: "Diarisation datasets are indoor or studio; need in-the-wild AV diarisation."
+method: "Dataset from movies, documentaries, sitcoms; AVR-Net with a modality mask based on face visibility."
+data: "AVA-AVD (size not in abstract; described as relatively small)."
+metric: "Diarisation error; visual speaker evidence, not LSE."
+languages: "not stated"
+claims:
+  - text: "AVR-Net outperforms prior methods and is more robust to the share of off-screen speakers, per abstract."
+    evidence: "Abstract."
+    strength: weak
+limitations: "Abstract only read."
+skeptic: "Small dataset."
+relevance: "Benchmark for AV diarisation, where sync cues are used. No language analysis."
+links: ["arxiv_2211.01299", "arxiv_2410.22350"]

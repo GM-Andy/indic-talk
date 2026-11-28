@@ -1,0 +1,21 @@
+id: arxiv_2508.14033
+title: "InfiniteTalk: Audio-driven Video Generation for Sparse-Frame Video Dubbing"
+authors: ["Shaoshu Yang", "et al. (Zhe Kong, Feng Gao, Yong Zhang, Xiaoming Wei)"]
+year: 2025
+venue: "arXiv preprint"
+code: null
+depth: skim
+cluster: gen_filtering
+question: "Sparse-frame video dubbing and unlimited-length generation."
+method: "Built on MultiTalk 14B DiT with wav2vec2, chunked autoregressive generation with context frames."
+data: "About 2,000 h of talking-person video. Test 120 videos (40 each HDTF, CelebV-HQ, EMTD)."
+metric: "Sync-C and Sync-D as METRICS only; no filter or reward in the visible text (last 1.3K characters unread)."
+languages: "Not stated."
+claims:
+  - text: "Trained on about 2,000 h with only a flow-matching loss; sync judged only by Sync-C and Sync-D."
+    evidence: "Method and metrics."
+    strength: moderate
+limitations: "Filtering not described."
+skeptic: "A hidden filter is possible."
+relevance: "Shows modern dubbing models need no sync loss and report only judge metrics."
+links: ["multitalk"]
