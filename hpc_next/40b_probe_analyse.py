@@ -218,9 +218,9 @@ def summary_step(judge, s):
             if l not in ("en", "ja"):
                 o = lab == l; go = (np.nanmean(x[en, 0]) - np.nanmean(x[o, 0])) / sd
                 gor = (np.nanmean(xr[en, 0]) - np.nanmean(xr[o, 0])) / sd
-                r[f"gap_{l}"] = go; r[f"share_{l}"] = 1 - go / gor
+                r[f"gap@{l}"] = go; r[f"share@{l}"] = 1 - go / gor   # '@': "share_hi" would clash with the CI suffix
         for l in langs:
-            q = x[lab == l]; r[f"auc_{l}"] = auc(q[:, 0], np.r_[q[:, 1], q[:, 2]])
+            q = x[lab == l]; r[f"auc@{l}" if l == "hi" else f"auc_{l}"] = auc(q[:, 0], np.r_[q[:, 1], q[:, 2]])
         return r
 
     out = []
