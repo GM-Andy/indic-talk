@@ -60,12 +60,16 @@ Status words: `adopted` (in force), `proposed` (waiting for the owner), `withdra
 | 28 Nov | MultiTalk replication CIs | clustered on video_id | clustered on channel_id | adopted (owner approved 28 Nov) | Same uploader across videos | expert review 28 Nov |
 
 | 28 Nov 14:45 | Fix design | none | research/fix/PREREG_SELECTIVE.md frozen | adopted | owner approved | this file |
-| 28 Nov 14:45 | Queue | QUEUE_TRIAGE keep/cancel list | cancel list applied | adopted | owner approved | QUEUE_TRIAGE.md |
+| 28 Nov 14:45 | Queue | QUEUE_TRIAGE keep/cancel list | 6 queued tasks moved to external (backlog-publish-cmee3); judges6-c left running (had run 7 h on an H200 when the cancel was sent) | adopted | owner approved | QUEUE_TRIAGE.md |
 
 | 28 Nov 15:20 | PREREG_SELECTIVE B2 crf augmentation | precomputed variants | online libx264 re-encode of each 20-frame segment (ffmpeg pipe) | adopted | same codec and crf values; avoids a precompute job. First frame of a segment is an I-frame, unlike a full-clip encode | research/fix/eda_train.py |
 | 28 Nov 15:20 | PREREG_SELECTIVE B2 slow augmentation | RIFE + atempo, precomputed, plus a 1.0x twin | online linear frame blending + ffmpeg atempo; 1.0x twin drawn as one of {0.8, 0.7, 1.0} | adopted | test ladders use RIFE, so the training pipeline differs from the test pipeline (stricter held-out test). 1.0x twin verified: video identical, MFCC corr 0.9999 | eda_train.py |
 | 28 Nov 15:20 | PREREG_SELECTIVE A2 "English train" vs "calibration" | not specified | English calib == 1 speakers split 50/50 by md5(speaker) into train (fits g, T0, competence, typicality) and cal (conformal) | adopted | prereg named both sets without saying how to form them | research/fix/xwc_judge.py |
 | 28 Nov 15:20 | PREREG_SELECTIVE A smoke | 100 clips | TalkVid 604 with 2 evidence bins, labelled pipeline check, no numbers reported | adopted | TalkVid alone has about 60 English calibration clips, too few for 6 bins at n >= 19; the dev run pools English calibration from TalkVid, MultiTalk v2 and VB2 split A | xwc_judge.py --smoke 1 |
+
+| 28 Nov 15:50 | PREREG_SELECTIVE A2 English train set (dev run) | English calib == 1 half | up to 400 MultiTalk fine-tune tracks, one per speaker, minus dev speakers; all English dev calib == 1 speakers are calibration | adopted | dev English calibration is too small to split again (about 15 positives per bin) | hpc_next/71_xwc.sbatch |
+| 28 Nov 15:50 | Dev calibration halves for Parts A and B | TalkVid calib column | calib = md5("cal:" + dataset:speaker) even, on the design dev split only | adopted | one rule for all three datasets; design test split never read | 71_xwc.sbatch, 72_eda_eval.sbatch |
+| 28 Nov 15:50 | PREREG_SELECTIVE B3 test conditions | fps 8, crf 40, slow 0.62/0.5, mouth occlusion, forehead | as planned for all datasets, except slow (r062, r050, null r099) on TalkVid only, where RIFE ladders exist; TalkVid clean = original versions build | adopted | no RIFE ladder for MultiTalk or VB2 dev | 72_eda_eval.sbatch |
 
 ## D. Disclosures for the paper
 
