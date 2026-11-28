@@ -157,6 +157,16 @@ language is confounded with who uploads videos in that language. Only the swap i
 - Course fix: motion-direction erasure removes the top-4 variance directions, so its gap cut is not
   specific to motion. Do not present it as a motion fix without a matched random-direction control.
 
+- Internals sweep (thread branch claude/project-thread-2e0stw, RESULTS_SWEEP.md, 28 Nov 03:10 UTC,
+  exploratory). AV-HuBERT: putting the ja visual front end into the en model cuts the ja gap 41%
+  (36 to 46), AUC unchanged; audio front-end swaps do nothing. So the training prior sits in the visual
+  stream. Red-team objections: the stitch fits only R^2 0.35, so part of the cut may be information loss
+  (self-stitch control S5b queued, decisive). Synchformer-AudioSet: erasing the ja-en mean direction at
+  visual L0 removes 60% (25 to 228) on held-out clips. Objections: that checkpoint has almost no gap to
+  remove (dose tables: ja minus en near 0 on clean and degraded clips), the CI is very wide, and the LRS3
+  checkpoint, the one with the degradation-exposed harm, shows nothing. The test that matters is whether
+  an erase cuts the language-selective false rejects on degraded clips (crf 34/40, fps 8) for LRS3.
+
 ## Claim 1: preference for more lip speed
 | Evidence | Result | Holds? |
 |---|---|---|
