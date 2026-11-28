@@ -1106,5 +1106,345 @@
    "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
   ],
   "note": "RED TEAM replication: evidence x language interaction (TalkVid interim: same edit raises ja false rejects, not en, with AUC unchanged) on VoxBlink2 dev design clips (built correctly), 11 doses, 3 core judges"
+ },
+ {
+  "id": "rt-ladder2-0",
+  "script": "hpc_next/60_speed_ladder.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "0/4",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "RESULTS": "{out}",
+   "NEW": "r050,r062,k000,k040,k070",
+   "LINK": ""
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 97,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: slower articulation (r050, r062) and damped mouth (k000 static aperture, k040, k070); tests the slow-side penalty found 28 Nov and whether the mouth warp works at all",
+  "after": []
+ },
+ {
+  "id": "rt-ladder2-1",
+  "script": "hpc_next/60_speed_ladder.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "1/4",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "RESULTS": "{out}",
+   "NEW": "r050,r062,k000,k040,k070",
+   "LINK": ""
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 97,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: slower articulation (r050, r062) and damped mouth (k000 static aperture, k040, k070); tests the slow-side penalty found 28 Nov and whether the mouth warp works at all",
+  "after": []
+ },
+ {
+  "id": "rt-ladder2-2",
+  "script": "hpc_next/60_speed_ladder.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "2/4",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "RESULTS": "{out}",
+   "NEW": "r050,r062,k000,k040,k070",
+   "LINK": ""
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 97,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: slower articulation (r050, r062) and damped mouth (k000 static aperture, k040, k070); tests the slow-side penalty found 28 Nov and whether the mouth warp works at all",
+  "after": []
+ },
+ {
+  "id": "rt-ladder2-3",
+  "script": "hpc_next/60_speed_ladder.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "SHARD": "3/4",
+   "OUT_VERSIONS": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "RESULTS": "{out}",
+   "NEW": "r050,r062,k000,k040,k070",
+   "LINK": ""
+  },
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 97,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: slower articulation (r050, r062) and damped mouth (k000 static aperture, k040, k070); tests the slow-side penalty found 28 Nov and whether the mouth warp works at all",
+  "after": []
+ },
+ {
+  "id": "rt-ladder2-core-r050",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "VERSION": "r050",
+   "CONDS": "v_null",
+   "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder2_core_r050"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 96,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: 3 core judges on r050 + same-language swap negative",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder2-core-r062",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "VERSION": "r062",
+   "CONDS": "v_null",
+   "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder2_core_r062"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 96,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: 3 core judges on r062 + same-language swap negative",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder2-core-k000",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "VERSION": "k000",
+   "CONDS": "v_null",
+   "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder2_core_k000"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 96,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: 3 core judges on k000 + same-language swap negative",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder2-core-k040",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "VERSION": "k040",
+   "CONDS": "v_null",
+   "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder2_core_k040"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 96,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: 3 core judges on k040 + same-language swap negative",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder2-core-k070",
+  "script": "hpc_next/24_streams.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "VERSION": "k070",
+   "CONDS": "v_null",
+   "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+   "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder2_core_k070"
+  },
+  "gpu_gb": 8,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 4,
+  "priority": 96,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: 3 core judges on k070 + same-language swap negative",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder2-extra-0",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "VERSIONS": "r050,r062,k000,k040,k070",
+   "SHIFTS": "0,-5,5",
+   "SHARD": "0/4",
+   "OUT_NAME": "rt_ladder2_extra_0",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 24,
+  "hours": 10,
+  "priority": 93,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: 8 extra judges on slow rates and damped mouth, shifts 0 and +-5",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder2-extra-1",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "VERSIONS": "r050,r062,k000,k040,k070",
+   "SHIFTS": "0,-5,5",
+   "SHARD": "1/4",
+   "OUT_NAME": "rt_ladder2_extra_1",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 24,
+  "hours": 10,
+  "priority": 93,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: 8 extra judges on slow rates and damped mouth, shifts 0 and +-5",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder2-extra-2",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "VERSIONS": "r050,r062,k000,k040,k070",
+   "SHIFTS": "0,-5,5",
+   "SHARD": "2/4",
+   "OUT_NAME": "rt_ladder2_extra_2",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 24,
+  "hours": 10,
+  "priority": 93,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: 8 extra judges on slow rates and damped mouth, shifts 0 and +-5",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_3of4"
+  ]
+ },
+ {
+  "id": "rt-ladder2-extra-3",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2",
+   "VERSIONS": "r050,r062,k000,k040,k070",
+   "SHIFTS": "0,-5,5",
+   "SHARD": "3/4",
+   "OUT_NAME": "rt_ladder2_extra_3",
+   "RESULTS": "{out}"
+  },
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 24,
+  "hours": 10,
+  "priority": 93,
+  "gpu": "any",
+  "note": "RED TEAM ladder2: 8 extra judges on slow rates and damped mouth, shifts 0 and +-5",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_0of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_1of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_2of4",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder2/DONE_3of4"
+  ]
  }
 ]

@@ -35,3 +35,16 @@ dev clips or VoxBlink2 before the paper).
   language" is supported if the en-ja slope difference CI lies within +-0.1 SD per unit dose.
 - Kill: if no ladder shows bias for more than 2 judges, the general "evidence" claim is dropped and
   the paper stays with the training-language prior plus lip-speed association.
+
+## Addendum, 28 Nov 2026 02:30 UTC (written before any ladder2 score)
+The first speed ladder showed an asymmetric curve: slowing to 0.76x and 0.87x lowers confidence for all
+three core judges, speeding to 1.15x and 1.32x does not raise it, and amplitude boosts (k140 to k200) do
+nothing. Ladder2 (tasks rt-ladder2-*) tests the low-articulation side directly:
+- Rates r050 and r062 (same single-pass RIFE + atempo path). Prediction: the slow-side penalty keeps
+  growing (r050 below r062 below r076), AUC drop under 0.02 at r062.
+- Mouth damping k070, k040, k000 (lip-aperture deviation scaled toward the clip mean; teeth and tongue
+  texture are not removed, so k000 is "much less motion", not "no visible speech"). Prediction: confidence
+  falls with damping. If k000 changes SyncNet by less than 0.1 SD, the warp is too weak to test amplitude
+  and the k ladder is reported as uninformative, not as evidence that amplitude does not matter.
+- Read: slope per judge on r050..r099 (log rate) and on k000..k1null, speaker bootstrap, language
+  interaction as in the main rules.

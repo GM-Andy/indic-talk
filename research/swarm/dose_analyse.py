@@ -66,10 +66,11 @@ def table(d, null="v_null", fa=0.05):
         sd = n0[(n0.pair == "pos") & (n0.lang == "en")].score.std()
         base = n0[n0.pair == "pos"].set_index("uid").score
         spk_of = g.drop_duplicates("uid").set_index("uid").spk
+        lang_of = g.drop_duplicates("uid").set_index("uid").lang
         for c, gc in g.groupby("cond"):
             pos, neg = gc[gc.pair == "pos"], gc[gc.pair == "swap"]
             dz = ((pos.set_index("uid").score - base) / sd).dropna()
-            frame = pd.DataFrame({"dz": dz, "spk": spk_of.reindex(dz.index), "lang": dz.index.str[:2]})
+            frame = pd.DataFrame({"dz": dz, "spk": spk_of.reindex(dz.index), "lang": lang_of.reindex(dz.index)})
             res = dict(judge=j, cond=c, n_clips=len(dz))
             for L in ["all", "en", "ja"]:
                 f = frame if L == "all" else frame[frame.lang == L]
@@ -79,18 +80,21 @@ def table(d, null="v_null", fa=0.05):
                 bs = s[rng.integers(0, len(s), (B, len(s)))].mean(1)
                 res[f"dconf_{L}"] = s.mean()
                 res[f"dconf_{L}_lo"], res[f"dconf_{L}_hi"] = np.percentile(bs, [2.5, 97.5])
-            fe, fj = frame[frame.lang == "en"].groupby("spk").dz.mean().to_numpy(), frame[frame.lang == "ja"].groupby("spk").dz.mean().to_numpy()
-            if len(fe) > 4 and len(fj) > 4:
-                bi = fj[rng.integers(0, len(fj), (B, len(fj)))].mean(1) - fe[rng.integers(0, len(fe), (B, len(fe)))].mean(1)
-                res["ja_minus_en"] = fj.mean() - fe.mean()
-                res["ja_minus_en_lo"], res["ja_minus_en_hi"] = np.percentile(bi, [2.5, 97.5])
+            fe = frame[frame.lang == "en"].groupby("spk").dz.mean().to_numpy()
+            for L in sorted(set(frame.lang) - {"en"}):
+                fj = frame[frame.lang == L].groupby("spk").dz.mean().to_numpy()
+                if len(fe) > 4 and len(fj) > 4:
+                    bi = fj[rng.integers(0, len(fj), (B, len(fj)))].mean(1) - fe[rng.integers(0, len(fe), (B, len(fe)))].mean(1)
+                    res[f"{L}_minus_en"] = fj.mean() - fe.mean()
+                    res[f"{L}_minus_en_lo"], res[f"{L}_minus_en_hi"] = np.percentile(bi, [2.5, 97.5])
             res["auc"] = auc(pos.score, neg.score)
             res["auc_null"] = auc(n0[n0.pair == "pos"].score, n0[n0.pair == "swap"].score)
-            for L in ["en", "ja"]:
+            LANGS = sorted(set(pos.lang))
+            for L in LANGS:
                 res[f"auc_{L}"] = auc(pos[pos.lang == L].score, neg[neg.lang == L].score)
             thr_fix = np.quantile(n0[(n0.pair == "swap") & (n0.lang == "en")].score, 1 - fa)
             thr_own = np.quantile(neg[neg.lang == "en"].score, 1 - fa) if (neg.lang == "en").any() else np.nan
-            for L in ["en", "ja"]:
+            for L in LANGS:
                 pl = pos[pos.lang == L].score
                 res[f"frr_fix_{L}"] = (pl < thr_fix).mean()
                 res[f"frr_own_{L}"] = (pl < thr_own).mean() if np.isfinite(thr_own) else np.nan
