@@ -1,0 +1,597 @@
+{
+  "dataset": "Soul-AILab/VividHead (7 languages)",
+  "n_train_en": 165,
+  "n_val_en": 30,
+  "n_test_by_lang": {
+    "ja": 119,
+    "en": 105,
+    "zh": 80,
+    "hi": 80,
+    "ko": 80,
+    "es": 75,
+    "fr": 30
+  },
+  "test_en_ethnicity": {
+    "White": 55,
+    "Asian": 50
+  },
+  "dsr_median_by_lang": {
+    "v_static_norm": {
+      "en": 2.5622,
+      "es": 2.5037,
+      "fr": 2.4522,
+      "hi": 3.1781,
+      "ja": 3.3444,
+      "ko": 3.4938,
+      "zh": 3.209
+    },
+    "v_dyn_rms": {
+      "en": 11.0051,
+      "es": 10.7714,
+      "fr": 10.5789,
+      "hi": 10.5719,
+      "ja": 9.8808,
+      "ko": 10.6231,
+      "zh": 10.5625
+    },
+    "v_dsr": {
+      "en": 4.3251,
+      "es": 4.354,
+      "fr": 4.3497,
+      "hi": 3.354,
+      "ja": 2.9938,
+      "ko": 3.0491,
+      "zh": 3.238
+    },
+    "a_dsr": {
+      "en": 5.5035,
+      "es": 5.1785,
+      "fr": 4.7943,
+      "hi": 4.5397,
+      "ja": 5.0088,
+      "ko": 4.982,
+      "zh": 4.5823
+    },
+    "roi_motion": {
+      "en": 0.0729,
+      "es": 0.0997,
+      "fr": 0.0476,
+      "hi": 0.0673,
+      "ja": 0.078,
+      "ko": 0.0621,
+      "zh": 0.0617
+    }
+  },
+  "en_dsr_by_ethnicity": {
+    "v_static_norm": {
+      "Asian": 2.4617,
+      "White": 2.7452
+    },
+    "v_dyn_rms": {
+      "Asian": 10.9039,
+      "White": 11.1051
+    },
+    "v_dsr": {
+      "Asian": 4.543,
+      "White": 4.1913
+    },
+    "roi_motion": {
+      "Asian": 0.0643,
+      "White": 0.0774
+    }
+  },
+  "results": [
+    {
+      "method": "Stock SyncNet v2 (LSE-C)",
+      "ms_per_clip": 318.42,
+      "n_test": 569,
+      "en_ja_gap_sd": 1.427,
+      "en_ja_gap_ci": [
+        1.094,
+        1.935
+      ],
+      "frr_en10_en": 10.5,
+      "frr_en10_en_ci": [
+        7.9,
+        10.8
+      ],
+      "frr_en10_ja": 58.8,
+      "frr_en10_ja_ci": [
+        40.3,
+        78.6
+      ],
+      "frr_en10_ko": 18.8,
+      "frr_en10_ko_ci": [
+        5.5,
+        41.0
+      ],
+      "frr_en10_zh": 31.2,
+      "frr_en10_zh_ci": [
+        16.9,
+        50.7
+      ],
+      "frr_en10_hi": 31.2,
+      "frr_en10_hi_ci": [
+        17.1,
+        50.6
+      ],
+      "frr_en10_fr": 26.7,
+      "frr_en10_fr_ci": [
+        8.0,
+        56.5
+      ],
+      "frr_en10_es": 28.0,
+      "frr_en10_es_ci": [
+        8.6,
+        51.4
+      ],
+      "frr_en_asian_at_en_white10": 26.0,
+      "en_white_minus_en_asian_sd": 0.552,
+      "frr_far1_en": 1.9,
+      "frr_far1_en_ci": [
+        0.0,
+        5.3
+      ],
+      "frr_far1_ja": 2.5,
+      "frr_far1_ja_ci": [
+        0.0,
+        5.6
+      ],
+      "swap_auc_en": 0.994,
+      "off_acc_en": 67.6,
+      "swap_auc_ja": 1.0,
+      "off_acc_ja": 72.3,
+      "swap_auc_ko": 1.0,
+      "off_acc_ko": 82.5,
+      "swap_auc_zh": 0.995,
+      "off_acc_zh": 66.2,
+      "swap_auc_hi": 1.0,
+      "off_acc_hi": 68.8,
+      "swap_auc_fr": 1.0,
+      "off_acc_fr": 50.0,
+      "swap_auc_es": 1.0,
+      "off_acc_es": 64.0,
+      "motion_slope_sd": 0.369,
+      "amp05_drop_sd": 0.658
+    },
+    {
+      "method": "Delta-Cosine (Zero-Train)",
+      "ms_per_clip": 318.92,
+      "n_test": 569,
+      "en_ja_gap_sd": 1.047,
+      "en_ja_gap_ci": [
+        0.684,
+        1.658
+      ],
+      "frr_en10_en": 10.5,
+      "frr_en10_en_ci": [
+        7.9,
+        10.8
+      ],
+      "frr_en10_ja": 53.8,
+      "frr_en10_ja_ci": [
+        24.2,
+        66.4
+      ],
+      "frr_en10_ko": 11.2,
+      "frr_en10_ko_ci": [
+        2.2,
+        25.3
+      ],
+      "frr_en10_zh": 27.5,
+      "frr_en10_zh_ci": [
+        6.6,
+        42.3
+      ],
+      "frr_en10_hi": 26.2,
+      "frr_en10_hi_ci": [
+        9.2,
+        48.9
+      ],
+      "frr_en10_fr": 23.3,
+      "frr_en10_fr_ci": [
+        3.6,
+        53.6
+      ],
+      "frr_en10_es": 20.0,
+      "frr_en10_es_ci": [
+        4.9,
+        40.7
+      ],
+      "frr_en_asian_at_en_white10": 22.0,
+      "en_white_minus_en_asian_sd": 0.565,
+      "frr_far1_en": 2.9,
+      "frr_far1_en_ci": [
+        0.0,
+        6.2
+      ],
+      "frr_far1_ja": 0.0,
+      "frr_far1_ja_ci": [
+        0.0,
+        2.3
+      ],
+      "swap_auc_en": 0.987,
+      "off_acc_en": 68.6,
+      "swap_auc_ja": 1.0,
+      "off_acc_ja": 73.1,
+      "swap_auc_ko": 1.0,
+      "off_acc_ko": 82.5,
+      "swap_auc_zh": 1.0,
+      "off_acc_zh": 66.2,
+      "swap_auc_hi": 1.0,
+      "off_acc_hi": 70.0,
+      "swap_auc_fr": 1.0,
+      "off_acc_fr": 46.7,
+      "swap_auc_es": 1.0,
+      "off_acc_es": 64.0,
+      "motion_slope_sd": 0.307,
+      "amp05_drop_sd": 0.23
+    },
+    {
+      "method": "PhaseSync-Lite (3-seed)",
+      "ms_per_clip": 325.87,
+      "n_test": 569,
+      "en_ja_gap_sd": 0.689,
+      "en_ja_gap_ci": [
+        0.412,
+        1.027
+      ],
+      "frr_en10_en": 10.5,
+      "frr_en10_en_ci": [
+        7.8,
+        10.8
+      ],
+      "frr_en10_ja": 30.3,
+      "frr_en10_ja_ci": [
+        17.0,
+        49.0
+      ],
+      "frr_en10_ko": 15.0,
+      "frr_en10_ko_ci": [
+        3.3,
+        30.1
+      ],
+      "frr_en10_zh": 17.5,
+      "frr_en10_zh_ci": [
+        4.9,
+        28.2
+      ],
+      "frr_en10_hi": 18.8,
+      "frr_en10_hi_ci": [
+        9.2,
+        33.3
+      ],
+      "frr_en10_fr": 26.7,
+      "frr_en10_fr_ci": [
+        7.7,
+        51.4
+      ],
+      "frr_en10_es": 20.0,
+      "frr_en10_es_ci": [
+        6.5,
+        38.5
+      ],
+      "frr_en_asian_at_en_white10": 16.0,
+      "en_white_minus_en_asian_sd": 0.271,
+      "frr_far1_en": 2.9,
+      "frr_far1_en_ci": [
+        0.0,
+        6.2
+      ],
+      "frr_far1_ja": 5.9,
+      "frr_far1_ja_ci": [
+        0.8,
+        11.8
+      ],
+      "swap_auc_en": 0.997,
+      "off_acc_en": 74.3,
+      "swap_auc_ja": 0.998,
+      "off_acc_ja": 57.1,
+      "swap_auc_ko": 1.0,
+      "off_acc_ko": 43.8,
+      "swap_auc_zh": 0.998,
+      "off_acc_zh": 62.5,
+      "swap_auc_hi": 0.995,
+      "off_acc_hi": 67.5,
+      "swap_auc_fr": 1.0,
+      "off_acc_fr": 73.3,
+      "swap_auc_es": 0.996,
+      "off_acc_es": 52.0,
+      "motion_slope_sd": 0.152,
+      "amp05_drop_sd": 0.21
+    },
+    {
+      "method": "PhaseSync-XAttn (3-seed)",
+      "ms_per_clip": 328.36,
+      "n_test": 569,
+      "en_ja_gap_sd": 0.866,
+      "en_ja_gap_ci": [
+        0.572,
+        1.245
+      ],
+      "frr_en10_en": 10.5,
+      "frr_en10_en_ci": [
+        7.9,
+        10.8
+      ],
+      "frr_en10_ja": 37.8,
+      "frr_en10_ja_ci": [
+        23.7,
+        52.7
+      ],
+      "frr_en10_ko": 20.0,
+      "frr_en10_ko_ci": [
+        6.3,
+        32.0
+      ],
+      "frr_en10_zh": 16.2,
+      "frr_en10_zh_ci": [
+        5.6,
+        26.9
+      ],
+      "frr_en10_hi": 26.2,
+      "frr_en10_hi_ci": [
+        12.3,
+        37.0
+      ],
+      "frr_en10_fr": 36.7,
+      "frr_en10_fr_ci": [
+        8.8,
+        61.3
+      ],
+      "frr_en10_es": 24.0,
+      "frr_en10_es_ci": [
+        11.6,
+        38.2
+      ],
+      "frr_en_asian_at_en_white10": 18.0,
+      "en_white_minus_en_asian_sd": 0.342,
+      "frr_far1_en": 3.8,
+      "frr_far1_en_ci": [
+        0.8,
+        9.1
+      ],
+      "frr_far1_ja": 15.1,
+      "frr_far1_ja_ci": [
+        7.8,
+        27.0
+      ],
+      "swap_auc_en": 0.996,
+      "off_acc_en": 74.3,
+      "swap_auc_ja": 0.992,
+      "off_acc_ja": 74.8,
+      "swap_auc_ko": 1.0,
+      "off_acc_ko": 78.8,
+      "swap_auc_zh": 0.99,
+      "off_acc_zh": 72.5,
+      "swap_auc_hi": 0.984,
+      "off_acc_hi": 66.2,
+      "swap_auc_fr": 1.0,
+      "off_acc_fr": 66.7,
+      "swap_auc_es": 0.988,
+      "off_acc_es": 66.7,
+      "motion_slope_sd": 0.135,
+      "amp05_drop_sd": 0.171
+    },
+    {
+      "method": "E2E-AmpAtten + Delta-Cos (2-seed)",
+      "ms_per_clip": 266.46,
+      "n_test": 569,
+      "en_ja_gap_sd": 0.822,
+      "en_ja_gap_ci": [
+        0.528,
+        1.255
+      ],
+      "frr_en10_en": 10.5,
+      "frr_en10_en_ci": [
+        8.0,
+        10.8
+      ],
+      "frr_en10_ja": 34.5,
+      "frr_en10_ja_ci": [
+        18.5,
+        48.2
+      ],
+      "frr_en10_ko": 12.5,
+      "frr_en10_ko_ci": [
+        2.4,
+        21.8
+      ],
+      "frr_en10_zh": 26.2,
+      "frr_en10_zh_ci": [
+        8.4,
+        36.1
+      ],
+      "frr_en10_hi": 26.2,
+      "frr_en10_hi_ci": [
+        11.3,
+        38.6
+      ],
+      "frr_en10_fr": 20.0,
+      "frr_en10_fr_ci": [
+        0.0,
+        37.5
+      ],
+      "frr_en10_es": 16.0,
+      "frr_en10_es_ci": [
+        4.3,
+        27.5
+      ],
+      "frr_en_asian_at_en_white10": 10.0,
+      "en_white_minus_en_asian_sd": 0.398,
+      "frr_far1_en": 2.9,
+      "frr_far1_en_ci": [
+        0.0,
+        6.2
+      ],
+      "frr_far1_ja": 4.2,
+      "frr_far1_ja_ci": [
+        0.8,
+        8.3
+      ],
+      "swap_auc_en": 0.989,
+      "off_acc_en": 70.5,
+      "swap_auc_ja": 1.0,
+      "off_acc_ja": 71.4,
+      "swap_auc_ko": 1.0,
+      "off_acc_ko": 75.0,
+      "swap_auc_zh": 0.999,
+      "off_acc_zh": 62.5,
+      "swap_auc_hi": 0.996,
+      "off_acc_hi": 72.5,
+      "swap_auc_fr": 1.0,
+      "off_acc_fr": 60.0,
+      "swap_auc_es": 0.999,
+      "off_acc_es": 68.0,
+      "motion_slope_sd": 0.416,
+      "amp05_drop_sd": 0.289
+    },
+    {
+      "method": "Stacked E2E + PhaseSync-Lite (2-seed)",
+      "ms_per_clip": 273.92,
+      "n_test": 569,
+      "en_ja_gap_sd": 0.662,
+      "en_ja_gap_ci": [
+        0.39,
+        0.996
+      ],
+      "frr_en10_en": 10.5,
+      "frr_en10_en_ci": [
+        7.8,
+        10.8
+      ],
+      "frr_en10_ja": 30.3,
+      "frr_en10_ja_ci": [
+        17.1,
+        40.3
+      ],
+      "frr_en10_ko": 11.2,
+      "frr_en10_ko_ci": [
+        2.2,
+        23.9
+      ],
+      "frr_en10_zh": 15.0,
+      "frr_en10_zh_ci": [
+        5.7,
+        27.5
+      ],
+      "frr_en10_hi": 21.2,
+      "frr_en10_hi_ci": [
+        6.2,
+        36.1
+      ],
+      "frr_en10_fr": 20.0,
+      "frr_en10_fr_ci": [
+        3.2,
+        33.3
+      ],
+      "frr_en10_es": 20.0,
+      "frr_en10_es_ci": [
+        6.1,
+        34.2
+      ],
+      "frr_en_asian_at_en_white10": 20.0,
+      "en_white_minus_en_asian_sd": 0.22,
+      "frr_far1_en": 3.8,
+      "frr_far1_en_ci": [
+        0.9,
+        8.2
+      ],
+      "frr_far1_ja": 12.6,
+      "frr_far1_ja_ci": [
+        5.9,
+        21.7
+      ],
+      "swap_auc_en": 0.994,
+      "off_acc_en": 72.4,
+      "swap_auc_ja": 0.997,
+      "off_acc_ja": 70.6,
+      "swap_auc_ko": 1.0,
+      "off_acc_ko": 52.5,
+      "swap_auc_zh": 0.996,
+      "off_acc_zh": 63.7,
+      "swap_auc_hi": 0.992,
+      "off_acc_hi": 71.2,
+      "swap_auc_fr": 1.0,
+      "off_acc_fr": 76.7,
+      "swap_auc_es": 0.993,
+      "off_acc_es": 66.7,
+      "motion_slope_sd": 0.241,
+      "amp05_drop_sd": 0.242
+    },
+    {
+      "method": "Stacked E2E + PhaseSync-XAttn (2-seed)",
+      "ms_per_clip": 276.4,
+      "n_test": 569,
+      "en_ja_gap_sd": 0.876,
+      "en_ja_gap_ci": [
+        0.607,
+        1.199
+      ],
+      "frr_en10_en": 10.5,
+      "frr_en10_en_ci": [
+        8.1,
+        10.8
+      ],
+      "frr_en10_ja": 32.8,
+      "frr_en10_ja_ci": [
+        20.7,
+        51.3
+      ],
+      "frr_en10_ko": 10.0,
+      "frr_en10_ko_ci": [
+        3.5,
+        33.3
+      ],
+      "frr_en10_zh": 18.8,
+      "frr_en10_zh_ci": [
+        8.2,
+        30.9
+      ],
+      "frr_en10_hi": 22.5,
+      "frr_en10_hi_ci": [
+        11.1,
+        38.7
+      ],
+      "frr_en10_fr": 23.3,
+      "frr_en10_fr_ci": [
+        4.2,
+        40.0
+      ],
+      "frr_en10_es": 24.0,
+      "frr_en10_es_ci": [
+        8.6,
+        38.4
+      ],
+      "frr_en_asian_at_en_white10": 24.0,
+      "en_white_minus_en_asian_sd": 0.04,
+      "frr_far1_en": 3.8,
+      "frr_far1_en_ci": [
+        0.0,
+        10.3
+      ],
+      "frr_far1_ja": 21.8,
+      "frr_far1_ja_ci": [
+        9.7,
+        31.5
+      ],
+      "swap_auc_en": 0.997,
+      "off_acc_en": 70.5,
+      "swap_auc_ja": 0.992,
+      "off_acc_ja": 75.6,
+      "swap_auc_ko": 1.0,
+      "off_acc_ko": 61.3,
+      "swap_auc_zh": 0.995,
+      "off_acc_zh": 68.8,
+      "swap_auc_hi": 0.986,
+      "off_acc_hi": 66.2,
+      "swap_auc_fr": 0.999,
+      "off_acc_fr": 73.3,
+      "swap_auc_es": 0.989,
+      "off_acc_es": 73.3,
+      "motion_slope_sd": 0.2,
+      "amp05_drop_sd": 0.219
+    }
+  ],
+  "total_runtime_min": 59.65
+}

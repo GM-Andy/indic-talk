@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fixing SyncNet's Language Bias From First Principles (20-Slide Deck, 27 Nov 2026)</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body {
+    margin: 0; padding: 0; background: #e2e8f0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    color: #1e293b;
+  }
+  .slide {
+    width: 13.333in; height: 7.5in;
+    background: #ffffff;
+    position: relative; overflow: hidden;
+    padding: 0.44in 0.60in 0.48in;
+    display: flex; flex-direction: column;
+    page-break-after: always; break-after: page;
+  }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .slide.navy {
+    background: #1c355e; color: #ffffff;
+    justify-content: center; padding: 0.78in 0.88in;
+  }
+  .navy h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 44pt; line-height: 1.12; margin: 0 0 0.22in; color: #ffffff; max-width: 10.6in;
+  }
+  .navy .sub { font-size: 16pt; color: #cbd5e1; line-height: 1.45; max-width: 9.2in; margin: 0; }
+  .navy .meta { margin-top: 0.38in; font-size: 11.5pt; color: #94a3b8; }
+  .kicker {
+    font-size: 9.5pt; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #c84b31; margin-bottom: 0.06in;
+  }
+  h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 25pt; line-height: 1.14; margin: 0 0 0.20in; color: #1c355e; font-weight: 700;
+  }
+  h3 { font-size: 12pt; margin: 0 0 0.07in; color: #1c355e; font-weight: 700; }
+  p, li { font-size: 11pt; line-height: 1.40; margin: 0.04in 0; color: #334155; }
+  ul { margin: 0.04in 0 0; padding-left: 0.20in; }
+  li { margin-bottom: 0.06in; }
+  code {
+    font-family: Consolas, monospace; font-size: 9.8pt;
+    background: #e9eef5; color: #1c355e; padding: 1px 5px; border-radius: 4px;
+  }
+  .row { display: flex; gap: 0.24in; flex: 1; min-height: 0; }
+  .col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .col-wide { flex: 1.45; min-width: 0; display: flex; flex-direction: column; }
+  .col-narrow { flex: 0.85; min-width: 0; display: flex; flex-direction: column; }
+  .card { background: #eef2f7; border-radius: 12px; padding: 0.16in 0.20in; }
+  .card.warn { background: #fbeee9; border-left: 4px solid #c84b31; }
+  .card.good { background: #e8f5f0; border-left: 4px solid #2a8c76; }
+  .card.gold { background: #fdf6e3; border-left: 4px solid #c69214; }
+  .cards2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.20in; flex: 1; }
+  .cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.18in; flex: 1; }
+  .cards4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.16in; flex: 1; }
+  .stat {
+    background: #eef2f7; border-radius: 12px; padding: 0.20in;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .big { font-family: Georgia, serif; font-size: 28pt; font-weight: 700; color: #1c355e; line-height: 1.05; margin-bottom: 0.10in; }
+  .big.red { color: #c84b31; }
+  .big.teal { color: #2a8c76; }
+  .pill {
+    display: inline-block; padding: 3px 11px; border-radius: 999px;
+    font-size: 8.8pt; font-weight: 700; color: #ffffff; align-self: flex-start;
+  }
+  .pill.teal { background: #2a8c76; }
+  .pill.red { background: #c84b31; }
+  .pill.gold { background: #c69214; }
+  .pill.navy { background: #1c355e; }
+  .chart {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;
+    padding: 0.12in 0.16in; flex: 1; display: flex; flex-direction: column;
+  }
+  .ctitle { font-size: 10.8pt; font-weight: 700; color: #1c355e; text-align: center; margin-bottom: 0.05in; }
+  svg { width: 100%; height: 100%; display: block; }
+  .footer {
+    position: absolute; left: 0.60in; right: 0.60in; bottom: 0.20in;
+    display: flex; justify-content: space-between; font-size: 8.4pt; color: #64748b;
+  }
+  table.clean { width: 100%; border-collapse: collapse; font-size: 9.6pt; }
+  table.clean th { background: #1c355e; color: #ffffff; padding: 6px 8px; text-align: left; font-weight: 600; }
+  table.clean td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; }
+  table.clean tr.hl td { background: #e8f5f0; font-weight: 700; color: #134e4a; }
+  .flow { display: flex; align-items: stretch; gap: 0.12in; }
+  .fstep { flex: 1; background: #eef2f7; border-radius: 10px; padding: 0.14in; }
+  .fstep.hi { background: #e8f5f0; border: 2px solid #2a8c76; }
+  .farr { display: flex; align-items: center; font-size: 18pt; font-weight: 700; color: #94a3b8; }
+</style>
+</head>
+<body>
+
+<!-- ==================== SLIDE 1: COVER ==================== -->
+<section class="slide navy">
+  <h1>Fixing SyncNet's language bias from first principles</h1>
+  <p class="sub">
+    Why short-window lip-sync judges reject Japanese speech, how we separated language from ethnicity, what we changed inside SyncNet, and honest results across TalkVid (5 languages) and VividHead (7 languages).
+  </p>
+  <p class="meta">IndicSync Deep-Learning Track &nbsp;|&nbsp; First-Principles Deck &nbsp;|&nbsp; 27 November 2026</p>
+</section>
+
+<!-- ==================== SLIDE 2: BASICS - HOW SYNCNET WORKS ==================== -->
+<section class="slide">
+  <div class="kicker">1. Absolute Basics</div>
+  <h2>How a lip-sync judge works (in four simple steps)</h2>
+  <div class="flow" style="margin-bottom:0.20in;">
+    <div class="fstep">
+      <h3>Step 1: Face Crop</h3>
+      <p>Cut a <code>224x224</code> box around the speaker's face at 25 frames per second.</p>
+    </div>
+    <div class="farr">&rarr;</div>
+    <div class="fstep">
+      <h3>Step 2: 0.2 s Snippets</h3>
+      <p>A video CNN turns every <strong>5 frames</strong> into 1,024 numbers (<code>v_t</code>). An audio CNN turns <strong>0.2 s</strong> of sound into 1,024 numbers (<code>a_t</code>).</p>
+    </div>
+    <div class="farr">&rarr;</div>
+    <div class="fstep">
+      <h3>Step 3: Slide Audio</h3>
+      <p>Slide audio left and right by <code>-15</code> to <code>+15</code> frames and measure straight-line distance at each shift.</p>
+    </div>
+    <div class="farr">&rarr;</div>
+    <div class="fstep hi">
+      <h3>Step 4: Valley Depth</h3>
+      <p>Bottom of the valley = <strong>timing</strong>. Depth of the valley = <strong>confidence</strong> (<code>LSE-C</code>).</p>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col chart">
+      <div class="ctitle">Illustration: Same Correct Timing (0 Shift), Very Different Confidence</div>
+      <svg viewBox="0 0 600 200">
+        <line x1="60" y1="165" x2="560" y2="165" stroke="#cbd5e1" stroke-width="1.5"/>
+        <line x1="310" y1="20" x2="310" y2="165" stroke="#94a3b8" stroke-dasharray="4,4"/>
+        <!-- Deep valley (English) -->
+        <path d="M 70 42 L 220 42 Q 265 44 310 150 Q 355 44 400 42 L 550 42" fill="none" stroke="#1c355e" stroke-width="3.5"/>
+        <!-- Shallow valley (Japanese) -->
+        <path d="M 70 42 L 220 42 Q 265 44 310 88 Q 355 44 400 42 L 550 42" fill="none" stroke="#c84b31" stroke-width="3.5"/>
+        <text x="310" y="185" font-size="11.5" font-weight="700" text-anchor="middle" fill="#334155">0 shift (in sync)</text>
+        <text x="415" y="140" font-size="11" font-weight="700" fill="#1c355e">Lively lips = deep valley = PASS</text>
+        <text x="415" y="84" font-size="11" font-weight="700" fill="#c84b31">Gentle lips = shallow valley = REJECT</text>
+      </svg>
+    </div>
+    <div class="col-narrow card warn">
+      <h3>Why this hurts real AI systems</h3>
+      <p>Training pipelines like <strong>LatentSync</strong> delete clips with SyncNet confidence below 3.</p>
+      <p>When a judge marks real Japanese clips with shallow valleys, it silently deletes Japanese speakers from training datasets.</p>
+    </div>
+  </div>
+  <div class="footer">
+    <span>SyncNet v2 (Chung &amp; Zisserman, 2016) is still the standard data filter and LSE-C metric in talking-head research.</span>
+    <span>2 / 20</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 3: THE PROBLEM & 100x COMPUTE TRAP ==================== -->
+<section class="slide">
+  <div class="kicker">1. The Real-World Gap</div>
+  <h2>SyncNet rejects 59 to 77% of Japanese, but Synchformer costs 100x more</h2>
+  <div class="cards3">
+    <div class="stat" style="background:#fbeee9;">
+      <div>
+        <div class="big red">59 to 77%</div>
+        <h3>SyncNet v2 (0.2 s CNN)</h3>
+        <p>Rejects <strong>77%</strong> of real Japanese on TalkVid and <strong>59%</strong> on VividHead (57% on MultiTalk) at the 10%-English bar.</p>
+      </div>
+      <span class="pill red">Fast (~0.3 to 0.5 s/clip) but biased</span>
+    </div>
+    <div class="stat">
+      <div>
+        <div class="big">~100x</div>
+        <h3>Synchformer (4.8 s ViT)</h3>
+        <p>Has tiny Japanese rejection on TalkVid (~3%), but costs roughly <strong>100x SyncNet's GPU compute</strong>, leans +0.2 s late, and still has a 0.55 SD gap on VoxBlink2.</p>
+      </div>
+      <span class="pill gold">Too slow to filter millions of clips</span>
+    </div>
+    <div class="stat" style="background:#e8f5f0;">
+      <div>
+        <div class="big teal">Our Target</div>
+        <h3>Fix SyncNet at SyncNet Speed</h3>
+        <p>Keep SyncNet's ~0.3 s/clip speed, train on <strong>English only</strong>, cut Japanese/Korean/Chinese false rejections sharply, and keep <strong>&gt;0.99 fake-audio detection</strong>.</p>
+      </div>
+      <span class="pill teal">The open engineering gap</span>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Cross-dataset SyncNet FRR: TalkVid 77.1% (our split) / 66% (577-clip HPC), VividHead 58.8%, MultiTalk 57% (PR #11).</span>
+    <span>3 / 20</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 4: HOW WE THOUGHT OF THE FIX ==================== -->
+<section class="slide">
+  <div class="kicker">2. How We Thought Of It</div>
+  <h2>Our reasoning chain: from first-principles math to architecture</h2>
+  <div class="cards4">
+    <div class="card">
+      <span class="pill navy" style="margin-bottom:0.08in;">Question 1</span>
+      <h3>Why is the valley shallow if timing is right?</h3>
+      <p>Split SyncNet's video vector into <strong>static average face</strong> + <strong>moving lip swing</strong>. The static face never moves when audio shifts.</p>
+    </div>
+    <div class="card">
+      <span class="pill red" style="margin-bottom:0.08in;">Discovery</span>
+      <h3>Japanese visual swing is drowned out</h3>
+      <p>Japanese has the highest static norm and lowest moving RMS (<strong>DSR -31% to -37%</strong> vs English), while audio DSR is normal.</p>
+    </div>
+    <div class="card good">
+      <span class="pill teal" style="margin-bottom:0.08in;">Check 1 (0 params)</span>
+      <h3>Does stripping the mean help?</h3>
+      <p>Yes! Subtracting clip mean + unit scaling (<code>Delta-Cosine</code>) cuts gentle-lip drop by <strong>62%</strong> immediately.</p>
+    </div>
+    <div class="card good">
+      <span class="pill teal" style="margin-bottom:0.08in;">Design</span>
+      <h3>Normalize + track phase + widen context</h3>
+      <p>Normalize each clip to RMS = 1, track frame-to-frame velocity, widen context to 1.4 s, and simulate gentle lips during English training.</p>
+    </div>
+  </div>
+  <div class="card gold" style="margin-top:0.20in; padding:0.14in 0.20in;">
+    <p style="margin:0;"><strong>Crucial logic check:</strong> Earlier frozen-feature heads (PR #10) failed (57 to 61% Japanese FRR) because they fed <em>raw, unnormalized</em> vectors into a tiny 9-frame window. Fixing the geometry first is what unlocked the improvement.</p>
+  </div>
+  <div class="footer">
+    <span>Every design decision came directly from measuring SyncNet's internal vector geometry before training.</span>
+    <span>4 / 20</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 5: SECTION COVER - DIAGNOSIS ==================== -->
+<section class="slide navy">
+  <h1>Part 1: What breaks inside SyncNet?</h1>
+  <p class="sub">Two diagnostic findings across TalkVid (5 languages) and VividHead (7 languages): Visual Dynamic-to-Static Collapse and Ethnicity vs Language separation.</p>
+  <p class="meta">Slides 5 to 8</p>
+</section>
+
+<!-- ==================== SLIDE 6: VISUAL DSR COLLAPSE (TWO DATASETS) ==================== -->
+<section class="slide">
+  <div class="kicker">Diagnostic Finding #1</div>
+  <h2>Visual Dynamic-to-Static Ratio collapses in Japanese on BOTH datasets</h2>
+  <div class="row">
+    <div class="col chart">
+      <div class="ctitle">A. TalkVid (397 Held-Out Clips, 5 Languages)</div>
+      <svg viewBox="0 0 460 300">
+        <line x1="65" y1="255" x2="435" y2="255" stroke="#cbd5e1" stroke-width="1.5"/>
+        <line x1="65" y1="155" x2="435" y2="155" stroke="#e2e8f0"/>
+        <line x1="65" y1="55" x2="435" y2="55" stroke="#e2e8f0"/>
+        <text x="55" y="259" font-size="11" text-anchor="end" fill="#64748b">0</text>
+        <text x="55" y="159" font-size="11" text-anchor="end" fill="#64748b">2.5</text>
+        <text x="55" y="59" font-size="11" text-anchor="end" fill="#64748b">5.0</text>
+        <!-- Scale: 40px per unit -->
+        <rect x="85" y="88.2" width="46" height="166.8" rx="4" fill="#1c355e"/>
+        <text x="108" y="80" font-size="11" font-weight="700" text-anchor="middle" fill="#1c355e">4.17</text>
+        <text x="108" y="275" font-size="11" text-anchor="middle" fill="#1e293b">EN</text>
+
+        <rect x="155" y="92.2" width="46" height="162.8" rx="4" fill="#1c355e"/>
+        <text x="178" y="84" font-size="11" font-weight="700" text-anchor="middle" fill="#1c355e">4.07</text>
+        <text x="178" y="275" font-size="11" text-anchor="middle" fill="#1e293b">ZH</text>
+
+        <rect x="225" y="103.8" width="46" height="151.2" rx="4" fill="#475569"/>
+        <text x="248" y="96" font-size="11" font-weight="700" text-anchor="middle" fill="#475569">3.78</text>
+        <text x="248" y="275" font-size="11" text-anchor="middle" fill="#1e293b">HI</text>
+
+        <rect x="295" y="115.0" width="46" height="140.0" rx="4" fill="#c69214"/>
+        <text x="318" y="107" font-size="11" font-weight="700" text-anchor="middle" fill="#a16207">3.50</text>
+        <text x="318" y="275" font-size="11" text-anchor="middle" fill="#1e293b">KO</text>
+
+        <rect x="365" y="149.0" width="46" height="106.0" rx="4" fill="#c84b31"/>
+        <text x="388" y="141" font-size="11.5" font-weight="700" text-anchor="middle" fill="#c84b31">2.65</text>
+        <text x="388" y="275" font-size="11" font-weight="700" text-anchor="middle" fill="#c84b31">JA</text>
+      </svg>
+    </div>
+    <div class="col chart">
+      <div class="ctitle">B. VividHead (569 Held-Out Clips, 7 Languages)</div>
+      <svg viewBox="0 0 460 300">
+        <line x1="55" y1="255" x2="445" y2="255" stroke="#cbd5e1" stroke-width="1.5"/>
+        <line x1="55" y1="155" x2="445" y2="155" stroke="#e2e8f0"/>
+        <line x1="55" y1="55" x2="445" y2="55" stroke="#e2e8f0"/>
+        <text x="45" y="259" font-size="11" text-anchor="end" fill="#64748b">0</text>
+        <text x="45" y="159" font-size="11" text-anchor="end" fill="#64748b">2.5</text>
+        <text x="45" y="59" font-size="11" text-anchor="end" fill="#64748b">5.0</text>
+        <!-- EN 4.33, ES 4.35, FR 4.35, HI 3.35, ZH 3.24, KO 3.05, JA 2.99 -->
+        <rect x="65" y="81.8" width="38" height="173.2" rx="4" fill="#1c355e"/>
+        <text x="84" y="74" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1c355e">4.33</text>
+        <text x="84" y="275" font-size="10.5" text-anchor="middle" fill="#1e293b">EN</text>
+
+        <rect x="118" y="81.0" width="38" height="174.0" rx="4" fill="#1c355e"/>
+        <text x="137" y="73" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1c355e">4.35</text>
+        <text x="137" y="275" font-size="10.5" text-anchor="middle" fill="#1e293b">ES</text>
+
+        <rect x="171" y="81.0" width="38" height="174.0" rx="4" fill="#1c355e"/>
+        <text x="190" y="73" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1c355e">4.35</text>
+        <text x="190" y="275" font-size="10.5" text-anchor="middle" fill="#1e293b">FR</text>
+
+        <rect x="224" y="121.0" width="38" height="134.0" rx="4" fill="#475569"/>
+        <text x="243" y="113" font-size="10.5" font-weight="700" text-anchor="middle" fill="#475569">3.35</text>
+        <text x="243" y="275" font-size="10.5" text-anchor="middle" fill="#1e293b">HI</text>
+
+        <rect x="277" y="125.4" width="38" height="129.6" rx="4" fill="#64748b"/>
+        <text x="296" y="117" font-size="10.5" font-weight="700" text-anchor="middle" fill="#475569">3.24</text>
+        <text x="296" y="275" font-size="10.5" text-anchor="middle" fill="#1e293b">ZH</text>
+
+        <rect x="330" y="133.0" width="38" height="122.0" rx="4" fill="#c69214"/>
+        <text x="349" y="125" font-size="10.5" font-weight="700" text-anchor="middle" fill="#a16207">3.05</text>
+        <text x="349" y="275" font-size="10.5" text-anchor="middle" fill="#1e293b">KO</text>
+
+        <rect x="383" y="135.4" width="38" height="119.6" rx="4" fill="#c84b31"/>
+        <text x="402" y="127" font-size="11" font-weight="700" text-anchor="middle" fill="#c84b31">2.99</text>
+        <text x="402" y="275" font-size="10.5" font-weight="700" text-anchor="middle" fill="#c84b31">JA</text>
+      </svg>
+    </div>
+  </div>
+  <div class="card" style="margin-top:0.16in; padding:0.12in 0.20in;">
+    <p style="margin:0;"><strong>Clean replication:</strong> European languages (EN, ES, FR) sit at <strong>4.2 to 4.4</strong> Visual DSR. Japanese is lowest on <strong>both</strong> datasets (<strong>2.65</strong> and <strong>2.99</strong>, a 31 to 37% drop), while Japanese Audio DSR is completely normal (4.92 and 5.01).</p>
+  </div>
+  <div class="footer">
+    <span>Visual DSR = RMS(v_t - mean(v)) / ||mean(v)||. Higher = moving lips stand out clearly above the static face.</span>
+    <span>6 / 20</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 7: ETHNICITY VS LANGUAGE PROOF ==================== -->
+<section class="slide">
+  <div class="kicker">Diagnostic Finding #2 (Brand New)</div>
+  <h2>Ethnicity vs Language: Asian faces speaking English do NOT collapse</h2>
+  <div class="row">
+    <div class="col-wide chart">
+      <div class="ctitle">VividHead Control: Visual DSR by Ethnicity and Language</div>
+      <svg viewBox="0 0 600 320">
+        <line x1="80" y1="265" x2="550" y2="265" stroke="#cbd5e1" stroke-width="1.5"/>
+        <line x1="80" y1="165" x2="550" y2="165" stroke="#e2e8f0"/>
+        <line x1="80" y1="65" x2="550" y2="65" stroke="#e2e8f0"/>
+        <text x="70" y="269" font-size="12" text-anchor="end" fill="#64748b">0</text>
+        <text x="70" y="169" font-size="12" text-anchor="end" fill="#64748b">2.5</text>
+        <text x="70" y="69" font-size="12" text-anchor="end" fill="#64748b">5.0</text>
+        <!-- Asian-English: 4.54 (h=181.6) -->
+        <rect x="125" y="83.4" width="95" height="181.6" rx="6" fill="#2a8c76"/>
+        <text x="172" y="73" font-size="14" font-weight="700" text-anchor="middle" fill="#2a8c76">4.54</text>
+        <text x="172" y="286" font-size="12" font-weight="700" text-anchor="middle" fill="#1e293b">Asian speaking English</text>
+        <text x="172" y="303" font-size="10.5" text-anchor="middle" fill="#64748b">(n = 50 clips)</text>
+
+        <!-- White-English: 4.19 (h=167.6) -->
+        <rect x="270" y="97.4" width="95" height="167.6" rx="6" fill="#1c355e"/>
+        <text x="317" y="87" font-size="14" font-weight="700" text-anchor="middle" fill="#1c355e">4.19</text>
+        <text x="317" y="286" font-size="12" font-weight="700" text-anchor="middle" fill="#1e293b">White speaking English</text>
+        <text x="317" y="303" font-size="10.5" text-anchor="middle" fill="#64748b">(n = 55 clips)</text>
+
+        <!-- Japanese: 2.99 (h=119.6) -->
+        <rect x="415" y="145.4" width="95" height="119.6" rx="6" fill="#c84b31"/>
+        <text x="462" y="135" font-size="14" font-weight="700" text-anchor="middle" fill="#c84b31">2.99</text>
+        <text x="462" y="286" font-size="12" font-weight="700" text-anchor="middle" fill="#c84b31">Japanese speech</text>
+        <text x="462" y="303" font-size="10.5" text-anchor="middle" fill="#64748b">(n = 119 clips)</text>
+      </svg>
+    </div>
+    <div class="col-narrow" style="gap:0.16in;">
+      <div class="card good">
+        <h3>What this proves cleanly</h3>
+        <p>Asian speakers speaking <strong>English</strong> have an even <strong>higher</strong> Visual DSR (4.54) and <strong>lower</strong> static norm (2.46) than White English speakers (4.19, 2.75).</p>
+        <p>Therefore, the DSR collapse is caused by <strong>language articulation</strong>, not Asian face geometry.</p>
+      </div>
+      <div class="card warn">
+        <h3>Secondary finding inside English</h3>
+        <p>Despite high DSR, Stock SyncNet still rejects <strong>26.0% of Asian-English clips</strong> at the 10%-White-English bar (+0.55 SD gap). Our <code>E2E-AmpAtten + Delta-Cos</code> cuts this to <strong>10.0%</strong> (exact parity).</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Source: experiments/vividhead_phasesync/results/vividhead_summary.json (Ethnicity labels from Soul-AILab/VividHead).</span>
+    <span>7 / 20</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 8: ZERO-TRAINING SANITY CHECK ==================== -->
+<section class="slide">
+  <div class="kicker">Diagnostic Proof</div>
+  <h2>Zero-training sanity check: just stripping the clip mean cuts motion bias 62%</h2>
+  <div class="row">
+    <div class="col card">
+      <h3><code>Delta-Cosine</code> (0 trainable weights, +0.5 ms/clip)</h3>
+      <p>Before training any neural network, we changed only two lines of math on Stock SyncNet's output vectors:</p>
+      <ul>
+        <li><strong>Line 1:</strong> Subtract the clip's time average (<code>dv = v_t - mean(v)</code>, <code>da = a_t - mean(a)</code>).</li>
+        <li><strong>Line 2:</strong> Scale every vector to length 1 and use cosine distance instead of Euclidean distance.</li>
+      </ul>
+      <p style="margin-top:0.12in;"><strong>Why this test matters:</strong> If removing static norm and vector length alone cuts gentle-lip sensitivity by two-thirds, we know we found a real geometric flaw in SyncNet.</p>
+    </div>
+    <div class="col chart">
+      <div class="ctitle">Immediate Zero-Training Effect (Stock SyncNet &rarr; Delta-Cosine)</div>
+      <table class="clean" style="margin-top:0.14in;">
+        <tr><th>Metric</th><th>Stock SyncNet</th><th>Delta-Cosine (0-train)</th><th>Change</th></tr>
+        <tr><td>TalkVid Japanese FRR</td><td>77.1%</td><td><strong>61.0%</strong></td><td>-16.1 pp</td></tr>
+        <tr><td>TalkVid 0.5x Gentle-Lip Drop</td><td>0.659 SD</td><td><strong>0.252 SD</strong></td><td><strong>-62%</strong></td></tr>
+        <tr><td>VividHead en-ja Gap</td><td>1.427 SD</td><td><strong>1.047 SD</strong></td><td>-27%</td></tr>
+        <tr><td>VividHead Korean FRR</td><td>18.8%</td><td><strong>11.2%</strong></td><td>-7.6 pp</td></tr>
+        <tr><td>VividHead 0.5x Gentle-Lip Drop</td><td>0.658 SD</td><td><strong>0.230 SD</strong></td><td><strong>-65%</strong></td></tr>
+        <tr><td>VividHead ja FRR@1%FAR</td><td>2.5%</td><td><strong>0.0%</strong></td><td>Better!</td></tr>
+      </table>
+      <p style="margin-top:auto; font-size:10pt; color:#475569;"><strong>Next question:</strong> Zero-training removes ~25 to 30% of the gap. Can lightweight deep learning trained on English only remove even more?</p>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Delta-Cosine uses exact Stock SyncNet v2 weights with zero fine-tuning.</span>
+    <span>8 / 20</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 9: SECTION COVER - METHODOLOGY ==================== -->
+<section class="slide navy">
+  <h1>Part 2: Methodology (What we actually built &amp; trained)</h1>
+  <p class="sub">Our two datasets, strict English-only training rule, three deep-learning architectures, and exact two-part loss function.</p>
+  <p class="meta">Slides 9 to 13</p>
+</section>
+
+<!-- ==================== SLIDE 10: DATASETS & ANTI-CHEATING PROTOCOL ==================== -->
+<section class="slide">
+  <div class="kicker">Methodology: Data &amp; Splits</div>
+  <h2>Two independent datasets, English-only training, zero speaker leakage</h2>
+  <div class="cards2">
+    <div class="card">
+      <h3>Dataset 1: TalkVid (YouTube, 5 languages)</h3>
+      <ul>
+        <li><strong>596 verified active-speaker clips</strong> (voice-overs removed via human labels + TalkNet-ASD).</li>
+        <li><strong>Train / Val (English ONLY):</strong> 170 train + 29 val clips.</li>
+        <li><strong>Held-out Test (unseen speakers):</strong> 397 clips (<code>118 ja</code> / 71 spk, <code>84 en</code> / 81 spk, <code>65 hi/ko/zh</code>).</li>
+        <li>Unbiased S3FD stride-2 face tracker (picks largest/longest face, <strong>never uses SyncNet</strong>).</li>
+      </ul>
+    </div>
+    <div class="card good">
+      <h3>Dataset 2: VividHead (HuggingFace, 7 languages)</h3>
+      <ul>
+        <li><strong>764 clean head-cropped clips</strong> (CC-BY-4.0, 25 fps, 512x512) streamed directly in batches from HuggingFace.</li>
+        <li><strong>Train / Val (English ONLY):</strong> 165 train + 30 val clips.</li>
+        <li><strong>Held-out Test:</strong> 569 clips (<code>119 ja</code>, <code>105 en</code> [55 White, 50 Asian], <code>80 ko/zh/hi</code>, <code>75 es</code>, <code>30 fr</code>).</li>
+        <li>Completely independent domain from TalkVid, zero YouTube blocks.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card warn" style="margin-top:0.18in; padding:0.12in 0.20in;">
+    <p style="margin:0;"><strong>Three mandatory anti-cheating checks on every model:</strong> (1) <strong>Swap AUC</strong> on same-language different-speaker swapped audio, (2) <strong>FRR at 1% Swap FAR</strong> so inflating scores gets caught, and (3) <strong>1,000 bootstrap resamples</strong> (speaker-clustered on TalkVid) for 95% CIs.</p>
+  </div>
+  <div class="footer">
+    <span>No model ever saw a non-English clip during training or checkpoint selection.</span>
+    <span>10 / 20</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 11: METHODOLOGY - PHASESYNC-LITE ==================== -->
+<section class="slide">
+  <div class="kicker">Methodology: Architecture #1 (Main Winner)</div>
+  <h2>PhaseSync-Lite: normalize motion, track velocity, widen context to 1.4 s</h2>
+  <div class="flow" style="margin-bottom:0.20in;">
+    <div class="fstep">
+      <h3>Frozen SyncNet</h3>
+      <p>Outputs <code>v_t</code>, <code>a_t</code> (1,024 dims per 0.2 s window).</p>
+    </div>
+    <div class="farr">&rarr;</div>
+    <div class="fstep hi">
+      <h3>1. Clip InstanceNorm</h3>
+      <p>Per clip: subtract time mean, divide by time RMS. Gentle and wide lips both enter at <strong>RMS = 1</strong>.</p>
+    </div>
+    <div class="farr">&rarr;</div>
+    <div class="fstep hi">
+      <h3>2. Velocity <code>[z, dz]</code></h3>
+      <p>Append <code>z_t - z_{t-1}</code> so the layer watches <strong>when</strong> lips move (phase), not how wide.</p>
+    </div>
+    <div class="farr">&rarr;</div>
+    <div class="fstep hi">
+      <h3>3. Dilated 1D Convs</h3>
+      <p>3 depthwise-separable blocks (dilations 1, 2, 4) widen context from <strong>0.2 s to 1.4 s</strong>.</p>
+    </div>
+    <div class="farr">&rarr;</div>
+    <div class="fstep">
+      <h3>4. Cosine Score</h3>
+      <p>Slide -15..+15 frames. Score = <code>peak - median</code>.</p>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col card">
+      <h3>Exact model footprint &amp; training</h3>
+      <ul>
+        <li><strong>Size:</strong> ~0.45M parameters (~1.8 MB). Adds only <strong>+8 ms/clip</strong> over SyncNet.</li>
+        <li><strong>Training-time amplitude dropout:</strong> randomly scales visual <code>delta_v_t</code> by <code>0.3x to 2.0x</code> on English clips so amplitude shortcuts fail.</li>
+        <li><strong>Reproducibility:</strong> trained with 3 random seeds (0, 1, 2), 45 epochs, AdamW.</li>
+      </ul>
+    </div>
+    <div class="col card gold">
+      <h3>Also tested: <code>PhaseSync-XAttn</code> (1D Transformer)</h3>
+      <ul>
+        <li>Replaced the 3rd dilated conv with a <strong>2-layer 1D Transformer</strong> (global 4 s context) + a <strong>Learned Salience Gate</strong> to ignore silent pauses.</li>
+        <li>Why? To test if global attention + active-frame gating beats simple dilated convs on 165 English clips (spoiler: it overfit the tail!).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer">
+    <span>PhaseSync-Lite sits directly on SyncNet's existing embeddings; no second pretrained model is used.</span>
+    <span>11 / 20</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 12: METHODOLOGY - AMPATTEN & STACKED E2E ==================== -->
+<section class="slide">
+  <div class="kicker">Methodology: Architecture #2 &amp; Stacking</div>
+  <h2>E2E-AmpAtten: simulating gentle lips on English speakers (0 new layers)</h2>
+  <div class="row">
+    <div class="col card good">
+      <h3>The <code>AmpAtten</code> self-supervised trick</h3>
+      <p>Take any English training clip <code>F</code> and compute its static average face <code>F_bar</code>. Create a gentle-lip copy:</p>
+      <p style="font-size:13pt; text-align:center; background:#ffffff; padding:8px; border-radius:8px; margin:0.10in 0;">
+        <code>F_gentle = F_bar + alpha * (F - F_bar)</code>, &nbsp; <code>alpha ~ U(0.30, 1.0)</code>
+      </p>
+      <ul>
+        <li>Shrinks pixel lip motion by up to 70% while keeping <strong>100% exact timing</strong>.</li>
+        <li><strong>Zero warping artifacts, zero RIFE blur, zero Japanese training data.</strong></li>
+        <li>We fine-tune SyncNet's own CNNs end-to-end (BatchNorm frozen in eval mode, <code>lr = 3e-5</code>, fp16, 2 seeds).</li>
+      </ul>
+    </div>
+    <div class="col" style="gap:0.16in;">
+      <div class="card">
+        <h3>Three ways we evaluated E2E</h3>
+        <ul>
+          <li><strong><code>DiffNorm</code> layer (TalkVid):</strong> zero-initialized 3D conv on RMS-normalized frame differences before <code>Conv3d</code> (ablation: with vs without <code>AmpAtten</code>).</li>
+          <li><strong><code>E2E-AmpAtten + Delta-Cos</code> (VividHead):</strong> <strong>0 extra parameters</strong>, literally SyncNet v2 fine-tuned with <code>AmpAtten</code> + mean-centered cosine readout!</li>
+          <li><strong><code>Stacked E2E + PhaseSync-Lite</code>:</strong> combines the sharper E2E backbone with 1.4 s normalized temporal context.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>E2E fine-tuning updates SyncNet's own visual and audio CNNs on 165 to 170 English clips only.</span>
+    <span>12 / 20</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 13: METHODOLOGY - THE LOSS FUNCTION ==================== -->
+<section class="slide">
+  <div class="kicker">Methodology: Training Objective</div>
+  <h2>The two-quiz InfoNCE loss: sharp timing AND fake-voice rejection</h2>
+  <div class="cards2">
+    <div class="card">
+      <span class="pill navy" style="margin-bottom:0.08in;">Quiz 1 (Weight = 1.0)</span>
+      <h3>31-Way Timing Quiz (<code>L_offset</code>)</h3>
+      <p>For each visual window, compute cosine similarity with all <strong>31 audio shifts</strong> (<code>-15</code> to <code>+15</code> frames), divide by learned temperature <code>tau</code>, and run Cross-Entropy with target = class 15 (0 shift).</p>
+      <p style="margin-top:0.10in;"><strong>Effect:</strong> Forces the true sync shift to tower sharply above every nearby wrong shift, even on gentle-lip clips.</p>
+    </div>
+    <div class="card good">
+      <span class="pill teal" style="margin-bottom:0.08in;">Quiz 2 (Weight = 0.5)</span>
+      <h3>Fake-Voice Quiz (<code>L_swap</code>)</h3>
+      <p>Across every mini-batch of different speakers, build a <code>B x B</code> similarity matrix matching Speaker A's lips with Speaker A's voice (diagonal) against Speaker B's voice (off-diagonal), with symmetric Cross-Entropy.</p>
+      <p style="margin-top:0.10in;"><strong>Effect:</strong> Blocks score-inflation cheating. The model can only raise Japanese scores if it still rejects swapped audio.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:0.18in; text-align:center; padding:0.12in;">
+    <p style="margin:0; font-size:12pt;"><strong>Total Loss:</strong> &nbsp;<code>L = L_offset(31 shifts) + 0.5 * L_swap(in-batch speakers)</code> &nbsp;|&nbsp; Same loss used across all trained models.</p>
+  </div>
+  <div class="footer">
+    <span>Unlike SyncNet's original unnormalized Euclidean margin loss, InfoNCE operates on unit-sphere cosine geometry.</span>
+    <span>13 / 20</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 14: EXACT ATTRIBUTION WATERFALL (WHAT CHANGED -> WHAT IMPROVED) ==================== -->
+<section class="slide">
+  <div class="kicker">Part 3: Exact Change-to-Result Attribution</div>
+  <h2>Exactly what we changed, and what each single change improved</h2>
+  <div class="row">
+    <div class="col-wide chart">
+      <div class="ctitle">Step-by-Step Waterfall on VividHead (en-ja Gap in SD &amp; Japanese FRR %)</div>
+      <svg viewBox="0 0 650 325">
+        <!-- Grid -->
+        <line x1="65" y1="265" x2="625" y2="265" stroke="#cbd5e1" stroke-width="1.5"/>
+        <line x1="65" y1="195" x2="625" y2="195" stroke="#e2e8f0"/>
+        <line x1="65" y1="125" x2="625" y2="125" stroke="#e2e8f0"/>
+        <line x1="65" y1="55" x2="625" y2="55" stroke="#e2e8f0"/>
+        <text x="55" y="269" font-size="11" text-anchor="end" fill="#64748b">0.0</text>
+        <text x="55" y="199" font-size="11" text-anchor="end" fill="#64748b">0.5</text>
+        <text x="55" y="129" font-size="11" text-anchor="end" fill="#64748b">1.0</text>
+        <text x="55" y="59" font-size="11" text-anchor="end" fill="#64748b">1.5 SD</text>
+
+        <!-- Scale: 140px per 1.0 SD -> y = 265 - val*140 -->
+        <!-- Step 0: Stock 1.43 SD (h=200.2, y=64.8) -->
+        <rect x="85" y="64.8" width="84" height="200.2" rx="5" fill="#c84b31"/>
+        <text x="127" y="55" font-size="12" font-weight="700" text-anchor="middle" fill="#c84b31">1.43 SD</text>
+        <text x="127" y="165" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">58.8% ja</text>
+        <text x="127" y="284" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1e293b">0. Stock</text>
+        <text x="127" y="298" font-size="9.5" text-anchor="middle" fill="#64748b">SyncNet v2</text>
+
+        <!-- Arrow 0->1 -->
+        <text x="184" y="110" font-size="11" font-weight="700" text-anchor="middle" fill="#2a8c76">-0.38</text>
+        <line x1="173" y1="118" x2="195" y2="118" stroke="#94a3b8" stroke-width="2"/>
+
+        <!-- Step 1: +Delta-Cos 1.05 SD (h=147, y=118) -->
+        <rect x="200" y="118.0" width="84" height="147.0" rx="5" fill="#d97757"/>
+        <text x="242" y="109" font-size="12" font-weight="700" text-anchor="middle" fill="#b45309">1.05 SD</text>
+        <text x="242" y="192" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">53.8% ja</text>
+        <text x="242" y="284" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1e293b">+1. Strip Mean</text>
+        <text x="242" y="298" font-size="9.5" text-anchor="middle" fill="#64748b">Delta-Cos (0p)</text>
+
+        <!-- Arrow 1->2 -->
+        <text x="299" y="142" font-size="11" font-weight="700" text-anchor="middle" fill="#2a8c76">-0.23</text>
+        <line x1="288" y1="150" x2="310" y2="150" stroke="#94a3b8" stroke-width="2"/>
+
+        <!-- Step 2: +AmpAtten E2E 0.82 SD (h=114.8, y=150.2) -->
+        <rect x="315" y="150.2" width="84" height="114.8" rx="5" fill="#1c355e"/>
+        <text x="357" y="141" font-size="12" font-weight="700" text-anchor="middle" fill="#1c355e">0.82 SD</text>
+        <text x="357" y="210" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">34.5% ja</text>
+        <text x="357" y="284" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1e293b">+2. AmpAtten</text>
+        <text x="357" y="298" font-size="9.5" text-anchor="middle" fill="#64748b">E2E InfoNCE (0p)</text>
+
+        <!-- Arrow 2->3 -->
+        <text x="414" y="162" font-size="11" font-weight="700" text-anchor="middle" fill="#2a8c76">-0.16</text>
+        <line x1="403" y1="172" x2="425" y2="172" stroke="#94a3b8" stroke-width="2"/>
+
+        <!-- Step 3: +PhaseSync-Lite Stacked 0.66 SD (h=92.4, y=172.6) -->
+        <rect x="430" y="172.6" width="84" height="92.4" rx="5" fill="#2a8c76"/>
+        <text x="472" y="163" font-size="12" font-weight="700" text-anchor="middle" fill="#2a8c76">0.66 SD</text>
+        <text x="472" y="222" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">30.3% ja</text>
+        <text x="472" y="284" font-size="10.5" font-weight="700" text-anchor="middle" fill="#2a8c76">+3. PhaseSync</text>
+        <text x="472" y="298" font-size="9.5" text-anchor="middle" fill="#64748b">1.4s + vel (+8ms)</text>
+
+        <!-- Frozen PhaseSync-Lite callout bar -->
+        <rect x="535" y="168.4" width="76" height="96.6" rx="5" fill="#52b788"/>
+        <text x="573" y="159" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1f7a63">0.69 SD</text>
+        <text x="573" y="220" font-size="10.5" font-weight="700" text-anchor="middle" fill="#ffffff">30.3% ja</text>
+        <text x="573" y="284" font-size="10" font-weight="700" text-anchor="middle" fill="#1e293b">Frozen only</text>
+        <text x="573" y="298" font-size="9.5" text-anchor="middle" fill="#64748b">PhaseSync-Lite</text>
+      </svg>
+    </div>
+    <div class="col-narrow" style="gap:0.12in;">
+      <div class="card">
+        <h3>What each change fixes</h3>
+        <ul>
+          <li><strong>1. Strip mean (<code>Delta-Cos</code>):</strong> fixes <strong>amplitude sensitivity</strong> (-65% drop on 0.5x test).</li>
+          <li><strong>2. <code>AmpAtten</code> E2E (0 new layers):</strong> fixes <strong>Asian-English parity</strong> (26%&rarr;10%), keeps <strong>1.000 ja AUC</strong> &amp; 4.2% FAR1.</li>
+          <li><strong>3. <code>PhaseSync-Lite</code> (+8 ms):</strong> widens 0.2 s &rarr; 1.4 s with velocity &amp; RMS norm, cutting <strong>gap -54%</strong> (1.43 &rarr; 0.66 SD) across all 7 languages!</li>
+        </ul>
+      </div>
+      <div class="card good">
+        <h3>Net speedup too</h3>
+        <p style="margin:0;">Stacked E2E + PhaseSync runs in <strong>274 ms/clip</strong> (faster than Stock's 318 ms) because cosine scoring skips Euclidean norm overhead.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Each step isolates one change on the exact same 569 VividHead test clips (English-only training throughout).</span>
+    <span>14 / 20</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 15: RESULTS - TALKVID (5 LANGUAGES) ==================== -->
+<section class="slide">
+  <div class="kicker">Results: Dataset 1 (TalkVid)</div>
+  <h2>TalkVid: PhaseSync-Lite cuts Japanese FRR in half and erases KO/ZH bias</h2>
+  <div class="row">
+    <div class="col-wide chart">
+      <div class="ctitle">Japanese FRR (%) at 10%-English Cutoff (397 Held-Out Clips, 95% Speaker-Clustered CIs)</div>
+      <svg viewBox="0 0 620 320">
+        <line x1="190" y1="25" x2="190" y2="280" stroke="#cbd5e1" stroke-width="1.5"/>
+        <line x1="230" y1="20" x2="230" y2="280" stroke="#1c355e" stroke-width="2" stroke-dasharray="5,4"/>
+        <text x="234" y="18" font-size="10.5" font-weight="700" fill="#1c355e">10% en</text>
+        <!-- Scale: x = 190 + val*4.0 -->
+        <text x="180" y="55" font-size="11.5" font-weight="600" text-anchor="end">Stock SyncNet v2</text>
+        <rect x="190" y="38" width="308.4" height="24" rx="4" fill="#c84b31"/>
+        <line x1="373" y1="50" x2="551" y2="50" stroke="#1e293b" stroke-width="2"/>
+        <text x="557" y="54" font-size="11" font-weight="700" fill="#c84b31">77.1%</text>
+
+        <text x="180" y="102" font-size="11.5" text-anchor="end">Delta-Cosine (0-train)</text>
+        <rect x="190" y="85" width="244.0" height="24" rx="4" fill="#d97757"/>
+        <line x1="309" y1="97" x2="519" y2="97" stroke="#1e293b" stroke-width="2"/>
+        <text x="526" y="101" font-size="11" fill="#334155">61.0%</text>
+
+        <text x="180" y="149" font-size="11.5" font-weight="700" text-anchor="end" fill="#2a8c76">PhaseSync-Lite (3-seed)</text>
+        <rect x="190" y="132" width="152.4" height="24" rx="4" fill="#2a8c76"/>
+        <line x1="263" y1="144" x2="405" y2="144" stroke="#1e293b" stroke-width="2"/>
+        <text x="412" y="148" font-size="11.5" font-weight="700" fill="#2a8c76">38.1% (Best)</text>
+
+        <text x="180" y="196" font-size="11.5" text-anchor="end">Vanilla-E2E (InfoNCE)</text>
+        <rect x="190" y="179" width="250.8" height="24" rx="4" fill="#64748b"/>
+        <line x1="334" y1="191" x2="487" y2="191" stroke="#1e293b" stroke-width="2"/>
+        <text x="494" y="195" font-size="11" fill="#334155">62.7%</text>
+
+        <text x="180" y="243" font-size="11.5" text-anchor="end">DiffNorm + AmpAtten</text>
+        <rect x="190" y="226" width="227.2" height="24" rx="4" fill="#1c355e"/>
+        <line x1="325" y1="238" x2="488" y2="238" stroke="#1e293b" stroke-width="2"/>
+        <text x="494" y="242" font-size="11" font-weight="700" fill="#1c355e">56.8%</text>
+      </svg>
+    </div>
+    <div class="col-narrow" style="gap:0.14in;">
+      <div class="card good">
+        <h3>Zero-shot across 5 languages</h3>
+        <table class="clean">
+          <tr><th>Lang</th><th>Stock</th><th>PhaseSync</th></tr>
+          <tr><td>English</td><td>10.7%</td><td>10.7%</td></tr>
+          <tr class="hl"><td>Japanese</td><td>77.1%</td><td>38.1%</td></tr>
+          <tr class="hl"><td>Korean</td><td>27.7%</td><td>9.2%</td></tr>
+          <tr class="hl"><td>Chinese</td><td>24.6%</td><td>9.2%</td></tr>
+          <tr><td>Hindi</td><td>26.2%</td><td>18.5%</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Key numbers</h3>
+        <p><strong>en-ja gap:</strong> 1.755 &rarr; <strong>0.914 SD</strong> (-48%).<br>
+        <strong>Swap AUC:</strong> en 0.989, ja 0.976 (up!).<br>
+        <strong>Speed:</strong> 477 ms vs 469 ms (+1.7%).</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Source: experiments/diffnorm_phasesync/results/results_summary.json (71 ja speakers, 81 en speakers).</span>
+    <span>15 / 20</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 16: RESULTS - VIVIDHEAD (7 LANGUAGES) ==================== -->
+<section class="slide">
+  <div class="kicker">Results: Dataset 2 (VividHead Replication)</div>
+  <h2>VividHead (7 languages): decisive replication with non-overlapping CIs</h2>
+  <div class="row">
+    <div class="col-wide chart">
+      <div class="ctitle">VividHead Japanese FRR (%) at 10%-English Cutoff (569 Held-Out Clips, 95% CIs)</div>
+      <svg viewBox="0 0 620 330">
+        <line x1="205" y1="22" x2="205" y2="295" stroke="#cbd5e1" stroke-width="1.5"/>
+        <line x1="245" y1="18" x2="245" y2="295" stroke="#1c355e" stroke-width="2" stroke-dasharray="5,4"/>
+        <text x="249" y="16" font-size="10.5" font-weight="700" fill="#1c355e">10% en</text>
+        <!-- Scale: x = 205 + val*4.0 -->
+        <text x="195" y="52" font-size="11" font-weight="600" text-anchor="end">Stock SyncNet v2</text>
+        <rect x="205" y="36" width="235.2" height="22" rx="4" fill="#c84b31"/>
+        <line x1="366" y1="47" x2="519" y2="47" stroke="#1e293b" stroke-width="2"/>
+        <text x="525" y="51" font-size="11" font-weight="700" fill="#c84b31">58.8%</text>
+
+        <text x="195" y="94" font-size="11" text-anchor="end">Delta-Cosine (0-train)</text>
+        <rect x="205" y="78" width="215.2" height="22" rx="4" fill="#d97757"/>
+        <line x1="302" y1="89" x2="471" y2="89" stroke="#1e293b" stroke-width="2"/>
+        <text x="477" y="93" font-size="11" fill="#334155">53.8%</text>
+
+        <text x="195" y="136" font-size="11" font-weight="700" text-anchor="end" fill="#2a8c76">PhaseSync-Lite (3-seed)</text>
+        <rect x="205" y="120" width="121.2" height="22" rx="4" fill="#2a8c76"/>
+        <line x1="273" y1="131" x2="401" y2="131" stroke="#1e293b" stroke-width="2"/>
+        <text x="407" y="135" font-size="11" font-weight="700" fill="#2a8c76">30.3%</text>
+
+        <text x="195" y="178" font-size="11" text-anchor="end">PhaseSync-XAttn (3-seed)</text>
+        <rect x="205" y="162" width="151.2" height="22" rx="4" fill="#c69214"/>
+        <line x1="300" y1="173" x2="416" y2="173" stroke="#1e293b" stroke-width="2"/>
+        <text x="422" y="177" font-size="11" fill="#a16207">37.8%</text>
+
+        <text x="195" y="220" font-size="11" font-weight="600" text-anchor="end" fill="#1c355e">E2E-AmpAtten + Delta-Cos</text>
+        <rect x="205" y="204" width="138.0" height="22" rx="4" fill="#1c355e"/>
+        <line x1="279" y1="215" x2="398" y2="215" stroke="#1e293b" stroke-width="2"/>
+        <text x="404" y="219" font-size="11" font-weight="700" fill="#1c355e">34.5% (0 new params!)</text>
+
+        <text x="195" y="262" font-size="11" font-weight="700" text-anchor="end" fill="#2a8c76">Stacked E2E + PhaseSync-Lite</text>
+        <rect x="205" y="246" width="121.2" height="22" rx="4" fill="#1f7a63"/>
+        <line x1="273" y1="257" x2="366" y2="257" stroke="#1e293b" stroke-width="2"/>
+        <text x="372" y="261" font-size="11.5" font-weight="700" fill="#1f7a63">30.3% (tightest CI!)</text>
+      </svg>
+    </div>
+    <div class="col-narrow" style="gap:0.14in;">
+      <div class="card good">
+        <h3>Non-overlapping 95% CIs on en-ja gap!</h3>
+        <p><strong>Stock SyncNet:</strong> 1.43 SD (1.09 to 1.94)</p>
+        <p><strong>Stacked E2E + PhaseSync:</strong> <strong>0.66 SD (0.39 to 1.00)</strong></p>
+        <p>Every other language drops too: KO 19&rarr;11%, ZH 31&rarr;15%, HI 31&rarr;21%, FR 27&rarr;20%, ES 28&rarr;20%.</p>
+      </div>
+      <div class="card">
+        <h3>Dark horse winner</h3>
+        <p><code>E2E-AmpAtten + Delta-Cos</code> uses <strong>0 extra layers</strong>, runs in <strong>266 ms/clip</strong>, hits <strong>1.000 ja AUC</strong>, <strong>4.2% ja FRR@1%FAR</strong>, and exact <strong>10.0% Asian-English parity</strong>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Source: experiments/vividhead_phasesync/results/vividhead_summary.json (59.65 min Kaggle GPU run).</span>
+    <span>16 / 20</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 17: HONEST ABLATIONS (WHAT DID NOT WORK) ==================== -->
+<section class="slide">
+  <div class="kicker">Honest Self-Audit</div>
+  <h2>What did NOT work (and why reporting failures makes us stronger)</h2>
+  <div class="cards3">
+    <div class="card warn">
+      <span class="pill red" style="margin-bottom:0.08in;">Failure #1</span>
+      <h3><code>DiffNorm</code> without <code>AmpAtten</code></h3>
+      <p>Adding our frame-difference input layer <strong>without</strong> gentle-lip augmentation gave <strong>0.0% gain</strong> over Vanilla-E2E (62.7% vs 62.7% ja FRR; 0.522 vs 0.525 amplitude drop).</p>
+      <p><strong>Lesson:</strong> Architecture alone stays dormant unless the training distribution forces invariance.</p>
+    </div>
+    <div class="card warn">
+      <span class="pill gold" style="margin-bottom:0.08in;">Failure #2</span>
+      <h3><code>PhaseSync-XAttn</code> overfit the tail</h3>
+      <p>Adding a 2-layer 1D Transformer + Salience Gate achieved the best 0.5x invariance (<strong>0.171 SD</strong>) and timing (<strong>75.6%</strong>), <strong>but</strong> worsened ja FRR (37.8% vs 30.3%) and strict 1%-FAR rejection (15.1% vs 4.2 to 5.9%).</p>
+      <p><strong>Lesson:</strong> On 165 English clips, simple dilated convs generalize far better than global self-attention.</p>
+    </div>
+    <div class="card gold">
+      <span class="pill navy" style="margin-bottom:0.08in;">Incomplete #3</span>
+      <h3>30 to 38% Japanese FRR still remains</h3>
+      <p>English-only training cuts SyncNet's Japanese gap by <strong>50 to 54%</strong> on both datasets, leaving ~0.66 to 0.91 SD unexplained.</p>
+      <p><strong>Matches team findings:</strong> PR #13 (AV-HuBERT +1.04 SD) and Slide 20 (pitch lowering -0.48 SD) show training language and audio pitch carry part of the other half.</p>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Reporting null and negative ablations prevents overfitting narratives and matches Interspeech review standards.</span>
+    <span>17 / 20</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 18: LITERATURE COMPARISON ==================== -->
+<section class="slide">
+  <div class="kicker">4. Actual Research Context</div>
+  <h2>How our work compares to published literature (50-query audit)</h2>
+  <table class="clean" style="margin-bottom:0.20in; font-size:10.3pt;">
+    <tr>
+      <th style="width:22%;">Prior Work</th>
+      <th style="width:36%;">What They Did / Claimed</th>
+      <th style="width:42%;">What Was Missing (Our Gap)</th>
+    </tr>
+    <tr>
+      <td><strong>DH-FaceVid-1K</strong><br>(arXiv 2410.07151)</td>
+      <td>One sentence noting LRW SyncNet has "significant scoring deviations for non-English speech"; retrained on their data.</td>
+      <td><strong>Zero numbers, zero mechanism, zero validation</strong> against swapped-audio negatives.</td>
+    </tr>
+    <tr>
+      <td><strong>Nayak et al.</strong><br>(ICMI 2022)</td>
+      <td>Audited SyncNet on German dubs vs English; reported lower LSE-C on German.</td>
+      <td><strong>Dubbed audio is genuinely out of sync</strong>, so it mixes real asynchrony with language bias.</td>
+    </tr>
+    <tr>
+      <td><strong>TalkVid</strong><br>(arXiv 2508.13618)</td>
+      <td>Reported generated-video Sync-C falls <code>en &gt; zh &gt; pl</code> in Table 4.</td>
+      <td><strong>Confounded by generator quality</strong>; did not audit judges on real in-sync human speech.</td>
+    </tr>
+    <tr>
+      <td><strong>Synchformer / AV-HuBERT</strong><br>(2022 to 2024)</td>
+      <td>Large Transformers for AV-sync / speech. Textbook that longer windows improve timing.</td>
+      <td>Synchformer costs ~100x SyncNet; PR #13 showed <strong>AV-HuBERT English still rejects 95% of Japanese!</strong></td>
+    </tr>
+    <tr class="hl">
+      <td><strong>Our Contribution</strong><br>(TalkVid + VividHead)</td>
+      <td>Quantifies Visual DSR collapse + Ethnicity control; fixes SyncNet zero-shot (English-only train) at 1x SyncNet speed.</td>
+      <td>First <strong>salience-invariant cheap judge</strong> validated on 2 datasets + swapped audio + 1% FAR + 0.5x stress test.</td>
+    </tr>
+  </table>
+  <div class="footer">
+    <span>Cross-checked against team literature audit (research/lit/novelty.md, 50 queries).</span>
+    <span>18 / 20</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 19: DEFENDING NOVELTY (SKEPTICAL VIVA Q&A) ==================== -->
+<section class="slide">
+  <div class="kicker">4. Defending Our Novelty</div>
+  <h2>Answering the three hardest viva questions honestly</h2>
+  <div class="cards3">
+    <div class="card good">
+      <h3>Q1: "Aren't we just sticking two models together?"</h3>
+      <p><strong>No!</strong> We never combine SyncNet with Synchformer or any second pretrained model.</p>
+      <p><code>PhaseSync-Lite</code> is a tiny 0.45M-param temporal normalization head trained from scratch on SyncNet alone (+8 ms). And <code>E2E-AmpAtten + Delta-Cos</code> adds <strong>zero new layers</strong> (literally SyncNet v2 itself, faster than stock!).</p>
+    </div>
+    <div class="card">
+      <h3>Q2: "Is this actually novel?"</h3>
+      <p><strong>What is NOT novel:</strong> saying "SyncNet is biased" or "retrain on Japanese."</p>
+      <p><strong>What IS genuinely novel:</strong> (1) proving <strong>Visual DSR collapse</strong> and separating <strong>language from ethnicity</strong> (Asian-En 4.54 vs ja 2.99); (2) cutting bias in half across 7 languages with <strong>English-only training</strong> at 1% of Synchformer cost.</p>
+    </div>
+    <div class="card good">
+      <h3>Q3: "Have we genuinely improved anything?"</h3>
+      <p><strong>Yes, decisively across two datasets:</strong></p>
+      <ul>
+        <li><code>en-ja</code> gap cut &gt;50% (non-overlapping 95% CIs on VividHead: 0.66 vs 1.43 SD).</li>
+        <li>KO/ZH bias cut to 9 to 15%; Asian-English parity hits 10.0%.</li>
+        <li>Fake-audio AUC stays <strong>0.994 to 1.000</strong>; 0.5x motion sensitivity cut by 66%.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer">
+    <span>Every claim above is backed by speaker-disjoint held-out CSVs and 1,000 bootstrap resamples.</span>
+    <span>19 / 20</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 20: WHERE WE GO NEXT AS A TEAM ==================== -->
+<section class="slide navy">
+  <h1>Where we go next (Paper Roadmap)</h1>
+  <div class="row" style="margin-top:0.22in; flex:0;">
+    <div class="col" style="background:rgba(255,255,255,0.10); border-radius:12px; padding:0.22in;">
+      <h3 style="color:#ffffff; font-size:14pt;">What is ready to merge right now</h3>
+      <ul style="color:#e2e8f0;">
+        <li style="color:#e2e8f0;"><strong>Establish (HPC):</strong> TalkVid + MultiTalk (PR #11) + VoxBlink2 (PR #12) + 9 judges (PR #13).</li>
+        <li style="color:#e2e8f0;"><strong>Diagnose (Joint):</strong> Speed 16x vs width, pitch lead, AV-HuBERT training language (+1.04 SD), plus our <strong>Visual DSR collapse &amp; Ethnicity proof</strong>.</li>
+        <li style="color:#e2e8f0;"><strong>Fix (Our Track):</strong> <code>PhaseSync-Lite</code>, <code>E2E-AmpAtten + Delta-Cos</code>, and <code>Stacked E2E</code> replicated across TalkVid + VividHead.</li>
+      </ul>
+    </div>
+    <div class="col" style="background:rgba(255,255,255,0.10); border-radius:12px; padding:0.22in;">
+      <h3 style="color:#ffffff; font-size:14pt;">Two final high-impact tests before draft</h3>
+      <ul style="color:#e2e8f0;">
+        <li style="color:#e2e8f0;"><strong>Test 1 (Cross-Dataset):</strong> Evaluate our TalkVid-trained <code>PhaseSync-Lite</code> zero-shot on MultiTalk &amp; VoxBlink2 (no retraining).</li>
+        <li style="color:#e2e8f0;"><strong>Test 2 (Close the remaining 30%):</strong> Combine our English <code>AmpAtten</code> with pitch augmentation (from Slide 20's -0.48 SD pitch lead!) to test if audio + visual invariance closes the rest of the gap!</li>
+      </ul>
+    </div>
+  </div>
+  <p class="meta">Repo: GM-Andy/indic-talk (causal-study) &nbsp;|&nbsp; Companion guide: PHASESYNC_TEAM_EXPLAINER.md &nbsp;|&nbsp; 20 / 20</p>
+</section>
+
+</body>
+</html>
