@@ -54,8 +54,8 @@ S7 Synchformer follow-up (pmax score, both checkpoints, langs en, ja, ko, zh, hi
 Question: does an internal edit remove the language-selective false rejects that degraded video causes? This is the harm the red team measured, for example LRS3 Synchformer at crf 40 (false-reject change en +4.9, ja +25.7 points). The AudioSet clean-clip gap is small, so S8 matters more than S1 for Synchformer.
 - Judges: Synchformer LRS3 and AudioSet (pmax), SyncNet v2, StableSyncNet. Versions: clean r100 and degraded v_crf34, v_crf40, v_fps8, v_occ75 (degraded video, clean audio). Languages en, ja, ko, zh, hi.
 - Edits: the same erases as S1, with directions fit on clean half-A English clips (no refit on degraded data). Synchformer: every tapped layer, both towers, plus the static and dynamic split. Conv judges: visual tower only.
-- Metric (`40c_dose_summary.py`): for each edited judge, the threshold is re-set to its 10th percentile on clean English. Then compute dFRR = FRR(degraded) - FRR(clean) per language, and excess = dFRR(l) - dFRR(en). Cut = 1 - excess(edit) / excess(raw). Speaker-clustered bootstrap, 1000 draws.
-- Rule: an edit counts if all of these hold, for ja on v_crf40 and at least one other degradation:
+- Metric (`40c_dose_summary.py`): for each edited judge, the threshold is re-set to its 10th percentile on clean English. Then compute dFRR = FRR(degraded) - FRR(clean) per language, and excess = dFRR(l) - dFRR(en). Cut = 1 - excess(edit) / excess(raw). Speaker-clustered bootstrap, 1000 draws. Secondary view (red-team convention): the same numbers with the threshold at 5% false accepts on each edited judge's clean English swaps (`thr=fa05`).
+- Rule: an edit counts if all of these hold, for ja on two degradations where the raw judge keeps swap AUC within 0.02 of clean (red-team note 03:19 UTC, set before any result: for SyncNet and StableSyncNet that means v_fps8, v_crf34 or v_occ75, since crf 40 costs them real discrimination; for Synchformer v_crf40 is one of the two):
   - raw excess has CI > 0;
   - cut >= 50% with CI > 0;
   - margin over the best rank-matched random or PC control >= 20 points with CI > 0;

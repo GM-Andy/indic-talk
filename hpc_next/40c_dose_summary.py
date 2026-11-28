@@ -10,6 +10,7 @@ FR_Q of clean English by construction, and only the shift under degradation is c
   FRR(l, v, c)      share of language-l positives below tau_c at version v
   dFRR(l, v, c)     FRR(l, v, c) - FRR(l, clean, c)               (degradation-induced false rejects)
   excess(l, v, c)   dFRR(l, v, c) - dFRR(en, v, c)                 (language-selective part)
+  A second pass (thr=fa05) puts tau_c at 5% false accepts on clean English swaps of the edited judge.
   cut(l, v, c)      1 - excess(l, v, c) / excess(l, v, raw)        (share of the excess the edit removes)
   auc(l, v, c)      swap AUC, positives vs both same-language swaps, at version v
 Speaker-clustered bootstrap (resample speakers within language, thresholds re-estimated per draw).
@@ -33,6 +34,7 @@ import probe_lib as P  # noqa: E402
 RES = Path(os.environ.get("RESULTS", "."))
 BOOT = int(os.environ.get("BOOT", "1000"))
 Q = float(os.environ.get("FR_Q", "0.10"))
+THR = "pos10"          # set per pass in main: pos10 (primary) | fa05 (red-team convention)
 
 
 def load(judge):
@@ -53,7 +55,11 @@ def stats(d, langs, idx_by_lang):
     en_c = clean.reindex(idx_by_lang["en"]).pos.dropna().values
     if len(en_c) < 5:
         return out
-    tau = np.quantile(en_c, Q)
+    if THR == "fa05":                                   # 5% false accepts on clean English swaps
+        negs = np.concatenate([clean.reindex(idx_by_lang["en"])[c].dropna().values for c in ("neg0", "neg1") if c in clean])
+        tau = np.quantile(negs, 0.95)
+    else:
+        tau = np.quantile(en_c, Q)
     for v, g in dd.groupby("ver"):
         for l in langs:
             x = g.reindex(idx_by_lang[l])
@@ -89,8 +95,9 @@ def main():
     s = P.headline_keep(pd.read_csv(os.environ["SAMPLE"], dtype={"uid": str}))
     s["lang"] = s.group; s["speaker"] = s.group + "_" + s.speaker_id.astype(str)
     lang_of = s.set_index("uid").lang; spk_of = s.set_index("uid").speaker
+    global THR
     rows_all = []
-    for judge in [j for j in os.environ["JUDGES"].split(",") if j]:
+    for THR, judge in [(t, j) for t in ("pos10", "fa05") for j in os.environ["JUDGES"].split(",") if j]:
         d = load(judge)
         if d is None:
             print(f"{judge}: no csv", flush=True); continue
@@ -126,7 +133,7 @@ def main():
                      and re.match(r"(rand|pc)", k.split("|")[-1])]
             for v in vers:
                 for l in langs:
-                    row = dict(judge=judge, cond=c, ver=v, lang=l, n_clips=len(base_idx[l]), n_spk=len(spk[l]))
+                    row = dict(thr=THR, judge=judge, cond=c, ver=v, lang=l, n_clips=len(base_idx[l]), n_spk=len(spk[l]))
                     for m in ("frr", "auc", "dfrr", "excess"):
                         k = (m, l, v); row[m] = point[c].get(k, np.nan)
                         row[m + "_lo"], row[m + "_hi"] = ci([b.get(k, np.nan) for b in boots[c]])
@@ -142,12 +149,12 @@ def main():
                             row["margin_vs_ctrl"] = row["cut"] - max(cut(point[q], point["raw"]) for q in ctrls)
                             row["margin_lo"], row["margin_hi"] = ci(bm)
                     rows_all.append(row)
-        print(f"{judge}: {len(keep)} paired clips, versions {vers}, {len(conds)} conditions", flush=True)
+        print(f"{judge} [{THR}]: {len(keep)} paired clips, versions {vers}, {len(conds)} conditions", flush=True)
     out = pd.DataFrame(rows_all)
     f = RES / f"dose_summary_{os.environ.get('OUT_TAG', 'all')}.csv"; out.to_csv(f, index=False)
     if len(out):
         show = out[(out.lang != "en") & (out.ver != "clean")]
-        cols = [c for c in ["judge", "cond", "ver", "lang", "excess", "excess_lo", "excess_hi", "cut", "cut_lo", "cut_hi",
+        cols = [c for c in ["thr", "judge", "cond", "ver", "lang", "excess", "excess_lo", "excess_hi", "cut", "cut_lo", "cut_hi",
                             "margin_vs_ctrl", "margin_lo", "auc"] if c in show]
         with pd.option_context("display.width", 250, "display.max_rows", 400):
             print(show[show.cond.str.match(r"raw|erase\|v\|L0\|lang|erase\|.*\|lang$")][cols].round(3).to_string(index=False))
