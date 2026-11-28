@@ -5,6 +5,8 @@
 #   lanes ja43 ja44 en43 en44: fine-tune with FT_SEED (same N, steps, batch as seed 42), then
 #             score on TalkVid exactly like judges_ft_ja.csv (stable_syncnet, r076 r100 r132 r1null)
 # Usage: h200_ft.sbatch [lanes]   (default: all five). FT_STEPS override for a smoke run.
+# A lane with an existing final.pt only scores (FT_RETRAIN=1 forces training). Scoring resumes from the
+# rows already in res_<name>/<name>.csv. FT_VERSIONS and SHIFTS narrow the scoring grid.
 #SBATCH --account=h200_general
 #SBATCH --qos=h200_general_qos
 #SBATCH --cpus-per-task=32
@@ -23,8 +25,8 @@ nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 ( while sleep 60; do nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; done ) > "$HPCQ_OUT/gpu_usage.log" 2>&1 &
 mon=$!
 score() {  # score <ckpt> <name>: TalkVid r-versions, stable_syncnet only, the 577-clip sample
-  local res=$HPCQ_RUN/res_$2; mkdir -p "$res"; cp -n "$H/results_hpc/judge_sample.csv" "$res/"
-  (cd "$H" && SKIP_LIP=1 RESULTS=$res STABLE_CKPT=$1 JUDGES=stable_syncnet JUDGES_NAME=$2 VERSIONS=r076,r100,r132,r1null \
+  local res=${FT_RES_ROOT:-$HPCQ_RUN}/res_$2; mkdir -p "$res"; cp -n "$H/results_hpc/judge_sample.csv" "$res/"
+  (cd "$H" && SKIP_LIP=1 RESULTS=$res STABLE_CKPT=$1 JUDGES=stable_syncnet JUDGES_NAME=$2 VERSIONS=${FT_VERSIONS:-r076,r100,r132,r1null} \
      HPCQ_SCRIPT_DIR=$H REPO_DIR=$H bash 08_judges.sbatch) || return 1
   cp "$res/$2.csv" "$HPCQ_OUT/"
 }
@@ -32,7 +34,11 @@ lane() {
   case $1 in
     E42) score "$R/ft/en/train-2026_11_22-00:24:44/checkpoints/checkpoint-3000.pt" judges_ft_en ;;
     *) local L=${1:0:2} S=${1:2}; local O=$T/ft_seeds/${L}_s$S
-       (cd "$H" && FT_LANG=$L FT_SEED=$S FT_OUT=$O bash 15_ft_syncnet.sbatch) || return 1
+       if [ -e "$O/final.pt" ] && [ "${FT_RETRAIN:-0}" != 1 ]; then
+         echo "final.pt exists ($(readlink -f "$O/final.pt")): skip training, score only"   # a requeue must not retrain (rows would mix checkpoints)
+       else
+         (cd "$H" && FT_LANG=$L FT_SEED=$S FT_OUT=$O bash 15_ft_syncnet.sbatch) || return 1
+       fi
        grep -h "Validation loss" "$O"/train-*/*.log > "$HPCQ_OUT/val_${L}_s$S.txt" 2>/dev/null
        [ -e "$O/final.pt" ] || { echo "no final.pt in $O"; return 1; }
        score "$(readlink -f "$O/final.pt")" "judges_ft_${L}_s$S" ;;
