@@ -199,3 +199,21 @@ def rej10(col, l2="ja"):
 
 def fmt(t):
     return f"{t[0]:.3f} [{t[1]:.3f}, {t[2]:.3f}]"
+
+
+# ---------------- headline exclusions ----------------
+def headline_keep(sample, root=None):
+    """Drop clips the 577-clip headline drops (ASD 'not_talking' or face rate < 0.6), using
+    results_hpc/asd.csv and results_hpc/preprocess.csv next to this file. Returns the filtered frame."""
+    import os
+    from pathlib import Path
+    import pandas as pd
+    r = Path(root or os.environ.get("EXCL_DIR", Path(__file__).resolve().parent / "results_hpc"))
+    drop = set()
+    if (r / "asd.csv").exists():
+        a = pd.read_csv(r / "asd.csv", dtype={"uid": str}); drop |= set(a[a.label_ai == "not_talking"].uid)
+    if (r / "preprocess.csv").exists():
+        q = pd.read_csv(r / "preprocess.csv", dtype={"uid": str}); drop |= set(q[q.face_rate < 0.6].uid)
+    out = sample[~sample.uid.isin(drop)]
+    print(f"headline exclusions: dropped {len(sample) - len(out)} of {len(sample)} clips ({len(drop)} on the exclusion list)", flush=True)
+    return out
