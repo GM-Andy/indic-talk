@@ -88,7 +88,23 @@ Same code on StableSyncNet per-frame embeddings (1 - cosine), same split, `resul
 - At the 10%-English-FR point the gap is ja 24% vs en 16% (stock) and Z does not help (ja 30%,
   en 23%). Same pattern as SyncNet: normalisation acts only near the swap tail.
 
+## S1: slowed and sped versions, StableSyncNet (HPC task sw-easj-s1-stable)
+r076 and r132 judged with the r100 thresholds (`results/stable_s1/`). Secondary outcome.
+- Changing speed in either direction lowers in-sync scores a little against the clean r100
+  (en mean LSE-like 0.357 at r100, 0.327 slowed, 0.325 sped). Speeding up does not raise them,
+  which agrees with the red team's warning that the old H1 speed-up gain came from the
+  double-processed r1null baseline.
+- FR, en / ja: stock r100 5% / 8%, r076 9% / 11%, r132 5% / 9%. EASJ hard FR: r100 3% / 15%,
+  r076 3% / 8% (abstain 5% / 3%), r132 6% / 12%.
+- The one place the three-way judge acts as designed: slowed low-articulation clips. Low band
+  stock FR 14%, EASJ hard FR 3% with 9% abstain. Small, secondary, one judge.
+- Window decomposition on StableSyncNet r100: the en minus ja gap is 22% [14, 27] fewer informative
+  windows and 78% weaker windows, the same structure as SyncNet (27% / 73%).
+
+The SyncNet copy of S1 was not finished: the cloud container reset several times overnight and
+stopped CPU extraction at 350 of 604 clips. StableSyncNet answers S1, so it was not restarted.
+
 ## What runs next
-- Slowed (r076) and sped (r132) versions, S1 (extracting now).
-- The same window decomposition on StableSyncNet embeddings, and on the slowed and sped
-  versions (does slowing a clip cut informative windows, strength, or both).
+- Nothing queued from this lane. The useful next step for the paper is causal: change the
+  judge's training language (the fine-tune arms) and rerun `window_decomp.py` to see whether the
+  unexplained per-window strength deficit shrinks.
