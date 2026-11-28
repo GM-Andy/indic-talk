@@ -1,0 +1,24 @@
+[
+ {
+  "id": "xwc-dev",
+  "script": "hpc_next/71_xwc.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "N_TRAIN": "400"
+  },
+  "gpu_gb": 4,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 4,
+  "priority": 96,
+  "gpu": "any",
+  "after": [],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/course/mt/mt_en.csv"
+  ],
+  "note": "PREREG_SELECTIVE Part A dev run: XWC-M on design dev (TalkVid v2, MultiTalk v2, VB2 split A dev), English train = MultiTalk FT tracks"
+ }
+]

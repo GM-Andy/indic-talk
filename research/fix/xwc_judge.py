@@ -161,7 +161,7 @@ def decide(A):
     # T0: maximise mean log p_w(t = searched lag) on English train positives
     pos_tr = np.where(tr & df.y.eq(1))[0]
     best = None
-    for T0 in (0.05, 0.1, 0.2, 0.4, 0.8, 1.6, 3.2):
+    for T0 in (0.1, 0.2, 0.4, 0.8, 1.6, 3.2, 6.4, 12.8, 25.6):
         ll = []
         for i in pos_tr:
             d = D[i].astype(np.float32)
@@ -200,10 +200,10 @@ def decide(A):
     for b in sorted(df.bin.unique()):
         p = np.sort(df.g[cal & df.y.eq(1) & df.bin.eq(b)].values)
         n = np.sort(df.g[cal & df.y.eq(0) & df.bin.eq(b)].values)
-        if len(p) < MIN_POS or len(n) < MIN_NEG:
+        if len(p) < (A.min_pos or MIN_POS) or len(n) < MIN_NEG:
             th[int(b)] = None
             continue
-        q_in = p[int(np.floor((len(p) + 1) * BETA)) - 1]
+        q_in = p[max(0, int(np.floor((len(p) + 1) * BETA)) - 1)]
         q_out = n[min(len(n), int(np.ceil((len(n) + 1) * (1 - ALPHA)))) - 1]
         th[int(b)] = (float(q_in), float(q_out), len(p), len(n))
     log["bins"] = th
@@ -254,5 +254,6 @@ if __name__ == "__main__":
     d = sp.add_parser("decide")
     d.add_argument("--feats", required=True); d.add_argument("--out", required=True)
     d.add_argument("--smoke", type=int, default=0); d.add_argument("--train_feats", default="")
+    d.add_argument("--min_pos", type=int, default=0, help="smoke only: lower the n >= 19 rule to exercise the code")
     A = ap.parse_args()
     features(A) if A.cmd == "features" else decide(A)
