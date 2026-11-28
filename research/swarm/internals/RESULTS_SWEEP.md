@@ -1,4 +1,4 @@
-# Internals sweep: results so far (exploratory, 28 Nov 2026, 14:00 UTC)
+# Internals sweep: results so far (exploratory, 28 Nov 2026, 20:45 UTC)
 
 Prereg: `PREREG_SWEEP.md` (S1 to S7). Gap = (English mean minus Japanese mean) / English SD, 577-clip TalkVid set, speaker-clustered bootstrap, 95% CIs. "Share" = fraction of the raw gap an edit removes. Everything here is exploratory.
 
@@ -115,10 +115,27 @@ AudioSet checkpoint (raw gap 0.37 [0.12, 0.67]; half B 0.55 [0.16, 1.04]):
 - Geometry: unlike SyncNet, the ja-minus-en direction is not aligned with the judge's articulation axes at any block except the last (speed equivalent 0.89x there).
 - Verdict: fails S1. StableSyncNet's clean-clip gap has no linear handle.
 
+## S8 / S8b: erases on degraded video, SyncNet v2 (sw-int-dose-syncnet)
+Raw judge, threshold at 5% false accepts on clean English swaps. "Excess" = rise in ja false rejects minus rise in en false rejects, from clean to that version, in points. Speaker-clustered bootstrap.
+| version | en FRR | ja FRR | ja excess | swap AUC en / ja |
+|---|---|---|---|---|
+| clean | 0.8% | 4.2% | | 0.992 / 0.974 |
+| r062 (slow) | 1.7% | 13.6% | +8.5 [3.9, 16.2] | 0.991 / 0.970 |
+| r050 (slow) | 5.8% | 26.3% | +17.0 [7.6, 27.4] | 0.991 / 0.964 |
+| crf 34 | 0.8% | 14.4% | +10.2 [4.9, 16.5] | 0.992 / 0.966 |
+| crf 40 | 5.8% | 35.6% | +26.4 [17.1, 39.0] | 0.977 / 0.913 |
+| fps 8 | 1.7% | 12.7% | +7.6 [2.4, 12.8] | 0.991 / 0.970 |
+| occlusion 75% | 5.0% | 35.6% | +27.2 [17.1, 38.5] | 0.984 / 0.907 |
+- This replicates the red team's dose result with our own pipeline: every degradation raises Japanese false rejects far more than English ones, while swap AUC holds for slow speech, crf 34 and fps 8. The 1.4x to 4x ratio is the decision-level harm the clean-clip gap does not show.
+- Interventions: no erase passes S8 at any version. The best cuts are 44% at fps 8 (amp, fclip.2, CI [-66, 100]) and 41% at crf 34 (rate, fclip.2, CI [-38, 88]). Every CI includes 0, and every margin over random and PC controls includes 0.
+- S8b: no articulation erase passes on r050 (best 10% [-18, 28]). So the slow-speech penalty is not routed through a single linear articulation direction at the tapped layers.
+- The primary threshold view (each judge reset to its clean-English 10th percentile) is ill-posed for SyncNet. Clean ja FRR is already 66% at that point, so most ja clips are rejected before any degradation and the excess saturates. The 5%-false-accept view is the meaningful one here; the prereg named it as the secondary view.
+- Verdict: S8 fails for SyncNet. The degradation harm is real and large, but it has no linear handle inside the judge. This is consistent with the clean-clip results: the language effect is spread through the same code that carries sync evidence.
+
 ## Wav2Lip expert (sw-int-w2l)
 - Raw gap 0.23. Swap AUC is weak (0.66 en, 0.61 ja), so Wav2Lip is a poor acceptance judge on this set. No edit is specific.
 
 ## Still running or queued (28 Nov)
 - (SyncNet and StableSyncNet sweeps are done; see above.)
 - StableSyncNet en-FT vs ja-FT weight grafting, seeds 42 and 43 (S6, `sw-int-sgraft-*`).
-- S8 erases on degraded video: Synchformer and SyncNet full runs running; StableSyncNet smoke requeued after an old env-check failure.
+- S8 erases on degraded video: Synchformer done, waiting to be shipped; StableSyncNet running.
