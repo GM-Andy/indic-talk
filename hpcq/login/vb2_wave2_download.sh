@@ -6,7 +6,7 @@
 # consecutive rate-limit errors (exit 3). Resumable: rerun the same job spec under a new id to continue.
 # Cookies: only from the environment (YTDLP_COOKIES = path to a cookies file), never from the repo.
 # Clips stay on scratch ($WORK/vb2w2_clips); only status, language-check and summary CSVs go to HPCQ_OUT.
-# Env: WORK, LANGS (default ja,ko,hi,zh,en), N_PAR (2), YTDLP_SLEEP_MIN (6), YTDLP_SLEEP_MAX (15), STOP_AFTER (5).
+# Env: WORK, LANGS (default ja,ko,hi,zh,en), N_PAR (2), YTDLP_SLEEP_MIN (6), YTDLP_SLEEP_MAX (15), STOP_AFTER (5), MAX_RANK (smoke: only the first N speakers per language).
 set -uo pipefail
 WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
 CODE=${HPCQ_CODE:-$(cd "$(dirname "$0")/../.." && pwd)}
@@ -22,7 +22,7 @@ yt-dlp --version; [ -n "${YTDLP_COOKIES:-}" ] && echo "cookies: set in env (not 
 rc=0
 for L in ${LANGS//,/ }; do
   echo "== $L $(date -u +%FT%TZ)"
-  python3 "$W2/vb2_download.py" "$SAMPLE" "$CLIPS" "$N_PAR" "$L"; rc=$?
+  python3 "$W2/vb2_download.py" "$SAMPLE" "$CLIPS" "$N_PAR" "$L" "${MAX_RANK:-1000000000}"; rc=$?
   cp "$CLIPS/_status.csv" "$OUT/download_status.csv"
   python3 "$W2/vb2_lid.py" "$SAMPLE" "$CLIPS" "$WORK/vb2w2_lid.csv" || echo "lid failed for $L"
   cp "$WORK/vb2w2_lid.csv" "$OUT/lid.csv"
