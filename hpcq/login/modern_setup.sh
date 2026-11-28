@@ -52,15 +52,17 @@ pget https://www.robots.ox.ac.uk/~vgg/research/multivsr/model.pth "$M/multivsr/c
 ls -la "$M/multivsr/checkpoints" "$M/pe-av-small" "$M/zipa" | grep -v "^total"
 [ -s "$WORK/software/face_landmarker.task" ] && echo "face_landmarker.task present" || echo "WARNING: face_landmarker.task missing"
 
+# The HPC venv is Python 3.10: transformers 5.20.2 is the last release for 3.10 (PE-AV outputs match 5.24.1
+# exactly on a test clip, 28 Nov), onnxruntime 1.23.2 the last with cp310 wheels.
 echo "== python packages -> $M/pylib"
 "$PY" --version
-PKGS="transformers==5.24.1 huggingface-hub==1.33.0 tokenizers==0.23.3 safetensors==0.8.0 hf-xet==1.8.0
+PKGS="transformers==5.20.2 huggingface-hub==1.33.0 tokenizers==0.23.3 safetensors==0.8.0 hf-xet==1.8.0
 einops==0.8.2 linear-attention-transformer==0.19.1 axial-positional-embedding==0.3.12 linformer==0.2.3
-local-attention==1.11.2 product-key-memory==0.3.0 onnxruntime==1.32.0 flatbuffers==25.12.19
+local-attention==1.11.2 product-key-memory==0.3.0 onnxruntime==1.23.2 flatbuffers==25.12.19
 lhotse==1.33.0 lilcom cytoolz==1.2.0 toolz==1.2.0 intervaltree==3.2.1 sortedcontainers==2.4.0 tabulate==0.10.0
-audioread==3.1.0 soundfile==0.14.0 typer-slim==0.24.0 shellingham==1.5.4 annotated-doc==0.0.7 typing-inspection==0.4.5"
+audioread==3.1.0 soundfile==0.14.0 typer-slim==0.24.0 shellingham==1.5.4 annotated-doc==0.0.6 typing-inspection==0.4.5"
 if [ "$(cat "$M/pylib/.pkgs" 2>/dev/null)" != "$PKGS" ]; then
-  uv pip install -q --no-deps --target "$M/pylib" --python "$PY" $PKGS 2>&1 | tail -3 && echo "$PKGS" > "$M/pylib/.pkgs"
+  uv pip install -q --no-deps --target "$M/pylib" --python "$PY" $PKGS 2>&1 | tail -3; [ "${PIPESTATUS[0]}" = 0 ] && echo "$PKGS" > "$M/pylib/.pkgs"
 fi
 export PYTHONPATH=$M/pylib
 CHK='import transformers, huggingface_hub, tokenizers, einops, linear_attention_transformer, onnxruntime, lhotse, soundfile
