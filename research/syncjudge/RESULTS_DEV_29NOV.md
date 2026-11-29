@@ -18,7 +18,7 @@ VividHead were not read. Train/eval overlap by speaker identity between MultiTal
    paired vs stock AV-HuBERT -0.6 and -3.1, CIs excluding 0). It was chosen after seeing results (post hoc) and needs fresh data.
 4. Synchformer AudioSet still has the lowest FRR on VB2 (0.8 clean, 1.0 at crf34). On TalkVid LagJudge without the lag CNN is level with it
    (0.5 vs 0.6 clean, 0.6 vs 2.7 at crf40). LagJudge has better shift discrimination (AUC at 5 frames 0.91 vs 0.86 on TalkVid) and swap AUC (0.999 vs 0.995).
-5. False accepts: English FAR on held-out English swaps is 0.2 to 0.4% on TalkVid and 1.2 to 2.2% on VB2 for LagJudge arms (stock AV-HuBERT 0.8%),
+5. False accepts: English FAR on held-out English swaps is 0.0 to 0.5% on TalkVid and 1.2 to 2.7% on VB2 across LagJudge arms (full: 0.4% and 1.2%) (stock AV-HuBERT 0.8%),
    so part of the VB2 FRR gain is bought with a slightly looser operating point.
 6. Components (ablation, mixed): the Japanese encoder alone (enc_en) changes nothing detectable; adding Japanese training clips lowers degraded-Japanese FRR
    (TalkVid crf40 Japanese: 4.2 en+ja vs 8.2 en-only at matched 2,000 clips); layer routing matters on TalkVid under crf40 (3.8 vs 10.1 without) and not on VB2;
