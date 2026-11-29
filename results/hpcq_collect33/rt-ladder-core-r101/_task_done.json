@@ -1,0 +1,35 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/a689e939357f",
+ "cpus": 4,
+ "env": {
+  "CONDS": "v_null",
+  "JUDGES": "syncnet_v2,stable_syncnet,synchformer",
+  "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_ladder_core_r101",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "VERSION": "r101",
+  "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-28T07:33:28+0530",
+ "gpu": "any",
+ "gpu_gb": 8,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+ "hours": 4,
+ "id": "rt-ladder-core-r101",
+ "mem_gb": 2,
+ "minutes": 22.5,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY",
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_0of4",
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_1of4",
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_2of4",
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_ladder/DONE_3of4"
+ ],
+ "note": "RED TEAM: 3 core judges on ladder version r101 (same crf18 re-encode as v_null) + one same-language swap negative",
+ "priority": 95,
+ "script": "hpc_next/24_streams.sbatch",
+ "started": "2026-11-28T07:10:56+0530",
+ "worker": "18043"
+}

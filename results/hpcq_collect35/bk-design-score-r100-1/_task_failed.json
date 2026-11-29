@@ -1,0 +1,34 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/b8f73db48921",
+ "cpus": 4,
+ "env": {
+  "OUT_NAME": "design_r100_1",
+  "RESULTS": "{out}",
+  "SHARD": "1/2",
+  "SHIFTS": "0,-2,2,-5,5,-10,10",
+  "UIDS": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "VERSIONS": "r100",
+  "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 1,
+ "finished": "2026-11-28T08:46:35+0530",
+ "gpu": "any",
+ "gpu_gb": 12,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "hours": 3,
+ "id": "bk-design-score-r100-1",
+ "mem_gb": 2,
+ "minutes": 21.0,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions/DONE_4"
+ ],
+ "note": "DESIGN step 2: all judges, true clips with known shifts 0, +-2, +-5, +-10 frames, one scorer",
+ "priority": 98,
+ "requeued_orphan": "17989",
+ "script": "hpc_next/20_more_judges.sbatch",
+ "started": "2026-11-28T08:25:34+0530",
+ "worker": "18064"
+}

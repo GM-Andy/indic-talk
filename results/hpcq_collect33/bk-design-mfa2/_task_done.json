@@ -1,0 +1,33 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/b151fd52c9ec",
+ "cpus": 8,
+ "env": {
+  "LANGS": "en,ja",
+  "MANIFEST": "{code}/hpc_next/results_hpc/design_manifest_dev.csv",
+  "RESULTS": "{out}",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-28T06:35:53+0530",
+ "gpu": "any",
+ "gpu_gb": 8,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+ "hours": 8,
+ "id": "bk-design-mfa2",
+ "mem_gb": 8,
+ "minutes": 40.6,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6",
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/mfa_env/bin/mfa",
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/software/face_landmarker.task",
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/cache/huggingface/whisper_large_v3.ok"
+ ],
+ "note": "DESIGN judge-free reference, en and ja, dev clips only (D2), on the design2 rebuilt versions (after the clock fix). Output native_offset.csv",
+ "priority": 97,
+ "script": "hpc_next/53_design_mfa.sbatch",
+ "started": "2026-11-28T05:55:18+0530",
+ "worker": "18043"
+}

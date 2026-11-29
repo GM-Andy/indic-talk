@@ -1,0 +1,31 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/af6b74f22453",
+ "cpus": 4,
+ "env": {
+  "CONDS": "v_null,v_res40,v_blur4,v_crf34,v_crf40,v_fps8,v_fps6,v_occ50,v_occ75,v_occ100,v_occfh50",
+  "RESULTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_results/rt_vb2_dose",
+  "SAMPLE": "{code}/research/swarm/vb2_dose_sample.csv",
+  "SHARD": "2/4",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-28T07:10:56+0530",
+ "gpu": "any",
+ "gpu_gb": 8,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+ "hours": 7,
+ "id": "rt-vb2-dose-2",
+ "mem_gb": 2,
+ "minutes": 40.1,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/software/streams_pylib/READY"
+ ],
+ "note": "RED TEAM replication: evidence x language interaction (TalkVid interim: same edit raises ja false rejects, not en, with AUC unchanged) on VoxBlink2 dev design clips (built correctly), 11 doses, 3 core judges",
+ "priority": 95,
+ "script": "hpc_next/24_streams.sbatch",
+ "started": "2026-11-28T06:30:52+0530",
+ "worker": "18043"
+}

@@ -1,0 +1,28 @@
+{
+ "after": [],
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/d61f94a53f57",
+ "cpus": 8,
+ "env": {
+  "BOOT": "2000",
+  "EMB": "/scratch/tanmay.mohan.ug24/indicsync_v2/backlog_emb/stable",
+  "RESULTS": "{out}",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-28T08:37:47+0530",
+ "gpu": "none",
+ "gpu_gb": 0,
+ "gpu_name": "none",
+ "hours": 3,
+ "id": "sw-easj-s1-stable",
+ "mem_gb": 32,
+ "minutes": 12.5,
+ "needs": [],
+ "note": "swarm decision judge: S1 (slowed/sped versions with r100 thresholds) and window decomposition on StableSyncNet embeddings, CPU",
+ "priority": 88,
+ "script": "hpc_next/44_easj_s1.sbatch",
+ "started": "2026-11-28T08:25:16+0530",
+ "worker": "18054"
+}

@@ -1,0 +1,36 @@
+{
+ "after": [
+  "bk-course-train-mt-en-s0",
+  "bk-course-train-mt-en-s1",
+  "bk-course-train-mt-en-s2",
+  "bk-course-train-mt-enja-s0",
+  "bk-course-train-mt-enja-s1",
+  "bk-course-train-mt-enja-s2",
+  "bk-course-eval-pre"
+ ],
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/6f4da9f72314",
+ "cpus": 4,
+ "env": {
+  "MODE": "eval",
+  "RESULTS": "{out}",
+  "RUNS": "run_s0_mt_en,run_s1_mt_en,run_s2_mt_en,run_s0_mt_enja,run_s1_mt_enja,run_s2_mt_enja",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-28T07:39:03+0530",
+ "gpu": "any",
+ "gpu_gb": 10,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+ "hours": 3,
+ "id": "bk-course-eval-mt",
+ "mem_gb": 16,
+ "minutes": 119.2,
+ "needs": [],
+ "note": "score fix 2 runs on the 577 study clips (true, swap, motion gain)",
+ "priority": 83,
+ "script": "hpc_next/41_course_fix.sbatch",
+ "started": "2026-11-28T05:39:51+0530",
+ "worker": "18045"
+}
