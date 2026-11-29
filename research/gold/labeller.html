@@ -108,7 +108,8 @@ code { font: 13px var(--mono); background: var(--accent-soft); padding: 1px 5px;
     <h3>For each clip</h3>
     <ol class="prose">
       <li>The top row shows 19 frames of the mouth, 40 ms apart. Click the first frame where the lips are apart after being closed. The three large pictures show that frame and the frames on either side. The one on the left should show closed lips.</li>
-      <li>The grey picture under the frames is the sound over the same 760 ms. Dark means loud. The red line marks where the sound starts. The page places it first. If it is in the wrong place, click where the sound starts. <kbd>Shift</kbd> with the arrow keys moves it by 4 ms.</li>
+      <li>The grey picture under the frames is the sound over the same 760 ms. Dark means loud, pale means quiet. When the lips are closed the sound goes quiet, so look for the pale gap and then the point where it turns dark again: that is where the sound of the opening starts (the small pop of a "p" or "b", or the start of an "m" or a vowel). The red line should sit there. The page places it first. If it is in the wrong place, click where the sound starts. <kbd>Shift</kbd> with the arrow keys moves it by 4 ms.</li>
+      <li>The two marks are separate. Choose the frame from the mouth pictures alone, and the red line from the sound picture alone. Do not try to line them up: the gap between them is what we are measuring.</li>
       <li>Press <kbd>Enter</kbd> to save. If the strip has no clear opening, press <kbd>N</kbd>. If you are guessing, press <kbd>U</kbd>, then <kbd>Enter</kbd>.</li>
       <li>After two openings the page moves on. Some clips then show two slowed copies side by side. Play both and pick the one where the lips match the sound, or press <kbd>0</kbd> if you can't tell.</li>
       <li>Tick any problem with the clip (someone else is speaking, the mouth is hidden, two voices or music) and press <kbd>Enter</kbd>.</li>
@@ -146,7 +147,7 @@ code { font: 13px var(--mono); background: var(--accent-soft); padding: 1px 5px;
         </div>
       </div>
       <div class="row" style="justify-content:space-between;margin-top:8px">
-        <div class="legend"><span><i class="sw o"></i>lips open (your frame)</span><span><i class="sw b"></i>burst (your mark)</span><span><i class="sw g"></i>computer's burst guess</span></div>
+        <div class="legend"><span><i class="sw o"></i>lips open (your frame)</span><span><i class="sw b"></i>sound starts (your mark)</span><span><i class="sw g"></i>computer's first guess</span></div>
         <span class="flag" id="unsureFlag" hidden>marked unsure</span>
       </div>
       <div class="row" style="margin-top:10px">
@@ -194,7 +195,7 @@ code { font: 13px var(--mono); background: var(--accent-soft); padding: 1px 5px;
   <section class="panel">
     <div class="keys" id="keys">
       <span><kbd>←</kbd> <kbd>→</kbd> move the open frame</span>
-      <span><kbd>Shift</kbd>+<kbd>←</kbd> <kbd>→</kbd> nudge the burst 4 ms</span>
+      <span><kbd>Shift</kbd>+<kbd>←</kbd> <kbd>→</kbd> move the red line 4 ms</span>
       <span><kbd>Enter</kbd> save, <kbd>N</kbd> no opening, <kbd>U</kbd> unsure</span>
       <span><kbd>P</kbd> play the clip at half speed with sound</span>
     </div>
@@ -311,7 +312,7 @@ function nextEvent() {
   }
   $("guessLine").style.left = (e.burst_guess_ms / (n * 40) * 100) + "%";
   $("itemTitle").textContent = it.demo ? "Practice strip (drawn, not a real clip)" : `Item ${it.id}`;
-  $("phaseNote").textContent = it.demo ? "Try it: click the first open frame, check the burst line, press Enter" : `Lip opening ${st.ev + 1} of up to ${it.events.length}`;
+  $("phaseNote").textContent = it.demo ? "Try it: click the first open frame, check the red line, press Enter" : `Lip opening ${st.ev + 1} of up to ${it.events.length}`;
   show("eventView"); draw(); updateHeader();
 }
 function draw() {
