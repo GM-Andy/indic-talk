@@ -9,7 +9,7 @@
 # Needs a Kaggle token on the HPC, put there by the owner (home is over quota, so on scratch):
 # $KAGGLE_CONFIG_DIR/access_token or kaggle.json, default /scratch/tanmay.mohan.ug24/.kaggle,
 # chmod 600. Falls back to ~/.kaggle. This script never prints it.
-# Env: WORK, WHAT (versions,langclips,judgesw,bkversions,courseemb,designlabels,inventory,derived,gold; BKV picks bk versions), KUSER (iztanmaymohan), VERS (r100,r076,r132).
+# Env: WORK, WHAT (versions,langclips,judgesw,bkversions,courseemb,designlabels,inventory,derived,gold,index,rawclips; BKV picks bk versions), KUSER (iztanmaymohan), VERS (r100,r076,r132).
 set -uo pipefail
 WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
 CODE=${HPCQ_CODE:-$(cd "$(dirname "$0")/../.." && pwd)}
@@ -194,5 +194,10 @@ if [[ ,$WHAT, == *,rawclips,* ]]; then
   D=$STAGE/rawmt; rm -rf "$D"; mkdir -p "$D"
   tar -C "$R" -chf "$D/multitalk_train.tar" mt_train
   du -sh "$D" | tee -a "$OUT/sizes.txt"; publish "$D" indicsync-multitalk-clips "indicsync multitalk clips private"
+fi
+if [[ ,$WHAT, == *,index,* ]]; then
+  # One private entry point: README that describes every indicsync dataset and links to them.
+  D=$STAGE/index; rm -rf "$D"; mkdir -p "$D"; cp "$CODE/hpcq/login/kaggle_index_README.md" "$D/README.md"
+  publish "$D" indicsync-index "indicsync index and README"
 fi
 echo "export done"
