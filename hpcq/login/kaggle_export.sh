@@ -9,7 +9,7 @@
 # Needs a Kaggle token on the HPC, put there by the owner (home is over quota, so on scratch):
 # $KAGGLE_CONFIG_DIR/access_token or kaggle.json, default /scratch/tanmay.mohan.ug24/.kaggle,
 # chmod 600. Falls back to ~/.kaggle. This script never prints it.
-# Env: WORK, WHAT (versions,langclips,judgesw,bkversions,courseemb,designlabels; BKV picks bk versions), KUSER (iztanmaymohan), VERS (r100,r076,r132).
+# Env: WORK, WHAT (versions,langclips,judgesw,bkversions,courseemb,designlabels,inventory,derived,gold; BKV picks bk versions), KUSER (iztanmaymohan), VERS (r100,r076,r132).
 set -uo pipefail
 WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
 CODE=${HPCQ_CODE:-$(cd "$(dirname "$0")/../.." && pwd)}
@@ -34,10 +34,10 @@ KV=$WORK/envs/kaggle_cli
 kg() { "$KV/bin/kaggle" "$@"; }
 kg --version || exit 4
 
-publish() {  # dir slug title
-  local d=$1 slug=$2 title=$3
-  printf '{"title":"%s","id":"%s/%s","licenses":[{"name":"other"}],"isPrivate":true}\n' \
-    "$title" "$KUSER" "$slug" > "$d/dataset-metadata.json"
+publish() {  # dir slug title [licence]; always private, the owner flips visibility on kaggle.com
+  local d=$1 slug=$2 title=$3 lic=${4:-other}
+  printf '{"title":"%s","id":"%s/%s","licenses":[{"name":"%s"}],"isPrivate":true}\n' \
+    "$title" "$KUSER" "$slug" "$lic" > "$d/dataset-metadata.json"
   if kg datasets status "$KUSER/$slug" >/dev/null 2>&1; then
     kg datasets version -p "$d" -m "hpc export $(date -u +%FT%TZ)" --dir-mode tar -q
   else
@@ -138,5 +138,33 @@ if [[ ,$WHAT, == *,designlabels,* ]]; then
   tar -C "$D" -chf "$D/clips.tar" clips && rm -rf "$D/clips"
   du -sh "$D" | tee -a "$OUT/sizes.txt"
   publish "$D" indicsync-labelcheck "indicsync labelcheck"
+fi
+if [[ ,$WHAT, == *,inventory,* ]]; then
+  # Sizes and clip counts of the scratch data dirs (read only), to plan media uploads. No file names.
+  { echo "## du $WORK"; timeout 1500 du -sh --max-depth=1 "$WORK" 2>/dev/null | sort -h
+    R=/scratch/rohan.gupta.ug24/indicsync_v2
+    echo "## du $R"; timeout 900 du -sh --max-depth=1 "$R" 2>/dev/null | sort -h
+    echo "## mp4 counts"; for d in "$WORK"/* "$R"/*; do [ -d "$d" ] || continue
+      n=$(timeout 120 find "$d" -name '*.mp4' 2>/dev/null | wc -l); [ "$n" -gt 0 ] && echo "$n $d"; done
+  } > "$OUT/inventory.txt" 2>&1
+fi
+if [[ ,$WHAT, == *,derived,* ]]; then
+  # Results tables from this checkout, filtered by source licence (hpcq/login/kaggle_derived.py).
+  D=$STAGE/derived; rm -rf "$D"; mkdir -p "$D"
+  "$PY" "$CODE/hpcq/login/kaggle_derived.py" "$CODE" "$D" || exit 5
+  cp "$D/report.csv" "$OUT/derived_report.csv"
+  du -sh "$D/public" "$D/multitalk" | tee -a "$OUT/sizes.txt"
+  publish "$D/public" indicsync-derived "indicsync derived scores and labels" CC-BY-NC-SA-4.0
+  publish "$D/multitalk" indicsync-derived-multitalk "indicsync multitalk scores private"
+fi
+if [[ ,$WHAT, == *,gold,* ]]; then
+  # Gold set v1 labelling bundle (frame strips + spectrograms). The answer key gold_key.csv stays on scratch.
+  D=$STAGE/gold; rm -rf "$D"; mkdir -p "$D"; G=$WORK/gold_v1/gold_bundle_v1.tar
+  [ -s "$G" ] || { echo "no gold bundle at $G" >&2; exit 6; }
+  ln "$G" "$D/" 2>/dev/null || cp "$G" "$D/"
+  tar -tf "$D/gold_bundle_v1.tar" | grep -c . > "$OUT/gold_members.txt"
+  if tar -tf "$D/gold_bundle_v1.tar" | grep -q 'gold_key\.csv$'; then echo "gold_key.csv inside the bundle: not publishing" >&2; exit 7; fi
+  du -sh "$D" | tee -a "$OUT/sizes.txt"
+  publish "$D" indicsync-gold-v1 "indicsync gold set v1 bundle"
 fi
 echo "export done"
