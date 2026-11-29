@@ -76,11 +76,11 @@ feat() {
   return $r
 }
 train() {
-  local steps=${STEPS:-4000}; [ "$MODE" = smoke ] && steps=200
+  local steps=${STEPS:-4000} mins=""; [ "$MODE" = smoke ] && { steps=200; mins="--min_train 4 --min_val 0"; }
   for arm in $ARMS; do
     IFS=: read -r vf seed <<< "$arm"; local out=$MOD/runs/${vf}_s$seed
     [ -s "$out/summary.json" ] && { echo "$vf s$seed: done"; continue; }
-    python head.py --feat_dir "$FEATS" --train "$MOD/train.csv" --vfeat "$vf" --seed "$seed" --steps "$steps" --out "$out" \
+    python head.py --feat_dir "$FEATS" --train "$MOD/train.csv" --vfeat "$vf" --seed "$seed" --steps "$steps" --out "$out" $mins \
       2>&1 | grep -E "train clips|'step': (1000|2000|3000|4000|200)\b|done|diverged|Error|error" | cut -c1-300
     cp "$out/train_log.csv" "$RESULTS/train_log_${vf}_s$seed.csv" 2>/dev/null
     cp "$out/summary.json" "$RESULTS/summary_${vf}_s$seed.json" 2>/dev/null || rc=1

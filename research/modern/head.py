@@ -85,6 +85,7 @@ def main():
     ap.add_argument("--feat_dir", required=True, help="comma list of feature dirs"); ap.add_argument("--train", required=True)
     ap.add_argument("--vfeat", required=True); ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--steps", type=int, default=4000); ap.add_argument("--bs", type=int, default=64)
+    ap.add_argument("--min_train", type=int, default=50); ap.add_argument("--min_val", type=int, default=5)  # smoke lowers these
     ap.add_argument("--lr", type=float, default=1e-3); ap.add_argument("--out", required=True)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -96,8 +97,10 @@ def main():
     tr = load_clips(a.feat_dir, S[~S.speaker.isin(val_spk)].uid, a.vfeat)
     va = load_clips(a.feat_dir, S[S.speaker.isin(val_spk)].uid, a.vfeat)
     print(f"{a.vfeat} seed {a.seed}: train clips {len(tr)}, val clips {len(va)}, dv {tr[0][0].shape[1] if tr else 0}", flush=True)
-    if len(tr) < 50 or len(va) < 5:
+    if len(tr) < a.min_train or len(va) < a.min_val:
         raise SystemExit("too few training clips")
+    if not va:                                   # smoke only: no held-out speakers have features
+        print("WARNING: no validation clips, validating on training clips (smoke only)", flush=True); va = tr
     model = Head(tr[0][0].shape[1]).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, a.steps)
