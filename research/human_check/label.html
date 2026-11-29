@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lip-sync offset labelling</title>
+<style>
+  :root { --bg:#fbfaf7; --ink:#1d1d1b; --muted:#6b6a65; --line:#dcd9d0; --accent:#2f6f8f; --warn:#a4532b; --ok:#3f7d4a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:10px 18px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0 12px 0 0; }
+  main { display:grid; grid-template-columns: minmax(420px, 1fr) 360px; gap:18px; padding:14px 18px; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  video { width:100%; max-height:52vh; background:#000; border-radius:6px; display:block; }
+  canvas { width:100%; display:block; border:1px solid var(--line); border-radius:4px; margin-top:8px; cursor:crosshair; background:#fff; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:6px 0; }
+  button { font:inherit; padding:4px 10px; border:1px solid var(--line); background:#f4f2ec; border-radius:5px; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button:disabled { opacity:.45; cursor:default; }
+  kbd { font:12px ui-monospace, monospace; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 4px; background:#fff; }
+  label { display:block; margin:7px 0 2px; color:var(--muted); font-size:12.5px; }
+  select, input[type=text], textarea { font:inherit; width:100%; padding:4px 6px; border:1px solid var(--line); border-radius:4px; background:#fff; }
+  textarea { height:48px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  td, th { border-bottom:1px solid var(--line); padding:3px 4px; text-align:left; }
+  .muted { color:var(--muted); }
+  .big { font-size:20px; font-weight:600; }
+  .ok { color:var(--ok); } .warn { color:var(--warn); }
+  details summary { cursor:pointer; font-weight:600; }
+  .help p, .help li { margin:4px 0; }
+  #list { max-height:140px; overflow:auto; font-size:12.5px; }
+  #list span { display:inline-block; margin:1px 3px; padding:0 4px; border-radius:3px; cursor:pointer; }
+  #list span.done { background:#dfeee0; } #list span.cur { outline:2px solid var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Lip-sync offset labelling</h1>
+  <label style="margin:0">Clip folder <input id="folder" type="file" webkitdirectory multiple></label>
+  <label style="margin:0">Your initials <input id="labeler" type="text" style="width:70px"></label>
+  <label style="margin:0">fps <input id="fps" type="text" value="25" style="width:44px"></label>
+  <button id="export">Export CSV</button>
+  <span id="progress" class="muted"></span>
+</header>
+
+<main>
+<section>
+  <div class="panel">
+    <div class="row"><span class="big" id="clipname">Pick the clip folder to start</span><span id="clippos" class="muted"></span></div>
+    <video id="v" muted playsinline preload="auto"></video>
+    <div class="row">
+      <button id="play">Play <kbd>Space</kbd></button>
+      <button id="back">&lt; frame <kbd>,</kbd></button>
+      <button id="fwd">frame &gt; <kbd>.</kbd></button>
+      <select id="rate" style="width:auto"><option value="1">1x</option><option value="0.5">0.5x</option><option value="0.25">0.25x</option></select>
+      <span class="muted">frame <b id="frameno">0</b> &middot; <span id="tsec">0.000</span> s</span>
+    </div>
+    <div class="row">
+      <span>Audio shift</span>
+      <input id="shift" type="range" min="-10" max="10" step="1" value="0" style="width:220px">
+      <b id="shiftval">0 frames (0 ms)</b>
+      <button id="shift0">reset</button>
+      <span class="muted">positive = audio delayed</span>
+    </div>
+    <canvas id="spec" height="190"></canvas>
+    <div class="muted" style="font-size:12px">Spectrogram and waveform around the current frame (2 s window, ticks every frame). Red line = current video frame. Click to place the audio event.</div>
+  </div>
+
+  <div class="panel" style="margin-top:12px">
+    <div class="row">
+      <button id="markV" class="primary">Mark mouth-opening frame <kbd>V</kbd></button>
+      <button id="markA" class="primary" disabled>Confirm audio onset <kbd>A</kbd></button>
+      <button id="undo">Undo last event</button>
+      <span id="pending" class="muted"></span>
+    </div>
+    <table id="events"><thead><tr><th>#</th><th>video frame</th><th>audio onset (s)</th><th>audio minus video</th></tr></thead><tbody></tbody></table>
+    <p class="big" id="verdict" style="margin:10px 0 0">No events yet</p>
+  </div>
+</section>
+
+<aside>
+  <div class="panel">
+    <label>Is the visible face the person speaking?</label>
+    <select id="visible_speaker_01"><option value="">choose</option><option value="1">yes</option><option value="0">no, voice-over or someone else</option></select>
+    <label>Only one person speaks in the clip?</label>
+    <select id="single_speaker_01"><option value="">choose</option><option value="1">yes</option><option value="0">no</option></select>
+    <label>Language you hear</label>
+    <select id="lang_spoken"><option value="">choose</option><option>en</option><option>ja</option><option>ko</option><option>zh</option><option>hi</option><option>other</option><option>unsure</option></select>
+    <label>Mouth clearly visible for at least 80% of the clip?</label>
+    <select id="mouth_vis_80pct_01"><option value="">choose</option><option value="1">yes</option><option value="0">no</option></select>
+    <label>Overall judgement (filled in from your events; change only with a reason in notes)</label>
+    <select id="in_sync_01"><option value="">choose</option><option value="1">in sync (within 1 frame)</option><option value="0">off (3 or more frames)</option><option value="borderline">borderline (2 frames)</option><option value="cant_tell">cannot tell (no clear events)</option></select>
+    <label>Defects</label>
+    <select id="defects"><option value="">none</option><option>cut or edit mid-clip</option><option>dubbed or voice-over</option><option>face turns away</option><option>heavy blur or compression</option><option>music or noise over speech</option><option>other</option></select>
+    <label>Notes</label>
+    <textarea id="notes"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button id="prev">&larr; Previous</button>
+      <button id="next" class="primary">Save and next &rarr; <kbd>Enter</kbd></button>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <div class="panel help" style="margin-top:12px">
+    <details open>
+      <summary>How to label (read once, 3 minutes)</summary>
+      <p><b>Why not just watch?</b> People notice audio arriving early from about 45 ms, but audio arriving late often goes unnoticed until about 125 ms (ITU-R BT.1359). A 2-frame error is 80 ms, so watching at normal speed cannot settle it. Instead you measure it from events you can see and hear.</p>
+      <p><b>The event.</b> When the lips open after being closed (the "p", "b" or "m" in a word, or the first word after a pause), the sound starts at the same moment. On the video that is the first frame where the lips part. On the spectrogram it is the sudden vertical stripe or the start of a dark band.</p>
+      <ol>
+        <li>Watch the clip once at 1x and answer the questions on the right.</li>
+        <li>Find a clear lip closure. Step with <kbd>,</kbd> <kbd>.</kbd> to the <b>first frame where the lips part</b>. Press <kbd>V</kbd>.</li>
+        <li>On the spectrogram, click the start of the matching sound (it will be near the red line). Press <kbd>A</kbd>.</li>
+        <li>Do this for 3 events if you can, spread over the clip. The page takes the median.</li>
+        <li>Check: set the audio shift slider to minus the median and replay at 0.5x. It should look at least as good.</li>
+      </ol>
+      <p><b>Reading the result.</b> Each frame is 40 ms. A median within 1 frame counts as in sync, 3 or more frames counts as off, and 2 frames is borderline. If you cannot find any clear event, choose "cannot tell". That is a valid answer.</p>
+      <p class="muted">Nothing leaves your computer. Progress is saved in this browser. Export the CSV when done and send it back.</p>
+    </details>
+  </div>
+</aside>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const FIELDS = ["visible_speaker_01","single_speaker_01","lang_spoken","mouth_vis_80pct_01","in_sync_01","defects","notes"];
+const STORE = "lipsync_labels_v1";
+let clips = [];          // [{id, video:File, audio:File|null}]
+let idx = -1;
+let labels = JSON.parse(localStorage.getItem(STORE) || "{}");
+let audioCtx = null, audioBuf = null, srcNode = null, specImg = null, specMeta = null;
+let pendingV = null, pendingA = null, clipStart = 0;
+const v = $("v");
+
+function fps() { const f = parseFloat($("fps").value); return f > 0 ? f : 25; }
+function frameOf(t) { return Math.floor(t * fps() + 1e-6); } // frame k is shown during [k/fps, (k+1)/fps)
+function shiftFrames() { return parseInt($("shift").value, 10); }
+
+// ---------- loading ----------
+$("folder").addEventListener("change", e => {
+  const files = [...e.target.files];
+  const by = {};
+  for (const f of files) {
+    const m = f.name.match(/^(HC_\d+)\.(mp4|wav|webm|mkv|mov)$/i);
+    if (!m) continue;
+    const k = m[1]; by[k] = by[k] || { id:k, video:null, audio:null };
+    if (/wav/i.test(m[2])) by[k].audio = f; else by[k].video = f;
+  }
+  clips = Object.values(by).filter(c => c.video).sort((a,b) => a.id.localeCompare(b.id, undefined, {numeric:true}));
+  if (!clips.length) { alert("No files named like HC_001.mp4 in that folder."); return; }
+  const firstOpen = clips.findIndex(c => !labels[c.id] || !labels[c.id].done);
+  load(firstOpen >= 0 ? firstOpen : 0);
+});
+
+async function load(i) {
+  stopAudio();
+  idx = i; const c = clips[i];
+  pendingV = pendingA = null;
+  $("clipname").textContent = c.id;
+  $("clippos").textContent = `${i+1} of ${clips.length}`;
+  $("shift").value = 0; showShift();
+  v.src = URL.createObjectURL(c.video);
+  v.muted = !!c.audio;
+  const L = labels[c.id] || {};
+  for (const f of FIELDS) $(f).value = L[f] || "";
+  renderEvents(); renderList(); clipStart = performance.now();
+  audioBuf = null; specImg = null;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  try {
+    const src = c.audio || c.video;
+    audioBuf = await audioCtx.decodeAudioData(await src.arrayBuffer());
+    buildSpectrogram();
+  } catch (err) { console.warn("audio decode failed", err); $("pending").textContent = "Could not decode audio for the spectrogram."; }
+  draw();
+}
+
+// ---------- playback with shifted audio ----------
+function stopAudio() { if (srcNode) { try { srcNode.stop(); } catch(e){} srcNode = null; } }
+function startAudio() {
+  stopAudio();
+  const ownTrack = !clips[idx].audio && (shiftFrames() === 0 || !audioBuf);
+  v.muted = !ownTrack;
+  if (ownTrack || !audioBuf) return; // the video's own audio track plays
+  const off = v.currentTime - shiftFrames() / fps();
+  srcNode = audioCtx.createBufferSource();
+  srcNode.buffer = audioBuf; srcNode.playbackRate.value = v.playbackRate;
+  srcNode.connect(audioCtx.destination);
+  if (off >= 0) srcNode.start(0, off);
+  else srcNode.start(audioCtx.currentTime + (-off) / v.playbackRate, 0);
+}
+function togglePlay() { if (v.paused) { audioCtx && audioCtx.resume(); v.play(); } else v.pause(); }
+v.addEventListener("play", startAudio);
+v.addEventListener("pause", stopAudio);
+v.addEventListener("seeking", () => { if (!v.paused) startAudio(); });
+v.addEventListener("ratechange", () => { if (!v.paused) startAudio(); });
+v.addEventListener("ended", stopAudio);
+$("play").onclick = togglePlay;
+$("rate").onchange = () => { v.playbackRate = parseFloat($("rate").value); };
+function step(n) { v.pause(); const f = Math.max(0, frameOf(v.currentTime) + n); v.currentTime = (f + 0.5) / fps(); }
+$("back").onclick = () => step(-1); $("fwd").onclick = () => step(1);
+function showShift() { const s = shiftFrames(); $("shiftval").textContent = `${s} frames (${Math.round(s*1000/fps())} ms)`; }
+$("shift").oninput = () => { showShift(); if (!v.paused) startAudio(); draw(); };
+$("shift0").onclick = () => { $("shift").value = 0; showShift(); if (!v.paused) startAudio(); draw(); };
+
+// ---------- spectrogram ----------
+function fft(re, im) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i],re[j]]=[re[j],re[i]]; [im[i],im[j]]=[im[j],im[i]]; } }
+  for (let len = 2; len <= n; len <<= 1) {
+    const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a);
+    for (let i = 0; i < n; i += len) { let cr = 1, ci = 0;
+      for (let k = 0; k < len/2; k++) { const ur = re[i+k], ui = im[i+k];
+        const xr = re[i+k+len/2]*cr - im[i+k+len/2]*ci, xi = re[i+k+len/2]*ci + im[i+k+len/2]*cr;
+        re[i+k] = ur+xr; im[i+k] = ui+xi; re[i+k+len/2] = ur-xr; im[i+k+len/2] = ui-xi;
+        const t = cr*wr - ci*wi; ci = cr*wi + ci*wr; cr = t; } } }
+}
+function buildSpectrogram() {
+  const sr = audioBuf.sampleRate, x = audioBuf.getChannelData(0);
+  const hop = Math.round(sr * 0.004), N = 512, win = new Float32Array(N);
+  for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2*Math.PI*i/(N-1));
+  const cols = Math.floor((x.length - N) / hop), maxBin = Math.floor(8000 / (sr / N)), bins = Math.min(N/2, maxBin);
+  const mag = new Float32Array(cols * bins), env = new Float32Array(cols);
+  const re = new Float32Array(N), im = new Float32Array(N);
+  let mx = -1e9;
+  for (let c = 0; c < cols; c++) {
+    let e = 0;
+    for (let i = 0; i < N; i++) { const s = x[c*hop + i]; re[i] = s * win[i]; im[i] = 0; e += s*s; }
+    env[c] = Math.sqrt(e / N);
+    fft(re, im);
+    for (let b = 0; b < bins; b++) { const m = 10*Math.log10(re[b]*re[b] + im[b]*im[b] + 1e-10); mag[c*bins + b] = m; if (m > mx) mx = m; }
+  }
+  specMeta = { cols, bins, hop, sr, N, mag, env, mx, envMax: Math.max(...env) || 1 };
+}
+
+// ---------- drawing ----------
+const cv = $("spec"), ctx = cv.getContext("2d");
+const WIN = 2.0; // seconds shown
+function viewStart() { return v.currentTime - WIN/2; }
+function draw() {
+  const W = cv.width = Math.round(cv.clientWidth * devicePixelRatio), H = cv.height = Math.round(190 * devicePixelRatio);
+  ctx.clearRect(0,0,W,H);
+  const t0 = viewStart(), specH = H * 0.72;
+  if (specMeta) {
+    const { cols, bins, hop, sr, mag, env, mx, envMax } = specMeta;
+    const img = ctx.createImageData(W, Math.round(specH));
+    for (let px = 0; px < W; px++) {
+      const t = t0 + px / W * WIN, c = Math.floor((t * sr) / hop);
+      if (c < 0 || c >= cols) continue;
+      for (let py = 0; py < img.height; py++) {
+        const b = Math.floor((1 - py / img.height) * (bins - 1));
+        const val = Math.max(0, Math.min(1, (mag[c*bins + b] - (mx - 70)) / 70));
+        const g = Math.round(255 - val * 235), o = (py * W + px) * 4;
+        img.data[o] = g; img.data[o+1] = g; img.data[o+2] = Math.min(255, g + 12); img.data[o+3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    ctx.strokeStyle = "#2f6f8f"; ctx.lineWidth = 1.2 * devicePixelRatio; ctx.beginPath();
+    for (let px = 0; px < W; px++) {
+      const t = t0 + px / W * WIN, c = Math.floor((t * sr) / hop);
+      const y = H - 4 - (c >= 0 && c < cols ? env[c] / envMax : 0) * (H - specH - 10);
+      px ? ctx.lineTo(px, y) : ctx.moveTo(px, y);
+    }
+    ctx.stroke();
+  }
+  // frame ticks (in video time, mapped through the audio shift)
+  const f = fps(), sh = shiftFrames() / f;
+  ctx.fillStyle = "rgba(0,0,0,.35)";
+  for (let k = Math.ceil(t0 * f); k / f < t0 + WIN; k++) { const px = ((k / f + sh) - t0) / WIN * W; ctx.fillRect(px, specH, 1, k % 5 ? 5 : 10); }
+  // current frame line (shifted into audio time)
+  const cur = ((frameOf(v.currentTime) / f) + sh - t0) / WIN * W;
+  ctx.fillStyle = "#c0392b"; ctx.fillRect(cur - 1, 0, 2 * devicePixelRatio, H);
+  // events
+  const evs = (labels[clips[idx]?.id] || {}).events || [];
+  ctx.font = `${11 * devicePixelRatio}px system-ui`;
+  evs.forEach((e, n) => { const px = (e.a - t0) / WIN * W; ctx.fillStyle = "#3f7d4a"; ctx.fillRect(px - 1, 0, 2 * devicePixelRatio, H); ctx.fillText(`#${n+1}`, px + 3, 12 * devicePixelRatio); });
+  if (pendingA != null) { const px = (pendingA - t0) / WIN * W; ctx.fillStyle = "#d68910"; ctx.fillRect(px - 1, 0, 2 * devicePixelRatio, H); }
+}
+v.addEventListener("timeupdate", draw); v.addEventListener("seeked", () => { draw(); $("frameno").textContent = frameOf(v.currentTime); $("tsec").textContent = v.currentTime.toFixed(3); });
+(function loop() { if (!v.paused) { draw(); $("frameno").textContent = frameOf(v.currentTime); $("tsec").textContent = v.currentTime.toFixed(3); } requestAnimationFrame(loop); })();
+window.addEventListener("resize", draw);
+
+cv.addEventListener("click", e => {
+  const r = cv.getBoundingClientRect();
+  pendingA = viewStart() + (e.clientX - r.left) / r.width * WIN;
+  $("pending").textContent = pendingV == null ? `Audio point at ${pendingA.toFixed(3)} s. Mark the video frame with V first.` : `Audio onset at ${pendingA.toFixed(3)} s. Press A to confirm.`;
+  $("markA").disabled = pendingV == null; draw();
+});
+
+// ---------- events ----------
+function cur() { const id = clips[idx].id; labels[id] = labels[id] || { events: [] }; labels[id].events = labels[id].events || []; return labels[id]; }
+$("markV").onclick = markV; $("markA").onclick = markA;
+function markV() { if (idx < 0) return; pendingV = frameOf(v.currentTime); $("pending").textContent = `Video frame ${pendingV} marked. Now click the sound onset on the spectrogram, then press A.`; $("markA").disabled = pendingA == null; }
+function markA() {
+  if (pendingV == null || pendingA == null) return;
+  const L = cur(), vt = pendingV / fps();
+  L.events.push({ vf: pendingV, v: vt, a: pendingA, d: pendingA - vt });
+  pendingV = pendingA = null; $("markA").disabled = true; $("pending").textContent = "";
+  save(); renderEvents(); draw();
+}
+$("undo").onclick = () => { const L = cur(); L.events.pop(); save(); renderEvents(); draw(); };
+function median(a) { const s = [...a].sort((x,y)=>x-y), n = s.length; return n ? (n % 2 ? s[(n-1)/2] : (s[n/2-1] + s[n/2]) / 2) : null; }
+function renderEvents() {
+  const tb = $("events").querySelector("tbody"); tb.innerHTML = "";
+  const evs = (labels[clips[idx]?.id] || {}).events || [];
+  evs.forEach((e, n) => { const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${n+1}</td><td>${e.vf}</td><td>${e.a.toFixed(3)}</td><td>${Math.round(e.d*1000)} ms (${(e.d*fps()).toFixed(1)} frames)</td>`; tb.appendChild(tr); });
+  const m = median(evs.map(e => e.d));
+  if (m == null) { $("verdict").textContent = "No events yet"; $("verdict").className = "big"; return; }
+  const fr = m * fps(), a = Math.abs(fr);
+  const call = a <= 1.5 ? ["in sync", "1", "ok"] : a < 2.5 ? ["borderline", "borderline", "warn"] : ["off", "0", "warn"];
+  $("verdict").textContent = `Median audio minus video: ${Math.round(m*1000)} ms = ${fr.toFixed(1)} frames, ${call[0]} (${evs.length} event${evs.length>1?"s":""})`;
+  $("verdict").className = "big " + call[2];
+  if (!$("in_sync_01").value || $("in_sync_01").dataset.auto === "1") { $("in_sync_01").value = call[1]; $("in_sync_01").dataset.auto = "1"; }
+}
+$("in_sync_01").addEventListener("change", () => { $("in_sync_01").dataset.auto = "0"; });
+
+// ---------- save / navigate / export ----------
+function save() {
+  if (idx < 0) return;
+  const L = cur();
+  for (const f of FIELDS) L[f] = $(f).value;
+  L.slider_shift_frames = shiftFrames();
+  L.labeler = $("labeler").value; L.fps = fps();
+  L.seconds = Math.round((L.seconds || 0) + (performance.now() - clipStart) / 1000); clipStart = performance.now();
+  localStorage.setItem(STORE, JSON.stringify(labels));
+  renderList();
+}
+function go(n) { if (idx < 0) return; save(); if (n >= 0 && n < clips.length) load(n); }
+$("next").onclick = () => {
+  const L = cur();
+  const missing = FIELDS.filter(f => !["defects","notes"].includes(f) && !$(f).value);
+  if (missing.length) { alert("Please answer: " + missing.join(", ")); return; }
+  L.done = true; go(idx + 1);
+};
+$("prev").onclick = () => go(idx - 1);
+function renderList() {
+  $("list").innerHTML = clips.map((c, i) => `<span class="${labels[c.id]?.done ? "done" : ""} ${i===idx?"cur":""}" data-i="${i}">${c.id.replace("HC_","")}</span>`).join("");
+  $("list").querySelectorAll("span").forEach(s => s.onclick = () => go(+s.dataset.i));
+  const done = clips.filter(c => labels[c.id]?.done).length;
+  $("progress").textContent = clips.length ? `${done} / ${clips.length} done` : "";
+}
+$("export").onclick = () => {
+  save();
+  const head = ["blind_id","labeler","visible_speaker_01","single_speaker_01","lang_spoken","mouth_vis_80pct_01","in_sync_01","est_offset_frames","est_offset_ms","n_events","event_offsets_ms","slider_shift_frames","defects","notes","fps","seconds_spent","done"];
+  const q = s => `"${String(s ?? "").replace(/"/g,'""')}"`;
+  const rows = Object.entries(labels).sort().map(([id, L]) => {
+    const d = (L.events || []).map(e => e.d), m = median(d), f = L.fps || 25;
+    return [id, L.labeler, L.visible_speaker_01, L.single_speaker_01, L.lang_spoken, L.mouth_vis_80pct_01, L.in_sync_01,
+      m == null ? "" : (m*f).toFixed(2), m == null ? "" : Math.round(m*1000), d.length, d.map(x => Math.round(x*1000)).join(";"),
+      L.slider_shift_frames, L.defects, L.notes, f, L.seconds, L.done ? 1 : 0].map(q).join(",");
+  });
+  const blob = new Blob([head.join(",") + "\n" + rows.join("\n") + "\n"], { type: "text/csv" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `human_check_labels_${($("labeler").value || "anon")}.csv`; a.click();
+};
+$("labeler").value = localStorage.getItem(STORE + "_who") || "";
+$("labeler").onchange = () => localStorage.setItem(STORE + "_who", $("labeler").value);
+
+document.addEventListener("keydown", e => {
+  if (["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) return;
+  if (e.key === " ") { e.preventDefault(); togglePlay(); }
+  else if (e.key === ",") step(-1);
+  else if (e.key === ".") step(1);
+  else if (e.key === "v" || e.key === "V") markV();
+  else if (e.key === "a" || e.key === "A") markA();
+  else if (e.key === "Enter") $("next").click();
+});
+</script>
+</body>
+</html>

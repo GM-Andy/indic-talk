@@ -1,0 +1,217 @@
+[
+  {
+    "id": "fs-a1-fsfz-enja-aug-s0",
+    "script": "hpc_next/81_factorsync_train.sbatch",
+    "args": [],
+    "env": {
+      "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+      "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+      "RESULTS": "{out}",
+      "ARCH": "factorsync",
+      "LANGS": "en,ja",
+      "STEPS": "2000",
+      "LR_BACKBONE": "0",
+      "SEED": "0",
+      "JNAME": "fsfz_enja_aug_s0"
+    },
+    "gpu": "any",
+    "gpu_gb": 8,
+    "cpus": 6,
+    "hours": 1.5,
+    "priority": 97
+  },
+  {
+    "id": "fs-a1-fsfz-enja-aug-s1",
+    "script": "hpc_next/81_factorsync_train.sbatch",
+    "args": [],
+    "env": {
+      "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+      "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+      "RESULTS": "{out}",
+      "ARCH": "factorsync",
+      "LANGS": "en,ja",
+      "STEPS": "2000",
+      "LR_BACKBONE": "0",
+      "SEED": "1",
+      "JNAME": "fsfz_enja_aug_s1"
+    },
+    "gpu": "any",
+    "gpu_gb": 8,
+    "cpus": 6,
+    "hours": 1.5,
+    "priority": 97
+  },
+  {
+    "id": "fs-a1-fsfz-enja-aug-s2",
+    "script": "hpc_next/81_factorsync_train.sbatch",
+    "args": [],
+    "env": {
+      "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+      "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+      "RESULTS": "{out}",
+      "ARCH": "factorsync",
+      "LANGS": "en,ja",
+      "STEPS": "2000",
+      "LR_BACKBONE": "0",
+      "SEED": "2",
+      "JNAME": "fsfz_enja_aug_s2"
+    },
+    "gpu": "any",
+    "gpu_gb": 8,
+    "cpus": 6,
+    "hours": 1.5,
+    "priority": 97
+  },
+  {
+    "id": "fs-a1-fsfz-enja-aug-s3",
+    "script": "hpc_next/81_factorsync_train.sbatch",
+    "args": [],
+    "env": {
+      "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+      "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+      "RESULTS": "{out}",
+      "ARCH": "factorsync",
+      "LANGS": "en,ja",
+      "STEPS": "2000",
+      "LR_BACKBONE": "0",
+      "SEED": "3",
+      "JNAME": "fsfz_enja_aug_s3"
+    },
+    "gpu": "any",
+    "gpu_gb": 8,
+    "cpus": 6,
+    "hours": 1.5,
+    "priority": 97
+  },
+  {
+    "id": "fs-a1-fsfz-enja-aug-s4",
+    "script": "hpc_next/81_factorsync_train.sbatch",
+    "args": [],
+    "env": {
+      "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+      "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+      "RESULTS": "{out}",
+      "ARCH": "factorsync",
+      "LANGS": "en,ja",
+      "STEPS": "2000",
+      "LR_BACKBONE": "0",
+      "SEED": "4",
+      "JNAME": "fsfz_enja_aug_s4"
+    },
+    "gpu": "any",
+    "gpu_gb": 8,
+    "cpus": 6,
+    "hours": 1.5,
+    "priority": 97
+  },
+  {
+    "id": "fs-a1-fsfz-enja-noaug-s0",
+    "script": "hpc_next/81_factorsync_train.sbatch",
+    "args": [],
+    "env": {
+      "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+      "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+      "RESULTS": "{out}",
+      "ARCH": "factorsync",
+      "LANGS": "en,ja",
+      "STEPS": "2000",
+      "LR_BACKBONE": "0",
+      "SEED": "0",
+      "JNAME": "fsfz_enja_noaug_s0",
+      "NO_AUG": "1"
+    },
+    "gpu": "any",
+    "gpu_gb": 8,
+    "cpus": 6,
+    "hours": 1.5,
+    "priority": 97
+  },
+  {
+    "id": "fs-a1-fsfz-enja-noaug-s1",
+    "script": "hpc_next/81_factorsync_train.sbatch",
+    "args": [],
+    "env": {
+      "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+      "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+      "RESULTS": "{out}",
+      "ARCH": "factorsync",
+      "LANGS": "en,ja",
+      "STEPS": "2000",
+      "LR_BACKBONE": "0",
+      "SEED": "1",
+      "JNAME": "fsfz_enja_noaug_s1",
+      "NO_AUG": "1"
+    },
+    "gpu": "any",
+    "gpu_gb": 8,
+    "cpus": 6,
+    "hours": 1.5,
+    "priority": 97
+  },
+  {
+    "id": "fs-a1-fsfz-enja-noaug-s2",
+    "script": "hpc_next/81_factorsync_train.sbatch",
+    "args": [],
+    "env": {
+      "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+      "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+      "RESULTS": "{out}",
+      "ARCH": "factorsync",
+      "LANGS": "en,ja",
+      "STEPS": "2000",
+      "LR_BACKBONE": "0",
+      "SEED": "2",
+      "JNAME": "fsfz_enja_noaug_s2",
+      "NO_AUG": "1"
+    },
+    "gpu": "any",
+    "gpu_gb": 8,
+    "cpus": 6,
+    "hours": 1.5,
+    "priority": 97
+  },
+  {
+    "id": "fs-a1-fsfz-enja-noaug-s3",
+    "script": "hpc_next/81_factorsync_train.sbatch",
+    "args": [],
+    "env": {
+      "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+      "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+      "RESULTS": "{out}",
+      "ARCH": "factorsync",
+      "LANGS": "en,ja",
+      "STEPS": "2000",
+      "LR_BACKBONE": "0",
+      "SEED": "3",
+      "JNAME": "fsfz_enja_noaug_s3",
+      "NO_AUG": "1"
+    },
+    "gpu": "any",
+    "gpu_gb": 8,
+    "cpus": 6,
+    "hours": 1.5,
+    "priority": 97
+  },
+  {
+    "id": "fs-a1-fsfz-enja-noaug-s4",
+    "script": "hpc_next/81_factorsync_train.sbatch",
+    "args": [],
+    "env": {
+      "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+      "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+      "RESULTS": "{out}",
+      "ARCH": "factorsync",
+      "LANGS": "en,ja",
+      "STEPS": "2000",
+      "LR_BACKBONE": "0",
+      "SEED": "4",
+      "JNAME": "fsfz_enja_noaug_s4",
+      "NO_AUG": "1"
+    },
+    "gpu": "any",
+    "gpu_gb": 8,
+    "cpus": 6,
+    "hours": 1.5,
+    "priority": 97
+  }
+]
