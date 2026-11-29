@@ -1,0 +1,121 @@
+
+talkvid v_null (FRR at 1% FA on clean-English calibration)
+                  pooled     en     ja     ko     zh  auc_swp  auc_sh5
+arm                                                                   
+avh_base_en        0.012  0.000  0.025  0.010  0.017    0.994    0.874
+delta_cos          0.015  0.000  0.042  0.000  0.008    0.994    0.922
+fs_enja            0.021  0.000  0.061  0.008  0.008    0.995    0.876
+snft_enja          0.029  0.003  0.081  0.020  0.008    0.994    0.893
+stock_syncnet      0.017  0.000  0.042  0.010  0.008    0.993    0.920
+synchformer_as     0.006  0.000  0.025  0.000  0.000    0.995    0.867
+synchformer_lrs3   0.091  0.000  0.220  0.130  0.067    0.989    0.824
+
+talkvid v_fps8 (FRR at 1% FA on clean-English calibration)
+                  pooled     en     ja     ko     zh  auc_swp  auc_sh5
+arm                                                                   
+avh_base_en        0.035  0.017  0.059  0.030  0.042    0.991    0.761
+delta_cos          0.048  0.033  0.093  0.020  0.050    0.992    0.839
+fs_enja            0.030  0.017  0.075  0.014  0.018    0.993    0.816
+snft_enja          0.053  0.050  0.119  0.032  0.035    0.992    0.816
+stock_syncnet      0.054  0.033  0.119  0.020  0.050    0.991    0.839
+synchformer_as     0.010  0.000  0.042  0.000  0.000    0.995    0.761
+synchformer_lrs3   0.290  0.067  0.441  0.430  0.311    0.984    0.824
+
+talkvid v_crf34 (FRR at 1% FA on clean-English calibration)
+                  pooled     en     ja     ko     zh  auc_swp  auc_sh5
+arm                                                                   
+avh_base_en        0.019  0.000  0.051  0.010  0.008    0.992    0.861
+delta_cos          0.029  0.017  0.076  0.010  0.008    0.995    0.915
+fs_enja            0.032  0.000  0.097  0.018  0.012    0.993    0.863
+snft_enja          0.055  0.040  0.136  0.050  0.013    0.992    0.877
+stock_syncnet      0.046  0.017  0.144  0.020  0.008    0.993    0.911
+synchformer_as     0.010  0.000  0.042  0.000  0.000    0.995    0.737
+synchformer_lrs3   0.161  0.017  0.322  0.220  0.143    0.977    0.819
+
+talkvid v_crf40 (FRR at 1% FA on clean-English calibration)
+                  pooled     en     ja     ko     zh  auc_swp  auc_sh5
+arm                                                                   
+avh_base_en        0.110  0.050  0.280  0.080  0.059    0.981    0.827
+delta_cos          0.101  0.050  0.220  0.050  0.092    0.989    0.888
+fs_enja            0.094  0.083  0.203  0.050  0.074    0.983    0.832
+snft_enja          0.202  0.117  0.400  0.168  0.176    0.982    0.841
+stock_syncnet      0.159  0.067  0.356  0.130  0.143    0.987    0.885
+synchformer_as     0.027  0.017  0.085  0.020  0.008    0.991    0.684
+synchformer_lrs3   0.427  0.183  0.627  0.590  0.445    0.941    0.774
+
+talkvid v_occ75 (FRR at 1% FA on clean-English calibration)
+                  pooled     en     ja     ko     zh  auc_swp  auc_sh5
+arm                                                                   
+avh_base_en        0.015  0.000  0.051  0.010  0.008    0.994    0.872
+delta_cos          0.054  0.033  0.161  0.020  0.017    0.993    0.908
+fs_enja            0.070  0.037  0.202  0.032  0.029    0.990    0.852
+snft_enja          0.173  0.087  0.417  0.100  0.131    0.985    0.858
+stock_syncnet      0.116  0.050  0.356  0.060  0.050    0.987    0.900
+synchformer_as     0.010  0.000  0.042  0.000  0.000    0.995    0.885
+synchformer_lrs3   0.199  0.050  0.390  0.270  0.193    0.968    0.824
+
+talkvid v_occfh50 (FRR at 1% FA on clean-English calibration)
+                  pooled     en     ja     ko     zh  auc_swp  auc_sh5
+arm                                                                   
+avh_base_en        0.014  0.000  0.025  0.010  0.025    0.994    0.873
+delta_cos          0.015  0.000  0.042  0.000  0.008    0.993    0.922
+fs_enja            0.022  0.000  0.063  0.008  0.008    0.995    0.876
+snft_enja          0.029  0.003  0.080  0.022  0.008    0.994    0.893
+stock_syncnet      0.017  0.000  0.042  0.010  0.008    0.993    0.921
+synchformer_as     0.008  0.000  0.034  0.000  0.000    0.995    0.836
+synchformer_lrs3   0.093  0.000  0.237  0.130  0.059    0.989    0.829
+
+vb2_dev v_null (FRR at 1% FA on clean-English calibration)
+                  pooled     en     ja     ko     zh  auc_swp  auc_sh5
+arm                                                                   
+avh_base_en        0.060  0.014  0.104  0.057  0.041    0.978    0.877
+delta_cos          0.074  0.028  0.104  0.071  0.068    0.976    0.834
+fs_enja            0.140  0.069  0.138  0.226  0.095    0.972    0.829
+snft_enja          0.115  0.061  0.115  0.160  0.096    0.968    0.818
+stock_syncnet      0.107  0.042  0.139  0.121  0.096    0.971    0.831
+synchformer_as     0.008  0.000  0.007  0.007  0.014    0.996    0.820
+synchformer_lrs3   0.288  0.097  0.347  0.369  0.247    0.973    0.687
+
+vb2_dev v_fps8 (FRR at 1% FA on clean-English calibration)
+                  pooled     en     ja     ko     zh  auc_swp  auc_sh5
+arm                                                                   
+avh_base_en        0.119  0.056  0.194  0.142  0.055    0.973    0.862
+delta_cos          0.109  0.083  0.153  0.113  0.075    0.978    0.898
+fs_enja            0.195  0.089  0.228  0.288  0.125    0.969    0.847
+snft_enja          0.169  0.086  0.193  0.235  0.122    0.968    0.856
+stock_syncnet      0.201  0.069  0.278  0.262  0.130    0.972    0.893
+synchformer_as     0.012  0.000  0.007  0.014  0.021    0.995    0.711
+synchformer_lrs3   0.539  0.222  0.569  0.589  0.616    0.962    0.716
+
+vb2_dev v_crf34 (FRR at 1% FA on clean-English calibration)
+                  pooled     en     ja     ko     zh  auc_swp  auc_sh5
+arm                                                                   
+avh_base_en        0.143  0.042  0.174  0.206  0.103    0.968    0.847
+delta_cos          0.119  0.083  0.153  0.135  0.089    0.974    0.828
+fs_enja            0.202  0.078  0.256  0.287  0.130    0.964    0.818
+snft_enja          0.223  0.097  0.260  0.322  0.153    0.956    0.803
+stock_syncnet      0.223  0.069  0.250  0.348  0.151    0.962    0.822
+synchformer_as     0.010  0.000  0.014  0.007  0.014    0.996    0.800
+synchformer_lrs3   0.441  0.111  0.514  0.546  0.432    0.947    0.683
+
+vb2_dev v_occ75 (FRR at 1% FA on clean-English calibration)
+                  pooled     en     ja     ko     zh  auc_swp  auc_sh5
+arm                                                                   
+avh_base_en        0.101  0.028  0.153  0.121  0.068    0.968    0.861
+delta_cos          0.135  0.097  0.153  0.177  0.096    0.970    0.820
+fs_enja            0.233  0.133  0.262  0.340  0.149    0.957    0.805
+snft_enja          0.285  0.161  0.329  0.403  0.189    0.942    0.789
+stock_syncnet      0.250  0.111  0.299  0.362  0.164    0.955    0.810
+synchformer_as     0.008  0.000  0.007  0.007  0.014    0.996    0.800
+synchformer_lrs3   0.276  0.069  0.312  0.376  0.247    0.959    0.699
+
+vb2_dev v_occfh50 (FRR at 1% FA on clean-English calibration)
+                  pooled     en     ja     ko     zh  auc_swp  auc_sh5
+arm                                                                   
+avh_base_en        0.056  0.014  0.090  0.064  0.034    0.977    0.876
+delta_cos          0.072  0.028  0.097  0.071  0.068    0.974    0.832
+fs_enja            0.143  0.067  0.149  0.228  0.093    0.971    0.826
+snft_enja          0.119  0.075  0.119  0.169  0.093    0.966    0.816
+stock_syncnet      0.111  0.056  0.153  0.113  0.096    0.969    0.829
+synchformer_as     0.008  0.000  0.007  0.007  0.014    0.996    0.815
+synchformer_lrs3   0.276  0.097  0.347  0.348  0.226    0.972    0.685
