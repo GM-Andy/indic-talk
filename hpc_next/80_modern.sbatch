@@ -26,7 +26,8 @@ SW=$WORK/software/modern; MOD=${MOD_ROOT:-$WORK/modern}; MODE=${MODE:?}
 MP=${MP_TASK:-$WORK/software/face_landmarker.task}
 export XDG_CACHE_HOME=$WORK/cache/xdg TORCH_HOME=$WORK/cache/torch MPLCONFIGDIR=$WORK/cache/mpl HF_HUB_OFFLINE=1 \
        TRANSFORMERS_OFFLINE=1 PATH=$WORK/bin:$PATH PYTHONPATH=$SW/pylib
-mkdir -p "$RESULTS" "$MOD"/{feats_core,feats_pe,runs} "$MPLCONFIGDIR"
+RUNS=$MOD/${RUNS_NAME:-runs_v2}   # runs_v2: heads trained on the 29 Nov training set (LEDGER C)
+mkdir -p "$RESULTS" "$MOD"/{feats_core,feats_pe} "$RUNS" "$MPLCONFIGDIR"
 source "$VENV/bin/activate"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 2>/dev/null | head -1
 cd "$CODE/research/modern"
@@ -80,7 +81,7 @@ feat() {
 train() {
   local steps=${STEPS:-4000} mins=""; [ "$MODE" = smoke ] && { steps=200; mins="--min_train 4 --min_val 0"; }
   for arm in $ARMS; do
-    IFS=: read -r vf seed <<< "$arm"; local out=$MOD/runs/${vf}_s$seed
+    IFS=: read -r vf seed <<< "$arm"; local out=$RUNS/${vf}_s$seed
     [ -s "$out/summary.json" ] && { echo "$vf s$seed: done"; continue; }
     python head.py --feat_dir "$FEATS" --train "$MOD/train.csv" --vfeat "$vf" --seed "$seed" --steps "$steps" --out "$out" $mins \
       2>&1 | grep -E "train clips|'step': (1000|2000|3000|4000|200)\b|done|diverged|Error|error" | cut -c1-300
@@ -89,7 +90,7 @@ train() {
   done
 }
 score() {
-  local runs; runs=$(for arm in $ARMS; do IFS=: read -r vf seed <<< "$arm"; d=$MOD/runs/${vf}_s$seed; [ -s "$d/model.pt" ] && echo "$d"; done | paste -sd,)
+  local runs; runs=$(for arm in $ARMS; do IFS=: read -r vf seed <<< "$arm"; d=$RUNS/${vf}_s$seed; [ -s "$d/model.pt" ] && echo "$d"; done | paste -sd,)
   echo "runs: $runs"
   python score.py --feat_dir "$FEATS" --sample "$MOD/dev.csv" --doses "$DOSES" --runs "$runs" --judges sn,pe0 \
     --out "$MOD/scores_dev.csv" 2>&1 | tail -n 4 || rc=1
