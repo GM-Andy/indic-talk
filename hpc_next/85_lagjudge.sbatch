@@ -81,6 +81,6 @@ for f in sorted(glob.glob(src + "/*.csv")):
 PY
     ls "$WORK"/factorsync/eval_csvs/ > "$RESULTS/harness_csvs.txt" || true
     ls "$C" > "$RESULTS/analyse_inputs.txt"
-    python -m syncjudge.analyse --csv_dir "$C" --out "$RESULTS" --n_boot "${N_BOOT:-1000}" --judges "${JUDGES:-.}" --ref "${REF:-avhz_en_L3}" ;;
+    python -m syncjudge.analyse --csv_dir "$C" --out "$RESULTS" --n_boot "${N_BOOT:-1000}" --judges "$(if [ -n "${JUDGES:-}" ]; then echo "^($(echo "$JUDGES" | tr , "|"))"; else echo .; fi)" --ref "${REF:-avhz_en_L3}" ;;
 esac
 echo DONE_LAGJ

@@ -610,7 +610,7 @@
    "STAGE": "analyse",
    "N_BOOT": "1000",
    "REF": "avhz_en_L2",
-   "JUDGES": "^(avhz_en_L3|avhz_en_L2|lagj_|stock_syncnet|synchformer_as|delta_cos)"
+   "JUDGES": "avhz_en_L3,avhz_en_L2,lagj_,stock_syncnet,synchformer_as,delta_cos"
   },
   "gpu": "any",
   "cpus": 4,
@@ -631,7 +631,7 @@
    "STAGE": "analyse",
    "N_BOOT": "1000",
    "REF": "synchformer_as",
-   "JUDGES": "^(avhz_en_L3|avhz_en_L2|lagj_|stock_syncnet|synchformer_as|delta_cos)"
+   "JUDGES": "avhz_en_L3,avhz_en_L2,lagj_,stock_syncnet,synchformer_as,delta_cos"
   },
   "gpu": "any",
   "cpus": 4,
