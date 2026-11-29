@@ -96,71 +96,87 @@ def metrics(P, wv):
     return out
 
 
+USE = ["uid", "lang", "speaker_id", "calib", "cond", "pair", "shift_frames", "judge", "coherence", "dist0"]
+
+
+def find_files(dirs):
+    files = []
+    for d in dirs.split(","):
+        files += sorted(glob.glob(os.path.join(d, "*_talkvid.csv")) + glob.glob(os.path.join(d, "*_vb2.csv")) + glob.glob(os.path.join(d, "*_vb2_dev.csv")))
+    out = {}
+    for f in files:
+        b = os.path.basename(f)
+        if b.startswith("clipmeta_"):
+            continue
+        ds = "talkvid" if b.endswith("_talkvid.csv") else "vb2_dev"
+        name = re.sub(r"_(talkvid|vb2_dev|vb2)\.csv$", "", b)
+        out.setdefault((name, ds), f)  # first dir wins
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--csv_dirs", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--judges", default=""); ap.add_argument("--n_boot", type=int, default=1000)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    data = {}
-    files = []
-    for d in a.csv_dirs.split(","):
-        files += sorted(glob.glob(os.path.join(d, "*_talkvid.csv")) + glob.glob(os.path.join(d, "*_vb2.csv")) + glob.glob(os.path.join(d, "*_vb2_dev.csv")))
-    for f in files:
-        b = os.path.basename(f)
-        if b.startswith("clipmeta_"):
-            continue
-        ds = "talkvid" if b.endswith("_talkvid.csv") else "vb2_dev"
-        df = pd.read_csv(f, dtype={"uid": str, "speaker_id": str, "calib": str, "judge": str})
-        df["sf"] = pd.to_numeric(df.shift_frames, errors="coerce").fillna(0)
-        df["spk"] = df.lang + "|" + df.speaker_id.astype(str)
-        for j, g in df.groupby("judge"):
-            name = j
-            if a.judges and not re.search(a.judges, name):
-                continue
-            key = (name, ds)
-            if key in data:
-                continue  # first file wins (same judge in two dirs)
-            data[key] = g
-        print("loaded", b, flush=True)
-    judges = sorted({j for j, _ in data})
-    arm_of = {j: re.sub(r"_s\d+$", "", j) for j in judges}
-    rows = []
-    for ds in sorted({d for _, d in data}):
-        js = [j for j in judges if (j, ds) in data]
-        spk_tab = pd.concat([data[(j, ds)][["spk", "lang", "calib"]] for j in js]).drop_duplicates("spk")
-        strata = {k: g.spk.values for k, g in spk_tab.groupby(["lang", "calib"])}
-        spk_index = {s: i for i, s in enumerate(spk_tab.spk)}
+    files = {k: f for k, f in find_files(a.csv_dirs).items() if not a.judges or re.search(a.judges, k[0])}
+    # pass 1: speakers per dataset (union over judges)
+    spk_tab = {}
+    for (name, ds), f in sorted(files.items()):
+        t = pd.read_csv(f, usecols=["lang", "speaker_id", "calib"], dtype=str).drop_duplicates()
+        t["spk"] = t.lang + "|" + t.speaker_id
+        spk_tab[ds] = pd.concat([spk_tab[ds], t]) if ds in spk_tab else t
+        spk_tab[ds] = spk_tab[ds].drop_duplicates("spk")
+    draws, sidx = {}, {}
+    for ds, t in spk_tab.items():
+        sidx[ds] = {s: i for i, s in enumerate(t.spk)}
+        strata = {k: g.spk.values for k, g in t.groupby(["lang", "calib"])}
         rng = np.random.default_rng(12345)
-        draws = [np.ones(len(spk_index))]
+        dr = [np.ones(len(sidx[ds]))]
         for _ in range(a.n_boot):
-            w = np.zeros(len(spk_index))
+            w = np.zeros(len(sidx[ds]))
             for sp in strata.values():
-                ix = np.array([spk_index[s] for s in sp])
+                ix = np.array([sidx[ds][s] for s in sp])
                 w[ix] = rng.multinomial(len(sp), np.ones(len(sp)) / len(sp))
-            draws.append(w)
-        per, aucs = {}, {}
-        for j in js:
-            g = data[(j, ds)]
-            P = Pre(g, spk_index, s0_of(g, j))
-            per[j] = [metrics(P, w) for w in draws]
-            ev = g[g.calib == "0"]; s = s0_of(g, j)[(g.calib == "0").values]
-            ev = ev.assign(s=s)
+            dr.append(w)
+        draws[ds] = dr
+    # pass 2: one file at a time (memory), keep only per-draw metrics
+    per, aucs = {}, {}
+    for (name, ds), f in sorted(files.items()):
+        df = pd.read_csv(f, usecols=USE, dtype={"uid": str, "speaker_id": str, "calib": str, "judge": str, "lang": str, "cond": str, "pair": str})
+        df["sf"] = pd.to_numeric(df.shift_frames, errors="coerce").fillna(0)
+        df["spk"] = df.lang + "|" + df.speaker_id
+        for j, g in df.groupby("judge"):
+            if a.judges and not re.search(a.judges, j):
+                continue
+            g = g.reset_index(drop=True)
+            sc = s0_of(g, j)
+            P = Pre(g, sidx[ds], sc)
+            per[(j, ds)] = [metrics(P, w) for w in draws[ds]]
+            ev = g.assign(s=sc)[(g.calib == "0").values]
             sh5 = ev.pair.str.startswith("shift") & (ev.sf.abs() == 5)
-            aucs[j] = {}
+            r = {}
             for cond, ge in ev.groupby("cond"):
                 p = ge[ge.pair == "pos"].s.values
-                aucs[j][(cond, "auc_shift5")] = auc(p, ge[sh5.loc[ge.index]].s.values)
-                aucs[j][(cond, "auc_swap")] = auc(p, ge[ge.pair == "swap"].s.values)
-        for arm in sorted(set(arm_of[j] for j in js)):
-            ja = [j for j in js if arm_of[j] == arm]
-            keys = set().union(*[per[j][0].keys() for j in ja])
+                r[(cond, "auc_shift5")] = auc(p, ge[sh5.loc[ge.index]].s.values)
+                r[(cond, "auc_swap")] = auc(p, ge[ge.pair == "swap"].s.values)
+            aucs[(j, ds)] = r
+        print("scored", name, ds, flush=True)
+        del df
+    arm_of = lambda j: re.sub(r"_s\d+$", "", j)
+    rows = []
+    for ds in sorted(draws):
+        js = sorted(j for j, d in per if d == ds)
+        for arm in sorted(set(arm_of(j) for j in js)):
+            ja = [j for j in js if arm_of(j) == arm]
+            keys = set().union(*[per[(j, ds)][0].keys() for j in ja])
             for k in sorted(keys):
-                v = np.array([np.nanmean([per[j][b].get(k, np.nan) for j in ja]) for b in range(len(draws))])
+                v = np.array([np.nanmean([per[(j, ds)][b].get(k, np.nan) for j in ja]) for b in range(len(draws[ds]))])
                 rows.append(dict(dataset=ds, judge=arm, n_seeds=len(ja), cond=k[0], metric=k[1], value=v[0],
                                  lo=np.nanpercentile(v[1:], 2.5), hi=np.nanpercentile(v[1:], 97.5)))
-            for k in sorted(set().union(*[aucs[j].keys() for j in ja])):
-                v = [aucs[j].get(k, np.nan) for j in ja]
+            for k in sorted(set().union(*[aucs[(j, ds)].keys() for j in ja])):
+                v = [aucs[(j, ds)].get(k, np.nan) for j in ja]
                 rows.append(dict(dataset=ds, judge=arm, n_seeds=len(ja), cond=k[0], metric=k[1], value=float(np.nanmean(v)), lo=np.nan, hi=np.nan))
     S = pd.DataFrame(rows)
     S.to_csv(os.path.join(a.out, "shiftboard_full.csv"), index=False)
