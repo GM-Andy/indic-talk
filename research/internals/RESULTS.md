@@ -55,5 +55,34 @@ Reading, in plain words:
 - The gap exists at the input to the transformer, so some of it comes from the front ends (visual ResNet and audio filterbank features), not from the deep layers alone. The preregistered energy and amplitude factors (I1 to I4) are the next place to look.
 - The Japanese-trained model has a robust middle depth and loses it by the last layer, which suggests the layer a judge reads is a free choice that was never tuned for sync.
 
+## SyncNet v2 and StableSyncNet, I1 to I5 (`bk-int-syncnet`), gain curves, I4 (`bk-int-gain`)
+
+Both runs used 602 clips (no headline exclusions; the exclusion patch landed after they started). Outputs: `collect-sp-1/out/bk-int-syncnet/` and `.../bk-int-gain/` in the queue branch. Treat as provisional, like the Synchformer run. Ja gap is in English SDs.
+
+### I1 and I2 (what the gap is made of, and what removes it)
+SyncNet v2 raw ja gap 1.49 [1.16, 1.95]. Log-factor gaps (en minus ja): confidence 0.56, evidence quality kappa 0.32, visual energy sv 0.14, audio energy sa 0.07.
+| arm (ja clips only) | share of ja gap removed | SyncNet v2 | StableSyncNet |
+|---|---|---|---|
+| energy, visual and audio (gain_va) | | 0.19 [0.16, 0.22] | 0.02 [0.02, 0.04] |
+| centre or static patch to English | | 0.05 [0.03, 0.06] | 0.14 [0.10, 0.23] |
+| energy-free readout (ncc) | | 0.13 [-0.01, 0.24] | -0.05 [-0.14, 0.03] |
+| random-gain control | | -0.02 [-0.03, -0.00] | -0.01 [-0.02, -0.00] |
+Rule check: control below 0.15 on both. M-energy needs >= 0.5: not met. M-static needs >= 0.3: not met. M-evidence (energy < 0.3 and ncc keeps >= 0.7 of the gap): met for both. So the gap is not mostly signal size and not a static offset. It sits in how much usable lip-audio evidence the score finds (kappa), which is the weakest-understood factor. The Euclidean score loses an extra 0.19 of the gap to energy, the cosine score almost none, so cosine scoring does not remove the bias (StableSyncNet keeps a 0.65 [0.39, 0.91] ja gap).
+
+### I3 speed route
+For 0.76 speed, 0.22 of the confidence drop goes through visual energy (rule: under 0.3 means it works through evidence quality). For 1.32 speed the confidence change is about zero, so the share is undefined. StableSyncNet: 0.04. Same reading.
+
+### I4 motion-gain transfer function
+Mean SyncNet confidence at alpha 0, 0.5, 1, 1.5: English 1.97, 5.54, 6.64, 6.63; Japanese 1.19, 3.04, 3.93, 4.06. Scores saturate above alpha 1, so mouth-motion amplitude is not a free dial.
+Elasticity (d log score / d log alpha): SyncNet en 0.19 [0.18, 0.20], ja 0.30 [0.27, 0.33]; StableSyncNet en 0.29, ja 0.33; Wav2Lip expert en 0.35, ja 0.26; AV-HuBERT judges 0.12 to 0.32. The prediction e >= 0.5 for SyncNet, StableSyncNet and Wav2Lip failed for all three, so a linear front end does not make scores proportional to motion. The Synchformer kill test (e within 0.1 of SyncNet's) was not run, because the gain task did not include Synchformer. Japanese elasticity is higher than English for SyncNet, so Japanese clips sit on the steeper part of the curve.
+Equivalent gain (alpha at which English matches the Japanese mean score): Wav2Lip 0.66, StableSyncNet 0.48, SyncNet about 0.27 (hand-interpolated, the table computation returned NaN because the English curve is flat past 1). The measured ja/en lip-speed ratio is 0.68. Only Wav2Lip is consistent with motion size. For SyncNet and StableSyncNet, motion size cannot explain the gap at the measured motion difference.
+
+### I5 layerwise information ceiling (SyncNet v2)
+CCA kappa, en-fit on en / en-fit on ja / ja-fit on ja: input 0.130 / 0.083 / 0.082, conv1 0.080 / 0.069 / 0.066, conv stack 0.527 / 0.352 / 0.395, final 0.549 / 0.395 / 0.411. A random-init SyncNet gives about 0.06 at every depth.
+Input and conv1 sit at the random floor, so they cannot show where information is lost. Evidence first becomes readable in the conv stack, and the ja/en ratio there is already 0.67 and stays about 0.72 at the end, so no later layer loses more (the 0.15 drop rule never fires). Projection test at the conv stack: ja-fit reaches 75% of the en-fit-on-en value (needs 80%) and en-fit reaches 67% (needs under 65%), so neither condition is met. The ja-fit direction recovers only 0.04 of the 0.17 gap. Reading: the evidence is mostly missing from the conv features of Japanese clips, not just badly projected, so re-projecting alone would not fix it. The encoder front end would have to change.
+
+### What this adds up to so far
+Across SyncNet and the AV-HuBERT family the Japanese deficit is present at the first layer where lip-audio evidence is readable. It is not explained by lip-motion size, energy, or static offsets. Training language sets its direction (AV-HuBERT sweep). Synchformer hides it in the 0 s probability but shows it in entropy. Open: why the conv features carry less evidence for Japanese (articulation visibility, mouth ROI statistics, or the training data), and a trained fix. The synthetic and counterfactual tests for that are the next preregistered step.
+
 ## Still to land
-`bk-int-syncnet` (I1 to I5, running), `bk-int-gain` (I4, waits on syncnet), `bk-int-synch-excl` (577-clip rerun). Pilot SyncNet numbers are in `PILOT.md` and are pilot only.
+`bk-int-synch-excl` (577-clip Synchformer rerun, waits for a CPU worker) and a 577-clip rerun of the SyncNet and gain analyses. Pilot SyncNet numbers in `PILOT.md` are superseded by the tables above.
