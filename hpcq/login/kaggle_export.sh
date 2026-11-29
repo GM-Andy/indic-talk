@@ -43,7 +43,7 @@ publish() {  # dir slug title [licence]; always private, the owner flips visibil
   else
     kg datasets create -p "$d" --dir-mode tar -q
   fi
-  echo "published $KUSER/$slug rc=$?"
+  local rc=$?; echo "published $KUSER/$slug rc=$rc"; return $rc
 }
 
 # Provenance: environment and repo revisions, for pinning the same versions off-cluster.
@@ -141,9 +141,9 @@ if [[ ,$WHAT, == *,designlabels,* ]]; then
 fi
 if [[ ,$WHAT, == *,inventory,* ]]; then
   # Sizes and clip counts of the scratch data dirs (read only), to plan media uploads. No file names.
-  { echo "## du $WORK"; timeout 1500 du -sh --max-depth=1 "$WORK" 2>/dev/null | sort -h
+  { echo "## du $WORK"; timeout 1500 du -h --max-depth=1 "$WORK" 2>/dev/null | sort -h
     R=/scratch/rohan.gupta.ug24/indicsync_v2
-    echo "## du $R"; timeout 900 du -sh --max-depth=1 "$R" 2>/dev/null | sort -h
+    echo "## du $R"; timeout 900 du -h --max-depth=1 "$R" 2>/dev/null | sort -h
     echo "## mp4 counts"; for d in "$WORK"/* "$R"/*; do [ -d "$d" ] || continue
       n=$(timeout 120 find "$d" -name '*.mp4' 2>/dev/null | wc -l); [ "$n" -gt 0 ] && echo "$n $d"; done
   } > "$OUT/inventory.txt" 2>&1
@@ -154,7 +154,12 @@ if [[ ,$WHAT, == *,derived,* ]]; then
   "$PY" "$CODE/hpcq/login/kaggle_derived.py" "$CODE" "$D" || exit 5
   cp "$D/report.csv" "$OUT/derived_report.csv"
   du -sh "$D/public" "$D/multitalk" | tee -a "$OUT/sizes.txt"
-  publish "$D/public" indicsync-derived "indicsync derived scores and labels" CC-BY-NC-SA-4.0
+  if ! publish "$D/public" indicsync-derived "indicsync derived scores and labels" CC-BY-NC-SA-4.0; then
+    # Retry with the tables in one subfolder (uploaded as a single archive), README and manifest on top.
+    mkdir -p "$D/public/tables"; find "$D/public" -maxdepth 1 -type f \( -name '*.csv' -o -name '*.tsv' -o -name '*.jsonl' \) \
+      ! -name clips_manifest.csv -exec mv {} "$D/public/tables/" \;
+    sleep 60; publish "$D/public" indicsync-derived "indicsync derived scores and labels" CC-BY-NC-SA-4.0
+  fi
   publish "$D/multitalk" indicsync-derived-multitalk "indicsync multitalk scores private"
 fi
 if [[ ,$WHAT, == *,gold,* ]]; then
