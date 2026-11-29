@@ -11,7 +11,7 @@ The legacy score conf_local (best lag within +-3 frames) is reported for referen
 Two operating points per judge, thresholds from calib=1 English v_null pairs (99th percentile, so 1% accepted):
   swap  : threshold on same-language cross-speaker swaps      -> FRR_swap  = share of in-sync clips below it
   shift : threshold on 5-frame shifts (-5 and +5 pooled)       -> FRR_shift = share of in-sync clips below it
-Extra columns: shift5_acc_at_swap = share of 5-frame shifts accepted at the swap threshold (eval clips),
+Extra columns: frr_swap_fa5 and frr_shift_fa5 = same FRRs with thresholds at 5% false accept (more stable); shift5_acc_at_swap = share of 5-frame shifts accepted at the swap threshold (eval clips),
 swap_acc_at_shift = share of swaps accepted at the shift threshold, AUC in sync vs 5-frame shift, AUC in sync vs swap.
 Metrics on calib=0 clips. 95% CI: speaker bootstrap within (dataset, lang, calib), thresholds re-estimated per draw,
 same draws for every judge. Judges named <arm>_s<k> are seeds of one arm; the arm value is the mean over seeds.
@@ -80,10 +80,14 @@ def wmean(flag, ix, w):
 def metrics(P, wv):
     w = wv[P.sp]
     ts, th = wq(P.s[P.cal_sw], w[P.cal_sw], 0.99), wq(P.s[P.cal_sh], w[P.cal_sh], 0.99)
+    th5 = wq(P.s[P.cal_sh], w[P.cal_sh], 0.95)
+    ts5 = wq(P.s[P.cal_sw], w[P.cal_sw], 0.95)
     out = {}
     for cond, d in P.m.items():
         if len(d["pooled"]) == 0:
             continue
+        out[(cond, "frr_shift_fa5")] = wmean((P.s < th5).astype(float), d["pooled"], w)
+        out[(cond, "frr_swap_fa5")] = wmean((P.s < ts5).astype(float), d["pooled"], w)
         for lbl, tau in (("swap", ts), ("shift", th)):
             rej = (P.s < tau).astype(float)
             out[(cond, f"frr_{lbl}")] = wmean(rej, d["pooled"], w)
@@ -185,7 +189,7 @@ def main():
                 rows.append(dict(dataset=ds, judge=arm, n_seeds=len(ja), cond=k[0], metric=k[1], value=float(np.nanmean(v)), lo=np.nan, hi=np.nan))
     S = pd.DataFrame(rows)
     S.to_csv(os.path.join(a.out, "shiftboard_full.csv"), index=False)
-    key = ["frr_swap", "frr_shift", "shift5_acc_at_swap", "swap_acc_at_shift", "auc_shift5", "auc_swap"]
+    key = ["frr_swap", "frr_shift", "frr_swap_fa5", "frr_shift_fa5", "shift5_acc_at_swap", "swap_acc_at_shift", "auc_shift5", "auc_swap"]
     H = S[(S.cond == "v_null") & S.metric.isin(key)].copy()
     H["cell"] = H.apply(lambda r: f"{r.value:.3f}" if r.metric.startswith("auc") else f"{100*r.value:.1f} ({100*r.lo:.1f} to {100*r.hi:.1f})", axis=1)
     T = H.pivot_table(index=["dataset", "judge"], columns="metric", values="cell", aggfunc="first").reindex(columns=[k for k in key if k in set(H.metric)])
