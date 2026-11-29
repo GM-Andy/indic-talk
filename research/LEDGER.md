@@ -50,6 +50,7 @@ Status words: `adopted` (in force), `proposed` (waiting for the owner), `withdra
 
 | Date | What changed | From | To | Status | Why | Source |
 |---|---|---|---|---|---|---|
+| 29 Nov | New dev prereg PREREG_LAGJUDGE.md (learned head on frozen en+ja AV-HuBERT) | none | 9 arms x 3 seeds on FactorSync dev pairs | queued | Owner asked 29 Nov 09:37 UTC for a judge that beats English AV-HuBERT for the 2 Dec talk; discovery only | research/syncjudge/PREREG_LAGJUDGE.md |
 | 26 Nov | Synchformer acceptance score | p at class 08_judges calls true | p at zero-point-corrected class (+5 frames, p_corr); for D2 max(p0, p+5) | adopted | Synchformer predicts +0.2 s late on our inputs | 54_design_core.py, d2-error-rates memory |
 | 27 Nov | Design build of TalkVid and MultiTalk | design_versions | design_versions_v2 | adopted | First build was 2 to 10 frames misaligned, language-dependently | hpc-queue 27be4a2 |
 | 27 Nov | Worker slice capacity | nvidia-smi memory.total (whole card) | nvidia-smi -L slice size; OOM auto-requeue at 1.5x | adopted | Packing bug caused e2e, obj, course OOMs | hpcq/worker.py (g8um1q) |

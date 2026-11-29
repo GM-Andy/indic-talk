@@ -1,0 +1,602 @@
+[
+ {
+  "id": "lagj-smoke-feats",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "feats_eval",
+   "DATASET": "talkvid",
+   "LIMIT": "1"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "hours": 0.5,
+  "priority": 99,
+  "mem_gb": 24
+ },
+ {
+  "id": "lagj-smoke-mt",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "feats_train",
+   "LIMIT": "2"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "hours": 0.5,
+  "priority": 99,
+  "mem_gb": 24
+ },
+ {
+  "id": "lagj-feats-tv-0",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "feats_eval",
+   "DATASET": "talkvid",
+   "SHARD": "0/4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "hours": 4,
+  "priority": 97,
+  "mem_gb": 24,
+  "after": [
+   "lagj-smoke-feats"
+  ]
+ },
+ {
+  "id": "lagj-feats-vb2-0",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "feats_eval",
+   "DATASET": "vb2_dev",
+   "SHARD": "0/4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "hours": 4,
+  "priority": 96,
+  "mem_gb": 24,
+  "after": [
+   "lagj-smoke-feats"
+  ]
+ },
+ {
+  "id": "lagj-feats-tv-1",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "feats_eval",
+   "DATASET": "talkvid",
+   "SHARD": "1/4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "hours": 4,
+  "priority": 97,
+  "mem_gb": 24,
+  "after": [
+   "lagj-smoke-feats"
+  ]
+ },
+ {
+  "id": "lagj-feats-vb2-1",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "feats_eval",
+   "DATASET": "vb2_dev",
+   "SHARD": "1/4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "hours": 4,
+  "priority": 96,
+  "mem_gb": 24,
+  "after": [
+   "lagj-smoke-feats"
+  ]
+ },
+ {
+  "id": "lagj-feats-tv-2",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "feats_eval",
+   "DATASET": "talkvid",
+   "SHARD": "2/4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "hours": 4,
+  "priority": 97,
+  "mem_gb": 24,
+  "after": [
+   "lagj-smoke-feats"
+  ]
+ },
+ {
+  "id": "lagj-feats-vb2-2",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "feats_eval",
+   "DATASET": "vb2_dev",
+   "SHARD": "2/4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "hours": 4,
+  "priority": 96,
+  "mem_gb": 24,
+  "after": [
+   "lagj-smoke-feats"
+  ]
+ },
+ {
+  "id": "lagj-feats-tv-3",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "feats_eval",
+   "DATASET": "talkvid",
+   "SHARD": "3/4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "hours": 4,
+  "priority": 97,
+  "mem_gb": 24,
+  "after": [
+   "lagj-smoke-feats"
+  ]
+ },
+ {
+  "id": "lagj-feats-vb2-3",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "feats_eval",
+   "DATASET": "vb2_dev",
+   "SHARD": "3/4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "hours": 4,
+  "priority": 96,
+  "mem_gb": 24,
+  "after": [
+   "lagj-smoke-feats"
+  ]
+ },
+ {
+  "id": "lagj-feats-mt-0",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "feats_train",
+   "SHARD": "0/8"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "hours": 3,
+  "priority": 98,
+  "mem_gb": 24,
+  "after": [
+   "lagj-smoke-mt"
+  ]
+ },
+ {
+  "id": "lagj-feats-mt-1",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "feats_train",
+   "SHARD": "1/8"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "hours": 3,
+  "priority": 98,
+  "mem_gb": 24,
+  "after": [
+   "lagj-smoke-mt"
+  ]
+ },
+ {
+  "id": "lagj-feats-mt-2",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "feats_train",
+   "SHARD": "2/8"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "hours": 3,
+  "priority": 98,
+  "mem_gb": 24,
+  "after": [
+   "lagj-smoke-mt"
+  ]
+ },
+ {
+  "id": "lagj-feats-mt-3",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "feats_train",
+   "SHARD": "3/8"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "hours": 3,
+  "priority": 98,
+  "mem_gb": 24,
+  "after": [
+   "lagj-smoke-mt"
+  ]
+ },
+ {
+  "id": "lagj-feats-mt-4",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "feats_train",
+   "SHARD": "4/8"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "hours": 3,
+  "priority": 98,
+  "mem_gb": 24,
+  "after": [
+   "lagj-smoke-mt"
+  ]
+ },
+ {
+  "id": "lagj-feats-mt-5",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "feats_train",
+   "SHARD": "5/8"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "hours": 3,
+  "priority": 98,
+  "mem_gb": 24,
+  "after": [
+   "lagj-smoke-mt"
+  ]
+ },
+ {
+  "id": "lagj-feats-mt-6",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "feats_train",
+   "SHARD": "6/8"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "hours": 3,
+  "priority": 98,
+  "mem_gb": 24,
+  "after": [
+   "lagj-smoke-mt"
+  ]
+ },
+ {
+  "id": "lagj-feats-mt-7",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "feats_train",
+   "SHARD": "7/8"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "hours": 3,
+  "priority": 98,
+  "mem_gb": 24,
+  "after": [
+   "lagj-smoke-mt"
+  ]
+ },
+ {
+  "id": "lagj-train-a",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "train",
+   "ARMS": "full,no_lagnet,enc_en",
+   "SEEDS": "0,1,2"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 6,
+  "hours": 4,
+  "priority": 95,
+  "mem_gb": 40,
+  "after": [
+   "lagj-feats-mt-0",
+   "lagj-feats-mt-1",
+   "lagj-feats-mt-2",
+   "lagj-feats-mt-3",
+   "lagj-feats-mt-4",
+   "lagj-feats-mt-5",
+   "lagj-feats-mt-6",
+   "lagj-feats-mt-7"
+  ]
+ },
+ {
+  "id": "lagj-train-b",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "train",
+   "ARMS": "plain_head,last_layer,no_evnorm",
+   "SEEDS": "0,1,2"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 6,
+  "hours": 4,
+  "priority": 95,
+  "mem_gb": 40,
+  "after": [
+   "lagj-feats-mt-0",
+   "lagj-feats-mt-1",
+   "lagj-feats-mt-2",
+   "lagj-feats-mt-3",
+   "lagj-feats-mt-4",
+   "lagj-feats-mt-5",
+   "lagj-feats-mt-6",
+   "lagj-feats-mt-7"
+  ]
+ },
+ {
+  "id": "lagj-train-c",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "train",
+   "ARMS": "no_aug,data_en2k,data_enja2k",
+   "SEEDS": "0,1,2"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 6,
+  "hours": 4,
+  "priority": 95,
+  "mem_gb": 40,
+  "after": [
+   "lagj-feats-mt-0",
+   "lagj-feats-mt-1",
+   "lagj-feats-mt-2",
+   "lagj-feats-mt-3",
+   "lagj-feats-mt-4",
+   "lagj-feats-mt-5",
+   "lagj-feats-mt-6",
+   "lagj-feats-mt-7"
+  ]
+ },
+ {
+  "id": "lagj-score-zs-tv",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "score",
+   "DATASET": "talkvid",
+   "ZEROSHOT": "1",
+   "RUNS_GLOB": "none"
+  },
+  "gpu": "none",
+  "cpus": 4,
+  "hours": 6,
+  "priority": 94,
+  "mem_gb": 24,
+  "after": [
+   "lagj-feats-tv-0",
+   "lagj-feats-tv-1",
+   "lagj-feats-tv-2",
+   "lagj-feats-tv-3"
+  ],
+  "gpu_gb": 0
+ },
+ {
+  "id": "lagj-score-tv",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "score",
+   "DATASET": "talkvid",
+   "ZEROSHOT": "0"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "hours": 4,
+  "priority": 94,
+  "mem_gb": 24,
+  "after": [
+   "lagj-feats-tv-0",
+   "lagj-feats-tv-1",
+   "lagj-feats-tv-2",
+   "lagj-feats-tv-3",
+   "lagj-train-a",
+   "lagj-train-b",
+   "lagj-train-c"
+  ]
+ },
+ {
+  "id": "lagj-score-zs-vb2",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "score",
+   "DATASET": "vb2_dev",
+   "ZEROSHOT": "1",
+   "RUNS_GLOB": "none"
+  },
+  "gpu": "none",
+  "cpus": 4,
+  "hours": 6,
+  "priority": 94,
+  "mem_gb": 24,
+  "after": [
+   "lagj-feats-vb2-0",
+   "lagj-feats-vb2-1",
+   "lagj-feats-vb2-2",
+   "lagj-feats-vb2-3"
+  ],
+  "gpu_gb": 0
+ },
+ {
+  "id": "lagj-score-vb2",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "score",
+   "DATASET": "vb2_dev",
+   "ZEROSHOT": "0"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "hours": 4,
+  "priority": 94,
+  "mem_gb": 24,
+  "after": [
+   "lagj-feats-vb2-0",
+   "lagj-feats-vb2-1",
+   "lagj-feats-vb2-2",
+   "lagj-feats-vb2-3",
+   "lagj-train-a",
+   "lagj-train-b",
+   "lagj-train-c"
+  ]
+ },
+ {
+  "id": "lagj-analyse",
+  "script": "hpc_next/85_lagjudge.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "STAGE": "analyse",
+   "N_BOOT": "1000"
+  },
+  "gpu": "none",
+  "cpus": 4,
+  "hours": 3,
+  "priority": 94,
+  "mem_gb": 16,
+  "after": [
+   "lagj-score-zs-tv",
+   "lagj-score-zs-vb2",
+   "lagj-score-tv",
+   "lagj-score-vb2"
+  ],
+  "gpu_gb": 0
+ }
+]
