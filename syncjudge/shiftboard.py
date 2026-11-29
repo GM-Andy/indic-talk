@@ -122,9 +122,12 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     files = {k: f for k, f in find_files(a.csv_dirs).items() if not a.judges or re.search(a.judges, k[0])}
     # pass 1: speakers per dataset (union over judges)
-    spk_tab = {}
+    spk_tab, bad = {}, set()
     for (name, ds), f in sorted(files.items()):
-        t = pd.read_csv(f, usecols=["lang", "speaker_id", "calib"], dtype=str).drop_duplicates()
+        try:
+            t = pd.read_csv(f, usecols=["lang", "speaker_id", "calib"], dtype=str).drop_duplicates()
+        except (pd.errors.EmptyDataError, ValueError) as e:
+            print("skip unreadable", f, e, flush=True); bad.add(f); continue
         t["spk"] = t.lang + "|" + t.speaker_id
         spk_tab[ds] = pd.concat([spk_tab[ds], t]) if ds in spk_tab else t
         spk_tab[ds] = spk_tab[ds].drop_duplicates("spk")
@@ -144,6 +147,8 @@ def main():
     # pass 2: one file at a time (memory), keep only per-draw metrics
     per, aucs = {}, {}
     for (name, ds), f in sorted(files.items()):
+        if f in bad:
+            continue
         df = pd.read_csv(f, usecols=USE, dtype={"uid": str, "speaker_id": str, "calib": str, "judge": str, "lang": str, "cond": str, "pair": str})
         df["sf"] = pd.to_numeric(df.shift_frames, errors="coerce").fillna(0)
         df["spk"] = df.lang + "|" + df.speaker_id
