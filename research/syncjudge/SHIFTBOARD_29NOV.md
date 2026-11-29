@@ -51,10 +51,10 @@ Source: existing harness score CSVs (no model runs, CPU only). Script `syncjudge
 | synchformer_lrs3 | 57.1 (50.7 to 67.5) | 99.4 (96.4 to 100.0) | 26.0 (21.1 to 29.9) | 0.648 | 0.799 |
 
 ## Reading
-1. At the swap operating point with a zero-lag score, Synchformer AS is still best on TalkVid (5.2%) and second on VB2 dev (13.9%). On VB2 dev the lowest is LagJudge plain head (7.8%, trained head on stock English AV-HuBERT, 3 seeds), then the tuned layer-9 AV-HuBERT (13.1%).
-2. Every judge loses much more than the old tables showed once the score must reject shifts: AV-HuBERT stock goes from 1.2% to 3.7% on TalkVid and from 6.0% to 17.5% on VB2 dev. The old low FRRs partly came from the score accepting shifts.
+1. At the swap operating point with a zero-lag score, the lowest FRRs on TalkVid are the AV-HuBERT variants (tuned layer 9: 2.3%, stock: 3.7%), then Synchformer AS (5.2%). On VB2 dev the lowest is LagJudge plain head (7.8%, a trained head on stock English AV-HuBERT, 3 seeds), then tuned layer-9 AV-HuBERT (13.1%), then Synchformer AS (13.9%).
+2. Every judge loses more than the old tables showed once the score must reject shifts: stock AV-HuBERT goes from 1.2% to 3.7% on TalkVid and from 6.0% to 17.5% on VB2 dev, and Synchformer from 0.6% to 5.2% and from 0.8% to 13.9%. The old low FRRs partly came from scores that accept shifts.
 3. At the 5-frame-shift operating point most judges reject 80 to 100% of in-sync clips. Only Synchformer AS (41% on TalkVid) and delta_cos (41% on TalkVid) stay below 70%. On VB2 dev none does. Speaker CIs for this column are wide (for example 31.9 to 100.0 for stock SyncNet) because the threshold is the 99th percentile of about 120 English calibration shift pairs, which is close to their maximum. Treat this column as a coarse ranking; a 5% operating point would be more stable.
-4. At the swap threshold, 5-frame shifts are accepted by 70 to 74% of AV-HuBERT clips and 8 to 30% for most others (Synchformer 22 to 25%). The AV-HuBERT figure is the ranking-relevant weakness: its lag-0 score barely separates a 5-frame shift from a swap threshold set at 1%.
+4. At the swap threshold, AV-HuBERT accepts 72 to 74% of 5-frame shifts on TalkVid and 30 to 35% on VB2 dev. Most other judges accept 4 to 30% (Synchformer 22 to 25%). Its low swap FRR on TalkVid therefore comes with weak shift rejection, which matches its 5-frame AUC (0.855 to 0.876) being lower than Synchformer's (0.941 on TalkVid).
 5. The lag CNN arm (lagj_full) has the lowest shift acceptance of the learned heads (8.4% TalkVid, 6.4% VB2) but also the highest FRR among them; the plain head and the no-lag-CNN arm have the reverse pattern. The arms were not preregistered at this operating point, so none of this is a result to claim.
 
 ## Not found
