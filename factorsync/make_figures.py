@@ -1,4 +1,4 @@
-"""Generate publication-quality figures for the FactorSync 2 Dec 2026 report."""
+"""Generate figures for the FactorSync report."""
 import argparse
 import os
 import matplotlib

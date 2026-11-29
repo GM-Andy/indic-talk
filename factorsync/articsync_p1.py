@@ -679,7 +679,7 @@ def main():
             })
     print(f"Loaded train_clips={len(tr_clips)} in {time.time()-t_start:.1f}s", flush=True)
 
-    # 3. Preload mod_dev audio and dose video once into RAM (fast!)
+    # Preload mod_dev audio and dose video into RAM
     t_load = time.time()
     mod_aud = {}
     for r in mod_df.itertuples():

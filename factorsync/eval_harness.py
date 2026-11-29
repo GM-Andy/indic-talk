@@ -289,7 +289,6 @@ def eval_synchformer(df: pd.DataFrame, dataset: str, conds: list[str], judge_kin
                     if d_uid in a_feats:
                         pairs.append(("swap", d_uid, 0, a_feats[d_uid]))
 
-                # Batch all 25 transformer calls together!
                 vb = vf.unsqueeze(0).expand(len(pairs), S, tv, D).reshape(len(pairs), S * tv, D).to(dev)
                 ab = torch.stack([p[3] for p in pairs], dim=0)
                 _, Sa, ta, _ = ab.shape
@@ -302,7 +301,7 @@ def eval_synchformer(df: pd.DataFrame, dataset: str, conds: list[str], judge_kin
                 base = [r.uid, r.lang, r.speaker_id, r.calib, dataset, cond]
                 for idx_p, (pair_lbl, aud_uid, sh_val, _) in enumerate(pairs):
                     row_lg = lg_np[idx_p]
-                    # Margin in logit space (avoids Block-3 softmax saturation!)
+                    # Margin in logit space avoids softmax saturation
                     med_lg = float(np.median(row_lg))
                     margin_all = float(row_lg.max() - med_lg)
                     lo = max(0, zero_cls - 1)

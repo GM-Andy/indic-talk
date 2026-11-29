@@ -251,7 +251,7 @@ def sample_mt_batch(clips_by_lang: dict, rng: np.random.Generator, bs: int, dev:
             mm_sh_l.append(c["mms"][s - k : s - k + WIN_L])
             ks_l.append(k)
 
-    # Same-language cyclic roll for swap negatives (exact SyncJudge protocol!)
+    # Same-language cyclic roll for swap negatives
     perm, off = [], 0
     for n in per:
         perm.extend(list(np.roll(np.arange(off, off + n), 1)))

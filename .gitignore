@@ -11,15 +11,3 @@ __pycache__/
 local_clips/
 software/
 results/fake/
-
-# derived frames of real speakers and local QC videos: never commit
-report/fig/frames_*.png
-hpc_next/results_hpc/qc/
-report/*.aux
-report/*.log
-report/*.out
-report/*.fls
-report/*.fdb_latexmk
-
-# report PDFs embed face frames (internal QC only)
-report/*.pdf

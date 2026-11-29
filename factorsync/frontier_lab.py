@@ -273,18 +273,15 @@ def curve_gcc_phat(v_np: np.ndarray, a_np: np.ndarray, shifts: np.ndarray, eps_r
     Vf = np.fft.rfft(v_np, n=nfft, axis=0)  # [F, d]
     K = a_np.shape[0]
     out = np.full((K, len(LAGS)), np.nan, dtype=np.float32)
-    lag_idx = (LAGS - shifts[:, None])  # Wait: positive lag aligns v[t] with a[t+lag] -> lag_r = acorr[t] vs v[t]
     for k in range(K):
         sh = int(shifts[k])
-        # Shift a_np[k] cleanly in time by zero-padding window [-15..15] equivalent
         lo, hi = 15 + max(0, -sh), T - 15 - max(0, sh)
         if hi - lo < 10:
             continue
         vv = v_np[lo:hi]
         aa = a_np[k, lo + sh - 15 : hi + sh + 15]
-        # Pad vv with zeros inside nfft so correlation at lag l matches inner product / len
         Vf_k = np.fft.rfft(vv, n=nfft, axis=0)
-        # We want sum_t vv[t] * a_k[lo+sh+t+lag], equivalent to irfft(conj(Vf_k) * Af_k) at index (15+lag)
+        # sum_t vv[t] * a_k[lo+sh+t+lag] corresponds to irfft(conj(Vf_k) * Af_k) at index 15+lag
         Af_k = np.fft.rfft(aa, n=nfft, axis=0)
         R = (np.conj(Vf_k) * Af_k).sum(axis=1)
         med = float(np.median(np.abs(R))) + 1e-8
