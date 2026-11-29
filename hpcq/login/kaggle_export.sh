@@ -9,7 +9,7 @@
 # Needs a Kaggle token on the HPC, put there by the owner (home is over quota, so on scratch):
 # $KAGGLE_CONFIG_DIR/access_token or kaggle.json, default /scratch/tanmay.mohan.ug24/.kaggle,
 # chmod 600. Falls back to ~/.kaggle. This script never prints it.
-# Env: WORK, WHAT (versions,langclips,judgesw,bkversions,courseemb,designlabels,inventory,derived,gold,index,rawclips; BKV picks bk versions), KUSER (iztanmaymohan), VERS (r100,r076,r132).
+# Env: WORK, WHAT (versions,langclips,judgesw,bkversions,courseemb,designlabels,inventory,derived,gold,index,rawclips,all; BKV picks bk versions), KUSER (iztanmaymohan), VERS (r100,r076,r132).
 set -uo pipefail
 WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
 CODE=${HPCQ_CODE:-$(cd "$(dirname "$0")/../.." && pwd)}
@@ -199,5 +199,21 @@ if [[ ,$WHAT, == *,index,* ]]; then
   # One private entry point: README that describes every indicsync dataset and links to them.
   D=$STAGE/index; rm -rf "$D"; mkdir -p "$D"; cp "$CODE/hpcq/login/kaggle_index_README.md" "$D/README.md"
   publish "$D" indicsync-index "indicsync index and README"
+fi
+if [[ ,$WHAT, == *,all,* ]]; then
+  # One private dataset with everything, so the owner shares a single link. Hard links (same filesystem),
+  # one folder per part. Needs the per-part stage dirs from earlier exports. Includes MultiTalk parts:
+  # share with the research team only, never publish.
+  D=$STAGE/all; rm -rf "$D"; mkdir -p "$D"
+  for part in derived/public:tables_derived derived/multitalk:tables_multitalk courseemb:course_embeddings gold:gold_set_v1 \
+              rawtv:clips_talkvid rawvb2:clips_voxblink2_splitA rawdesign:clips_design_v2 rawmt:clips_multitalk \
+              versions:clips_speed_versions langclips:clips_new_language designlabels:clips_label_check judgesw:judge_code_weights; do
+    src=$STAGE/${part%%:*}; dst=$D/${part##*:}
+    if [ -d "$src" ]; then cp -al "$src" "$dst" && rm -f "$dst/dataset-metadata.json" && echo "part ${part##*:} ok" >> "$OUT/all_parts.txt"
+    else echo "part ${part##*:} MISSING $src" >> "$OUT/all_parts.txt"; fi
+  done
+  cp "$CODE/hpcq/login/kaggle_index_README.md" "$D/README.md"
+  du -sh "$D" | tee -a "$OUT/sizes.txt"
+  publish "$D" indicsync-all "indicsync all data private"
 fi
 echo "export done"

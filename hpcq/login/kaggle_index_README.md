@@ -8,6 +8,15 @@ All numbers in the tables are development results, not the final confirmatory te
 
 Base link: https://www.kaggle.com/datasets/iztanmaymohan/
 
+## One dataset with everything: `indicsync-all`
+
+https://www.kaggle.com/datasets/iztanmaymohan/indicsync-all holds the same content in one place, one folder per part:
+`tables_derived`, `tables_multitalk`, `course_embeddings`, `gold_set_v1`, `clips_talkvid`, `clips_voxblink2_splitA`,
+`clips_design_v2`, `clips_multitalk`, `clips_speed_versions`, `clips_new_language`, `clips_label_check`,
+`judge_code_weights`. Share this one link with the team. It contains MultiTalk material (`tables_multitalk`,
+`clips_multitalk`, and MultiTalk clips inside `clips_design_v2`), so share it with the research team only.
+The separate datasets below stay as they are, for people who need just one part.
+
 ## Tables and labels (no video or audio)
 
 | Dataset | What it holds | Sharing |
