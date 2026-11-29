@@ -318,12 +318,111 @@ def eval_synchformer(df: pd.DataFrame, dataset: str, conds: list[str], judge_kin
             print(f"[{judge_kind}] {dataset}/{cond}: {n_rows} rows in {time.time() - t0:.1f}s", flush=True)
 
 
+@torch.no_grad()
+def eval_avhubert(df: pd.DataFrame, dataset: str, conds: list[str], judge_name: str, hf_dir: str, out_csv: str, dev: str,
+                  roi: str = "meta"):
+    """AV-HuBERT judge (hpc_next/judges_extra.py AVHubertJudge: unimodal passes, last encoder layer, unit-norm
+    per-frame embeddings). Same pairs as the SyncNet family: pos, 4 hard shifts, 20 swap donors per clip.
+
+    Mouth ROIs are cut from each dose version's own frames. The ROI geometry (MediaPipe landmarks) comes from
+    the clip's clean v_null version whenever the frame count matches, so mouth occlusion or heavy compression
+    tests the encoder, not the landmark detector; otherwise landmarks are computed on that version.
+    Landmarks are cached in WORK/factorsync/lm_cache/<dataset>/<uid>.npy (frames x 468 x 2, NaN = no face).
+    Lag sweep: dist_t(d) = 1 - cos(v_t, a_{t+d}), d in [-15, 15] frames, over a fixed t range; metrics from
+    common.curve_to_metrics and _curve_loc2 exactly as for SyncNet (conf, conf_local |d| <= 3, conf_loc2 |d| <= 2,
+    pred_offset = -argmin_d, coherence of per-frame argmins written to coherence and ev_score, dist0)."""
+    hn = str(Path(__file__).resolve().parent.parent / "hpc_next")
+    if hn not in sys.path:
+        sys.path.insert(0, hn)
+    import common as hcommon  # hpc_next/common.py (mp_landmarks)
+    import judges_extra as J
+
+    wdir = work_dir()
+    judge = J.AVHubertJudge(judge_name, hf_dir, roi, dev)
+    VS = J.VS
+    lm_dir = wdir / "factorsync" / "lm_cache" / dataset
+    lm_dir.mkdir(parents=True, exist_ok=True)
+
+    def _save(f, lm):
+        np.save(f, np.stack([np.full((468, 2), np.nan) if x is None else np.asarray(x, float) for x in lm]))
+
+    def landmarks(uid, frames):
+        f = lm_dir / f"{uid}.npy"
+        if not f.exists():                       # clean geometry, computed once per clip
+            mp4c, _ = resolve_clip_paths(wdir, dataset, uid, "v_null")
+            _save(f, hcommon.mp_landmarks(read_frames_224(str(mp4c)) if mp4c.exists() else frames))
+        L = np.load(f)
+        if len(L) == len(frames):
+            return [None if np.isnan(x).all() else x for x in L]
+        return hcommon.mp_landmarks(frames)      # frame count differs: this version's own landmarks
+
+    def aud_emb(wav, T):
+        a = J.avh_audio_feats(wav)
+        a = a[:T] if len(a) >= T else torch.cat([a, torch.zeros(T - len(a), a.shape[1])])
+        return judge._encode(input_values=a[None].to(dev))
+
+    def sweep(v, a):
+        """Per-frame distance matrix [t, 31] over a fixed t range, then the SyncNet-family metrics."""
+        n = min(len(v), len(a))
+        if n - 2 * VS < 8:
+            return None
+        t = torch.arange(VS, n - VS, device=v.device)
+        dm = torch.stack([1 - (v[t] * a[t + d]).sum(1) for d in range(-VS, VS + 1)], dim=1).float().cpu()
+        m = curve_to_metrics(dm, vshift=VS)
+        m["conf_loc2"] = _curve_loc2(dm, vshift=VS)
+        return m
+
+    os.makedirs(os.path.dirname(os.path.abspath(out_csv)), exist_ok=True)
+    with open(out_csv, "w", buffering=65536, newline="") as fo:
+        w = csv.writer(fo)
+        w.writerow(COLS)
+        for cond in conds:
+            t0 = time.time()
+            v_cache, a_cache, s_cache, n_skip = {}, {}, {}, 0
+            for r in df.itertuples():
+                mp4, wav_p = resolve_clip_paths(wdir, dataset, r.uid, cond)
+                if not (mp4.exists() and wav_p.exists()):
+                    continue
+                try:
+                    fr = read_frames_224(str(mp4))
+                    wav = read_wav_16k(str(wav_p))
+                    ve = judge.prep_video(fr, landmarks(r.uid, fr))
+                except Exception as e:  # noqa: BLE001
+                    print(f"[{judge_name}] fail {cond} {r.uid}: {type(e).__name__} {str(e)[:120]}", flush=True)
+                    ve = None
+                if ve is None:
+                    n_skip += 1
+                    continue
+                T = ve.shape[0]
+                v_cache[r.uid] = ve.cpu()                # caches on CPU: 577 clips x 5 audio passes x T x 768
+                a_cache[r.uid] = aud_emb(wav, T).cpu()
+                s_cache[r.uid] = {sh: aud_emb(shift_audio(wav, sh), T).cpu() for sh in HARD_SHIFTS}
+            n_rows = 0
+            for r in df.itertuples():
+                if r.uid not in v_cache:
+                    continue
+                ve = v_cache[r.uid]
+                base = [r.uid, r.lang, r.speaker_id, r.calib, dataset, cond]
+                pairs = [("pos", r.uid, 0, a_cache[r.uid])] + [(f"shift_{sh}", r.uid, sh, s_cache[r.uid][sh]) for sh in HARD_SHIFTS]
+                pairs += [("swap", d, 0, a_cache[d]) for d in str(r.donors).split(";") if d in a_cache]
+                for lbl, au, sh, ae in pairs:
+                    m = sweep(ve, ae)
+                    if m is None:
+                        continue
+                    w.writerow(base + [lbl, au, sh, judge_name, _fmt(m["conf"]), _fmt(m["conf_local"]), _fmt(m["conf_loc2"]),
+                                       m["pred_offset"], _fmt(m["coherence"]), "", _fmt(m["coherence"]), _fmt(m["dist0"])])
+                    n_rows += 1
+            fo.flush()
+            print(f"[{judge_name}] {dataset}/{cond}: {len(v_cache)} clips, {n_skip} skipped (no face / too short), "
+                  f"{n_rows} rows in {time.time() - t0:.1f}s", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", required=True, choices=["talkvid", "vb2_dev"])
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--conds", required=True)
-    ap.add_argument("--judge_kind", required=True, choices=["stock_syncnet", "syncnet_ft", "factorsync", "synchformer_lrs3", "synchformer_as"])
+    ap.add_argument("--judge_kind", required=True, choices=["stock_syncnet", "syncnet_ft", "factorsync", "synchformer_lrs3", "synchformer_as", "avhubert"])
     ap.add_argument("--judge_name", default="")
     ap.add_argument("--ckpt", default="")
     ap.add_argument("--out", required=True)
@@ -338,7 +437,10 @@ def main():
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     jname = a.judge_name or a.judge_kind
 
-    if a.judge_kind in ("synchformer_lrs3", "synchformer_as"):
+    if a.judge_kind == "avhubert":
+        hf = a.ckpt or str(work_dir() / "software" / "judges" / "hf" / "base_lrs3_iter5")
+        eval_avhubert(df, a.dataset, conds, a.judge_name or "avh_base_en", hf, a.out, dev)
+    elif a.judge_kind in ("synchformer_lrs3", "synchformer_as"):
         eval_synchformer(df, a.dataset, conds, a.judge_kind, a.out, dev)
     else:
         eval_syncnet_family(df, a.dataset, conds, a.judge_kind, jname, a.ckpt, a.out, dev)

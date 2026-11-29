@@ -1,0 +1,79 @@
+[
+ {
+  "id": "fs-avh-smoke",
+  "script": "hpc_next/84_factorsync_avhubert.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "DATASET": "both",
+   "LIMIT": "3",
+   "CONDS": "v_null,v_occ75"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 6,
+  "hours": 0.5,
+  "priority": 99
+ },
+ {
+  "id": "fs-avh-talkvid",
+  "script": "hpc_next/84_factorsync_avhubert.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "DATASET": "talkvid"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 6,
+  "hours": 5,
+  "priority": 98,
+  "after": [
+   "fs-avh-smoke"
+  ]
+ },
+ {
+  "id": "fs-avh-vb2",
+  "script": "hpc_next/84_factorsync_avhubert.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "DATASET": "vb2_dev"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 6,
+  "hours": 5,
+  "priority": 98,
+  "after": [
+   "fs-avh-smoke"
+  ]
+ },
+ {
+  "id": "fs-avh-analyse",
+  "script": "hpc_next/84_factorsync_avhubert.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "DATASET": "none",
+   "ANALYSE": "1"
+  },
+  "gpu": "any",
+  "gpu_gb": 4,
+  "cpus": 4,
+  "hours": 1,
+  "priority": 98,
+  "after": [
+   "fs-avh-talkvid",
+   "fs-avh-vb2"
+  ]
+ }
+]
