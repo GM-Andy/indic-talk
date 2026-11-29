@@ -480,7 +480,7 @@
    "ZEROSHOT": "1",
    "RUNS_GLOB": "none"
   },
-  "gpu": "none",
+  "gpu": "any",
   "cpus": 4,
   "hours": 6,
   "priority": 94,
@@ -491,7 +491,7 @@
    "lagj-feats-tv-2",
    "lagj-feats-tv-3"
   ],
-  "gpu_gb": 0
+  "gpu_gb": 2
  },
  {
   "id": "lagj-score-tv",
@@ -534,7 +534,7 @@
    "ZEROSHOT": "1",
    "RUNS_GLOB": "none"
   },
-  "gpu": "none",
+  "gpu": "any",
   "cpus": 4,
   "hours": 6,
   "priority": 94,
@@ -545,7 +545,7 @@
    "lagj-feats-vb2-2",
    "lagj-feats-vb2-3"
   ],
-  "gpu_gb": 0
+  "gpu_gb": 2
  },
  {
   "id": "lagj-score-vb2",
@@ -586,7 +586,7 @@
    "STAGE": "analyse",
    "N_BOOT": "1000"
   },
-  "gpu": "none",
+  "gpu": "any",
   "cpus": 4,
   "hours": 3,
   "priority": 94,
@@ -597,6 +597,6 @@
    "lagj-score-tv",
    "lagj-score-vb2"
   ],
-  "gpu_gb": 0
+  "gpu_gb": 2
  }
 ]
