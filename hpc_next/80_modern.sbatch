@@ -56,7 +56,9 @@ d[["uid", "lang", "speaker", "dataset", "vdir", "flat"]].to_csv(f"{MOD}/dev.csv"
 m = pd.read_csv(f"{W}/course/mt/mt_en.csv", dtype=str)
 m = m[~m.speaker.isin(set(d[d.dataset == "multitalk"].speaker_id))]
 m = m[[os.path.exists(f"{W}/course/mt/crops/{u}.mp4") for u in m.uid]]
-m = m.drop_duplicates("speaker").sample(frac=1.0, random_state=0).head(60 if mode == "smoke" else NT)
+print("MultiTalk English tracks with crops", len(m), "speakers", m.speaker.nunique())
+KS = int(os.environ.get("MAX_PER_SPK", "10"))   # LEDGER 29 Nov: 1 per speaker gave only ~150 tracks
+m = m.sample(frac=1.0, random_state=0).groupby("speaker").head(1 if mode == "smoke" else KS).head(60 if mode == "smoke" else NT)
 m["vdir"], m["flat"], m["lang"] = f"{W}/course/mt/crops", "1", "en"
 m[["uid", "speaker", "lang", "vdir", "flat"]].to_csv(f"{MOD}/train.csv", index=False)
 print("dev", len(d), d.groupby(["dataset", "lang"]).size().to_dict()); print("train tracks", len(m), "speakers", m.speaker.nunique())

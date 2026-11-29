@@ -19,6 +19,8 @@ Three questions follow, one per proposal:
 - Dev clips: `hpc_next/results_hpc/design_manifest_dev.csv` with r100 crops present (1,103 listed), at most 10 s.
 - English training: MultiTalk fine-tune tracks (`$WORK/course/mt/mt_en.csv`) minus MultiTalk dev speakers,
   one track per speaker, up to 1,500, clean only. 8% of training speakers held out for early stopping.
+  Amended 29 Nov, before any dev score existed (LEDGER C): up to 10 tracks per speaker, because one per
+  speaker gave only about 150 tracks. The held-out 8% is still split by speaker.
 - Pairs per dev clip, as in `research/fix/xwc_judge.py`: own audio (pos), 20 same-language donors from other
   speakers (swap, seeded by uid), own audio shifted by -12, -8, +8, +12 frames (shift).
 - Doses (video only, timing kept, boxes as `hpc_next/stream_edits.py`): clean, null18 (crf 18 re-encode, the
