@@ -14,11 +14,11 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #111816; --panel: #19221f; --fg: #e3ebe8; --muted: #93a39e; --line: #2c3935;
   --accent: #45c2ad; --accent-soft: #173a34; --burst: #ff7a5c; --guess: #e2bf4a; --warn: #f0a640; --ok: #5fcf7e;
-  --spec-filter: invert(0.9) hue-rotate(180deg); color-scheme: dark } }
+  --spec-filter: none; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #111816; --panel: #19221f; --fg: #e3ebe8; --muted: #93a39e; --line: #2c3935;
   --accent: #45c2ad; --accent-soft: #173a34; --burst: #ff7a5c; --guess: #e2bf4a; --warn: #f0a640; --ok: #5fcf7e;
-  --spec-filter: invert(0.9) hue-rotate(180deg); color-scheme: dark }
+  --spec-filter: none; color-scheme: dark }
 body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); }
 .wrap { max-width: 1480px; margin: 0 auto; padding-block: 12px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 14px; }
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
