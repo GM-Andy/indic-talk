@@ -54,14 +54,30 @@ case "${STAGE:?}" in
     ls -la "$SJ/csv${RUNS_TAG:-}" | tail -n 40 ;;
   analyse)
     C=$SJ/csv${RUNS_TAG:-}
-    for f in "$WORK"/factorsync/eval_csvs/avh_base_en_*.csv; do [ -f "$f" ] && cp "$f" "$C/"; done
-    for ds in talkvid vb2_dev; do f=$(ls "$WORK"/factorsync/eval_csvs/*stock_syncnet*"$ds"*.csv 2>/dev/null | head -n 1 || true); \
-      [ -n "$f" ] && python - "$f" "$C/stock_syncnet_$ds.csv" <<'PY'
-import sys, pandas as pd
-d = pd.read_csv(sys.argv[1], dtype=str); d[d.judge == "stock_syncnet"].to_csv(sys.argv[2], index=False)
+    # Import every baseline CSV the FactorSync harness wrote (SyncNet family, Synchformer, AV-HuBERT, fine-tunes),
+    # split by judge so analyse sees <judge>_<dataset>.csv. Names: <kind>_talkvid.csv, <kind>_vb2.csv (-> vb2_dev).
+    python - "$WORK/factorsync/eval_csvs" "$C" <<'PY'
+import glob, os, re, sys
+import pandas as pd
+src, dst = sys.argv[1], sys.argv[2]
+for f in sorted(glob.glob(src + "/*.csv")):
+    b = os.path.basename(f)[:-4]
+    m = re.match(r"(.+)_(talkvid|vb2_dev|vb2)$", b)
+    if not m or b.startswith(("lagj", "avhz")):
+        continue
+    ds = "vb2_dev" if m.group(2).startswith("vb2") else "talkvid"
+    try:
+        d = pd.read_csv(f, dtype=str)
+    except Exception as e:
+        print("skip", f, e); continue
+    if "judge" not in d:
+        continue
+    for j, g in d.groupby("judge"):
+        g.to_csv(f"{dst}/{j}_{ds}.csv", index=False)
+    print("imported", b, sorted(d.judge.unique()), len(d))
 PY
-    done
     ls "$WORK"/factorsync/eval_csvs/ > "$RESULTS/harness_csvs.txt" || true
+    ls "$C" > "$RESULTS/analyse_inputs.txt"
     python -m syncjudge.analyse --csv_dir "$C" --out "$RESULTS" --n_boot "${N_BOOT:-1000}" --judges "${JUDGES:-.}" ;;
 esac
 echo DONE_LAGJ
