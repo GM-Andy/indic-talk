@@ -1,0 +1,23 @@
+{
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/articsync_v1",
+ "cpus": 8,
+ "env": {
+  "RESULTS": "{out}",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-29T22:26:47+0530",
+ "gpu": "any",
+ "gpu_gb": 12,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+ "hours": 1.0,
+ "id": "fs-articsync-p1",
+ "mem_gb": 32,
+ "minutes": 30.5,
+ "note": "ArticSync-CCA Phase 1: 9-arm GPU + ablation lab (smoke verified)",
+ "priority": 99,
+ "script": "hpc_next/86_articsync_p1.sbatch",
+ "started": "2026-11-29T21:56:15+0530",
+ "worker": "18331"
+}

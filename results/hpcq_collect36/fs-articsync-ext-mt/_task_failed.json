@@ -1,0 +1,24 @@
+{
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/articsync_v2",
+ "cpus": 8,
+ "env": {
+  "MODES": "train_mt",
+  "RESULTS": "{out}",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 2,
+ "finished": "2026-11-30T00:00:25+0530",
+ "gpu": "any",
+ "gpu_gb": 14,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+ "hours": 2.0,
+ "id": "fs-articsync-ext-mt",
+ "mem_gb": 28,
+ "minutes": 16.0,
+ "note": "Phase 2 extract MVSR+VTP+MMS for MultiTalk 4,400 train clips (clean + pixel stress aug)",
+ "priority": 99,
+ "script": "hpc_next/87_articsync_extract.sbatch",
+ "started": "2026-11-29T23:44:24+0530",
+ "worker": "18331"
+}

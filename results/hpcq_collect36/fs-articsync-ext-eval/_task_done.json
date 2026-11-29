@@ -1,0 +1,24 @@
+{
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/articsync_v2",
+ "cpus": 8,
+ "env": {
+  "MODES": "eval_talkvid,eval_vb2_dev",
+  "RESULTS": "{out}",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-29T23:59:25+0530",
+ "gpu": "any",
+ "gpu_gb": 14,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+ "hours": 1.5,
+ "id": "fs-articsync-ext-eval",
+ "mem_gb": 28,
+ "minutes": 14.0,
+ "note": "Phase 2 extract MVSR+VTP+MMS for official TalkVid (577) + VB2 Dev (574)",
+ "priority": 99,
+ "script": "hpc_next/87_articsync_extract.sbatch",
+ "started": "2026-11-29T23:45:24+0530",
+ "worker": "18331"
+}
