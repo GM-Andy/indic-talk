@@ -33,14 +33,21 @@ def load_clip(d, encs, conds):
     return meta, v, a
 
 
+_IDX = {}
+
+
 def zs_metrics(v, a):
+    """1 - cos lag sweep over a fixed t range (eval_harness rule), one gather instead of 31 loops."""
     n = min(len(v), len(a))
     if n - 2 * M < 8:
         return None
-    t = torch.arange(M, n - M)
-    dm = torch.stack([1 - (v[t] * a[t + d]).sum(1) for d in range(-M, M + 1)], 1).float()
-    m = curve_to_metrics(dm, vshift=M)
-    m["conf_loc2"] = _curve_loc2(dm, vshift=M)
+    if n not in _IDX:
+        t = torch.arange(M, n - M)
+        _IDX[n] = (t, t[:, None] + torch.arange(-M, M + 1)[None])
+    t, idx = _IDX[n]
+    dm = 1 - torch.einsum("td,tld->tl", v[t], a[idx])
+    m = curve_to_metrics(dm.float(), vshift=M)
+    m["conf_loc2"] = _curve_loc2(dm.float(), vshift=M)
     return m
 
 

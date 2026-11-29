@@ -47,7 +47,7 @@ case "${STAGE:?}" in
     for d in "$RD"/*/; do n=$(basename "$d"); [ -f "$d/summary.json" ] && cp "$d/summary.json" "$RESULTS/summary_$n.json"; \
       [ -f "$d/train_log.csv" ] && cp "$d/train_log.csv" "$RESULTS/trainlog_$n.csv"; done ;;
   score)
-    RUNS=$(ls -d $SJ/runs${RUNS_TAG:-}/${RUNS_GLOB:-*}/ 2>/dev/null | while read d; do [ -f "$d/model.pt" ] && printf '%s,' "${d%/}"; done)
+    RUNS=$( (ls -d $SJ/runs${RUNS_TAG:-}/${RUNS_GLOB:-*}/ 2>/dev/null || true) | while read d; do [ -f "$d/model.pt" ] && printf '%s,' "${d%/}"; done || true)
     [ "${ZEROSHOT:-0}" = 0 ] && [ -z "$RUNS" ] && { echo "no runs"; exit 1; }
     python -m syncjudge.score --dataset "$DATASET" --manifest "$(man_of "$DATASET")" --feat_dir "$SJ/feats/$DATASET" \
       --runs "${RUNS%,}" --zeroshot "${ZEROSHOT:-0}" --out_dir "$SJ/csv${RUNS_TAG:-}" --conds "$(conds_of "$DATASET")"
