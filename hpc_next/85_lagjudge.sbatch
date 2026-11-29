@@ -32,6 +32,9 @@ MAN_MT=$CODE/research/factorsync/manifests/train_mt.csv
 man_of() { [ "$1" = talkvid ] && echo "$MAN_TV" || echo "$MAN_VB"; }
 conds_of() { [ "$1" = talkvid ] && echo v_null,v_fps8,v_crf34,v_crf40,v_occ75,v_occfh50 || echo v_null,v_fps8,v_crf34,v_occ75,v_occfh50; }
 nvidia-smi -L || true
+df -h "$WORK" 2>&1 | tail -n 2 || true
+du -sh "$SJ"/feats/* "$SJ"/runs "$SJ"/csv 2>&1 | tail -n 8 || true
+quota -s 2>&1 | tail -n 4 || true
 case "${STAGE:?}" in
   feats_eval)
     python -m syncjudge.feats --mode eval --dataset "$DATASET" --manifest "$(man_of "$DATASET")" --conds "${CONDS:-$(conds_of "$DATASET")}" \
