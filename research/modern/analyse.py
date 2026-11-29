@@ -37,14 +37,14 @@ def spk_rate(df, mask_col):
     return df.groupby("speaker")[mask_col].mean().mean() if len(df) else np.nan
 
 
-def metrics(D, w):
+def metrics(D, w, min_sw=50):
     """D: rows of one judge (all doses); w: speaker -> bootstrap multiplicity (None = 1)."""
     if w is not None:
         D = D[D.speaker.isin(w)]
         D = D.loc[D.index.repeat(D.speaker.map(w).fillna(0).astype(int))]
         D = D.assign(speaker=D.speaker + "#" + D.groupby(["speaker", "partner", "kind", "dose", "shift", "uid"]).cumcount().astype(str))
     en_sw = D[(D.lang == "en") & (D.kind == "swap") & (D.dose == "clean")].score.dropna()
-    if len(en_sw) < 50:
+    if len(en_sw) < min_sw:                 # too few English swaps for a 1% operating point
         return {}
     thr = float(np.quantile(en_sw, 0.99))
     out = {"thr": thr}
@@ -76,6 +76,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("scores"); ap.add_argument("out"); ap.add_argument("--zipa", default="")
     ap.add_argument("--B", type=int, default=1000)
+    ap.add_argument("--min_en_swaps", type=int, default=50, help="smoke runs only lower this")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     S = pd.read_csv(a.scores, dtype={"uid": str, "speaker": str, "partner": str})
@@ -91,8 +92,8 @@ def main():
             for s, c in zip(*np.unique(pick, return_counts=True)):
                 w[s] = c
         draws.append(w)
-    point = {j: metrics(by_j[j], None) for j in judges}
-    boot = {j: [metrics(by_j[j], w) for w in draws] for j in judges}
+    point = {j: metrics(by_j[j], None, a.min_en_swaps) for j in judges}
+    boot = {j: [metrics(by_j[j], w, a.min_en_swaps) for w in draws] for j in judges}
     # arm = mean over seeds
     arms = sorted({arm_of(j) for j in judges})
     def arm_val(arm, key, b=None):
@@ -111,7 +112,9 @@ def main():
             dose, met = (k.split("|") + [""])[:2] if "|" in k else ("", k)
             rows.append(dict(arm=arm, dose=dose, metric=met, value=pv, lo=lo, hi=hi,
                              n_seeds=sum(arm_of(j) == arm for j in judges)))
-    T = pd.DataFrame(rows)
+    T = pd.DataFrame(rows, columns=["arm", "dose", "metric", "value", "lo", "hi", "n_seeds"])
+    if T.empty:
+        print("no metrics: every judge has fewer than", a.min_en_swaps, "English clean swaps")
     T.to_csv(os.path.join(a.out, "metrics.csv"), index=False)
     # paired contrasts
     def diff(arm1, arm2, k1, k2=None):
@@ -133,8 +136,9 @@ def main():
     pd.DataFrame(tests).to_csv(os.path.join(a.out, "tests.csv"), index=False)
     # compact table for the summary
     piv = T[T.metric.isin(["frr_all", "frr_en", "gap_nonen", "gap_hi", "auc_en", "auc_ja", "shiftfa"])].copy()
-    piv["cell"] = piv.apply(lambda r: f"{r.value:.3f} [{r.lo:.3f}, {r.hi:.3f}]" if np.isfinite(r.lo) else f"{r.value:.3f}", axis=1)
-    piv.pivot_table(index=["arm", "dose"], columns="metric", values="cell", aggfunc="first").to_csv(os.path.join(a.out, "table.csv"))
+    if len(piv):
+      piv["cell"] = piv.apply(lambda r: f"{r.value:.3f} [{r.lo:.3f}, {r.hi:.3f}]" if np.isfinite(r.lo) else f"{r.value:.3f}", axis=1)
+      piv.pivot_table(index=["arm", "dose"], columns="metric", values="cell", aggfunc="first").to_csv(os.path.join(a.out, "table.csv"))
     # zipa
     if a.zipa and os.path.exists(a.zipa):
         Z = pd.read_csv(a.zipa, dtype={"uid": str})
@@ -148,7 +152,7 @@ def main():
             if len(g) > 20:
                 rs.append(dict(lang=L, n=len(g), rho=float(g.vis_rate.rank().corr(g.score.rank()))))
         out["spearman_visrate_score"] = rs
-        thr = point["sn"]["thr"]
+        thr = point.get("sn", {}).get("thr", np.nan)
         J["rej"] = (J.score < thr).astype(float)
         J["tert"] = pd.qcut(J.vis_rate, 3, labels=False, duplicates="drop")
         raw = J.groupby("lang").apply(lambda g: g.groupby("speaker").rej.mean().mean())

@@ -103,7 +103,7 @@ zipa() {
   local r=${PIPESTATUS[0]}; cp "$MOD/zipa_dev.csv" "$RESULTS/" 2>/dev/null; return $r
 }
 analyse() {
-  python analyse.py "$MOD/scores_dev.csv" "$RESULTS/analysis" --zipa "$MOD/zipa_dev.csv" --B "${BOOT:-500}" 2>&1 | tail -n 30
+  python analyse.py "$MOD/scores_dev.csv" "$RESULTS/analysis" --zipa "$MOD/zipa_dev.csv" --B "${BOOT:-500}" --min_en_swaps "${MIN_SW:-50}" 2>&1 | tail -n 30
 }
 case "$MODE" in
   prep) prep || rc=1 ;;
@@ -114,7 +114,7 @@ case "$MODE" in
   analyse) analyse || rc=1 ;;
   smoke) prep || rc=1
          for g in core pe; do GROUP=$g SET=train feat || rc=1; GROUP=$g SET=dev feat || rc=1; done
-         ARMS="mvsr:0 sn_v:0 pe_v:0"; train; score; zipa || rc=1; BOOT=20 analyse || rc=1 ;;
+         ARMS="mvsr:0 sn_v:0 pe_v:0"; train; score; zipa || rc=1; BOOT=20 MIN_SW=5 analyse || rc=1 ;;
   *) echo "unknown MODE $MODE"; exit 2 ;;
 esac
 echo "exit $rc"; exit $rc
