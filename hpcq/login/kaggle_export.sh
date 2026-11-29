@@ -151,7 +151,8 @@ fi
 if [[ ,$WHAT, == *,derived,* ]]; then
   # Results tables from this checkout, filtered by source licence (hpcq/login/kaggle_derived.py).
   D=$STAGE/derived; rm -rf "$D"; mkdir -p "$D"
-  "$PY" "$CODE/hpcq/login/kaggle_derived.py" "$CODE" "$D" || exit 5
+  for t in 1 2 3; do rm -rf "$D"; mkdir -p "$D"; "$PY" "$CODE/hpcq/login/kaggle_derived.py" "$CODE" "$D" && break
+    [ $t = 3 ] && exit 5; sleep 30; done  # scratch gave a transient EFAULT once (kaggle-export-all-2)
   cp "$D/report.csv" "$OUT/derived_report.csv"
   du -sh "$D/public" "$D/multitalk" | tee -a "$OUT/sizes.txt"
   if ! publish "$D/public" indicsync-derived "indicsync derived scores and labels" CC-BY-NC-SA-4.0; then
@@ -171,5 +172,27 @@ if [[ ,$WHAT, == *,gold,* ]]; then
   if tar -tf "$D/gold_bundle_v1.tar" | grep -q 'gold_key\.csv$'; then echo "gold_key.csv inside the bundle: not publishing" >&2; exit 7; fi
   du -sh "$D" | tee -a "$OUT/sizes.txt"
   publish "$D" indicsync-gold-v1 "indicsync gold set v1 bundle"
+fi
+if [[ ,$WHAT, == *,rawclips,* ]]; then
+  # Source clips, PRIVATE ONLY (YouTube creators' copyright). One dataset per licence family.
+  # VoxBlink2: only uids in the split A sample (split B and wave 2 are held out and never listed).
+  R=/scratch/rohan.gupta.ug24/indicsync_v2
+  D=$STAGE/rawtv; rm -rf "$D"; mkdir -p "$D"
+  ( cd "$R" && ls clips/*.mp4 ) > "$D/l1.txt"; ( cd "$WORK" && find yield_clips -type f \( -name '*.mp4' -o -name '*.wav' \) ) > "$D/l2.txt"
+  tar -C "$R" -chf "$D/talkvid_clips.tar" -T "$D/l1.txt"; tar -C "$WORK" -chf "$D/talkvid_yield_clips.tar" -T "$D/l2.txt"
+  cat "$D/l1.txt" "$D/l2.txt" | wc -l > "$OUT/rawtv_count.txt"; rm "$D"/l?.txt
+  du -sh "$D" | tee -a "$OUT/sizes.txt"; publish "$D" indicsync-talkvid-clips "indicsync talkvid clips private"
+  D=$STAGE/rawvb2; rm -rf "$D"; mkdir -p "$D"
+  cut -d, -f1 "$CODE/hpc_next/results_hpc/vb2_splitA_sample.csv" | tail -n +2 > "$D/uids.txt"
+  ( cd "$WORK" && find vb2 -type f \( -name '*.mp4' -o -name '*.wav' \) | grep -F -f "$D/uids.txt" ) > "$D/list.txt"
+  wc -l < "$D/list.txt" > "$OUT/rawvb2_count.txt"
+  [ -s "$D/list.txt" ] && tar -C "$WORK" -chf "$D/vb2_splitA_clips.tar" -T "$D/list.txt"; rm "$D/uids.txt" "$D/list.txt"
+  du -sh "$D" | tee -a "$OUT/sizes.txt"; [ -s "$D/vb2_splitA_clips.tar" ] && publish "$D" indicsync-vb2a-clips "indicsync voxblink2 split A clips private"
+  D=$STAGE/rawdesign; rm -rf "$D"; mkdir -p "$D"
+  tar -C "$WORK" -chf "$D/design_versions_v2.tar" design_versions_v2
+  du -sh "$D" | tee -a "$OUT/sizes.txt"; publish "$D" indicsync-design-v2 "indicsync design versions v2 private"
+  D=$STAGE/rawmt; rm -rf "$D"; mkdir -p "$D"
+  tar -C "$R" -chf "$D/multitalk_train.tar" mt_train
+  du -sh "$D" | tee -a "$OUT/sizes.txt"; publish "$D" indicsync-multitalk-clips "indicsync multitalk clips private"
 fi
 echo "export done"
