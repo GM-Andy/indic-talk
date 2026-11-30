@@ -62,7 +62,7 @@ class Clips(torch.utils.data.Dataset):
         rng = np.random.default_rng([self.seed, self.epoch, i])
         fr, au = load_crops(self.stems[i])
         mf = mfcc(au)
-        n = min(len(fr), len(au) // 640, (mf.shape[1] - 20) // 4 + 1) - 4  # windows; capped so the last audio window fits the MFCC
+        n = min(len(fr), len(au) // 640) - 4  # windows, as in syncnet_feats
         if n < self.L + 2 * VS:
             raise RuntimeError(f"too short: {self.stems[i]}")
         t0 = int(rng.integers(VS, n - self.L - VS + 1))
@@ -127,6 +127,8 @@ def main():
     ap.add_argument("--val_frac", type=float, default=0.05)
     ap.add_argument("--save_every", type=int, default=250)
     ap.add_argument("--workers", type=int, default=5)
+    ap.add_argument("--trainable", default="all", choices=["all", "visual", "audio"],
+                    help="which tower to update (research/internals/PREREG_FRONTEND.md); the other is frozen")
     a = ap.parse_args()
     sys.path.insert(0, a.syncnet_dir)
     from SyncNetModel import S
@@ -157,7 +159,14 @@ def main():
     sd = torch.load(f"{a.syncnet_dir}/data/syncnet_v2.model", map_location=dev)
     net.load_state_dict(sd if not hasattr(sd, "state_dict") else sd.state_dict())
     log_tau = torch.nn.Parameter(torch.tensor(0.0, device=dev))
-    opt = torch.optim.AdamW(list(net.parameters()) + [log_tau], lr=a.lr, weight_decay=0.01)
+    towers = {"visual": ("netcnnlip", "netfclip"), "audio": ("netcnnaud", "netfcaud")}
+    for tw, names in towers.items():  # freeze the tower that is not being trained
+        for nm in names:
+            for q in getattr(net, nm).parameters():
+                q.requires_grad_(a.trainable in ("all", tw))
+    tp = [q for q in net.parameters() if q.requires_grad]
+    print(f"trainable {a.trainable}: {sum(q.numel() for q in tp):,} of {sum(q.numel() for q in net.parameters()):,} weights", flush=True)
+    opt = torch.optim.AdamW(tp + [log_tau], lr=a.lr, weight_decay=0.01)
     step = 0
     if os.path.exists(f"{a.out}/last.pt"):
         ck = torch.load(f"{a.out}/last.pt", map_location=dev)
@@ -168,12 +177,6 @@ def main():
         print(f"resumed at step {step}", flush=True)
     rng = np.random.default_rng([a.seed, step])
 
-    usable = lambda u: (os.path.exists(f"{a.crops}/{u}.mp4") and os.path.exists(f"{a.crops}/{u}.wav")
-                        and os.path.getsize(f"{a.crops}/{u}.wav") > 2000
-                    and open(f"{a.crops}/{u}.wav", "rb").read(4) == b"RIFF")   # empty wavs crashed validation
-    n_tr, n_va = len(tr), len(va)
-    tr, va = tr[tr.uid.map(usable)].reset_index(drop=True), va[va.uid.map(usable)].reset_index(drop=True)
-    print(f"dropped unusable crops: train {n_tr - len(tr)}, val {n_va - len(va)}", flush=True)
     stems = lambda df: [f"{a.crops}/{u}" for u in df.uid]
     ds = Clips(stems(tr), np.log(tr.roi_motion.astype(float).values), a.L, a.seed)
     vds = Clips(stems(va), np.log(va.roi_motion.astype(float).values), a.L, 10_000)
@@ -211,7 +214,7 @@ def main():
             loss, o = loss_fn(a.arm, dd, lm.to(dev), log_tau, a.lam, rng)
             opt.zero_grad(set_to_none=True)
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0)
+            torch.nn.utils.clip_grad_norm_(tp, 1.0)
             opt.step()
             step += 1
             if step % 50 == 0 or step == 1:

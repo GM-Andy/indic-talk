@@ -4,7 +4,7 @@
 # MODE=prep: S3FD crops of the English training clips ($WORK/fix/train_raw, from
 #   hpcq/login/syncfix_train_download.sh) -> $WORK/fix/train_crops (+ pretrained embeddings).
 #   Shard with SHARD/NSHARDS. ~2 s per clip on a GPU [estimate] -> 2,766 clips ~1.5 h on 1 shard.
-# MODE=run: ARM=pretrained|contrastive|softmax|softmax_decor, SEED. Trains (not for pretrained),
+# MODE=run: ARM=pretrained|contrastive|softmax|softmax_decor, SEED, TRAINABLE=all|visual|audio (PREREG_FRONTEND). Trains (not for pretrained),
 #   then extracts SyncNet embeddings of the 604 judge_sample clips at r076, r100, r132 with the
 #   checkpoint, then scores on CPU (fix/analyse.py on r100, fix/dose.py over rates).
 #   Memory [estimate]: batch 16 clips x 16 windows ~8 to 12 GB in bf16, so up to 8 runs per H200.
@@ -58,15 +58,16 @@ fi
 
 : "${ARM:?set ARM=pretrained|contrastive|softmax|softmax_decor}"
 SEED=${SEED:-0}
-RUN=${RUN_DIR:-$FIXW/e2e/${ARM}_s${SEED}${SMOKE_TAG:-}}
+TRAINABLE=${TRAINABLE:-all}; TAG=${ARM}; [ "$TRAINABLE" = all ] || TAG=${ARM}-${TRAINABLE}
+RUN=${RUN_DIR:-$FIXW/e2e/${TAG}_s${SEED}${SMOKE_TAG:-}}
 mkdir -p "$RUN"
 W_ARG=()
 if [ "$ARM" != pretrained ]; then
   if [ ! -s "$RUN/final.pt" ]; then
     python e2e_syncnet.py --crops "$FIXW/train_crops" --log "$(ls "$FIXW"/train_feats/extract_log_*.csv | paste -sd,)" \
-      --manifest "$MANIFEST_TRAIN" --exclude_speakers "${EXCLUDE_MANIFEST:-$EVAL_MANIFEST}" --syncnet_dir "$SYNCNET_DIR" \
+      --manifest "$MANIFEST_TRAIN" --exclude_speakers "$EVAL_MANIFEST" --syncnet_dir "$SYNCNET_DIR" \
       --arm "$ARM" --seed "$SEED" --out "$RUN" --steps "${STEPS:-3000}" --bs "${BS:-16}" --L "${WIN_L:-16}" \
-      --save_every "${SAVE:-250}" --workers "${NUM_WORKERS:-5}" 2>&1 | tee -a "$RUN/train.out" | grep -E "val|resumed|final|clips|Error|diverged"
+      --save_every "${SAVE:-250}" --workers "${NUM_WORKERS:-5}" --trainable "$TRAINABLE" 2>&1 | tee -a "$RUN/train.out" | grep -E "val|resumed|final|clips|Error|diverged"
     [ "${PIPESTATUS[0]}" = 0 ] || { cp "$RUN/train_log.csv" "$RESULTS/" 2>/dev/null; echo "training failed" >&2; exit 4; }
   fi
   cp "$RUN/train_log.csv" "$RUN/split.csv" "$RESULTS/"
@@ -82,4 +83,4 @@ done
 python analyse.py --feats "$RUN/feats/r100" --manifest "$EVAL_MANIFEST" --log "$RUN/feats/r100/extract_log_0.csv" \
   --K "${COHORT_K:-20}" --out "$RESULTS" > "$RUN/analyse.out" 2>&1 || { tail -5 "$RUN/analyse.out"; exit 6; }
 python dose.py --feats_root "$RUN/feats" --manifest "$EVAL_MANIFEST" --out "$RESULTS" || exit 7
-echo "done: ${ARM}_s${SEED} -> $RESULTS"
+echo "done: ${TAG}_s${SEED} -> $RESULTS"

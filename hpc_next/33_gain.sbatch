@@ -42,6 +42,6 @@ export BRIDGE_TMP=$INT_ROOT/bridge; mkdir -p "$BRIDGE_TMP"
 export JUDGE_LIB=$BRIDGE_TMP/judge_lib.py
 sed -n "/^python - <<'PY'$/,/^syncnet_score = hook()$/p" "$REPO_DIR/08_judges.sbatch" | sed 1d > "$JUDGE_LIB"
 ( [ "$LIMIT" -gt 0 ] || unset LIMIT; VERSIONS_DIR=$GAIN_DIR VERSIONS=$GV EMB_OUT=$RESULTS/stable_gain python "$REPO_DIR/25_embed_dump.py" ); echo "stable rc $?"
-EMB_OUT=$INT_ROOT/synch_gain VERSIONS_DIR=$GAIN_DIR VERSIONS=$GV python "$REPO_DIR/31_synch_internals.py"; echo "synch rc $?"
+REF_VER=g100 EMB_OUT=$INT_ROOT/synch_gain VERSIONS_DIR=$GAIN_DIR VERSIONS=$GV python "$REPO_DIR/31_synch_internals.py"; echo "synch rc $?"
 cp "$INT_ROOT/syncnet_gain.csv" "$RESULTS/" 2>/dev/null
 python "$REPO_DIR/33b_gain_analyse.py" "$RESULTS" "$SAMPLE" ${BOOT:-1000}
