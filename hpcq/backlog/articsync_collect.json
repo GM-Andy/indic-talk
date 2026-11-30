@@ -1,0 +1,9 @@
+[
+ {"id": "as-collect-now", "script": "hpc_next/90_articsync_collect.sbatch", "args": [],
+  "env": {"OUT": "{out}"}, "gpu": "none", "gpu_gb": 0, "cpus": 1, "mem_gb": 2, "hours": 0.5, "priority": 99,
+  "note": "manifests, dev/holdout CSVs so far, job logs"},
+ {"id": "as-collect-final", "script": "hpc_next/90_articsync_collect.sbatch", "args": [],
+  "env": {"OUT": "{out}", "WAIT_FOR": "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/results_holdout/latency_tiers.csv", "WAIT_MIN": "300"},
+  "gpu": "none", "gpu_gb": 0, "cpus": 1, "mem_gb": 2, "hours": 5.5, "priority": 99,
+  "note": "held-out results once evaluate.py --phase holdout finishes"}
+]
