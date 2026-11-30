@@ -1,0 +1,30 @@
+{
+ "after": [
+  "fs-smoke"
+ ],
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/factorsync_v2",
+ "cpus": 6,
+ "env": {
+  "ARCH": "factorsync",
+  "JNAME": "fs_en_s0",
+  "LANGS": "en",
+  "RESULTS": "{out}",
+  "SEED": "0",
+  "STEPS": "2000",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 1,
+ "finished": "2026-11-30T05:32:52+0530",
+ "gpu": "any",
+ "gpu_gb": 8,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 2g.48gb",
+ "hours": 1.5,
+ "id": "fs-tr-fs-en-s0",
+ "minutes": 27.5,
+ "priority": 97,
+ "script": "hpc_next/81_factorsync_train.sbatch",
+ "started": "2026-11-30T05:05:19+0530",
+ "worker": "18331"
+}
