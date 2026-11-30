@@ -1,0 +1,25 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/8184f3bb7d43",
+ "cpus": 8,
+ "env": {
+  "INT_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/internals",
+  "RESULTS": "{out}",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 1,
+ "finished": "2026-11-30T13:15:37+0530",
+ "gpu": "none",
+ "gpu_gb": 0,
+ "gpu_name": "none",
+ "hours": 3,
+ "id": "bk-int-syncnet-excl",
+ "mem_gb": 48,
+ "minutes": 194.9,
+ "note": "SyncNet and StableSyncNet internals analysis (I1-I5) re-run on the 577-clip headline set from the stored dumps (CPU)",
+ "priority": 86,
+ "script": "hpc_next/30c_syncnet_reanalyse.sbatch",
+ "started": "2026-11-30T10:00:43+0530",
+ "worker": "18240"
+}
