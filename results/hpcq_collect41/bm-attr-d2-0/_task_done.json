@@ -1,0 +1,31 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/2fe8c6bcd339",
+ "cpus": 4,
+ "env": {
+  "OUT_NAME": "attr_d2_0",
+  "RESULTS": "{out}",
+  "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+  "SHARD": "0/2",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-30T08:07:04+0530",
+ "gpu": "none",
+ "gpu_gb": 0,
+ "gpu_name": "none",
+ "hours": 3,
+ "id": "bm-attr-d2-0",
+ "mem_gb": 8,
+ "minutes": 21.5,
+ "needs": [
+  "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6"
+ ],
+ "note": "BENCHMARK: attributes for design v2 TalkVid+MultiTalk dev clips (CPU)",
+ "priority": 90,
+ "script": "hpc_next/70_clip_attributes.sbatch",
+ "started": "2026-11-30T07:45:31+0530",
+ "worker": "18240"
+}
