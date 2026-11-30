@@ -229,5 +229,23 @@
   "priority": 85,
   "gpu": "any",
   "note": "gain-curve analysis (I4) on 577 clips plus the Synchformer gain step that failed in bk-int-gain (reference version bug fixed)"
+ },
+ {
+  "id": "bk-int-syncnet-excl2",
+  "script": "hpc_next/30c_syncnet_reanalyse.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "INT_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/internals"
+  },
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 86,
+  "gpu": "none",
+  "note": "SyncNet and StableSyncNet internals analysis (I1-I5) re-run on the 577-clip headline set from the stored dumps (CPU) (second id: the requeued run finished but its output was not shipped)"
  }
 ]
