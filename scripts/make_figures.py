@@ -186,6 +186,61 @@ def fig_crossover(arms, out):
     fig.tight_layout(); fig.savefig(out); plt.close(fig)
 
 
+def fig_architecture(out):
+    """ArticSync-ACV-Lite, left to right, with tensor shapes (T frames at 25 fps). Frozen encoders in grey."""
+    from matplotlib.patches import FancyBboxPatch
+    fig, ax = plt.subplots(figsize=(14.5, 4.2))
+    ax.set_xlim(0, 14.5); ax.set_ylim(0.3, 4.2); ax.axis("off")
+    teal = JUDGES["ArticSync-ACV-Lite"][1]
+
+    def box(x, y, w, h, title, shape, frozen=False):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.08",
+                                    fc="#E9E4DA" if frozen else PAPER, ec=QUIET if frozen else teal, lw=1.6))
+        n = title.count("\n")
+        ax.text(x + w / 2, y + h / 2 + 0.16 + 0.1 * n, title, ha="center", va="center", fontsize=11.5, color=INK, linespacing=1.15)
+        ax.text(x + w / 2, y + h / 2 - 0.22 - 0.1 * n, shape, ha="center", va="center", fontsize=9.5, color=QUIET, family="IBM Plex Mono")
+
+    def arrow(x0, y0, x1, y1):
+        ax.annotate("", (x1, y1), (x0, y0), arrowprops=dict(arrowstyle="-|>", color=QUIET, lw=1.3, shrinkA=0, shrinkB=0))
+
+    ax.text(0.85, 3.15, "lip frames\n25 fps", ha="center", va="center", fontsize=11.5, color=INK)
+    ax.text(0.85, 1.25, "audio\n16 kHz", ha="center", va="center", fontsize=11.5, color=INK)
+    box(1.8, 2.7, 1.7, 0.9, "MultiVSR", "T x 768", frozen=True)
+    box(1.8, 0.8, 1.7, 0.9, "MMS-300M", "T x 1024", frozen=True)
+    box(3.9, 2.7, 1.9, 0.9, "normalise + stem", "T x 16 x 16")
+    box(3.9, 0.8, 1.9, 0.9, "normalise + stem", "T x 16 x 16")
+    box(6.3, 1.5, 1.8, 1.4, "cost volume", "16 x T x 31")
+    box(8.5, 1.5, 1.8, 1.4, "2D conv x 3,\npeak pooling", "64 x 31")
+    box(10.7, 2.45, 2.0, 0.9, "lag attention", "31 lag logits")
+    box(10.7, 1.05, 2.0, 0.9, "wrong-speaker head", "1 logit")
+    box(13.0, 1.5, 1.4, 1.4, "score S", "1 number")
+    for y in (3.15, 1.25):
+        arrow(1.4, y, 1.8, y); arrow(3.5, y, 3.9, y)
+    arrow(5.8, 3.15, 6.3, 2.6); arrow(5.8, 1.25, 6.3, 1.8)
+    arrow(8.1, 2.2, 8.5, 2.2); arrow(10.3, 2.45, 10.7, 2.9); arrow(10.3, 1.95, 10.7, 1.5)
+    arrow(12.7, 2.9, 13.0, 2.45); arrow(12.7, 1.5, 13.0, 1.95)
+    ax.text(1.8, 3.9, "grey: frozen encoders pretrained on many languages; green: trained here", fontsize=10, color=QUIET)
+    fig.savefig(out, bbox_inches="tight"); plt.close(fig)
+
+
+def fig_cost_volume(cv, out):
+    """Time-by-lag similarity (mean over the 16 heads) for one held-out clip: real, +5 frames, wrong speaker."""
+    uid = cv.uid.iloc[0]
+    pairs = [("real", "real pair"), ("shifted_5", "audio 5 frames late"), ("wrong_speaker", "another speaker's audio")]
+    d = cv[cv.uid == uid]
+    vmax = d.sim.abs().quantile(0.99)
+    fig, axes = plt.subplots(1, 3, figsize=(12, 4.2), sharey=True)
+    for ax, (key, name) in zip(axes, pairs):
+        m = d[d.pair == key].pivot(index="t", columns="lag", values="sim")
+        ax.imshow(m.values, aspect="auto", cmap="BrBG", vmin=-vmax, vmax=vmax, origin="lower",
+                  extent=[m.columns.min() - 0.5, m.columns.max() + 0.5, -0.5, len(m) - 0.5])
+        ax.set_title(name, fontsize=12, color=INK)
+        ax.set_xlabel("lag (frames)")
+        ax.grid(False)
+    axes[0].set_ylabel("lip frame")
+    fig.tight_layout(); fig.savefig(out); plt.close(fig)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default="results/heldout")
@@ -197,7 +252,9 @@ def main():
     res, out = Path(a.results), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     diag = Path("results/diagnosis/arm_summary_ci.csv")
-    if diag.exists():
+    if not a.dev:  # figures that do not depend on the evaluation split
+        fig_architecture(out / "architecture.png")
+    if not a.dev and diag.exists():
         arms = pd.read_csv(diag)
         fig_establish(arms, out / "establish.png")
         fig_crossover(arms, out / "crossover.png")
@@ -211,6 +268,9 @@ def main():
     fig_degradations(lb, main_ds, out / "degradations.png")
     fig_ablation(lb, main_ds, out / "ablation.png")
     fig_tradeoff(lb, main_ds, out / "tradeoff.png")
+    cv_p = res / "cost_volume_examples.csv"
+    if cv_p.exists():
+        fig_cost_volume(pd.read_csv(cv_p), out / "cost_volume.png")
     if "zeroshot_6lang" in set(lb.dataset):
         fig_language_gap(lb, "zeroshot_6lang", out / "language_gap_unseen.png")
     print("wrote", sorted(p.name for p in out.glob("*.png")))

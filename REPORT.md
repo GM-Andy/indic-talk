@@ -67,6 +67,8 @@ The cheapest test of the "use multilingual encoders" idea needs no training. We 
 
 ### Architecture
 
+![architecture](figures/architecture.png)
+
 ```
 lips:   frames -> MultiVSR (frozen) -> per-clip normalise -> stem -> 16 heads x 16-d unit vectors per frame
 speech: wave   -> MMS-300M (frozen) -> per-clip normalise -> stem -> 16 heads x 16-d unit vectors per frame
@@ -85,6 +87,10 @@ Each part and the problem it targets:
 - **Per-clip normalisation** (`delta_rms`). Lip features lose energy when the video is blurred or low frame rate. Old SyncNet compares raw distances, so a blurred clip looks dissimilar at every lag and is rejected. Normalising each clip's features removes the overall energy and keeps the shape over time.
 - **Unit vectors, 16 heads.** Each head compares lips and speech in its own 16-d subspace by cosine similarity, so no single loud feature dominates and the score is bounded.
 - **Cost volume over time and lag.** SyncNet and AV-HuBERT average similarity over time first and then look for a peak over lags. We keep the full time-by-lag grid. In a correctly synced clip, the high-similarity cells line up along the zero-lag column across many frames; for a different speaker they are scattered.
+![cost volume](figures/cost_volume.png)
+
+Similarity averaged over the 16 heads for one held-out clip (`results/heldout/cost_volume_examples.csv`, written by `scripts/dump_cost_volume.py`). Real pair: a bright column at lag 0. Audio 5 frames late: the column moves to lag +5. Another speaker: no column.
+
 - **2D convolution over (time, lag).** Looks for that column structure: a 3x3 kernel plus a dilated 1x3 kernel along the lag axis that compares each lag with its neighbours two lags away.
 - **Peak-confidence pooling.** For each frame we measure how sharply it peaks over lags (max, max minus mean, negative entropy) and weight frames by that, so frames with a closed mouth or silence count less than frames with clear articulation.
 - **Lag self-attention.** Lets the 31 lag positions compare with each other before the final logits.
@@ -113,7 +119,7 @@ Training data is Split-A: 6,378 clips from 1,277 speakers in English, Japanese a
 
 We trained every variant with 3 seeds and compared them on the two dev sets before touching the held-out set (`results/dev/leaderboard_dev.csv`, per seed in `per_seed_dev.csv`). The removal ablations were run on the two-stream version of the model (lips from both MultiVSR and a second lip encoder, VTP); the flagship drops VTP.
 
-![ablation](figures/ablation.png)
+![ablation](figures/dev/ablation.png)
 
 VoxBlink2 dev, rejection of real clips at the matched threshold, mean over clean, 8 fps, heavy compression and mouth covered:
 
