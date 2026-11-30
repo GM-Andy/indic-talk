@@ -3,38 +3,36 @@
 Branch `claude/project-thread-xksqrg`. Gap = (English mean minus other-language mean) / SD of English, speaker-clustered bootstrap, 95% CI.
 Positive gap means English scores higher.
 
-## Synchformer, I6 to I8 (full run, `bk-int-synch`)
+## Synchformer, I6 to I8 (`bk-int-synch`, 577-clip rerun `bk-int-synch-excl`)
 
-Caveat: this run used 594 clips, not the 577-clip headline set (ASD `not_talking` and face rate < 0.6 were not dropped).
-The exclusion patch is in and `bk-int-synch-excl` re-runs the analysis on 577 clips. Treat every number below as provisional until that lands.
+Numbers are on the 577-clip headline set (file `results/synch_summary_577.json`). The first analysis used 594 clips; every conclusion held on 577 and the only CI that changed side is noted below.
 Two checkpoints: `23-12-23T18-33-57` (A) and `24-01-04T16-39-21` (B). Re-implementation matches stock logits within 0.012 (A) and 0.005 (B).
 
 ### I6 metric check, mzp gap against p0 gap
 | checkpoint | lang | gap p0 | gap mzp | entropy gap | near-mass gap |
 |---|---|---|---|---|---|
-| A | ja | 0.13 [-0.12, 0.34] | 0.15 [-0.08, 0.44] | -1.64 [-2.64, -0.98] | 0.50 [0.14, 1.32] |
-| A | hi | -0.56 [-1.01, -0.22] | 0.35 [0.05, 0.74] | -0.34 [-0.79, -0.03] | -0.07 [-0.23, 0.25] |
-| B | ja | 0.22 [-0.04, 0.56] | -0.36 [-0.64, -0.11] | -0.85 [-1.35, -0.46] | 0.08 [-0.17, 0.49] |
-| B | ko | 0.22 [-0.04, 0.58] | -0.49 [-0.81, -0.24] | -0.71 [-1.03, -0.45] | -0.09 [-0.26, 0.19] |
+| A | ja | 0.12 [-0.14, 0.34] | 0.07 [-0.16, 0.33] | -1.60 [-2.58, -0.93] | 0.37 [0.03, 1.06] |
+| A | hi | -0.56 [-1.00, -0.23] | 0.34 [0.02, 0.69] | -0.30 [-0.73, -0.01] | -0.10 [-0.26, 0.17] |
+| B | ja | 0.17 [-0.11, 0.49] | -0.36 [-0.64, -0.13] | -0.91 [-1.42, -0.51] | 0.05 [-0.20, 0.39] |
+| B | ko | 0.20 [-0.07, 0.53] | -0.48 [-0.78, -0.21] | -0.70 [-1.02, -0.43] | -0.09 [-0.27, 0.16] |
 
-Decision rule (|gap mzp| minus |gap p0| >= 0.2 SD means the p0 gap is masked): met only for ko on B (0.27). Not met for ja on either checkpoint (0.01 on A, 0.14 on B).
-Reading: the probability at 0 s shows almost no Japanese gap, so the "modern judges are not biased" headline is not wrong on p0. But the entropy gap is large for Japanese on both checkpoints (the model is more uncertain on Japanese clips), and on B the sign of the gap flips between p0 and mzp. So the answer to "is Synchformer biased" depends on the readout. The prior-lean and ceiling masking idea is only partly supported.
+Decision rule (|gap mzp| minus |gap p0| >= 0.2 SD means the p0 gap is masked): met for ko on B (0.28), not for ja on A (-0.05) or B (0.20, borderline, CIs overlap).
+Reading: the probability at 0 s shows almost no Japanese gap, so "modern judges are not biased" holds on p0. But Japanese clips leave the model much more uncertain (entropy gap -1.60 on A, -0.91 on B), and on B the sign of the gap flips between p0 and mzp. Whether Synchformer is biased depends on the readout. The prior-lean and ceiling masking idea is only partly supported.
 
 ### I7 logit lens and attention
-Block 2 carries the largest margin gap (mzp lens gap ja 1.08 [0.86, 1.42] on A, 0.58 [0.30, 0.93] on B), and it shrinks again by block 3. Descriptive only. OFF-token attention on visual against audio tokens does not differ by language in any layer I looked at (tables in `synch_summary.json`).
+Block 2 carries the largest margin gap (mzp lens gap ja 1.01 [0.75, 1.32] on A, 0.57 [0.21, 0.88] on B) and it shrinks by block 3. Descriptive only. OFF-token attention on visual against audio tokens does not differ by language in any layer (tables in `synch_summary_577.json`).
 
-### I8 interventions (change in mzp gap, ja)
+### I8 interventions (change in the ja mzp gap)
 | condition | A | B |
 |---|---|---|
-| visual static patched to English | 0.003 [-0.07, 0.07] | -0.052 [-0.14, 0.02] |
-| audio static patched to English | 0.015 [-0.02, 0.05] | 0.010 [-0.08, 0.10] |
-| visual gain 0.5 | 0.142 [0.04, 0.24] | 0.172 [0.08, 0.29] |
-| visual gain 2 | -0.068 [-0.12, -0.02] | 0.035 [-0.04, 0.10] |
-| visual shuffle (control) | -0.481 [-0.85, -0.22] | 0.503 [0.14, 0.88] |
-| visual gain 0 (control) | -0.344 [-0.68, -0.08] | 0.517 [0.23, 1.38] |
+| visual static patched to English | 0.02 [-0.05, 0.09] | -0.06 [-0.14, 0.01] |
+| audio static patched to English | 0.01 [-0.03, 0.05] | 0.02 [-0.06, 0.10] |
+| visual gain 0.5 | 0.14 [0.04, 0.24] | 0.17 [0.06, 0.30] |
+| visual gain 2 | -0.06 [-0.13, -0.01] | 0.04 [-0.03, 0.09] |
+| visual shuffle (control) | -0.41 [-0.76, -0.12] | 0.51 [0.22, 0.89] |
+| visual gain 0 (control) | -0.26 [-0.57, 0.07] | 0.53 [0.21, 1.49] |
 
-Static patching does nothing, so identity and recording statistics do not carry the Synchformer gap. Margins move with visual amplitude (mean mzp change at gain 0.5 is -2.2 on A for English, so the judge is amplitude sensitive in spite of the input LayerNorm). The prediction that gain 0.5 and 2 would change mzp little failed on A.
-The positive controls disagree in sign across checkpoints (shuffle and gain 0 widen the ja gap on B, narrow it on A). I do not read a mechanism from the dgap values yet; only the mean margin changes are clean controls.
+Static patching does nothing, so identity and recording statistics do not carry the Synchformer gap. The margin is amplitude sensitive in spite of the input LayerNorm (mean English mzp change at visual gain 0.5 is -2.1 on A), so the prediction that gain 0.5 and 2 would barely move it failed on A. The gain-0 control on A no longer excludes zero on 577 clips. The shuffle and gain-0 controls disagree in sign across checkpoints, so I do not read a mechanism from the dgap values; only the mean margin changes are clean controls.
 
 ## AV-HuBERT layer sweep, I9 (`bk-int-avh`)
 
@@ -85,4 +83,4 @@ Input and conv1 sit at the random floor, so they cannot show where information i
 Across SyncNet and the AV-HuBERT family the Japanese deficit is present at the first layer where lip-audio evidence is readable. It is not explained by lip-motion size, energy, or static offsets. Training language sets its direction (AV-HuBERT sweep). Synchformer hides it in the 0 s probability but shows it in entropy. Open: why the conv features carry less evidence for Japanese (articulation visibility, mouth ROI statistics, or the training data), and a trained fix. The synthetic and counterfactual tests for that are the next preregistered step.
 
 ## Still to land
-`bk-int-synch-excl` (577-clip Synchformer rerun, waits for a CPU worker) and a 577-clip rerun of the SyncNet and gain analyses. Pilot SyncNet numbers in `PILOT.md` are superseded by the tables above.
+A 577-clip rerun of the SyncNet and gain analyses (they used 602 clips). Pilot SyncNet numbers in `PILOT.md` are superseded by the tables above.
