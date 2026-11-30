@@ -192,6 +192,7 @@ def cca_block(E, s, k=8):
     rng = np.random.default_rng(0)
     keys = [u for (u, ver, g) in E if ver == "r100" and g == 1.0 and "vc" in E[(u, ver, g)]]
     d = s[s.uid.isin(keys)]
+    keys = [u for u in keys if u in set(d.uid)]  # dumps of clips dropped by the headline exclusions are not in s
     half = {}
     for l, x in d.groupby("lang"):
         sp = rng.permutation(x.speaker.unique()); half[l] = (set(sp[:len(sp) // 2]), set(sp[len(sp) // 2:]))
