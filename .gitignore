@@ -1,13 +1,15 @@
 __pycache__/
+*.egg-info/
+# never commit media, weights or features
 *.mp4
-*.npy
 *.wav
+*.npy
+*.npz
 *.pt
 *.pth
 *.pkl
 *.onnx
-*.model
 *.bin
-local_clips/
+work/
 software/
-results/fake/
+results/baselines_raw/
