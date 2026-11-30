@@ -1,0 +1,28 @@
+{
+ "after": [
+  "bk-int-synch"
+ ],
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/21d1501b9897",
+ "cpus": 4,
+ "env": {
+  "BOOT": "2000",
+  "RESULTS": "{out}",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-30T09:43:12+0530",
+ "gpu": "none",
+ "gpu_gb": 0,
+ "gpu_name": "none",
+ "hours": 1,
+ "id": "bk-int-synch-excl",
+ "mem_gb": 16,
+ "minutes": 17.5,
+ "note": "Synchformer I6-I8 re-analysis on the 577-clip headline set (CPU)",
+ "priority": 80,
+ "script": "hpc_next/31c_synch_reanalyse.sbatch",
+ "started": "2026-11-30T09:25:41+0530",
+ "worker": "18240"
+}
