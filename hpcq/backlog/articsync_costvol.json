@@ -1,0 +1,6 @@
+[
+ {"id": "as-costvol", "script": "hpc_next/92_cost_volume.sbatch", "args": [],
+  "env": {"OUT": "{out}"},
+  "gpu": "none", "gpu_gb": 0, "cpus": 4, "mem_gb": 8, "hours": 0.5, "priority": 120,
+  "note": "cost-volume heatmaps for two held-out clips (figure only)"}
+]
