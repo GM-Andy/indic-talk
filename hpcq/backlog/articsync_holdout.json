@@ -1,0 +1,10 @@
+[
+ {"id": "as-holdout-b1", "script": "hpc_next/91_articsync_holdout.sbatch", "args": [],
+  "env": {"DATASETS": "vb2_b1", "EXTRAS": "1", "OUT": "{out}", "WORKERS": "16", "OMP_NUM_THREADS": "2"},
+  "gpu": "none", "gpu_gb": 0, "cpus": 32, "mem_gb": 60, "hours": 5, "priority": 100,
+  "note": "Split-B1 VoxBlink2 held-out eval + bilingual + LatentSync + permuted + latency (fixed 733 vs 730 alignment)"},
+ {"id": "as-holdout-zs", "script": "hpc_next/91_articsync_holdout.sbatch", "args": [],
+  "env": {"DATASETS": "zeroshot_6lang", "EXTRAS": "0", "OUT": "{out}", "WORKERS": "16", "OMP_NUM_THREADS": "2"},
+  "gpu": "none", "gpu_gb": 0, "cpus": 32, "mem_gb": 40, "hours": 3, "priority": 100,
+  "note": "zero-shot 6-language held-out eval"}
+]

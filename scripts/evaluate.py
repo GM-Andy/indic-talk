@@ -522,6 +522,8 @@ def main():
     ap.add_argument("--out", default="")
     ap.add_argument("--n_boot", type=int, default=1000)
     ap.add_argument("--workers", type=int, default=0, help="CPU parallel workers (0 = auto: 8 on CPU, 1 on CUDA)")
+    ap.add_argument("--datasets", default="vb2_b1,zeroshot_6lang", help="Holdout sets to score (comma-separated)")
+    ap.add_argument("--skip_extras", action="store_true", help="Holdout: skip bilingual, LatentSync, permuted and latency blocks")
     args = ap.parse_args()
 
     wdir = Path(args.work)
@@ -610,6 +612,9 @@ def main():
     all_lbs, all_seeds, all_cis = [], [], []
     vb2_b1_taus = {}
 
+    wanted = set(args.datasets.split(","))
+    holdout_sets = [h for h in holdout_sets if h[0] in wanted]
+    tag = "_".join(h[0] for h in holdout_sets)
     for ds_name, man_p, fdir, conds in holdout_sets:
         df = pd.read_csv(man_p, dtype=str)
         if ds_name == "vb2_b1":
@@ -631,7 +636,8 @@ def main():
         ]:
             csvs = sorted(bdir.glob(fn_pat))
             if csvs:
-                arm_runs[jname] = [load_baseline_arrays(csvs, df, conds, scol, off_sign=osign)]
+                # Align baselines to the clips our models could score (clips without features are dropped for every judge).
+                arm_runs[jname] = [load_baseline_arrays(csvs, cache["sub_df"], conds, scol, off_sign=osign)]
 
         if ds_name == "vb2_b1":
             for k_arm, rlist in arm_runs.items():
@@ -645,6 +651,9 @@ def main():
         lb, s_df = summarize_dataset(ds_name, arm_runs, conds)
         all_lbs.append(lb)
         all_seeds.append(s_df)
+        lb.to_csv(out_dir / f"leaderboard_holdout_{ds_name}.csv", index=False)
+        s_df.to_csv(out_dir / f"per_seed_holdout_{ds_name}.csv", index=False)
+        print(f"[SAVED] leaderboard_holdout_{ds_name}.csv", flush=True)
 
         cand = args.flagship if args.flagship in arm_runs else "ArticSync-ACV-Lite"
         refs = (
@@ -657,16 +666,22 @@ def main():
             if ref_nm == cand:
                 continue
             if cand in arm_runs and ref_nm in arm_runs and arm_runs[cand] and arm_runs[ref_nm]:
-                ci = paired_speaker_bootstrap(arm_runs[cand], arm_runs[ref_nm], ds_name, conds, n_boot=args.n_boot)
+                try:
+                    ci = paired_speaker_bootstrap(arm_runs[cand], arm_runs[ref_nm], ds_name, conds, n_boot=args.n_boot)
+                except Exception as e:  # one bad pairing must not lose the rest
+                    print(f"[CI FAIL] {ds_name} {cand} vs {ref_nm}: {e}", flush=True)
+                    continue
                 if not ci.empty:
                     ci["cand"] = cand
                     ci["ref"] = ref_nm
                     all_cis.append(ci)
+                    pd.concat(all_cis, ignore_index=True).to_csv(out_dir / f"paired_ci_holdout_{tag}.partial.csv", index=False)
 
-    pd.concat(all_lbs, ignore_index=True).to_csv(out_dir / "leaderboard_holdout.csv", index=False)
-    pd.concat(all_seeds, ignore_index=True).to_csv(out_dir / "per_seed_holdout.csv", index=False)
     if all_cis:
-        pd.concat(all_cis, ignore_index=True).to_csv(out_dir / "paired_ci_holdout.csv", index=False)
+        pd.concat(all_cis, ignore_index=True).to_csv(out_dir / f"paired_ci_holdout_{tag}.csv", index=False)
+    if args.skip_extras:
+        print(f"HOLDOUT EVALUATION COMPLETE ({tag}) -> {out_dir}", flush=True)
+        return
 
     # Bilingual within-speaker causal analysis on test_bilingual_b1
     bil_df = pd.read_csv(man_dir / "test_bilingual_b1.csv", dtype=str)
@@ -719,7 +734,7 @@ def main():
 
     # Real vs LatentSync 1.6 dubbed benchmark
     ls_man_p = man_dir / "test_latentsync_b1.csv"
-    if ls_man_p.exists():
+    if ls_man_p.exists() and (feat_root / "latentsync_b1").is_dir() and any((feat_root / "latentsync_b1").glob("*.npz")):
         ls_df = pd.read_csv(ls_man_p, dtype=str)
         assert_no_split_b2(ls_df["speaker_id"].unique(), "holdout_latentsync")
         ls_df["donors"] = ""
