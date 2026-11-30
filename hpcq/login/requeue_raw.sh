@@ -3,7 +3,8 @@
 # which rebuilds the task from this tree's backlog JSON). Output dir is moved aside. Usage: requeue_raw.sh ID [ID ...]
 B=/scratch/tanmay.mohan.ug24/hpcq/backlog
 for i in "$@"; do
-  f=$B/failed/$i.json; [ -f "$f" ] || { echo "$i: not in failed"; continue; }
+  f=""; for st in failed external done; do [ -f $B/$st/$i.json ] && { f=$B/$st/$i.json; break; }; done
+  [ -n "$f" ] || { echo "$i: not in failed, external or done"; continue; }
   [ -d $B/out/$i ] && mv $B/out/$i $B/out/$i.old$(date +%s)
   rm -f $B/collected/$i
   python3 - "$f" "$B/todo/$i.json" <<'PY'
