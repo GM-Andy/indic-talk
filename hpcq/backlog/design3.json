@@ -16,7 +16,7 @@
   "mem_gb": 8,
   "hours": 2,
   "priority": 99,
-  "gpu": "any",
+  "gpu": "none",
   "needs": [
    "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6"
   ],
@@ -39,7 +39,7 @@
   "mem_gb": 8,
   "hours": 2,
   "priority": 99,
-  "gpu": "any",
+  "gpu": "none",
   "needs": [
    "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6"
   ],
