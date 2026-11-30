@@ -192,5 +192,42 @@
   "after": [
    "bk-int-synch"
   ]
+ },
+ {
+  "id": "bk-int-syncnet-excl",
+  "script": "hpc_next/30c_syncnet_reanalyse.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "INT_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/internals"
+  },
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 86,
+  "gpu": "none",
+  "note": "SyncNet and StableSyncNet internals analysis (I1-I5) re-run on the 577-clip headline set from the stored dumps (CPU)"
+ },
+ {
+  "id": "bk-int-gain-excl",
+  "script": "hpc_next/33c_gain_reanalyse.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "INT_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/internals",
+   "GAIN_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_gain"
+  },
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 4,
+  "priority": 85,
+  "gpu": "any",
+  "note": "gain-curve analysis (I4) on 577 clips plus the Synchformer gain step that failed in bk-int-gain (reference version bug fixed)"
  }
 ]

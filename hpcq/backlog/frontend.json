@@ -1,0 +1,164 @@
+[
+ {
+  "id": "bk-fe-visual-s0",
+  "script": "hpc_next/29_e2e_syncnet.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "run",
+   "ARM": "softmax",
+   "SEED": "0",
+   "TRAINABLE": "visual"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 60,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
+  ],
+  "after": [
+   "bk-e2e-smoke"
+  ],
+  "note": "research/internals/PREREG_FRONTEND.md: softmax objective, only the visual tower trained, seed 0; same data, steps and scoring as PREREG_E2E"
+ },
+ {
+  "id": "bk-fe-visual-s1",
+  "script": "hpc_next/29_e2e_syncnet.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "run",
+   "ARM": "softmax",
+   "SEED": "1",
+   "TRAINABLE": "visual"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 60,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
+  ],
+  "after": [
+   "bk-e2e-smoke"
+  ],
+  "note": "research/internals/PREREG_FRONTEND.md: softmax objective, only the visual tower trained, seed 1; same data, steps and scoring as PREREG_E2E"
+ },
+ {
+  "id": "bk-fe-visual-s2",
+  "script": "hpc_next/29_e2e_syncnet.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "run",
+   "ARM": "softmax",
+   "SEED": "2",
+   "TRAINABLE": "visual"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 60,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
+  ],
+  "after": [
+   "bk-e2e-smoke"
+  ],
+  "note": "research/internals/PREREG_FRONTEND.md: softmax objective, only the visual tower trained, seed 2; same data, steps and scoring as PREREG_E2E"
+ },
+ {
+  "id": "bk-fe-audio-s0",
+  "script": "hpc_next/29_e2e_syncnet.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "run",
+   "ARM": "softmax",
+   "SEED": "0",
+   "TRAINABLE": "audio"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 60,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
+  ],
+  "after": [
+   "bk-e2e-smoke"
+  ],
+  "note": "research/internals/PREREG_FRONTEND.md: softmax objective, only the audio tower trained, seed 0; same data, steps and scoring as PREREG_E2E"
+ },
+ {
+  "id": "bk-fe-audio-s1",
+  "script": "hpc_next/29_e2e_syncnet.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "run",
+   "ARM": "softmax",
+   "SEED": "1",
+   "TRAINABLE": "audio"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 60,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
+  ],
+  "after": [
+   "bk-e2e-smoke"
+  ],
+  "note": "research/internals/PREREG_FRONTEND.md: softmax objective, only the audio tower trained, seed 1; same data, steps and scoring as PREREG_E2E"
+ },
+ {
+  "id": "bk-fe-audio-s2",
+  "script": "hpc_next/29_e2e_syncnet.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "MODE": "run",
+   "ARM": "softmax",
+   "SEED": "2",
+   "TRAINABLE": "audio"
+  },
+  "gpu_gb": 16,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 60,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/fix/GO_FIX"
+  ],
+  "after": [
+   "bk-e2e-smoke"
+  ],
+  "note": "research/internals/PREREG_FRONTEND.md: softmax objective, only the audio tower trained, seed 2; same data, steps and scoring as PREREG_E2E"
+ }
+]

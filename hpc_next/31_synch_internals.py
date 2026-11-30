@@ -150,7 +150,7 @@ def main():
                 z = np.load(f); Z[(uid, ver)] = (torch.from_numpy(z["V"].astype(np.float32)).to(DEV),
                                                  torch.from_numpy(z["A"].astype(np.float32)).to(DEV),
                                                  torch.from_numpy(z["logits"]), tuple(z["shape"]))
-        en = [k for k in Z if k[1] == "r100" and k[0] in set(s.loc[s.group == "en", "uid"])]
+        en = [k for k in Z if k[1] == os.environ.get("REF_VER", "r100") and k[0] in set(s.loc[s.group == "en", "uid"])]
         muV = torch.stack([Z[k][0].mean(0) for k in en]).mean(0); muA = torch.stack([Z[k][1].mean(0) for k in en]).mean(0)
         g = torch.Generator().manual_seed(0)
 
