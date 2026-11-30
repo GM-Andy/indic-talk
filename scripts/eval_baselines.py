@@ -41,6 +41,11 @@ COLS = [
 SHIFTS = (-5, -3, 3, 5)
 
 
+def _local_tmp_dir(prefix: str) -> Path:
+    base = "/tmp" if os.path.isdir("/tmp") else None
+    return Path(tempfile.mkdtemp(prefix=prefix, dir=base))
+
+
 def atomic_copy_csv(src: Path, dst: Path):
     """Copy a completed local-temp CSV to dst via a same-directory temp file and atomic replace."""
     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -85,13 +90,17 @@ def eval_syncnet_both(
     )
 
     si, sk = shard
+    p_sn = out_dir / f"stock_syncnet_{dataset}_s{si}of{sk}.csv"
+    p_dc = out_dir / f"delta_cos_{dataset}_s{si}of{sk}.csv"
+    if shard == (0, 1) and p_sn.exists() and p_dc.exists() and p_sn.stat().st_size > 10_000 and p_dc.stat().st_size > 10_000:
+        print(f"[SKIP existing] {p_sn.name} & {p_dc.name}", flush=True)
+        return
+
     sub_df = df.iloc[si::sk].reset_index(drop=True)
     backbone = load_syncnet_v2(device=dev)
     mp_det = MediaPipeBoxer(wdir / "software") if wide_crop else None
 
-    p_sn = out_dir / f"stock_syncnet_{dataset}_s{si}of{sk}.csv"
-    p_dc = out_dir / f"delta_cos_{dataset}_s{si}of{sk}.csv"
-    td = Path(tempfile.mkdtemp(prefix="as_sn_"))
+    td = _local_tmp_dir(prefix="as_sn_")
     tmp_sn, tmp_dc = td / p_sn.name, td / p_dc.name
     try:
         with open(tmp_sn, "w", newline="") as f_sn, open(tmp_dc, "w", newline="") as f_dc:
@@ -169,12 +178,16 @@ def eval_avhubert(
     import judges_extra as J
 
     si, sk = shard
+    out_p = out_dir / f"avh_base_en_{dataset}_s{si}of{sk}.csv"
+    if shard == (0, 1) and out_p.exists() and out_p.stat().st_size > 10_000:
+        print(f"[SKIP existing] {out_p.name}", flush=True)
+        return
+
     sub_df = df.iloc[si::sk].reset_index(drop=True)
     jd = J.AVHubertJudge("avh_base_en", wdir / "software/judges/hf/base_lrs3_iter5", "meta", dev)
     mp_det = MediaPipeBoxer(wdir / "software") if wide_crop else None
 
-    out_p = out_dir / f"avh_base_en_{dataset}_s{si}of{sk}.csv"
-    td = Path(tempfile.mkdtemp(prefix="as_avh_"))
+    td = _local_tmp_dir(prefix="as_avh_")
     tmp_p = td / out_p.name
     try:
         with open(tmp_p, "w", newline="") as f:
@@ -243,6 +256,12 @@ def eval_synchformer(
     df: pd.DataFrame, dataset: str, conds: tuple[str, ...], judge_kind: str, wdir: Path, out_dir: Path,
     dev: str, wide_crop: bool, shard: tuple[int, int], use_shifts: bool,
 ):
+    si, sk = shard
+    out_p = out_dir / f"{judge_kind}_{dataset}_s{si}of{sk}.csv"
+    if shard == (0, 1) and out_p.exists() and out_p.stat().st_size > 10_000:
+        print(f"[SKIP existing] {out_p.name}", flush=True)
+        return
+
     import torchvision
     from omegaconf import OmegaConf
 
@@ -283,10 +302,8 @@ def eval_synchformer(
             a = np.tile(a[:ns], reps)[: int(need_s * SR)]
         return v, a
 
-    si, sk = shard
     sub_df = df.iloc[si::sk].reset_index(drop=True)
-    out_p = out_dir / f"{judge_kind}_{dataset}_s{si}of{sk}.csv"
-    td = Path(tempfile.mkdtemp(prefix="as_sf_"))
+    td = _local_tmp_dir(prefix="as_sf_")
     tmp_p = td / out_p.name
     try:
         with open(tmp_p, "w", newline="") as f:

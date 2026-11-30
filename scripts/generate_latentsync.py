@@ -1,19 +1,32 @@
 """Generate balanced real vs LatentSync 1.6 AI-dubbed evaluation set from VoxBlink2 Split-B1."""
 
 import argparse
+import csv
+import hashlib
 import os
 import subprocess
 import sys
 import time
 from pathlib import Path
 
-import numpy as np
-import pandas as pd
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+def _raw_spk(spk: str) -> str:
+    s = str(spk)
+    for pref in ("voxblink2:", "vb2:", "vb2w2:", "vb2b:"):
+        if s.startswith(pref):
+            s = s[len(pref):]
+    return s
 
-from articsync.data import assert_no_split_b2
+
+def assert_no_split_b2(speakers, context: str = ""):
+    bad = []
+    for spk in speakers:
+        raw = _raw_spk(spk)
+        if raw.startswith("id") and raw[2:].isdigit():
+            if int(hashlib.sha1(raw.encode()).hexdigest(), 16) % 4 == 3:
+                bad.append(str(spk))
+    if bad:
+        raise RuntimeError(f"Split-B2 lockbox violation in {context}: {bad[:5]}")
 
 
 def main():
@@ -34,37 +47,49 @@ def main():
     (out_dir / "clips").mkdir(exist_ok=True)
     (out_dir / "tmp").mkdir(exist_ok=True)
 
-    df = pd.read_csv(man_p, dtype=str)
-    assert_no_split_b2(df["speaker_id"].unique(), "generate_latentsync")
-    by_uid = df.set_index("uid")
+    with open(man_p, "r", newline="") as f:
+        in_rows = list(csv.DictReader(f))
+    assert_no_split_b2({r["speaker_id"] for r in in_rows}, "generate_latentsync")
+    by_uid = {r["uid"]: r for r in in_rows}
 
-    picked = []
+    sel = []
     for lg in ("en", "hi", "ja"):
-        sub = df[(df["lang"] == lg) & (df["calib"] == "0")].drop_duplicates("speaker_id").head(args.per_lang)
-        picked.append(sub)
-    sel = pd.concat(picked, ignore_index=True)
+        seen_spk = set()
+        for r in in_rows:
+            if r["lang"] == lg and str(r.get("calib", "")) == "0" and r["speaker_id"] not in seen_spk:
+                seen_spk.add(r["speaker_id"])
+                sel.append(r)
+                if len(seen_spk) >= args.per_lang:
+                    break
 
-    # Write combined manifest (real + fake) cleanly before sharded generation
+    # Write combined manifest (real + fake) atomically before sharded generation
     rows = []
-    for r in sel.itertuples():
-        donor_uid = str(r.donors).split(";")[0]
+    for r in sel:
+        donor_uid = str(r.get("donors", "")).split(";")[0]
+        donor_mp4 = by_uid[donor_uid]["mp4_path"]
         rows.append(dict(
-            uid=f"real_{r.uid}", base_uid=r.uid, donor_uid=donor_uid, label="real",
-            lang=r.lang, speaker_id=r.speaker_id, mp4_path=str(out_dir / "clips" / f"real_{r.uid}.mp4"),
-            src_mp4=r.mp4_path, src_donor_mp4=by_uid.loc[donor_uid, "mp4_path"],
+            uid=f"real_{r['uid']}", base_uid=r["uid"], donor_uid=donor_uid, label="real",
+            lang=r["lang"], speaker_id=r["speaker_id"], mp4_path=str(out_dir / "clips" / f"real_{r['uid']}.mp4"),
+            src_mp4=r["mp4_path"], src_donor_mp4=donor_mp4,
         ))
         rows.append(dict(
-            uid=f"fake_{r.uid}", base_uid=r.uid, donor_uid=donor_uid, label="fake",
-            lang=r.lang, speaker_id=r.speaker_id, mp4_path=str(out_dir / "clips" / f"fake_{r.uid}.mp4"),
-            src_mp4=r.mp4_path, src_donor_mp4=by_uid.loc[donor_uid, "mp4_path"],
+            uid=f"fake_{r['uid']}", base_uid=r["uid"], donor_uid=donor_uid, label="fake",
+            lang=r["lang"], speaker_id=r["speaker_id"], mp4_path=str(out_dir / "clips" / f"fake_{r['uid']}.mp4"),
+            src_mp4=r["mp4_path"], src_donor_mp4=donor_mp4,
         ))
-    out_man = pd.DataFrame(rows)
+
     man_out_p = wdir / "articsync_v3/manifests/test_latentsync_b1.csv"
     man_out_p.parent.mkdir(parents=True, exist_ok=True)
-    out_man.to_csv(man_out_p, index=False)
+    cols = ["uid", "base_uid", "donor_uid", "label", "lang", "speaker_id", "mp4_path", "src_mp4", "src_donor_mp4"]
+    tmp_man = man_out_p.with_suffix(".tmp.csv")
+    with open(tmp_man, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=cols)
+        w.writeheader()
+        w.writerows(rows)
+    os.replace(tmp_man, man_out_p)
 
     si, sk = (int(x) for x in args.shard.split("/"))
-    pairs_df = out_man[out_man["label"] == "fake"].iloc[si::sk].reset_index(drop=True)
+    fake_rows = [r for r in rows if r["label"] == "fake"][si::sk]
 
     gen_ls = str(wdir / "software/LatentSync_gen")
     sys.path.insert(0, gen_ls)
@@ -101,28 +126,31 @@ def main():
     ffmpeg = str(wdir / "bin/ffmpeg") if (wdir / "bin/ffmpeg").exists() else "ffmpeg"
     t0 = time.time()
     done = fail = 0
-    for idx, r in enumerate(pairs_df.itertuples(), 1):
-        real_o = out_dir / "clips" / f"real_{r.base_uid}.mp4"
-        fake_o = out_dir / "clips" / f"fake_{r.base_uid}.mp4"
+    for idx, r in enumerate(fake_rows, 1):
+        base_uid = r["base_uid"]
+        src_mp4 = r["src_mp4"]
+        src_donor_mp4 = r["src_donor_mp4"]
+        real_o = out_dir / "clips" / f"real_{base_uid}.mp4"
+        fake_o = out_dir / "clips" / f"fake_{base_uid}.mp4"
         if not real_o.exists():
             subprocess.run(
-                [ffmpeg, "-loglevel", "error", "-y", "-i", r.src_mp4, "-r", "25", "-c:v", "libx264", "-crf", "18",
+                [ffmpeg, "-loglevel", "error", "-y", "-i", src_mp4, "-r", "25", "-c:v", "libx264", "-crf", "18",
                  "-ac", "1", "-ar", "16000", "-c:a", "aac", str(real_o)],
                 check=True,
             )
         if fake_o.exists():
             continue
-        tmp_wav = out_dir / "tmp" / f"{r.base_uid}_don.wav"
-        raw_mp4 = out_dir / "tmp" / f"{r.base_uid}_raw.mp4"
-        tmp_sub = out_dir / "tmp" / r.base_uid
+        tmp_wav = out_dir / "tmp" / f"{base_uid}_don.wav"
+        raw_mp4 = out_dir / "tmp" / f"{base_uid}_raw.mp4"
+        tmp_sub = out_dir / "tmp" / base_uid
         try:
             subprocess.run(
-                [ffmpeg, "-loglevel", "error", "-y", "-i", r.src_donor_mp4, "-vn", "-ac", "1", "-ar", "16000", str(tmp_wav)],
+                [ffmpeg, "-loglevel", "error", "-y", "-i", src_donor_mp4, "-vn", "-ac", "1", "-ar", "16000", str(tmp_wav)],
                 check=True,
             )
             set_seed(42 + idx)
             pipe(
-                video_path=r.src_mp4,
+                video_path=src_mp4,
                 audio_path=str(tmp_wav),
                 video_out_path=str(raw_mp4),
                 num_frames=cfg.data.num_frames,
@@ -143,10 +171,10 @@ def main():
                 raw_mp4.unlink()
             done += 1
             if done % 10 == 0:
-                print(f"[latentsync {si}/{sk}] {idx}/{len(pairs_df)} done={done} fail={fail} ({time.time()-t0:.1f}s)", flush=True)
+                print(f"[latentsync {si}/{sk}] {idx}/{len(fake_rows)} done={done} fail={fail} ({time.time()-t0:.1f}s)", flush=True)
         except Exception as e:
             fail += 1
-            print(f"[latentsync WARN] {r.base_uid}: {type(e).__name__}: {str(e)[:160]}", flush=True)
+            print(f"[latentsync WARN] {base_uid}: {type(e).__name__}: {str(e)[:160]}", flush=True)
     print(f"[latentsync {si}/{sk}] FINISHED done={done} fail={fail} sec={time.time()-t0:.1f}", flush=True)
 
 
