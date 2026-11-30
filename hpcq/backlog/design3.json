@@ -1,0 +1,210 @@
+[
+ {
+  "id": "bk-design3-speed-0",
+  "script": "hpc_next/56_design_speed.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "SHARD": "0/2"
+  },
+  "gpu_gb": 0,
+  "cpus": 4,
+  "mem_gb": 8,
+  "hours": 2,
+  "priority": 99,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6"
+  ],
+  "note": "DESIGN speed edits (D1 articulation arm): joint audio+video speed 0.76,0.87,1.15,1.32 of dev design clips, CPU"
+ },
+ {
+  "id": "bk-design3-speed-1",
+  "script": "hpc_next/56_design_speed.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "SHARD": "1/2"
+  },
+  "gpu_gb": 0,
+  "cpus": 4,
+  "mem_gb": 8,
+  "hours": 2,
+  "priority": 99,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2/DONE_6"
+  ],
+  "note": "DESIGN speed edits (D1 articulation arm): joint audio+video speed 0.76,0.87,1.15,1.32 of dev design clips, CPU"
+ },
+ {
+  "id": "bk-design3-core-0",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "VERSIONS": "s076,s087,s115,s132",
+   "SHIFTS": "0",
+   "SHARD": "0/4",
+   "OUT_NAME": "design3_core_0"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 99,
+  "gpu": "any",
+  "after": [
+   "bk-design3-speed-0",
+   "bk-design3-speed-1"
+  ],
+  "note": "DESIGN speed edits scored by SyncNet, StableSyncNet, Synchformer (p_corr)"
+ },
+ {
+  "id": "bk-design3-core-1",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "VERSIONS": "s076,s087,s115,s132",
+   "SHIFTS": "0",
+   "SHARD": "1/4",
+   "OUT_NAME": "design3_core_1"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 99,
+  "gpu": "any",
+  "after": [
+   "bk-design3-speed-0",
+   "bk-design3-speed-1"
+  ],
+  "note": "DESIGN speed edits scored by SyncNet, StableSyncNet, Synchformer (p_corr)"
+ },
+ {
+  "id": "bk-design3-core-2",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "VERSIONS": "s076,s087,s115,s132",
+   "SHIFTS": "0",
+   "SHARD": "2/4",
+   "OUT_NAME": "design3_core_2"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 99,
+  "gpu": "any",
+  "after": [
+   "bk-design3-speed-0",
+   "bk-design3-speed-1"
+  ],
+  "note": "DESIGN speed edits scored by SyncNet, StableSyncNet, Synchformer (p_corr)"
+ },
+ {
+  "id": "bk-design3-core-3",
+  "script": "hpc_next/54_design_core.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "SAMPLE": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "VERSIONS": "s076,s087,s115,s132",
+   "SHIFTS": "0",
+   "SHARD": "3/4",
+   "OUT_NAME": "design3_core_3"
+  },
+  "gpu_gb": 10,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 99,
+  "gpu": "any",
+  "after": [
+   "bk-design3-speed-0",
+   "bk-design3-speed-1"
+  ],
+  "note": "DESIGN speed edits scored by SyncNet, StableSyncNet, Synchformer (p_corr)"
+ },
+ {
+  "id": "bk-design3-extra-0",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "UIDS": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "VERSIONS": "s076,s087,s115,s132",
+   "SHIFTS": "0",
+   "SHARD": "0/2",
+   "OUT_NAME": "design3_extra_0"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 98,
+  "gpu": "any",
+  "after": [
+   "bk-design3-speed-0",
+   "bk-design3-speed-1"
+  ],
+  "note": "DESIGN speed edits scored by the six extra judges"
+ },
+ {
+  "id": "bk-design3-extra-1",
+  "script": "hpc_next/20_more_judges.sbatch",
+  "args": [],
+  "env": {
+   "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2",
+   "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+   "RESULTS": "{out}",
+   "UIDS": "{code}/hpc_next/results_hpc/design_manifest_tvmt_dev.csv",
+   "VERSIONS_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/design_versions_v2",
+   "VERSIONS": "s076,s087,s115,s132",
+   "SHIFTS": "0",
+   "SHARD": "1/2",
+   "OUT_NAME": "design3_extra_1"
+  },
+  "gpu_gb": 12,
+  "cpus": 4,
+  "mem_gb": 2,
+  "hours": 3,
+  "priority": 98,
+  "gpu": "any",
+  "after": [
+   "bk-design3-speed-0",
+   "bk-design3-speed-1"
+  ],
+  "note": "DESIGN speed edits scored by the six extra judges"
+ }
+]
