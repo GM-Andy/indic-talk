@@ -1,0 +1,26 @@
+{
+ "args": [],
+ "code": "/scratch/tanmay.mohan.ug24/hpcq/backlog/code/8184f3bb7d43",
+ "cpus": 8,
+ "env": {
+  "GAIN_DIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/versions_gain",
+  "INT_ROOT": "/scratch/tanmay.mohan.ug24/indicsync_v2/internals",
+  "RESULTS": "{out}",
+  "VENV": "/scratch/tanmay.mohan.ug24/indicsync_v2/envs/indicsync2",
+  "WORK": "/scratch/tanmay.mohan.ug24/indicsync_v2"
+ },
+ "exit_code": 0,
+ "finished": "2026-11-30T10:41:07+0530",
+ "gpu": "any",
+ "gpu_gb": 8,
+ "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "hours": 4,
+ "id": "bk-int-gain-excl",
+ "mem_gb": 48,
+ "minutes": 40.6,
+ "note": "gain-curve analysis (I4) on 577 clips plus the Synchformer gain step that failed in bk-int-gain (reference version bug fixed)",
+ "priority": 85,
+ "script": "hpc_next/33c_gain_reanalyse.sbatch",
+ "started": "2026-11-30T10:00:34+0530",
+ "worker": "18458"
+}
