@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "articsync"
+version = "0.3.0"
+description = "Cross-lingual audio-visual lip-sync verification and temporal offset estimation via articulatory cost volumes"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.1.0",
+    "torchaudio>=2.1.0",
+    "torchvision>=0.16.0",
+    "numpy>=1.24.0",
+    "pandas>=2.0.0",
+    "scipy>=1.10.0",
+    "opencv-python-headless>=4.8.0",
+    "mediapipe>=0.10.0",
+    "PyYAML>=6.0",
+    "matplotlib>=3.7.0",
+    "einops>=0.7.0",
+    "linear-attention-transformer>=0.19.1",
+]
+
+[tool.setuptools.packages.find]
+include = ["articsync*"]

@@ -1,0 +1,26 @@
+# Flagship ArticSync-ACV / ArticSync-ACV-FT configuration
+model:
+  name: ArticSync-ACV-FT
+  arch: acv
+  use_vtp: false
+  use_deconv: true
+  use_peak_pool: true
+  use_null_head: true
+  finetune_mvsr: true
+  lora_r: 16
+  dim_hid: 256
+  n_heads: 16
+  head_dim: 16
+  dim_cv: 64
+  max_lag: 15
+  delta_in: 1
+  delta_out: 3
+
+training:
+  langs: [en, ja, hi]
+  steps: 2400
+  batch_size: 32
+  lr_head: 6.0e-4
+  lr_lora: 1.5e-4
+  weight_decay: 1.0e-3
+  seeds: [0, 1, 2]

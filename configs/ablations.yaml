@@ -1,0 +1,122 @@
+# Controlled architecture, LoRA, augmentation, and language-coverage ablation suite
+arms:
+  BiEncoder-1D:
+    arch: biencoder
+    langs: [en, ja, hi]
+    use_vtp: true
+    finetune_mvsr: false
+    use_aug: true
+    delta_in: 1
+    delta_out: 3
+  ArticSync-ACV:
+    arch: acv
+    langs: [en, ja, hi]
+    use_vtp: true
+    use_deconv: true
+    use_peak_pool: true
+    use_null_head: true
+    finetune_mvsr: false
+    use_aug: true
+    delta_in: 1
+    delta_out: 3
+  ArticSync-ACV-NoDeconv:
+    arch: acv
+    langs: [en, ja, hi]
+    use_vtp: true
+    use_deconv: false
+    use_peak_pool: true
+    use_null_head: true
+    finetune_mvsr: false
+    use_aug: true
+    delta_in: 1
+    delta_out: 3
+  ArticSync-ACV-NoPeakPool:
+    arch: acv
+    langs: [en, ja, hi]
+    use_vtp: true
+    use_deconv: true
+    use_peak_pool: false
+    use_null_head: true
+    finetune_mvsr: false
+    use_aug: true
+    delta_in: 1
+    delta_out: 3
+  ArticSync-ACV-NoNullHead:
+    arch: acv
+    langs: [en, ja, hi]
+    use_vtp: true
+    use_deconv: true
+    use_peak_pool: true
+    use_null_head: false
+    finetune_mvsr: false
+    use_aug: true
+    delta_in: 1
+    delta_out: 3
+  ArticSync-ACV-NoAug:
+    arch: acv
+    langs: [en, ja, hi]
+    use_vtp: true
+    use_deconv: true
+    use_peak_pool: true
+    use_null_head: true
+    finetune_mvsr: false
+    use_aug: false
+    delta_in: 1
+    delta_out: 3
+  ArticSync-ACV-EN:
+    arch: acv
+    langs: [en]
+    use_vtp: true
+    use_deconv: true
+    use_peak_pool: true
+    use_null_head: true
+    finetune_mvsr: false
+    use_aug: true
+    delta_in: 1
+    delta_out: 3
+  ArticSync-ACV-ENJA:
+    arch: acv
+    langs: [en, ja]
+    use_vtp: true
+    use_deconv: true
+    use_peak_pool: true
+    use_null_head: true
+    finetune_mvsr: false
+    use_aug: true
+    delta_in: 1
+    delta_out: 3
+  ArticSync-ACV-Lite:
+    arch: acv
+    langs: [en, ja, hi]
+    use_vtp: false
+    use_deconv: true
+    use_peak_pool: true
+    use_null_head: true
+    finetune_mvsr: false
+    use_aug: true
+    delta_in: 1
+    delta_out: 3
+  ArticSync-ACV-FT:
+    arch: acv
+    langs: [en, ja, hi]
+    use_vtp: true
+    use_deconv: true
+    use_peak_pool: true
+    use_null_head: true
+    finetune_mvsr: true
+    lora_r: 16
+    use_aug: true
+    delta_in: 1
+    delta_out: 3
+  ArticSync-ACV-FT-NoAug:
+    arch: acv
+    langs: [en, ja, hi]
+    use_vtp: true
+    use_deconv: true
+    use_peak_pool: true
+    use_null_head: true
+    finetune_mvsr: true
+    lora_r: 16
+    use_aug: false
+    delta_in: 1
+    delta_out: 3
