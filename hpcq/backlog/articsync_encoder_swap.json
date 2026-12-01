@@ -8,15 +8,15 @@
    "ARM": "BiEncoder-1D-NoVTP",
    "SEED": "0",
    "OUT": "{out}",
-   "OMP_NUM_THREADS": "8"
+   "OMP_NUM_THREADS": "4"
   },
-  "gpu": "none",
-  "gpu_gb": 0,
-  "cpus": 8,
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
   "mem_gb": 32,
-  "hours": 1.5,
+  "hours": 0.75,
   "priority": 160,
-  "note": "encoder swap: train BiEncoder-1D-NoVTP seed 0 (CPU: the model is 0.9M parameters on cached features)"
+  "note": "encoder swap: train BiEncoder-1D-NoVTP seed 0"
  },
  {
   "id": "encsw-tr-novtp-s1",
@@ -27,15 +27,15 @@
    "ARM": "BiEncoder-1D-NoVTP",
    "SEED": "1",
    "OUT": "{out}",
-   "OMP_NUM_THREADS": "8"
+   "OMP_NUM_THREADS": "4"
   },
-  "gpu": "none",
-  "gpu_gb": 0,
-  "cpus": 8,
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
   "mem_gb": 32,
-  "hours": 1.5,
+  "hours": 0.75,
   "priority": 160,
-  "note": "encoder swap: train BiEncoder-1D-NoVTP seed 1 (CPU: the model is 0.9M parameters on cached features)"
+  "note": "encoder swap: train BiEncoder-1D-NoVTP seed 1"
  },
  {
   "id": "encsw-tr-novtp-s2",
@@ -46,15 +46,15 @@
    "ARM": "BiEncoder-1D-NoVTP",
    "SEED": "2",
    "OUT": "{out}",
-   "OMP_NUM_THREADS": "8"
+   "OMP_NUM_THREADS": "4"
   },
-  "gpu": "none",
-  "gpu_gb": 0,
-  "cpus": 8,
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
   "mem_gb": 32,
-  "hours": 1.5,
+  "hours": 0.75,
   "priority": 160,
-  "note": "encoder swap: train BiEncoder-1D-NoVTP seed 2 (CPU: the model is 0.9M parameters on cached features)"
+  "note": "encoder swap: train BiEncoder-1D-NoVTP seed 2"
  },
  {
   "id": "encsw-ev-novtp-vb2_b1",
@@ -155,15 +155,15 @@
    "ARM": "BiEncoder-1D-VTPOnly",
    "SEED": "0",
    "OUT": "{out}",
-   "OMP_NUM_THREADS": "8"
+   "OMP_NUM_THREADS": "4"
   },
-  "gpu": "none",
-  "gpu_gb": 0,
-  "cpus": 8,
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
   "mem_gb": 32,
-  "hours": 1.5,
+  "hours": 0.75,
   "priority": 160,
-  "note": "encoder swap: train BiEncoder-1D-VTPOnly seed 0 (CPU: the model is 0.9M parameters on cached features)"
+  "note": "encoder swap: train BiEncoder-1D-VTPOnly seed 0"
  },
  {
   "id": "encsw-tr-vtp-s1",
@@ -174,15 +174,15 @@
    "ARM": "BiEncoder-1D-VTPOnly",
    "SEED": "1",
    "OUT": "{out}",
-   "OMP_NUM_THREADS": "8"
+   "OMP_NUM_THREADS": "4"
   },
-  "gpu": "none",
-  "gpu_gb": 0,
-  "cpus": 8,
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
   "mem_gb": 32,
-  "hours": 1.5,
+  "hours": 0.75,
   "priority": 160,
-  "note": "encoder swap: train BiEncoder-1D-VTPOnly seed 1 (CPU: the model is 0.9M parameters on cached features)"
+  "note": "encoder swap: train BiEncoder-1D-VTPOnly seed 1"
  },
  {
   "id": "encsw-tr-vtp-s2",
@@ -193,15 +193,15 @@
    "ARM": "BiEncoder-1D-VTPOnly",
    "SEED": "2",
    "OUT": "{out}",
-   "OMP_NUM_THREADS": "8"
+   "OMP_NUM_THREADS": "4"
   },
-  "gpu": "none",
-  "gpu_gb": 0,
-  "cpus": 8,
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
   "mem_gb": 32,
-  "hours": 1.5,
+  "hours": 0.75,
   "priority": 160,
-  "note": "encoder swap: train BiEncoder-1D-VTPOnly seed 2 (CPU: the model is 0.9M parameters on cached features)"
+  "note": "encoder swap: train BiEncoder-1D-VTPOnly seed 2"
  },
  {
   "id": "encsw-ev-vtp-vb2_b1",
