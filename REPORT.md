@@ -57,13 +57,20 @@ Training on Japanese helps Japanese by 10.6 points and English by 2.2 points. Ha
 
 Japanese is also harder overall: both models reject more Japanese than English clips. So there are two effects, a language-independent difficulty and a training-language advantage, and the second is the one a judge can fix.
 
-What this means for a fix: the judge's encoders should be trained on many languages, and its decision should depend on how well lips and audio line up in time, not on how much the lip features look like the training language.
+### Two cheap fixes inside SyncNet
+
+Before building anything new we tried two fixes that keep SyncNet (same file and protocol, VoxBlink2 dev).
+
+- **Train on more languages.** SyncNet fine-tuned on English and Japanese together (`snft_enja`) rejects 11.5% of real Japanese clips, close to the Japanese-only model. Korean, which it never saw, stays at 16.0% against 6.1% for English, worse than stock SyncNet (12.1%). Adding a language fixes that language only.
+- **Normalise the features.** SyncNet's own features, normalised per clip and compared by cosine, with no training (`delta_cos`): with the mouth 75% covered, Japanese rejections fall from 29.9% to 15.3% and Korean from 36.2% to 17.7%. On clean clips Japanese is still 10.4% against English 2.8%. On held-out speakers this gives SyncNet nothing (52.8% vs 52.0%, `results/heldout`).
+
+What this points to: per-clip normalisation helps when lip evidence is weak, but the language gap sits in features learned from one language, and fine-tuning cannot cover every language. A fix should start from encoders that have already seen many languages.
 
 ## 4. Fix: ArticSync
 
 ### Starting point
 
-The cheapest test of the "use multilingual encoders" idea needs no training. We take frozen MultiVSR (a lip reader trained on 13 languages, 768-d features at 25 fps) and frozen MMS-300M (speech, trained on over 1,000 languages, 1024-d at 25 fps after pooling), fit a linear CCA on clean English training clips, and score each delay by cosine similarity. This **CCA baseline** already rejects 6.6% of real clips on VoxBlink2 dev against AV-HuBERT's 7.6% (`leaderboard_dev.csv`, clean). The encoders carry most of the gain. ArticSync replaces the linear fit with a small trained projection and trains it on the pairs a judge must tell apart.
+The cheapest test of the "use multilingual encoders" idea needs no training. We take frozen MultiVSR (a lip reader trained on 13 languages, 768-d features at 25 fps) and frozen MMS-300M (speech, trained on over 1,000 languages, 1024-d at 25 fps after pooling), fit a linear CCA on clean English training clips, and score each delay by cosine similarity. This **CCA baseline** already rejects 6.6% of real clips on VoxBlink2 dev against AV-HuBERT's 7.6% (`leaderboard_dev.csv`, clean). Per language it rejects 6.9% of English, 6.2% of Japanese and 7.1% of Korean clips: on dev the language gap is gone. On held-out speakers part of it returns (Hindi 24.6% vs English 9.4%, section 6). The encoders carry most of the gain. ArticSync keeps the per-clip normalisation from the SyncNet test and replaces the linear fit with a small trained projection and trains it on the pairs a judge must tell apart.
 
 ### Architecture
 
@@ -237,7 +244,7 @@ On a CPU, with the encoder features already cached, the ArticSync head scores a 
 - ArticSync is a better wrong-speaker detector than a timing detector. At the 1% wrong-speaker threshold it accepts more 5-frame shifts than Synchformer does. A system that must catch small offsets should use the offset output or a second threshold on shifts.
 - The advantage is on clean video. On degraded Split-B1 video Synchformer is level or slightly better.
 - ArticSync was presented as the main model after the held-out run; the preregistered flagship was the cost-volume variant. The two tie on clean held-out video, and both are reported. Split-B2 is sealed and unread and will confirm or refute the choice.
-- ArticSync's lip side includes VTP, a lip reader trained on English. We did not train a dot-product model without it, so we cannot say how much of its result depends on an English encoder.
+- ArticSync's lip side includes VTP, a frozen lip reader trained on English. In the cost-volume model, adding VTP did not lower held-out rejections (10.4% with it, 11.0% without) and raised them on the six unseen languages (4.1% vs 2.7%). The same comparison for ArticSync (MultiVSR only, VTP only) is running.
 - The removal ablations were run on the two-encoder cost-volume model, not on ArticSync.
 - The LatentSync set is small (232 clips) and has one generator.
 - Bootstrap intervals are computed on one seed per model; seed-to-seed spread is in the `*_std` columns of the leaderboards.

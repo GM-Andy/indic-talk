@@ -83,4 +83,4 @@ python scripts/predict.py --video clip.mp4 --ckpt BiEncoder-1D_s0.pt
 - Its clean-video advantage disappears on 8 fps, heavily compressed or mouth-covered video, where Synchformer is as good or slightly better.
 - A cost-volume head (2D convolution over time and offset, peak pooling, a wrong-speaker state) ties the dot-product head on held-out data. Removing those parts one at a time did not raise false rejections.
 - Fine-tuning the lip encoder with LoRA lowers clean rejections on one dev set but loses shift sensitivity and doubles held-out rejections (20.4% on clean Split-B1).
-- ArticSync uses a second lip encoder, VTP, trained on English. We did not test the dot-product head without it.
+- ArticSync also reads VTP, a frozen lip reader trained on English. Adding VTP to the cost-volume model did not help held out and hurt on unseen languages; the same test on ArticSync is running.
