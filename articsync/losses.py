@@ -54,6 +54,10 @@ def compute_losses(
     rng: np.random.Generator,
     use_aug: bool = True,
     is_val: bool = False,
+    w_frame: float = 1.0,
+    w_post: float = 1.0,
+    w_score: float = 0.90,
+    w_deg: float = 0.65,
 ) -> tuple[torch.Tensor, dict[str, float]]:
     """Compute joint frame InfoNCE, 32-state Lag-or-Null posterior CE, Bayesian log-odds, and degraded-view loss."""
     zv = model.encode_v(mvsr=mvsr, vtp=vtp, raw_vtp=raw_vtp)
@@ -154,7 +158,7 @@ def compute_losses(
     else:
         l_deg = torch.tensor(0.0, device=zv.device)
 
-    total = l_frame + l_post + 0.90 * l_logodds + 0.65 * l_deg
+    total = w_frame * l_frame + w_post * l_post + w_score * l_logodds + w_deg * l_deg
     stats = {
         "total": float(total.detach()),
         "l_frame": float(l_frame.detach()),

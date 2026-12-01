@@ -1,0 +1,689 @@
+[
+ {
+  "id": "abl-tr-noframe-s0",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-NoFrameLoss",
+   "SEED": "0",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 165,
+  "note": "ablation: train BiEncoder-1D-NoFrameLoss seed 0"
+ },
+ {
+  "id": "abl-tr-noframe-s1",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-NoFrameLoss",
+   "SEED": "1",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 165,
+  "note": "ablation: train BiEncoder-1D-NoFrameLoss seed 1"
+ },
+ {
+  "id": "abl-tr-noframe-s2",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-NoFrameLoss",
+   "SEED": "2",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 165,
+  "note": "ablation: train BiEncoder-1D-NoFrameLoss seed 2"
+ },
+ {
+  "id": "abl-tr-nopost-s0",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-NoPostLoss",
+   "SEED": "0",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 165,
+  "note": "ablation: train BiEncoder-1D-NoPostLoss seed 0"
+ },
+ {
+  "id": "abl-tr-nopost-s1",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-NoPostLoss",
+   "SEED": "1",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 165,
+  "note": "ablation: train BiEncoder-1D-NoPostLoss seed 1"
+ },
+ {
+  "id": "abl-tr-nopost-s2",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-NoPostLoss",
+   "SEED": "2",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 165,
+  "note": "ablation: train BiEncoder-1D-NoPostLoss seed 2"
+ },
+ {
+  "id": "abl-tr-noscore-s0",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-NoScoreLoss",
+   "SEED": "0",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 165,
+  "note": "ablation: train BiEncoder-1D-NoScoreLoss seed 0"
+ },
+ {
+  "id": "abl-tr-noscore-s1",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-NoScoreLoss",
+   "SEED": "1",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 165,
+  "note": "ablation: train BiEncoder-1D-NoScoreLoss seed 1"
+ },
+ {
+  "id": "abl-tr-noscore-s2",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-NoScoreLoss",
+   "SEED": "2",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 165,
+  "note": "ablation: train BiEncoder-1D-NoScoreLoss seed 2"
+ },
+ {
+  "id": "abl-tr-nodeg-s0",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-NoDegLoss",
+   "SEED": "0",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 165,
+  "note": "ablation: train BiEncoder-1D-NoDegLoss seed 0"
+ },
+ {
+  "id": "abl-tr-nodeg-s1",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-NoDegLoss",
+   "SEED": "1",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 165,
+  "note": "ablation: train BiEncoder-1D-NoDegLoss seed 1"
+ },
+ {
+  "id": "abl-tr-nodeg-s2",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-NoDegLoss",
+   "SEED": "2",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 165,
+  "note": "ablation: train BiEncoder-1D-NoDegLoss seed 2"
+ },
+ {
+  "id": "abl-tr-nonorm-s0",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-NoNorm",
+   "SEED": "0",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "ARTICSYNC_NORM": "none"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 165,
+  "note": "ablation: train BiEncoder-1D-NoNorm seed 0"
+ },
+ {
+  "id": "abl-tr-nonorm-s1",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-NoNorm",
+   "SEED": "1",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "ARTICSYNC_NORM": "none"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 165,
+  "note": "ablation: train BiEncoder-1D-NoNorm seed 1"
+ },
+ {
+  "id": "abl-tr-nonorm-s2",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-NoNorm",
+   "SEED": "2",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "ARTICSYNC_NORM": "none"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 165,
+  "note": "ablation: train BiEncoder-1D-NoNorm seed 2"
+ },
+ {
+  "id": "abl-tr-l2norm-s0",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-L2Norm",
+   "SEED": "0",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "ARTICSYNC_NORM": "l2"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 165,
+  "note": "ablation: train BiEncoder-1D-L2Norm seed 0"
+ },
+ {
+  "id": "abl-tr-l2norm-s1",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-L2Norm",
+   "SEED": "1",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "ARTICSYNC_NORM": "l2"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 165,
+  "note": "ablation: train BiEncoder-1D-L2Norm seed 1"
+ },
+ {
+  "id": "abl-tr-l2norm-s2",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-L2Norm",
+   "SEED": "2",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "ARTICSYNC_NORM": "l2"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 165,
+  "note": "ablation: train BiEncoder-1D-L2Norm seed 2"
+ },
+ {
+  "id": "abl-ev-loss-vb2_b1",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "eval",
+   "ARM": "BiEncoder-1D-NoFrameLoss,BiEncoder-1D-NoPostLoss,BiEncoder-1D-NoScoreLoss,BiEncoder-1D-NoDegLoss",
+   "TAG": "losses",
+   "DS": "vb2_b1",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "WORKERS": "8"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 16,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 165,
+  "after": [
+   "abl-tr-noframe-s0",
+   "abl-tr-noframe-s1",
+   "abl-tr-noframe-s2",
+   "abl-tr-nopost-s0",
+   "abl-tr-nopost-s1",
+   "abl-tr-nopost-s2",
+   "abl-tr-noscore-s0",
+   "abl-tr-noscore-s1",
+   "abl-tr-noscore-s2",
+   "abl-tr-nodeg-s0",
+   "abl-tr-nodeg-s1",
+   "abl-tr-nodeg-s2"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoFrameLoss_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoFrameLoss_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoFrameLoss_s2.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoPostLoss_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoPostLoss_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoPostLoss_s2.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoScoreLoss_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoScoreLoss_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoScoreLoss_s2.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoDegLoss_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoDegLoss_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoDegLoss_s2.pt"
+  ],
+  "note": "ablation: score the four loss ablations vs BiEncoder-1D on vb2_b1"
+ },
+ {
+  "id": "abl-ev-nonorm-vb2_b1",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "eval",
+   "ARM": "BiEncoder-1D-NoNorm",
+   "DS": "vb2_b1",
+   "NOBASE": "1",
+   "ARTICSYNC_NORM": "none",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "WORKERS": "4"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 1.5,
+  "priority": 165,
+  "after": [
+   "abl-tr-nonorm-s0",
+   "abl-tr-nonorm-s1",
+   "abl-tr-nonorm-s2"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoNorm_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoNorm_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoNorm_s2.pt"
+  ],
+  "note": "ablation: score BiEncoder-1D-NoNorm on vb2_b1 with ARTICSYNC_NORM=none"
+ },
+ {
+  "id": "abl-ev-l2norm-vb2_b1",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "eval",
+   "ARM": "BiEncoder-1D-L2Norm",
+   "DS": "vb2_b1",
+   "NOBASE": "1",
+   "ARTICSYNC_NORM": "l2",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "WORKERS": "4"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 1.5,
+  "priority": 165,
+  "after": [
+   "abl-tr-l2norm-s0",
+   "abl-tr-l2norm-s1",
+   "abl-tr-l2norm-s2"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-L2Norm_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-L2Norm_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-L2Norm_s2.pt"
+  ],
+  "note": "ablation: score BiEncoder-1D-L2Norm on vb2_b1 with ARTICSYNC_NORM=l2"
+ },
+ {
+  "id": "abl-ev-loss-zeroshot_6lang",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "eval",
+   "ARM": "BiEncoder-1D-NoFrameLoss,BiEncoder-1D-NoPostLoss,BiEncoder-1D-NoScoreLoss,BiEncoder-1D-NoDegLoss",
+   "TAG": "losses",
+   "DS": "zeroshot_6lang",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "WORKERS": "6"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 12,
+  "mem_gb": 48,
+  "hours": 1,
+  "priority": 165,
+  "after": [
+   "abl-tr-noframe-s0",
+   "abl-tr-noframe-s1",
+   "abl-tr-noframe-s2",
+   "abl-tr-nopost-s0",
+   "abl-tr-nopost-s1",
+   "abl-tr-nopost-s2",
+   "abl-tr-noscore-s0",
+   "abl-tr-noscore-s1",
+   "abl-tr-noscore-s2",
+   "abl-tr-nodeg-s0",
+   "abl-tr-nodeg-s1",
+   "abl-tr-nodeg-s2"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoFrameLoss_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoFrameLoss_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoFrameLoss_s2.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoPostLoss_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoPostLoss_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoPostLoss_s2.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoScoreLoss_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoScoreLoss_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoScoreLoss_s2.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoDegLoss_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoDegLoss_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoDegLoss_s2.pt"
+  ],
+  "note": "ablation: score the four loss ablations vs BiEncoder-1D on zeroshot_6lang"
+ },
+ {
+  "id": "abl-ev-nonorm-zeroshot_6lang",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "eval",
+   "ARM": "BiEncoder-1D-NoNorm",
+   "DS": "zeroshot_6lang",
+   "NOBASE": "1",
+   "ARTICSYNC_NORM": "none",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "WORKERS": "4"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 1,
+  "priority": 165,
+  "after": [
+   "abl-tr-nonorm-s0",
+   "abl-tr-nonorm-s1",
+   "abl-tr-nonorm-s2"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoNorm_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoNorm_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoNorm_s2.pt"
+  ],
+  "note": "ablation: score BiEncoder-1D-NoNorm on zeroshot_6lang with ARTICSYNC_NORM=none"
+ },
+ {
+  "id": "abl-ev-l2norm-zeroshot_6lang",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "eval",
+   "ARM": "BiEncoder-1D-L2Norm",
+   "DS": "zeroshot_6lang",
+   "NOBASE": "1",
+   "ARTICSYNC_NORM": "l2",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "WORKERS": "4"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 1,
+  "priority": 165,
+  "after": [
+   "abl-tr-l2norm-s0",
+   "abl-tr-l2norm-s1",
+   "abl-tr-l2norm-s2"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-L2Norm_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-L2Norm_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-L2Norm_s2.pt"
+  ],
+  "note": "ablation: score BiEncoder-1D-L2Norm on zeroshot_6lang with ARTICSYNC_NORM=l2"
+ },
+ {
+  "id": "abl-ev-loss-dev",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "eval",
+   "ARM": "BiEncoder-1D-NoFrameLoss,BiEncoder-1D-NoPostLoss,BiEncoder-1D-NoScoreLoss,BiEncoder-1D-NoDegLoss",
+   "TAG": "losses",
+   "DS": "dev",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "WORKERS": "6"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 12,
+  "mem_gb": 48,
+  "hours": 1,
+  "priority": 165,
+  "after": [
+   "abl-tr-noframe-s0",
+   "abl-tr-noframe-s1",
+   "abl-tr-noframe-s2",
+   "abl-tr-nopost-s0",
+   "abl-tr-nopost-s1",
+   "abl-tr-nopost-s2",
+   "abl-tr-noscore-s0",
+   "abl-tr-noscore-s1",
+   "abl-tr-noscore-s2",
+   "abl-tr-nodeg-s0",
+   "abl-tr-nodeg-s1",
+   "abl-tr-nodeg-s2"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoFrameLoss_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoFrameLoss_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoFrameLoss_s2.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoPostLoss_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoPostLoss_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoPostLoss_s2.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoScoreLoss_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoScoreLoss_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoScoreLoss_s2.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoDegLoss_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoDegLoss_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoDegLoss_s2.pt"
+  ],
+  "note": "ablation: score the four loss ablations vs BiEncoder-1D on dev"
+ },
+ {
+  "id": "abl-ev-nonorm-dev",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "eval",
+   "ARM": "BiEncoder-1D-NoNorm",
+   "DS": "dev",
+   "NOBASE": "1",
+   "ARTICSYNC_NORM": "none",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "WORKERS": "4"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 1,
+  "priority": 165,
+  "after": [
+   "abl-tr-nonorm-s0",
+   "abl-tr-nonorm-s1",
+   "abl-tr-nonorm-s2"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoNorm_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoNorm_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoNorm_s2.pt"
+  ],
+  "note": "ablation: score BiEncoder-1D-NoNorm on dev with ARTICSYNC_NORM=none"
+ },
+ {
+  "id": "abl-ev-l2norm-dev",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "eval",
+   "ARM": "BiEncoder-1D-L2Norm",
+   "DS": "dev",
+   "NOBASE": "1",
+   "ARTICSYNC_NORM": "l2",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "WORKERS": "4"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 1,
+  "priority": 165,
+  "after": [
+   "abl-tr-l2norm-s0",
+   "abl-tr-l2norm-s1",
+   "abl-tr-l2norm-s2"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-L2Norm_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-L2Norm_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-L2Norm_s2.pt"
+  ],
+  "note": "ablation: score BiEncoder-1D-L2Norm on dev with ARTICSYNC_NORM=l2"
+ }
+]

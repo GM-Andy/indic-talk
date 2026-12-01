@@ -1,5 +1,5 @@
 #!/bin/bash
-# One piece of the encoder-swap test, so seeds and evaluations run side by side on separate workers.
+# One piece of an ArticSync ablation (encoder swap, losses, normalisation), so seeds and evaluations run side by side on separate workers.
 # MODE=train ARM=<arm> SEED=<k>: train one seed (GPU).
 # MODE=eval ARM=<arm> DS=dev|vb2_b1|zeroshot_6lang: score BiEncoder-1D and ARM, paired CIs ARM vs BiEncoder-1D (CPU).
 set -u
@@ -16,12 +16,14 @@ if [ "$MODE" = "train" ]; then
   rc=${PIPESTATUS[0]}
   ls -la "$WORK/articsync_v3/checkpoints/${ARM}_s${SEED}.pt"
 else
-  RES=$WORK/articsync_v3/results_encoder_swap/${ARM}_${DS}
+  # ARM may list several arms (comma-separated); NOBASE=1 scores them without BiEncoder-1D (e.g. under ARTICSYNC_NORM).
+  RES=$WORK/articsync_v3/results_encoder_swap/${TAG:-$ARM}_${DS}
+  EVAL_ARMS="BiEncoder-1D,$ARM"; [ "${NOBASE:-0}" = "1" ] && EVAL_ARMS="$ARM"
   mkdir -p "$RES" "${OUT:-/tmp}"
   if [ "$DS" = "dev" ]; then
-    "$PY" -u scripts/evaluate.py --work "$WORK" --phase dev --arms "BiEncoder-1D,$ARM" --workers "${WORKERS:-6}" --out "$RES" 2>&1 | grep -v -i warn
+    "$PY" -u scripts/evaluate.py --work "$WORK" --phase dev --arms "$EVAL_ARMS" --workers "${WORKERS:-6}" --out "$RES" 2>&1 | grep -v -i warn
   else
-    "$PY" -u scripts/evaluate.py --work "$WORK" --phase holdout --arms "BiEncoder-1D,$ARM" --flagship BiEncoder-1D --refs "$ARM" \
+    "$PY" -u scripts/evaluate.py --work "$WORK" --phase holdout --arms "$EVAL_ARMS" --flagship BiEncoder-1D --refs "$ARM" \
       --n_boot 1000 --workers "${WORKERS:-6}" --datasets "$DS" --skip_extras --out "$RES" 2>&1 | grep -v -i warn
   fi
   rc=${PIPESTATUS[0]}

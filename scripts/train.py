@@ -1,6 +1,7 @@
 """Train the ArticSync-ACV model family, MultiVSR-LoRA fine-tuning, and component ablations strictly on Split-A."""
 
 import argparse
+import os
 import sys
 import time
 from pathlib import Path
@@ -140,6 +141,26 @@ ARMS = {
         use_peak_pool=False, use_null_head=False, finetune_mvsr=False, lora_r=0,
         use_aug=True, delta_in=1, delta_out=3,
     ),
+    # Which parts of ArticSync's training matter: one loss term off, or a weaker per-clip normalisation
+    # (run with ARTICSYNC_NORM set to the arm's "norm" value, for training and evaluation).
+    "BiEncoder-1D-NoFrameLoss": dict(arch="biencoder", langs=("en", "ja", "hi"), use_vtp=True, use_deconv=False,
+        use_peak_pool=False, use_null_head=False, finetune_mvsr=False, lora_r=0,
+        use_aug=True, delta_in=1, delta_out=3, w_frame=0.0),
+    "BiEncoder-1D-NoPostLoss": dict(arch="biencoder", langs=("en", "ja", "hi"), use_vtp=True, use_deconv=False,
+        use_peak_pool=False, use_null_head=False, finetune_mvsr=False, lora_r=0,
+        use_aug=True, delta_in=1, delta_out=3, w_post=0.0),
+    "BiEncoder-1D-NoScoreLoss": dict(arch="biencoder", langs=("en", "ja", "hi"), use_vtp=True, use_deconv=False,
+        use_peak_pool=False, use_null_head=False, finetune_mvsr=False, lora_r=0,
+        use_aug=True, delta_in=1, delta_out=3, w_score=0.0),
+    "BiEncoder-1D-NoDegLoss": dict(arch="biencoder", langs=("en", "ja", "hi"), use_vtp=True, use_deconv=False,
+        use_peak_pool=False, use_null_head=False, finetune_mvsr=False, lora_r=0,
+        use_aug=True, delta_in=1, delta_out=3, w_deg=0.0),
+    "BiEncoder-1D-NoNorm": dict(arch="biencoder", langs=("en", "ja", "hi"), use_vtp=True, use_deconv=False,
+        use_peak_pool=False, use_null_head=False, finetune_mvsr=False, lora_r=0,
+        use_aug=True, delta_in=1, delta_out=3, norm="none"),
+    "BiEncoder-1D-L2Norm": dict(arch="biencoder", langs=("en", "ja", "hi"), use_vtp=True, use_deconv=False,
+        use_peak_pool=False, use_null_head=False, finetune_mvsr=False, lora_r=0,
+        use_aug=True, delta_in=1, delta_out=3, norm="l2"),
     "ArticSync-ACV": dict(
         arch="acv", langs=("en", "ja", "hi"), use_vtp=True, use_deconv=True,
         use_peak_pool=True, use_null_head=True, finetune_mvsr=False, lora_r=0,
@@ -260,6 +281,9 @@ def main():
         cfg = ARMS[arm_name]
         is_ft = cfg["finetune_mvsr"]
         use_aug = cfg["use_aug"]
+        loss_w = {k: cfg[k] for k in ("w_frame", "w_post", "w_score", "w_deg") if k in cfg}
+        if cfg.get("norm", "delta_rms") != os.environ.get("ARTICSYNC_NORM", "delta_rms"):
+            raise SystemExit(f"{arm_name} needs ARTICSYNC_NORM={cfg.get('norm')}")
         t_arm = time.time()
         for seed in seeds:
             ckpt_p = out_dir / f"{arm_name}_s{seed}.pt"
@@ -309,7 +333,7 @@ def main():
                         vt if cfg["use_vtp"] else None,
                         rvt if is_ft else None,
                         mm, mm_sh, ks, perm, rng_tr,
-                        use_aug=use_aug, is_val=False,
+                        use_aug=use_aug, is_val=False, **loss_w,
                     )
                 if scaler.is_enabled():
                     scaler.scale(loss).backward()
@@ -335,7 +359,7 @@ def main():
                                     vvt if cfg["use_vtp"] else None,
                                     vrvt if is_ft else None,
                                     vmm, vsh, vks, vperm, rng_va,
-                                    use_aug=use_aug, is_val=True,
+                                    use_aug=use_aug, is_val=True, **loss_w,
                                 )
                             vls.append(vl.item())
                         vl_m = float(np.mean(vls))

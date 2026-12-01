@@ -293,8 +293,15 @@ class MMSWrapper:
 
 
 def delta_rms_f32(x: np.ndarray) -> np.ndarray:
+    """Per-clip normalisation: unit length per frame, subtract the clip mean, divide by the clip RMS.
+    Ablation switch ARTICSYNC_NORM: "none" (raw features) or "l2" (unit length per frame only)."""
     x = np.asarray(x, dtype=np.float32)
+    mode = os.environ.get("ARTICSYNC_NORM", "delta_rms")
+    if mode == "none":
+        return x
     x = x / (np.linalg.norm(x, axis=1, keepdims=True) + 1e-6)
+    if mode == "l2":
+        return x
     x = x - x.mean(axis=0, keepdims=True)
     rms = np.sqrt((x ** 2).sum(axis=1).mean()) + 1e-6
     return x / rms
