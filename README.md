@@ -6,7 +6,7 @@ This repo has three parts:
 
 1. **Establish.** Common judges (SyncNet, AV-HuBERT, Synchformer) reject real non-English clips far more often than real English clips at the same threshold, and the gap grows when the mouth is harder to see.
 2. **Diagnose.** The gap follows the language the judge learned from, and it is tied to lip evidence: covering the forehead changes nothing, covering the mouth makes it worse.
-3. **Fix.** ArticSync puts frozen multilingual lip and speech encoders under a small trained projection and compares lips with audio at 31 time offsets by a dot product. We then add parts on top (a larger cost-volume head, a fine-tuned lip encoder) and test whether each one helps. Everything is evaluated once on held-out speakers and on six languages the model never saw.
+3. **Fix.** ArticSync puts frozen pretrained lip readers and a multilingual speech encoder under a small projection trained on three languages, and compares lips with audio at 31 time offsets by a dot product. We then add parts on top (a larger cost-volume head, a fine-tuned lip encoder) and test whether each one helps. Everything is evaluated once on held-out speakers and on six languages the model never saw.
 
 The full write-up, with every number linked to its CSV, is in [REPORT.md](REPORT.md).
 
@@ -83,4 +83,4 @@ python scripts/predict.py --video clip.mp4 --ckpt BiEncoder-1D_s0.pt
 - Its clean-video advantage disappears on 8 fps, heavily compressed or mouth-covered video, where Synchformer is as good or slightly better.
 - A cost-volume head (2D convolution over time and offset, peak pooling, a wrong-speaker state) ties the dot-product head on held-out data. Removing those parts one at a time did not raise false rejections.
 - Fine-tuning the lip encoder with LoRA lowers clean rejections on one dev set but loses shift sensitivity and doubles held-out rejections (20.4% on clean Split-B1).
-- ArticSync also reads VTP, a frozen lip reader trained on English. Adding VTP to the cost-volume model did not help held out and hurt on unseen languages; the same test on ArticSync is running.
+- The lip reader's training language matters less than we expected. ArticSync with only the 13-language lip reader (11.7%) or only the English-trained one, VTP (11.4%), rejects as few clean held-out clips as with both (11.3%). The multilingual lip reader matters when the mouth is mostly covered on unseen languages (10.8% vs 20.5%). We did not swap the speech encoder for an English one.

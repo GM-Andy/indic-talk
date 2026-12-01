@@ -64,7 +64,7 @@ Before building anything new we tried two fixes that keep SyncNet (same file and
 - **Train on more languages.** SyncNet fine-tuned on English and Japanese together (`snft_enja`) rejects 11.5% of real Japanese clips, close to the Japanese-only model. Korean, which it never saw, stays at 16.0% against 6.1% for English, worse than stock SyncNet (12.1%). Adding a language fixes that language only.
 - **Normalise the features.** SyncNet's own features, normalised per clip and compared by cosine, with no training (`delta_cos`): with the mouth 75% covered, Japanese rejections fall from 29.9% to 15.3% and Korean from 36.2% to 17.7%. On clean clips Japanese is still 10.4% against English 2.8%. On held-out speakers this gives SyncNet nothing (52.8% vs 52.0%, `results/heldout`).
 
-What this points to: per-clip normalisation helps when lip evidence is weak, but the language gap sits in features learned from one language, and fine-tuning cannot cover every language. A fix should start from encoders that have already seen many languages.
+What this points to: per-clip normalisation helps when lip evidence is weak, but the language gap sits in features learned from one language, and fine-tuning cannot cover every language. A fix should start from strong pretrained features rather than a small sync network trained on one language, and the part that is trained should see several languages. Our first guess was that both encoders also need to be multilingual; section 6 tests that for the lip side, and it turns out to matter only when the mouth is mostly hidden.
 
 ## 4. Fix: ArticSync
 
@@ -206,6 +206,18 @@ Once the video is degraded, ArticSync's clean-video advantage is gone: Synchform
 
 At the same threshold, ArticSync accepts 29.2% of clips whose audio is 5 frames (200 ms) late on Split-B1, against 22.7% for Synchformer and about 11% for SyncNet and AV-HuBERT (`msh5_fa_at_1pct_swap`); the cost-volume variant accepts 33.7%. On the unseen languages the gap to Synchformer is larger (38.4% vs 12.8%). ArticSync is tuned to say "same speaker or not". Its offset estimate is still good (within 1 frame of the true relative shift for 97.2% of shifted Split-B1 pairs, `off_rel_acc1`), so a system that must catch 200 ms shifts should threshold that estimate separately.
 
+### Which lip encoder matters
+
+ArticSync reads two frozen lip readers: MultiVSR (13 languages) and VTP (English). We trained the same model with only one of them, 3 seeds each, and scored it once on the held-out sets (`results/heldout/encoder_swap/`, paired intervals on seed 0, both minus the variant):
+
+| Lip encoder | Split-B1 clean | Six unseen, clean | Split-B1, mouth covered | Six unseen, mouth covered |
+| --- | --- | --- | --- | --- |
+| both (ArticSync) | 11.3% | 1.6% | 43.8% | 11.3% |
+| MultiVSR only (13 languages) | 11.7% | 2.0% | 40.8% | 10.8% |
+| VTP only (English) | 11.4% | 1.5% | 46.2% | 20.5% |
+
+On clean video the lip reader's training language makes no difference: both minus MultiVSR-only is -0.2 [-1.8, +1.7] on Split-B1, both minus VTP-only 0.0 [-3.9, +2.6]. An English-trained lip reader, frozen and paired with a multilingual speech encoder and a mapping trained on three languages, does not bring back the language gap. The multilingual lip reader matters when lip evidence is scarce: with the mouth 75% covered on the six unseen languages, the English-only variant rejects 20.5% against 10.8%, and both minus VTP-only is -7.6 [-13.9, -3.9]. So the bias of the published judges is not explained by their lip side being English. The likelier sources are what those judges learn end to end from one language's paired audio and video, and their speech side; we did not swap MMS for an English speech encoder, so the second is untested.
+
 ### Removing parts of the cost-volume head, held out
 
 ![held-out removal ablation](figures/head_parts.png)
@@ -244,7 +256,7 @@ On a CPU, with the encoder features already cached, the ArticSync head scores a 
 - ArticSync is a better wrong-speaker detector than a timing detector. At the 1% wrong-speaker threshold it accepts more 5-frame shifts than Synchformer does. A system that must catch small offsets should use the offset output or a second threshold on shifts.
 - The advantage is on clean video. On degraded Split-B1 video Synchformer is level or slightly better.
 - ArticSync was presented as the main model after the held-out run; the preregistered flagship was the cost-volume variant. The two tie on clean held-out video, and both are reported. Split-B2 is sealed and unread and will confirm or refute the choice.
-- ArticSync's lip side includes VTP, a frozen lip reader trained on English. In the cost-volume model, adding VTP did not lower held-out rejections (10.4% with it, 11.0% without) and raised them on the six unseen languages (4.1% vs 2.7%). The same comparison for ArticSync (MultiVSR only, VTP only) is running.
+- We tested which lip encoder matters (section 6) but not which speech encoder matters: every ArticSync variant uses the multilingual MMS. The encoder-swap variants were trained and scored after the main held-out run.
 - The removal ablations were run on the two-encoder cost-volume model, not on ArticSync.
 - The LatentSync set is small (232 clips) and has one generator.
 - Bootstrap intervals are computed on one seed per model; seed-to-seed spread is in the `*_std` columns of the leaderboards.
