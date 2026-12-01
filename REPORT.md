@@ -171,19 +171,19 @@ Rejections of real clips at the matched threshold (1% of English wrong-speaker p
 
 ![what each step adds, held out](figures/ladder.png)
 
-Paired differences with 95% intervals from 1,000 speaker-level bootstrap resamples (`paired_ci_holdout_*.csv`, seed 0, so point values differ slightly from the 3-seed means). These files were computed for the preregistered cost-volume variant; the same intervals for ArticSync are running and will be added as `paired_ci_holdout_*_biencoder.csv`. The two models are tied, so the cost-volume rows below are a close guide:
+Paired differences, ArticSync minus the other judge, with 95% intervals from 1,000 speaker-level bootstrap resamples (`paired_ci_holdout_*_biencoder.csv`; seed 0, so point values differ slightly from the 3-seed means):
 
-| Cost-volume variant minus | Split-B1, clean | Six unseen languages, clean |
+| ArticSync minus | Split-B1, clean | Six unseen languages, clean |
 | --- | --- | --- |
-| SyncNet | -42.8 [-49.6, -37.7] | -12.1 [-15.9, -9.4] |
-| AV-HuBERT | -7.9 [-14.3, -2.8] | -7.8 [-10.8, -5.6] |
-| Synchformer | -19.5 [-28.3, -13.2] | -5.1 [-8.1, -3.1] |
-| CCA, same features | -9.0 [-15.0, -4.3] | -0.5 [-2.8, +0.8] |
-| ArticSync | -1.6 [-4.7, +1.4] | +0.8 [-0.3, +1.5] |
+| SyncNet | -41.2 [-46.2, -37.9] | -12.9 [-16.2, -9.9] |
+| AV-HuBERT | -6.3 [-11.0, -3.2] | -8.6 [-11.3, -6.3] |
+| Synchformer | -17.9 [-25.4, -13.0] | -5.9 [-8.6, -3.5] |
+| CCA, same features | -7.4 [-11.8, -4.6] | -1.2 [-3.2, +0.2] |
+| + cost-volume head | +1.6 [-1.4, +4.7] | -0.8 [-1.5, +0.3] |
 
 What this shows:
 
-1. **The fix works on clean video.** ArticSync rejects fewer real clips than every published judge on both sets. On Split-B1 the spread across the five languages is 7.2% to 13.2%, against 35.6% to 59.8% for SyncNet. On the six unseen languages it stays between 0% and 4.8%.
+1. **The fix works on clean video.** ArticSync rejects fewer real clips than every published judge on both sets, and every interval excludes zero. On Split-B1 the spread across the five languages is 7.2% to 13.2%, against 35.6% to 59.8% for SyncNet. On the six unseen languages it stays between 0% and 4.8%.
 2. **The gain comes from the frozen multilingual encoders and the trained pairs.** The cost-volume head is within 2 points of ArticSync everywhere and the paired interval includes zero. On the unseen languages even the untrained CCA is close. This confirms the dev reading in section 5.
 
 ### Degraded video
@@ -198,13 +198,13 @@ What this shows:
 | ArticSync | 11.3% | 19.8 | 18.1 | 43.8 |
 | + cost-volume head | 11.0% | 17.9 | 16.9 | 41.5 |
 
-Once the video is degraded, ArticSync's clean-video advantage is gone: Synchformer is level or a few points better. The cost-volume variant is 1 to 2 points better than ArticSync here, and at 8 fps the paired interval excludes zero (-3.0 [-7.3, -1.1], seed 0); against Synchformer it is tied (-1.5 [-10.4, +3.5] at 8 fps, -0.8 [-7.1, +4.3] compressed, +3.1 [-8.8, +9.8] mouth covered). With 75% of the mouth covered every judge rejects more than a third of real clips. On the six unseen languages the order flips: mouth covered, ArticSync 11.3%, cost-volume variant 15.9%, Synchformer 17.3%, CCA 10.3%.
+Once the video is degraded, ArticSync's clean-video advantage is gone: Synchformer is level or a few points better. The cost-volume variant is 1 to 2 points better than ArticSync here, and at 8 fps the paired interval excludes zero (-3.0 [-7.3, -1.1], seed 0); ArticSync minus Synchformer is +1.5 [-4.4, +6.6] at 8 fps, +1.9 [-2.8, +5.6] compressed and +7.5 [-4.5, +13.9] mouth covered: tied, with every interval including zero. With 75% of the mouth covered every judge rejects more than a third of real clips. On the six unseen languages the order flips: mouth covered, ArticSync 11.3%, cost-volume variant 15.9%, Synchformer 17.3%, CCA 10.3%.
 
 ### Catching small time shifts
 
 ![rejecting real clips vs accepting shifted ones](figures/tradeoff.png)
 
-At the same threshold, ArticSync accepts 29.2% of clips whose audio is 5 frames (200 ms) late on Split-B1, against 22.7% for Synchformer and about 11% for SyncNet and AV-HuBERT (`msh5_fa_at_1pct_swap`); the cost-volume variant accepts 33.7%. On the unseen languages the gap to Synchformer is larger (38.4% vs 12.8%). ArticSync is tuned to say "same speaker or not". Its offset estimate is still good (within 1 frame of the true relative shift for 97.2% of shifted Split-B1 pairs, `off_rel_acc1`), so a system that must catch 200 ms shifts should threshold that estimate separately.
+At the same threshold, ArticSync accepts 29.2% of clips whose audio is 5 frames (200 ms) late on Split-B1, against 22.7% for Synchformer and about 11% for SyncNet and AV-HuBERT (`msh5_fa_at_1pct_swap`); the cost-volume variant accepts 33.7%. Paired on seed 0, ArticSync minus Synchformer is +7.0 [+1.1, +16.8]. On the unseen languages the gap is larger (38.4% vs 12.8%, +25.6 [+20.4, +36.3]). ArticSync is tuned to say "same speaker or not". Its offset estimate is still good (within 1 frame of the true relative shift for 97.2% of shifted Split-B1 pairs, `off_rel_acc1`), so a system that must catch 200 ms shifts should threshold that estimate separately.
 
 ### Which lip encoder matters
 
@@ -228,9 +228,32 @@ Removing one part from the two-encoder cost-volume model and averaging over cond
 
 `bilingual_within_speaker.csv` compares each bilingual speaker's non-English clips with their own English clips (Split-B1, clean, 17 to 56 speakers per pair). For ArticSync the differences are -5.0 to +2.7 points (cost-volume variant -2.9 to +3.6). For SyncNet they are -2.6 to +5.9 points. Other judges reach 10 to 18 points in either direction, but only in the pairs with 17 to 19 speakers. Within the same face, camera and microphone, the language gap is much smaller than across speakers. Part of the cross-speaker gap in the first table may therefore come from who the speakers are and how they were filmed rather than from the language itself. The diagnosis in section 3 controls for this differently, by swapping the training language and keeping the test set fixed.
 
-### Shuffled language labels
+### Is the language gap beyond chance?
 
-`permuted_b1.csv` reassigns each Split-B1 speaker a language drawn from the real speaker mix (seed-0 cost-volume variant, clean; the same run for ArticSync is queued). The per-language rejection rates then range from 4.6% to 8.0%, a spread of 3.4 points. With the true labels that model's spread is 4.0 points (8.5% to 12.5%, 3-seed means, so the levels are not comparable, only the widths); ArticSync's is 6.0 points (7.2% to 13.2%). The language gap left is close to the size that random grouping of speakers produces.
+Per-language rates differ by chance alone, and more so at higher rejection rates. For each judge we fix its threshold, keep each clip's accept or reject decision, and shuffle language labels across speakers 10,000 times (each speaker keeps all its clips). Three statistics: the spread (highest minus lowest language), a chi-square across languages (divides by p(1-p), so it does not grow with the base rate), and the non-English to English rejection ratio. p is the share of shuffles at least as extreme as the real labels (`language_bias_test.csv`, per-language rates in `language_bias_rates.csv`; `scripts/language_bias_test.py`). ArticSync decisions are averaged over its 3 seeds.
+
+![language spread vs shuffled labels](figures/language_bias.png)
+
+Split-B1, clean:
+
+| Judge | English | Non-English | Spread (shuffled 95%) | p, spread | p, chi-square | Ratio | p, ratio |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SyncNet | 35.6% | 53.5% | 24.2 (13.4) | <0.001 | <0.001 | 1.50 | <0.001 |
+| Synchformer (LRS3) | 26.8% | 40.0% | 18.6 (13.2) | 0.002 | 0.002 | 1.49 | 0.001 |
+| Synchformer (AudioSet) | 27.5% | 28.8% | 13.0 (12.5) | 0.040 | 0.003 | 1.05 | 0.40 |
+| AV-HuBERT | 13.5% | 18.4% | 8.9 (10.7) | 0.14 | 0.015 | 1.36 | 0.10 |
+| CCA, same features | 9.4% | 19.0% | 15.3 (10.2) | 0.001 | <0.001 | 2.02 | 0.003 |
+| **ArticSync** | 7.2% | 11.7% | 6.0 (7.7) | 0.19 | 0.32 | 1.63 | 0.044 |
+| + cost-volume head | 8.5% | 11.2% | 4.0 (6.9) | 0.47 | 0.35 | 1.32 | 0.13 |
+
+What holds and what does not:
+
+- SyncNet and Synchformer (LRS3) treat languages differently far beyond chance, and against non-English on every statistic.
+- Synchformer (AudioSet) and AV-HuBERT differ between languages more than chance on the chi-square, but not systematically against non-English (ratio p = 0.40 and 0.10).
+- ArticSync's per-language differences are within what shuffling gives (spread p = 0.19, chi-square p = 0.32). Its English rate is still the lowest; the non-English to English ratio is borderline (1.63, p = 0.044; with 3 statistics for each of 7 judges this does not survive a Bonferroni correction). The supported statement is "no evidence of a language effect", not "proven equal".
+- The untrained CCA on the same encoders has a clear gap (ratio 2.02, p = 0.003). Training the projection on three languages is what removes it.
+- With the mouth 75% covered the gap comes back for ArticSync (spread 16.5 points, p = 0.003); the cost-volume variant stays within chance (p = 0.14).
+- On the six unseen languages only SyncNet's clean differences exceed chance (spread p = 0.012); its per-language groups are small (37 to 267 clips), so this set has little power.
 
 ### Real video vs LatentSync dubs
 

@@ -25,7 +25,7 @@ ArticSync is the arm `BiEncoder-1D` in the CSVs. Its numbers are means over 3 se
 
 ![per-language rejections](figures/language_gap.png)
 
-On clean video ArticSync rejects fewer real clips than every published judge, in every Split-B1 language (7.2% to 13.2%, against 22.4% to 35.4% for Synchformer). On degraded video it does not beat Synchformer, and it accepts more 200 ms shifts. A larger cost-volume head on the same encoders gives the same clean result (11.0%), so the frozen multilingual encoders carry the gain. Details and speaker-bootstrap intervals: [REPORT.md, section 6](REPORT.md#6-held-out-results).
+On clean video ArticSync rejects fewer real clips than every published judge, in every Split-B1 language (7.2% to 13.2%, against 22.4% to 35.4% for Synchformer; 17.9 points fewer than Synchformer, [13.0, 25.4]). Shuffling language labels across speakers produces per-language differences as large as ArticSync's (p = 0.32); SyncNet's are far beyond chance (p < 0.001). On degraded video it does not beat Synchformer, and it accepts more 200 ms shifts. A larger cost-volume head on the same encoders gives the same clean result (11.0%), so the frozen multilingual encoders carry the gain. Details and speaker-bootstrap intervals: [REPORT.md, section 6](REPORT.md#6-held-out-results).
 
 ## Repo map
 

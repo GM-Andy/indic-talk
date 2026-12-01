@@ -299,6 +299,30 @@ def fig_cost_volume(cv, out):
     fig.tight_layout(); fig.savefig(out); plt.close(fig)
 
 
+def fig_language_bias(bias, out):
+    """Clean Split-B1: highest minus lowest per-language rejection rate, against the 95th percentile of
+    10,000 speaker-level shuffles of the language labels (language_bias_test.csv)."""
+    b = bias[(bias.dataset == "vb2_b1") & (bias.cond == "v_null")].set_index("judge")
+    arms = [a for a in BAR_JUDGES if a in b.index]
+    fig, ax = plt.subplots(figsize=(9, 0.75 * len(arms) + 1.4))
+    for i, arm in enumerate(arms):
+        name, col = BAR_JUDGES[arm]
+        r = b.loc[arm]
+        y = len(arms) - 1 - i
+        ax.barh(y, r.spread, height=0.55, color=col, zorder=2)
+        ax.plot([r.spread_null_95] * 2, [y - 0.38, y + 0.38], color=INK, lw=2, zorder=3)
+        p = r.p_spread
+        ptxt = "p < 0.001" if p < 0.001 else f"p = {p:.2f}" if p >= 0.01 else f"p = {p:.3f}"
+        ax.text(max(r.spread, r.spread_null_95) + 0.6, y, f"{r.spread:.1f} points   {ptxt}", va="center", fontsize=11, color=INK)
+    ax.set_yticks(range(len(arms)), [BAR_JUDGES[a][0] for a in reversed(arms)])
+    ax.set_xlabel("gap between the most and least rejected language (points)")
+    ax.set_xlim(0, b.loc[arms, "spread"].max() * 1.45)
+    ax.text(0.99, 1.02, "black tick: 95% of gaps when languages are shuffled across speakers", transform=ax.transAxes,
+            ha="right", fontsize=10, color=QUIET)
+    ax.grid(axis="y", visible=False)
+    fig.tight_layout(); fig.savefig(out); plt.close(fig)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default="results/heldout")
@@ -331,6 +355,9 @@ def main():
     cv_p = res / "cost_volume_examples.csv"
     if cv_p.exists():
         fig_cost_volume(pd.read_csv(cv_p), out / "cost_volume.png")
+    bias_p = res / "language_bias_test.csv"
+    if bias_p.exists():
+        fig_language_bias(pd.read_csv(bias_p), out / "language_bias.png")
     if "zeroshot_6lang" in set(lb.dataset):
         fig_language_gap(lb, "zeroshot_6lang", out / "language_gap_unseen.png")
     print("wrote", sorted(p.name for p in out.glob("*.png")))
