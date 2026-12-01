@@ -27,6 +27,38 @@ JUDGES = {
     "synchformer_as_p0": ("Synchformer", "#9A6A00"),
     "ArticSync-ACV-Lite": ("ArticSync (ours)", "#00897B"),
 }
+# Grouped bar charts show more judges; the grey is a deliberate neutral for the oldest baseline.
+BAR_JUDGES = {
+    "stock_syncnet": ("SyncNet (2016)", "#ABA59B"),
+    "synchformer_as_p0": ("Synchformer", "#9A6A00"),
+    "avh_base_en": ("AV-HuBERT (English)", "#3F5FA8"),
+    "BiEncoder-1D": ("ArticSync, dot-product head", "#7B4FA0"),
+    "ArticSync-ACV-Lite": ("ArticSync (ours)", "#00897B"),
+}
+
+
+def grouped_bars(ax, groups, judges, value, fmt=None):
+    """One bar per judge inside each group, bars touching, a gap between groups.
+    value(arm, group) -> number or None. Values are printed above each bar."""
+    n = len(judges)
+    w = 0.8 / n
+    top = 0.0
+    for k, (arm, (name, col)) in enumerate(judges.items()):
+        xs, ys = [], []
+        for i, g in enumerate(groups):
+            v = value(arm, g)
+            if v is not None and pd.notna(v):
+                xs.append(i - 0.4 + w * (k + 0.5)); ys.append(v); top = max(top, v)
+        ax.bar(xs, ys, width=w, color=col, label=name, edgecolor=PAPER, linewidth=0.8, zorder=3)
+        for x, y in zip(xs, ys):
+            t = fmt(y) if fmt else (f"{y:.0f}" if y >= 10 else f"{y:.1f}")
+            ax.text(x, y + top * 0.012, t, ha="center", va="bottom", fontsize=8, color=INK, family="IBM Plex Mono")
+    ax.set_xticks(range(len(groups)))
+    ax.set_xlim(-0.6, len(groups) - 0.4)
+    ax.grid(axis="x", visible=False)
+    ax.legend(loc="upper left", bbox_to_anchor=(0, 1.16), ncol=n, frameon=False, fontsize=10.5,
+              handlelength=1.0, handletextpad=0.4, columnspacing=1.2)
+    return top
 CONDS = [("v_null", "clean"), ("v_fps8", "8 fps"), ("v_crf34", "heavy\ncompression"), ("v_occ75", "mouth 75%\ncovered")]
 LANG_NAMES = {"en": "English", "hi": "Hindi", "ja": "Japanese", "ko": "Korean", "zh": "Mandarin",
               "es": "Spanish", "pt": "Portuguese", "ru": "Russian", "ar": "Arabic", "fr": "French"}
@@ -59,31 +91,19 @@ def row(lb, dataset, arm, cond):
 
 
 def fig_language_gap(lb, dataset, out):
-    """Clean clips, per language: how many real clips each judge rejects."""
-    langs = [c.split("_")[-1] for c in lb.columns if c.startswith("mfrr_swap_1pct_") and len(c.split("_")[-1]) == 2]
-    langs = [l for l in ["en", "hi", "ja", "ko", "zh", "es", "pt", "ru", "ar", "fr"] if l in langs]
+    """Clean clips, per language: share of real clips each judge rejects at the matched threshold."""
     here = lb[lb.dataset == dataset]
-    langs = [l for l in langs if here[f"mfrr_swap_1pct_{l}"].notna().any()]
-    top = 0.0
-    fig, ax = plt.subplots(figsize=(9, 4.6))
-    offs = {k: (i - 1.5) * 0.16 for i, k in enumerate(JUDGES)}
-    shown = []
-    for arm, (name, col) in JUDGES.items():
+    langs = [l for l in LANG_NAMES if f"mfrr_swap_1pct_{l}" in here and here[f"mfrr_swap_1pct_{l}"].notna().any()]
+
+    def value(arm, lang):
         r = row(lb, dataset, arm, "v_null")
-        if r is None:
-            continue
-        xs, ys = [], []
-        for i, l in enumerate(langs):
-            v = r.get(f"mfrr_swap_1pct_{l}")
-            if pd.notna(v):
-                xs.append(i + offs[arm]); ys.append(v); top = max(top, v)
-        ax.scatter(xs, ys, s=58, color=col, zorder=3, edgecolor=PAPER, linewidth=1.5)
-        shown.append((name, col))
-    ax.set_xticks(range(len(langs)), [LANG_NAMES[l] for l in langs])
+        return None if r is None else r.get(f"mfrr_swap_1pct_{lang}")
+
+    fig, ax = plt.subplots(figsize=(10, 4.8))
+    top = grouped_bars(ax, langs, BAR_JUDGES, value)
+    ax.set_xticklabels([LANG_NAMES[l] for l in langs])
     ax.set_ylabel("real clips wrongly rejected (%)")
-    ax.set_ylim(0, top * 1.4)  # headroom for the judge names
-    for k, (name, col) in enumerate(shown):
-        ax.text(1.0, 0.98 - 0.07 * k, name, color=col, transform=ax.transAxes, ha="right", va="top", fontsize=11.5)
+    ax.set_ylim(0, top * 1.1)
     fig.tight_layout(); fig.savefig(out); plt.close(fig)
 
 
