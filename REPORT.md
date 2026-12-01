@@ -224,6 +224,26 @@ On clean video the lip reader's training language makes no difference: both minu
 
 Removing one part from the two-encoder cost-volume model and averaging over conditions, every removal except the degraded-view training lowered rejections on Split-B1, and every removal lowered them on the unseen languages (by 2.7 to 6.6 points). The held-out data does not support the claim that the 2D convolution, peak pooling or the wrong-speaker network reduce false rejections.
 
+### Loss and normalisation ablations on ArticSync, held out
+
+`results/ablations/` holds six ArticSync variants, three seeds each, trained after the main held-out run and scored on the dev sets, Split-B1 and the six unseen languages. The flagship was not changed on these results. Numbers are seed means at the 1% English wrong-speaker threshold; the range is over the three seeds.
+
+| Variant | Split-B1 real clips rejected | Split-B1 5-frame shifts accepted | Six languages, real rejected | Six languages, shifts accepted | Dev real rejected |
+|---|---|---|---|---|---|
+| ArticSync (per-clip delta-RMS) | 11.3 (9.4 to 12.6) | 29.2 (27.6 to 31.4) | 1.6 | 38.4 | 2.7 |
+| No frame loss | 12.0 (10.8 to 13.2) | 22.9 (20.2 to 24.6) | 2.5 | 29.5 | 2.6 |
+| No delay loss | 10.8 (9.6 to 11.5) | 26.8 (25.9 to 28.6) | 1.8 | 33.9 | 2.8 |
+| No score loss | 8.3 (8.2 to 8.6) | 34.1 (33.9 to 34.6) | 1.3 | 36.8 | 1.5 |
+| No degraded loss | 10.5 (10.0 to 11.0) | 27.4 (26.7 to 28.8) | 1.8 | 34.3 | 2.6 |
+| No normalisation | 6.0 (4.5 to 7.9) | 40.9 (34.7 to 45.5) | 1.8 | 33.9 | 2.3 |
+| Plain L2 normalisation | 4.9 (4.5 to 5.6) | 43.8 (41.8 to 45.2) | 2.4 | 30.9 | 1.8 |
+
+- On Split-B1, per-clip delta-RMS normalisation trades real clips for timing. Without it, or with plain L2 instead, real-clip rejections fall by about half and accepted 5-frame shifts rise by 12 to 15 points. The seed ranges do not overlap. With the mouth 75% covered the effect is larger: 43.8% for ArticSync against 25.1% without normalisation and 17.7% with L2.
+- The trade-off does not carry over to the six unseen languages. There all variants reject 1.3% to 2.5% of real clips, and both normalisation variants accept fewer shifts than ArticSync. On the dev sets the differences are under one point.
+- Removing any one loss moves Split-B1 real-clip rejections by less than seed noise; every paired interval against ArticSync includes zero. The frame loss costs timing: without it, ArticSync accepts 6.7 points fewer shifts [3.5, 9.9].
+- Language gap on clean Split-B1 (most minus least rejected language): ArticSync 6.0 points, no normalisation 2.7, L2 5.4, no score loss 3.3.
+- Reading: the normalisation that helped SyncNet in section 3 is not what makes ArticSync work. It buys timing sensitivity on one test set at the cost of real clips. Choosing a variant from these numbers would tune on the test set, so the reported model stays as it is, and the sealed Split-B2 decides.
+
 ### Same speaker, two languages
 
 `bilingual_within_speaker.csv` compares each bilingual speaker's non-English clips with their own English clips (Split-B1, clean, 17 to 56 speakers per pair). For ArticSync the differences are -5.0 to +2.7 points (cost-volume variant -2.9 to +3.6). For SyncNet they are -2.6 to +5.9 points. Other judges reach 10 to 18 points in either direction, but only in the pairs with 17 to 19 speakers. Within the same face, camera and microphone, the language gap is much smaller than across speakers. Part of the cross-speaker gap in the first table may therefore come from who the speakers are and how they were filmed rather than from the language itself. The diagnosis in section 3 controls for this differently, by swapping the training language and keeping the test set fixed.
@@ -280,7 +300,7 @@ On a CPU, with the encoder features already cached, the ArticSync head scores a 
 - The advantage is on clean video. On degraded Split-B1 video Synchformer is level or slightly better.
 - ArticSync was presented as the main model after the held-out run; the preregistered flagship was the cost-volume variant. The two tie on clean held-out video, and both are reported. Split-B2 is sealed and unread and will confirm or refute the choice.
 - We tested which lip encoder matters (section 6) but not which speech encoder matters: every ArticSync variant uses the multilingual MMS. The encoder-swap variants were trained and scored after the main held-out run.
-- The removal ablations were run on the two-encoder cost-volume model, not on ArticSync.
+- The cost-volume removal ablations were run on the two-encoder cost-volume model. The ArticSync loss and normalisation ablations were trained and scored after the main held-out run.
 - The LatentSync set is small (232 clips) and has one generator.
 - Bootstrap intervals are computed on one seed per model; seed-to-seed spread is in the `*_std` columns of the leaderboards.
 - 8 fps, mouth covering and blur are close to training augmentations, so the degraded-video tests are not unseen conditions. Only H.264 compression is never applied in training.
