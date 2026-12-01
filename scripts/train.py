@@ -128,6 +128,18 @@ ARMS = {
         use_peak_pool=False, use_null_head=False, finetune_mvsr=False, lora_r=0,
         use_aug=True, delta_in=1, delta_out=3,
     ),
+    # Which lip encoder carries the result: same dot-product model with only the multilingual (MultiVSR)
+    # or only the English-trained (VTP) lip encoder.
+    "BiEncoder-1D-NoVTP": dict(
+        arch="biencoder", langs=("en", "ja", "hi"), use_vtp=False, use_deconv=False,
+        use_peak_pool=False, use_null_head=False, finetune_mvsr=False, lora_r=0,
+        use_aug=True, delta_in=1, delta_out=3,
+    ),
+    "BiEncoder-1D-VTPOnly": dict(
+        arch="biencoder", langs=("en", "ja", "hi"), use_vtp=True, use_mvsr=False, use_deconv=False,
+        use_peak_pool=False, use_null_head=False, finetune_mvsr=False, lora_r=0,
+        use_aug=True, delta_in=1, delta_out=3,
+    ),
     "ArticSync-ACV": dict(
         arch="acv", langs=("en", "ja", "hi"), use_vtp=True, use_deconv=True,
         use_peak_pool=True, use_null_head=True, finetune_mvsr=False, lora_r=0,
@@ -190,6 +202,7 @@ def build_model_from_cfg(cfg: dict, sw_root: str) -> ArticSyncACVModel:
     return ArticSyncACVModel(
         arch=cfg["arch"],
         use_vtp=cfg["use_vtp"],
+        use_mvsr=cfg.get("use_mvsr", True),
         use_deconv=cfg["use_deconv"],
         use_peak_pool=cfg["use_peak_pool"],
         use_null_head=cfg["use_null_head"],

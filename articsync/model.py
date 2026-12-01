@@ -305,6 +305,7 @@ class ArticSyncACVModel(nn.Module):
         self,
         arch: str = "acv",
         use_vtp: bool = True,
+        use_mvsr: bool = True,
         use_deconv: bool = True,
         use_peak_pool: bool = True,
         use_null_head: bool = True,
@@ -323,6 +324,9 @@ class ArticSyncACVModel(nn.Module):
         super().__init__()
         self.arch = arch
         self.use_vtp = use_vtp
+        self.use_mvsr = use_mvsr
+        if not (use_vtp or use_mvsr):
+            raise ValueError("need at least one lip encoder")
         self.finetune_mvsr = finetune_mvsr
         self.max_lag = max_lag
         self.delta_in = delta_in
@@ -341,7 +345,7 @@ class ArticSyncACVModel(nn.Module):
         else:
             eff_heads, eff_hdim = n_heads, head_dim
 
-        dim_v = (768 + 512) if use_vtp else 768
+        dim_v = (768 if use_mvsr else 0) + (512 if use_vtp else 0)
         self.stem_v = ArticulatoryStem(dim_v, dim_hid=dim_hid, n_heads=eff_heads, head_dim=eff_hdim)
         self.stem_a = ArticulatoryStem(1024, dim_hid=dim_hid, n_heads=eff_heads, head_dim=eff_hdim)
 
@@ -384,6 +388,11 @@ class ArticSyncACVModel(nn.Module):
             vtp_norm = delta_rms_torch(raw_vtp) if vtp is None else vtp.float()
             x_v = torch.cat([mvsr_norm, vtp_norm], dim=-1) if self.use_vtp else mvsr_norm
         else:
+            if not self.use_mvsr:
+                if vtp is None:
+                    raise ValueError("vtp features required when use_mvsr=False")
+                x_v = vtp.float()
+                return self.stem_v(x_v)
             if mvsr is None:
                 raise ValueError("mvsr features required when finetune_mvsr=False")
             if self.use_vtp:

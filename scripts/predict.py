@@ -42,6 +42,7 @@ def main():
     model = ArticSyncACVModel(
         arch=cfg.get("arch", "acv"),
         use_vtp=cfg["use_vtp"],
+        use_mvsr=cfg.get("use_mvsr", True),
         use_deconv=cfg.get("use_deconv", True),
         use_peak_pool=cfg.get("use_peak_pool", True),
         use_null_head=cfg.get("use_null_head", True),

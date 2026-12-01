@@ -35,6 +35,7 @@ def load_ckpt_model(ckpt_path: Path, dev: str, sw_root: str) -> tuple[ArticSyncA
     m = ArticSyncACVModel(
         arch=cfg.get("arch", "acv"),
         use_vtp=cfg["use_vtp"],
+        use_mvsr=cfg.get("use_mvsr", True),
         use_deconv=cfg.get("use_deconv", True),
         use_peak_pool=cfg.get("use_peak_pool", True),
         use_null_head=cfg.get("use_null_head", True),
@@ -524,6 +525,7 @@ def main():
     ap.add_argument("--workers", type=int, default=0, help="CPU parallel workers (0 = auto: 8 on CPU, 1 on CUDA)")
     ap.add_argument("--datasets", default="vb2_b1,zeroshot_6lang", help="Holdout sets to score (comma-separated)")
     ap.add_argument("--skip_extras", action="store_true", help="Holdout: skip bilingual, LatentSync, permuted and latency blocks")
+    ap.add_argument("--arms", default="", help="Comma-separated subset of trained arms to score (default: all in ARMS)")
     args = ap.parse_args()
 
     wdir = Path(args.work)
@@ -535,7 +537,7 @@ def main():
     workers = args.workers if args.workers > 0 else (8 if dev == "cpu" else 1)
 
     from train import ARMS
-    arm_names = list(ARMS.keys())
+    arm_names = [a.strip() for a in args.arms.split(",") if a.strip()] or list(ARMS.keys())
     has_ft_ckpts = any((ckpt_dir / f"{a}_s{s}.pt").exists() for a in arm_names if ARMS[a].get("finetune_mvsr") for s in (0, 1, 2))
 
     if args.phase == "dev":
@@ -661,6 +663,7 @@ def main():
             "ArticSync-CCA", "BiEncoder-1D", "ArticSync-ACV-Lite", "ArticSync-ACV",
             "ArticSync-ACV-NoDeconv", "ArticSync-ACV-NoPeakPool",
             "ArticSync-ACV-NoNullHead", "ArticSync-ACV-NoAug", "ArticSync-ACV-ENJA",
+            "BiEncoder-1D-NoVTP", "BiEncoder-1D-VTPOnly",
         )
         for ref_nm in refs:
             if ref_nm == cand:

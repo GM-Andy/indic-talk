@@ -1,0 +1,15 @@
+[
+ {
+  "id": "as-encswap",
+  "script": "hpc_next/93_encoder_swap.sbatch",
+  "args": [],
+  "env": {"OUT": "{out}", "OMP_NUM_THREADS": "8"},
+  "gpu": "any",
+  "gpu_gb": 16,
+  "cpus": 16,
+  "mem_gb": 60,
+  "hours": 5,
+  "priority": 150,
+  "note": "dot-product model with MultiVSR only and VTP only: train 3 seeds each, score on dev and held-out next to BiEncoder-1D"
+ }
+]
