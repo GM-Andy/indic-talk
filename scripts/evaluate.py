@@ -525,6 +525,7 @@ def main():
     ap.add_argument("--workers", type=int, default=0, help="CPU parallel workers (0 = auto: 8 on CPU, 1 on CUDA)")
     ap.add_argument("--datasets", default="vb2_b1,zeroshot_6lang", help="Holdout sets to score (comma-separated)")
     ap.add_argument("--skip_extras", action="store_true", help="Holdout: skip bilingual, LatentSync, permuted and latency blocks")
+    ap.add_argument("--refs", default="", help="Holdout: comma-separated reference arms for paired CIs (default: the standard list)")
     ap.add_argument("--arms", default="", help="Comma-separated subset of trained arms to score (default: all in ARMS)")
     args = ap.parse_args()
 
@@ -665,6 +666,8 @@ def main():
             "ArticSync-ACV-NoNullHead", "ArticSync-ACV-NoAug", "ArticSync-ACV-ENJA",
             "BiEncoder-1D-NoVTP", "BiEncoder-1D-VTPOnly",
         )
+        if args.refs:
+            refs = tuple(r.strip() for r in args.refs.split(",") if r.strip())
         for ref_nm in refs:
             if ref_nm == cand:
                 continue

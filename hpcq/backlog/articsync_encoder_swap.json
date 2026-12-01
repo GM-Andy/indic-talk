@@ -1,15 +1,296 @@
 [
  {
-  "id": "as-encswap",
-  "script": "hpc_next/93_encoder_swap.sbatch",
+  "id": "encsw-tr-novtp-s0",
+  "script": "hpc_next/94_encswap_part.sbatch",
   "args": [],
-  "env": {"OUT": "{out}", "OMP_NUM_THREADS": "8"},
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-NoVTP",
+   "SEED": "0",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4"
+  },
   "gpu": "any",
-  "gpu_gb": 16,
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 160,
+  "note": "encoder swap: train BiEncoder-1D-NoVTP seed 0"
+ },
+ {
+  "id": "encsw-tr-novtp-s1",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-NoVTP",
+   "SEED": "1",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 160,
+  "note": "encoder swap: train BiEncoder-1D-NoVTP seed 1"
+ },
+ {
+  "id": "encsw-tr-novtp-s2",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-NoVTP",
+   "SEED": "2",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 160,
+  "note": "encoder swap: train BiEncoder-1D-NoVTP seed 2"
+ },
+ {
+  "id": "encsw-ev-novtp-vb2_b1",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "eval",
+   "ARM": "BiEncoder-1D-NoVTP",
+   "DS": "vb2_b1",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "WORKERS": "8"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
   "cpus": 16,
-  "mem_gb": 60,
-  "hours": 5,
-  "priority": 150,
-  "note": "dot-product model with MultiVSR only and VTP only: train 3 seeds each, score on dev and held-out next to BiEncoder-1D"
+  "mem_gb": 40,
+  "hours": 1.5,
+  "priority": 160,
+  "after": [
+   "encsw-tr-novtp-s0",
+   "encsw-tr-novtp-s1",
+   "encsw-tr-novtp-s2"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoVTP_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoVTP_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoVTP_s2.pt"
+  ],
+  "note": "encoder swap: score BiEncoder-1D-NoVTP vs BiEncoder-1D on vb2_b1"
+ },
+ {
+  "id": "encsw-ev-novtp-zeroshot_6lang",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "eval",
+   "ARM": "BiEncoder-1D-NoVTP",
+   "DS": "zeroshot_6lang",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "WORKERS": "6"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 12,
+  "mem_gb": 40,
+  "hours": 1,
+  "priority": 160,
+  "after": [
+   "encsw-tr-novtp-s0",
+   "encsw-tr-novtp-s1",
+   "encsw-tr-novtp-s2"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoVTP_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoVTP_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoVTP_s2.pt"
+  ],
+  "note": "encoder swap: score BiEncoder-1D-NoVTP vs BiEncoder-1D on zeroshot_6lang"
+ },
+ {
+  "id": "encsw-ev-novtp-dev",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "eval",
+   "ARM": "BiEncoder-1D-NoVTP",
+   "DS": "dev",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "WORKERS": "6"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 12,
+  "mem_gb": 40,
+  "hours": 1,
+  "priority": 160,
+  "after": [
+   "encsw-tr-novtp-s0",
+   "encsw-tr-novtp-s1",
+   "encsw-tr-novtp-s2"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoVTP_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoVTP_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-NoVTP_s2.pt"
+  ],
+  "note": "encoder swap: score BiEncoder-1D-NoVTP vs BiEncoder-1D on dev"
+ },
+ {
+  "id": "encsw-tr-vtp-s0",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-VTPOnly",
+   "SEED": "0",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 160,
+  "note": "encoder swap: train BiEncoder-1D-VTPOnly seed 0"
+ },
+ {
+  "id": "encsw-tr-vtp-s1",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-VTPOnly",
+   "SEED": "1",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 160,
+  "note": "encoder swap: train BiEncoder-1D-VTPOnly seed 1"
+ },
+ {
+  "id": "encsw-tr-vtp-s2",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-VTPOnly",
+   "SEED": "2",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 160,
+  "note": "encoder swap: train BiEncoder-1D-VTPOnly seed 2"
+ },
+ {
+  "id": "encsw-ev-vtp-vb2_b1",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "eval",
+   "ARM": "BiEncoder-1D-VTPOnly",
+   "DS": "vb2_b1",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "WORKERS": "8"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 16,
+  "mem_gb": 40,
+  "hours": 1.5,
+  "priority": 160,
+  "after": [
+   "encsw-tr-vtp-s0",
+   "encsw-tr-vtp-s1",
+   "encsw-tr-vtp-s2"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-VTPOnly_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-VTPOnly_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-VTPOnly_s2.pt"
+  ],
+  "note": "encoder swap: score BiEncoder-1D-VTPOnly vs BiEncoder-1D on vb2_b1"
+ },
+ {
+  "id": "encsw-ev-vtp-zeroshot_6lang",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "eval",
+   "ARM": "BiEncoder-1D-VTPOnly",
+   "DS": "zeroshot_6lang",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "WORKERS": "6"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 12,
+  "mem_gb": 40,
+  "hours": 1,
+  "priority": 160,
+  "after": [
+   "encsw-tr-vtp-s0",
+   "encsw-tr-vtp-s1",
+   "encsw-tr-vtp-s2"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-VTPOnly_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-VTPOnly_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-VTPOnly_s2.pt"
+  ],
+  "note": "encoder swap: score BiEncoder-1D-VTPOnly vs BiEncoder-1D on zeroshot_6lang"
+ },
+ {
+  "id": "encsw-ev-vtp-dev",
+  "script": "hpc_next/94_encswap_part.sbatch",
+  "args": [],
+  "env": {
+   "MODE": "eval",
+   "ARM": "BiEncoder-1D-VTPOnly",
+   "DS": "dev",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "WORKERS": "6"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 12,
+  "mem_gb": 40,
+  "hours": 1,
+  "priority": 160,
+  "after": [
+   "encsw-tr-vtp-s0",
+   "encsw-tr-vtp-s1",
+   "encsw-tr-vtp-s2"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-VTPOnly_s0.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-VTPOnly_s1.pt",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/checkpoints/BiEncoder-1D-VTPOnly_s2.pt"
+  ],
+  "note": "encoder swap: score BiEncoder-1D-VTPOnly vs BiEncoder-1D on dev"
  }
 ]
