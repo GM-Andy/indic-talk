@@ -1,10 +1,65 @@
 [
- {"id": "as-bienc-ci-b1", "script": "hpc_next/91_articsync_holdout.sbatch", "args": [],
-  "env": {"DATASETS": "vb2_b1", "EXTRAS": "0", "FLAGSHIP": "BiEncoder-1D", "RESDIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/results_holdout_biencoder", "OUT": "{out}", "OMP_NUM_THREADS": "2", "WORKERS": "16"},
-  "gpu": "none", "gpu_gb": 0, "cpus": 32, "mem_gb": 60, "hours": 4, "priority": 140,
-  "note": "paired bootstrap CIs with BiEncoder-1D as the candidate, Split-B1"},
- {"id": "as-bienc-ci-zs", "script": "hpc_next/91_articsync_holdout.sbatch", "args": [],
-  "env": {"DATASETS": "zeroshot_6lang", "EXTRAS": "0", "FLAGSHIP": "BiEncoder-1D", "RESDIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/results_holdout_biencoder", "OUT": "{out}", "OMP_NUM_THREADS": "2", "WORKERS": "16"},
-  "gpu": "none", "gpu_gb": 0, "cpus": 32, "mem_gb": 40, "hours": 2, "priority": 140,
-  "note": "paired bootstrap CIs with BiEncoder-1D as the candidate, six unseen languages"}
+ {
+  "id": "as-bienc-ci-b1",
+  "script": "hpc_next/91_articsync_holdout.sbatch",
+  "args": [],
+  "env": {
+   "DATASETS": "vb2_b1",
+   "EXTRAS": "0",
+   "FLAGSHIP": "BiEncoder-1D",
+   "RESDIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/results_holdout_biencoder",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "WORKERS": "16"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 32,
+  "mem_gb": 60,
+  "hours": 4,
+  "priority": 140,
+  "note": "paired bootstrap CIs with BiEncoder-1D as the candidate, Split-B1"
+ },
+ {
+  "id": "as-bienc-ci-zs",
+  "script": "hpc_next/91_articsync_holdout.sbatch",
+  "args": [],
+  "env": {
+   "DATASETS": "zeroshot_6lang",
+   "EXTRAS": "0",
+   "FLAGSHIP": "BiEncoder-1D",
+   "RESDIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/results_holdout_biencoder",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "WORKERS": "16"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 32,
+  "mem_gb": 40,
+  "hours": 2,
+  "priority": 140,
+  "note": "paired bootstrap CIs with BiEncoder-1D as the candidate, six unseen languages"
+ },
+ {
+  "id": "as-bienc-perm",
+  "script": "hpc_next/91_articsync_holdout.sbatch",
+  "args": [],
+  "env": {
+   "DATASETS": "none",
+   "EXTRAS": "1",
+   "FLAGSHIP": "BiEncoder-1D",
+   "RESDIR": "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/results_holdout_biencoder_extras",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "WORKERS": "8"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 16,
+  "mem_gb": 32,
+  "hours": 1.5,
+  "priority": 140,
+  "note": "shuffled-label control with the dot-product model, Split-B1"
+ }
 ]
