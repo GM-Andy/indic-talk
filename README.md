@@ -59,7 +59,6 @@ sbatch slurm/01_features.sbatch      # frozen lip and speech features
 sbatch slurm/02_train.sbatch         # CCA, every arm x 3 seeds, dev metrics
 sbatch slurm/03_baselines.sbatch     # SyncNet, AV-HuBERT, Synchformer on the same pairs
 sbatch slurm/05_heldout.sbatch       # one held-out evaluation with bootstrap CIs
-python scripts/make_figures.py --results results/heldout --out figures
 ```
 
 ArticSync takes about 4 minutes per seed to train on one RTX 6000 (3 seeds in 747 s). The held-out evaluation with 1,000 bootstrap resamples takes 1 to 3 hours on 32 CPU cores.
@@ -68,6 +67,15 @@ Score one video:
 
 ```
 python scripts/predict.py --video clip.mp4 --ckpt BiEncoder-1D_s0.pt
+```
+
+### Regenerate figures from the included results
+
+Run these commands from the repository root. The plotting script uses the checked-in CSVs in `results/` and runs locally without a GPU, model weights, or video downloads.
+
+```
+python -m pip install pandas matplotlib
+python scripts/make_figures.py --results results/heldout --out figures
 ```
 
 ## How we measure
