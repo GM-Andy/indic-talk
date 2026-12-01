@@ -26,7 +26,7 @@ We test every judge on three kinds of pairs built from the same real clips:
 | heavy compression | re-encode with H.264 at CRF 34 | blocky, smeared lips as on low-bandwidth streams |
 | mouth 75% covered | grey patch over 75% of the mouth box | removes most lip evidence directly |
 
-ArticSync never sees compression or occlusion during training. It does see a feature-level version of the 8 fps hold, so 8 fps is not an unseen condition for it.
+None of these is fully unseen by ArticSync. For about half of its training samples the lip features come from frames passed through a pixel augmentation (`low_evidence_pixel_aug` in `articsync/features.py`): lower contrast, a 2- or 3-frame hold, a blur from downscaling to 56 to 111 px, and, a quarter of the time, a grey patch over 45% to 80% of the mouth box. The mouth-covered test (75%) lies inside that range, the hold is close to the 8 fps test, and the blur is close to compression. H.264 itself is never applied in training.
 
 **Confidence intervals.** 1,000 bootstrap resamples of speakers (not clips), paired across judges, so two judges are compared on the same resampled speakers.
 
@@ -77,7 +77,7 @@ The cheapest test of the "use multilingual encoders" idea needs no training. We 
 ![architecture](figures/architecture.png)
 
 ```
-lips:   frames -> MultiVSR (frozen) + VTP (frozen) -> concatenate -> normalise per clip -> stem -> 256-d unit vector per frame
+lips:   frames -> VTP front end (frozen) -> MultiVSR encoder (frozen); both outputs -> concatenate -> normalise per clip -> stem -> 256-d unit vector per frame
 speech: wave   -> MMS-300M (frozen)                              -> normalise per clip -> stem -> 256-d unit vector per frame
 
 similarity at delay d:  c(d) = mean over frames t of <lips(t), speech(t + d)>    31 delays, -15..+15 frames
@@ -87,7 +87,7 @@ wrong-speaker logit:    L_null = one learned number
 
 `articsync/model.py`: `ArticulatoryStem`, `multihead_cost_volume` (with one head), `BiEncoderHead`. The arm is called `BiEncoder-1D` in `scripts/train.py` and in every CSV.
 
-- **Frozen encoders.** MultiVSR reads lips in 13 languages. VTP is a second lip reader, trained on English. MMS-300M covers speech in over 1,000 languages. None of them is updated.
+- **Frozen encoders.** The lip side is one pipeline read at two depths. Its visual front end ("VTP", 512-d per frame, `feature_extractor.pth`) comes from VTP, a lip reader trained on English. MultiVSR's transformer encoder runs on top of those front-end features and is trained on 13 languages (768-d). We feed both outputs to the stem. MMS-300M covers speech in over 1,000 languages. None of them is updated.
 - **Per-clip normalisation** (`delta_rms`). Lip features lose energy when the video is blurred or low frame rate. Old SyncNet compares raw distances, so a blurred clip looks dissimilar at every delay and is rejected. We scale each frame to unit length, subtract the clip's average frame, and divide by the clip's overall size. What is left is how the features move over time.
 - **Stem.** One small network per side: a linear layer, a 3-frame convolution over time, layer normalisation, and a linear layer to 256 numbers, scaled to length 1. These are the only trained weights apart from two numbers in the head.
 - **Similarity at 31 delays.** For each delay from -15 to +15 frames (plus or minus 600 ms) we take the dot product of each lip frame with the speech frame that many steps later, and average over the clip. For a real clip the curve peaks near delay 0. If the audio is 5 frames late it peaks near +5. For another speaker it is flat.
@@ -100,7 +100,7 @@ wrong-speaker logit:    L_null = one learned number
 - **Frame loss.** For each frame, the right audio frame must beat other audio frames at nearby lags (2 to 5 frames off, the hard cases) and audio frames from other clips in the batch at the same time step. Cross-entropy over these candidates.
 - **Posterior loss.** Cross-entropy over the 32 states (31 delays plus wrong speaker). Real pair: any lag within 1 frame of zero. Shifted pair: within 1 frame of the true shift. Wrong-speaker pair: the wrong-speaker state.
 - **Score loss.** Binary cross-entropy on S: 1 for real, 0 for shifted and wrong-speaker pairs, plus a penalty when a negative pair scores above -2.
-- **Degraded-view loss.** The posterior and score losses again on a degraded copy of the lip features: the 8 fps hold, or the features faded towards their mean with added noise. This teaches the head to stay calibrated when lip evidence is weak. It never sees compression or occlusion.
+- **Degraded-view loss.** The posterior and score losses again on a degraded copy of the lip features: the 8 fps hold, or the features faded towards their mean with added noise. This teaches the head to stay calibrated when lip evidence is weak. Separately, about half the training samples use lip features from augmented frames (blur, frame hold, part of the mouth covered; see section 1).
 
 ### Training
 
@@ -208,7 +208,7 @@ At the same threshold, ArticSync accepts 29.2% of clips whose audio is 5 frames 
 
 ### Which lip encoder matters
 
-ArticSync reads two frozen lip readers: MultiVSR (13 languages) and VTP (English). We trained the same model with only one of them, 3 seeds each, and scored it once on the held-out sets (`results/heldout/encoder_swap/`, paired intervals on seed 0, both minus the variant):
+ArticSync reads the lip pipeline at two depths: the English-trained VTP front end and the 13-language MultiVSR encoder built on top of it. They are not independent: the MultiVSR features are computed from the VTP features. We trained the same model with only one of them, 3 seeds each, and scored it once on the held-out sets (`results/heldout/encoder_swap/`, paired intervals on seed 0, both minus the variant):
 
 | Lip encoder | Split-B1 clean | Six unseen, clean | Split-B1, mouth covered | Six unseen, mouth covered |
 | --- | --- | --- | --- | --- |
@@ -216,7 +216,7 @@ ArticSync reads two frozen lip readers: MultiVSR (13 languages) and VTP (English
 | MultiVSR only (13 languages) | 11.7% | 2.0% | 40.8% | 10.8% |
 | VTP only (English) | 11.4% | 1.5% | 46.2% | 20.5% |
 
-On clean video the lip reader's training language makes no difference: both minus MultiVSR-only is -0.2 [-1.8, +1.7] on Split-B1, both minus VTP-only 0.0 [-3.9, +2.6]. An English-trained lip reader, frozen and paired with a multilingual speech encoder and a mapping trained on three languages, does not bring back the language gap. The multilingual lip reader matters when lip evidence is scarce: with the mouth 75% covered on the six unseen languages, the English-only variant rejects 20.5% against 10.8%, and both minus VTP-only is -7.6 [-13.9, -3.9]. So the bias of the published judges is not explained by their lip side being English. The likelier sources are what those judges learn end to end from one language's paired audio and video, and their speech side; we did not swap MMS for an English speech encoder, so the second is untested.
+On clean video the lip reader's training language makes no difference: both minus MultiVSR-only is -0.2 [-1.8, +1.7] on Split-B1, both minus VTP-only 0.0 [-3.9, +2.6]. An English-trained lip reader, frozen and paired with a multilingual speech encoder and a mapping trained on three languages, does not bring back the language gap. The multilingual lip reader matters when lip evidence is scarce: with the mouth 75% covered on the six unseen languages, the English-only variant rejects 20.5% against 10.8%, and both minus VTP-only is -7.6 [-13.9, -3.9]. So the bias of the published judges is not explained by their lip side being English. Note that "MultiVSR only" still rests on the English-trained front end, so this test asks whether multilingual training on top of that front end matters, not whether a fully non-English lip encoder would differ. The likelier sources are what those judges learn end to end from one language's paired audio and video, and their speech side; we did not swap MMS for an English speech encoder, so the second is untested.
 
 ### Removing parts of the cost-volume head, held out
 
@@ -283,5 +283,5 @@ On a CPU, with the encoder features already cached, the ArticSync head scores a 
 - The removal ablations were run on the two-encoder cost-volume model, not on ArticSync.
 - The LatentSync set is small (232 clips) and has one generator.
 - Bootstrap intervals are computed on one seed per model; seed-to-seed spread is in the `*_std` columns of the leaderboards.
-- 8 fps is close to a training augmentation, so it is not an unseen condition.
+- 8 fps, mouth covering and blur are close to training augmentations, so the degraded-video tests are not unseen conditions. Only H.264 compression is never applied in training.
 - The six-language set has no compression condition and fewer than 100 clips for Portuguese, Russian, Arabic and French.

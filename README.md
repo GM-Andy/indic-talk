@@ -80,7 +80,7 @@ python scripts/predict.py --video clip.mp4 --ckpt BiEncoder-1D_s0.pt
 ## What does not work
 
 - At the 1% wrong-speaker threshold ArticSync accepts 29% of 5-frame shifts, more than Synchformer (23%). It separates speakers better than it separates small time shifts.
-- Its clean-video advantage disappears on 8 fps, heavily compressed or mouth-covered video, where Synchformer is as good or slightly better.
+- Its clean-video advantage disappears on 8 fps, heavily compressed or mouth-covered video, where Synchformer is as good or slightly better. Training uses a pixel augmentation that sometimes covers part of the mouth and blurs or holds frames, so these are not fully unseen conditions; H.264 compression itself is never applied.
 - A cost-volume head (2D convolution over time and offset, peak pooling, a wrong-speaker state) ties the dot-product head on held-out data. Removing those parts one at a time did not raise false rejections.
 - Fine-tuning the lip encoder with LoRA lowers clean rejections on one dev set but loses shift sensitivity and doubles held-out rejections (20.4% on clean Split-B1).
-- The lip reader's training language matters less than we expected. ArticSync with only the 13-language lip reader (11.7%) or only the English-trained one, VTP (11.4%), rejects as few clean held-out clips as with both (11.3%). The multilingual lip reader matters when the mouth is mostly covered on unseen languages (10.8% vs 20.5%). We did not swap the speech encoder for an English one.
+- The lip reader's training language matters less than we expected. ArticSync with only the 13-language MultiVSR encoder (11.7%) or only the English-trained VTP front end it is built on (11.4%) rejects as few clean held-out clips as with both (11.3%). The multilingual lip reader matters when the mouth is mostly covered on unseen languages (10.8% vs 20.5%). We did not swap the speech encoder for an English one.
