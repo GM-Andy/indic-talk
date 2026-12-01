@@ -56,7 +56,9 @@ def measure(name, fn, modules, total_params, trainable, seconds):
     r = dict(model=name, clip_s=seconds, params_run=used_params(fn, modules), params_loaded=total_params, params_trained=trainable,
              gflops=flops / 1e9, ms_median=1000 * float(np.median(ts)), ms_p90=1000 * float(np.percentile(ts, 90)),
              peak_mem_mb=torch.cuda.max_memory_allocated() / 2**20, gpu=torch.cuda.get_device_name(0))
-    print(r, flush=True); return r
+    print(r, flush=True)
+    OUT.mkdir(parents=True, exist_ok=True); pd.DataFrame(rows + [r]).to_csv(OUT / "compute_bench_partial.csv", index=False)
+    return r
 
 
 rows = []
@@ -76,7 +78,10 @@ for sec in (5, 10):
         mask = torch.ones(1, 1, vtp.shape[1], dtype=torch.long, device=dev)
         mem, _ = mv.model.encode(vtp, mask)
         hs, _ = mm.model.extract_features(w, num_layers=15)
-        h = hs[-1][:, : 2 * T].reshape(1, T, 2, -1).mean(2)
+        n = min(hs[-1].shape[1] // 2, T)
+        h = hs[-1][:, : 2 * n].reshape(1, n, 2, -1).mean(2)
+        if n < T:
+            h = torch.cat([h, h[:, -1:].expand(1, T - n, h.shape[-1])], 1)
         v = torch.cat([mem.float(), vtp.float()], -1) if cfg["use_vtp"] else mem.float()
         v = (v / v.norm(dim=-1, keepdim=True)); v = (v - v.mean(1, keepdim=True)); v = v / v.pow(2).sum(-1).mean().sqrt()
         a = h.float(); a = a / a.norm(dim=-1, keepdim=True); a = a - a.mean(1, keepdim=True); a = a / a.pow(2).sum(-1).mean().sqrt()
