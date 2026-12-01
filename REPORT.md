@@ -42,6 +42,8 @@ The same holds for newer judges on the dev sets (`results/dev/leaderboard_dev.cs
 
 Synchformer predicts one of 21 offset classes 200 ms apart. We score it by the probability of the zero-offset class. An earlier version of our code took the best of the three middle classes, which accepts 5-frame shifts by construction because the neighbouring classes are 5-frame shifts.
 
+Why not Synchformer's own argmax? Synchformer has no accept rule of its own, only a predicted offset class. `results/heldout/synch_accept_rules.csv` compares rules on Split-B1, clean, AudioSet checkpoint. Accepting only when the argmax class is 0 rejects 40.1% of real clips (macro over languages) and accepts 2.6% of wrong-speaker pairs and 15.4% of 5-frame shifts. On real English clips the argmax is 0 for 64.6% and one class early (-5 frames) for 32.7%, so the model's zero point on our inputs sits between two classes. Accepting the argmax within one class rejects 3.8% of real clips but accepts 10.2% of wrong-speaker pairs and 80.7% of 5-frame shifts, since a neighbouring class is a 5-frame shift. Thresholding p(offset = 0) at the 1% English wrong-speaker point gives 28.0% real rejected (28.7% in the leaderboard, which calibrates on the `calib = 1` subset), 1.2% wrong-speaker and 22.9% shifts accepted. Neither argmax rule is at matched strictness, so neither can be compared with the other judges; p(offset = 0) is the only one we can calibrate. The LRS3 checkpoint behaves the same way (argmax = 0: 40.0% real rejected).
+
 ## 3. Diagnose: the gap follows the training language
 
 ![crossover](figures/crossover.png)
