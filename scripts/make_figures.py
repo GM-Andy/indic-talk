@@ -211,9 +211,12 @@ def fig_establish(arms, out):
         ys = [100 * d[(d.cond == c) & (d.lang == lang)].frr_1fa.iloc[0] for c, _ in conds]
         ax.plot(range(len(conds)), ys, color=col, lw=2, marker="o", ms=7, zorder=3)
         ax.text(len(conds) - 1 + 0.08, ys[-1], LANG_NAMES[lang], color=col, va="center", fontsize=11.5)
+        if lang in ("en", "ja"):  # call out the clean-video gap next to the points it refers to
+            ax.text(-0.1, ys[0], f"{ys[0]:.1f}%", color=col, va="center", ha="right", fontsize=12, fontweight="bold")
     ax.axvspan(0.6, 1.4, color=GRID, alpha=0.45, lw=0, zorder=0)
+    ax.text(1.0, ax.get_ylim()[1] * 0.97, "control:\nlips visible", ha="center", va="top", fontsize=10.5, color="#6E675C")
     ax.set_xticks(range(len(conds)), [n for _, n in conds])
-    ax.set_xlim(-0.2, len(conds) - 0.2)
+    ax.set_xlim(-0.75, len(conds) - 0.2)
     ax.set_ylabel("real clips wrongly rejected (%)")
     ax.set_ylim(bottom=0)
     fig.tight_layout(); fig.savefig(out); plt.close(fig)
