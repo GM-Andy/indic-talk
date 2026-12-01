@@ -731,7 +731,8 @@ def main():
                     delta_frr_swap_pp=float(np.mean(deltas_sw)),
                     delta_frr_sh5_pp=float(np.mean(deltas_s5)),
                 ))
-    pd.DataFrame(bil_rows).to_csv(out_dir / "bilingual_within_speaker.csv", index=False)
+    if bil_rows:  # empty when the Split-B1 thresholds were not computed in this run
+        pd.DataFrame(bil_rows).to_csv(out_dir / "bilingual_within_speaker.csv", index=False)
 
     # Real vs LatentSync 1.6 dubbed benchmark
     ls_man_p = man_dir / "test_latentsync_b1.csv"
@@ -740,9 +741,8 @@ def main():
         assert_no_split_b2(ls_df["speaker_id"].unique(), "holdout_latentsync")
         ls_df["donors"] = ""
         ls_rows = []
-        is_real = (ls_df["label"].to_numpy() == "real")
         for aname in ("ArticSync-ACV-FT", "ArticSync-ACV", "ArticSync-ACV-NoAug", "ArticSync-ACV-EN", "ArticSync-ACV-ENJA", "ArticSync-ACV-Lite", "BiEncoder-1D"):
-            sc_list = []
+            sc_list, is_real = [], None
             for s in (0, 1, 2):
                 cp = ckpt_dir / f"{aname}_s{s}.pt"
                 if cp.exists():
@@ -753,6 +753,8 @@ def main():
                         torch.cuda.empty_cache()
                     if "v_null" in d:
                         sc_list.append(d["v_null"]["pos"])
+                        # clips without features are dropped, so take labels from the scored subset
+                        is_real = d["v_null"]["sub_df"]["label"].to_numpy() == "real"
             if sc_list:
                 scores = np.nanmean(sc_list, axis=0)
                 ok = np.isfinite(scores)
@@ -769,6 +771,7 @@ def main():
                 bd = load_baseline_arrays(csvs, ls_df, ("v_null",), scol)
                 if "v_null" in bd:
                     scores = bd["v_null"]["pos"]
+                    is_real = bd["v_null"]["sub_df"]["label"].to_numpy() == "real"
                     ok = np.isfinite(scores)
                     auroc = fast_auc(scores[ok & is_real], scores[ok & (~is_real)])
                     ls_rows.append(dict(

@@ -62,6 +62,9 @@ def fig_language_gap(lb, dataset, out):
     """Clean clips, per language: how many real clips each judge rejects."""
     langs = [c.split("_")[-1] for c in lb.columns if c.startswith("mfrr_swap_1pct_") and len(c.split("_")[-1]) == 2]
     langs = [l for l in ["en", "hi", "ja", "ko", "zh", "es", "pt", "ru", "ar", "fr"] if l in langs]
+    here = lb[lb.dataset == dataset]
+    langs = [l for l in langs if here[f"mfrr_swap_1pct_{l}"].notna().any()]
+    top = 0.0
     fig, ax = plt.subplots(figsize=(9, 4.6))
     offs = {k: (i - 1.5) * 0.16 for i, k in enumerate(JUDGES)}
     shown = []
@@ -73,12 +76,12 @@ def fig_language_gap(lb, dataset, out):
         for i, l in enumerate(langs):
             v = r.get(f"mfrr_swap_1pct_{l}")
             if pd.notna(v):
-                xs.append(i + offs[arm]); ys.append(v)
+                xs.append(i + offs[arm]); ys.append(v); top = max(top, v)
         ax.scatter(xs, ys, s=58, color=col, zorder=3, edgecolor=PAPER, linewidth=1.5)
         shown.append((name, col))
     ax.set_xticks(range(len(langs)), [LANG_NAMES[l] for l in langs])
     ax.set_ylabel("real clips wrongly rejected (%)")
-    ax.set_ylim(bottom=0)
+    ax.set_ylim(0, top * 1.4)  # headroom for the judge names
     for k, (name, col) in enumerate(shown):
         ax.text(1.0, 0.98 - 0.07 * k, name, color=col, transform=ax.transAxes, ha="right", va="top", fontsize=11.5)
     fig.tight_layout(); fig.savefig(out); plt.close(fig)
@@ -87,13 +90,19 @@ def fig_language_gap(lb, dataset, out):
 def fig_degradations(lb, dataset, out):
     """Pooled over languages: rejection rate as visual evidence is degraded."""
     fig, ax = plt.subplots(figsize=(9, 4.6))
+    ends = []
     for arm, (name, col) in JUDGES.items():
         ys = [row(lb, dataset, arm, c) for c, _ in CONDS]
         if any(y is None for y in ys):
             continue
         ys = [y["mfrr_swap_1pct"] for y in ys]
         ax.plot(range(len(CONDS)), ys, color=col, lw=2, marker="o", ms=7, zorder=3)
-        ax.text(len(CONDS) - 1 + 0.08, ys[-1], f"{name}  {ys[-1]:.1f}%", color=col, va="center", fontsize=11.5)
+        ends.append([ys[-1], ys[-1], f"{name}  {ys[-1]:.1f}%", col])
+    ends.sort(key=lambda e: e[0])  # push end labels apart so close lines stay readable
+    for k in range(1, len(ends)):
+        ends[k][1] = max(ends[k][1], ends[k - 1][1] + 4.5)
+    for _, y, text, col in ends:
+        ax.text(len(CONDS) - 1 + 0.08, y, text, color=col, va="center", fontsize=11.5)
     ax.set_xticks(range(len(CONDS)), [n for _, n in CONDS])
     ax.set_xlim(-0.2, len(CONDS) + 0.9)
     ax.set_ylabel("real clips wrongly rejected (%)")
@@ -101,29 +110,34 @@ def fig_degradations(lb, dataset, out):
     fig.tight_layout(); fig.savefig(out); plt.close(fig)
 
 
-def fig_ablation(lb, dataset, out):
-    """Change in rejections when one part of ArticSync-ACV is removed (mean over conditions)."""
-    conds = [c for c, _ in CONDS if row(lb, dataset, "ArticSync-ACV", c) is not None]
-    full = {c: row(lb, dataset, "ArticSync-ACV", c)["mfrr_swap_1pct"] for c in conds}
-    labels, deltas = [], []
-    for arm, what in ABLATIONS:
-        rs = [row(lb, dataset, arm, c) for c in conds]
-        if any(r is None for r in rs):
-            continue
-        labels.append(what)
-        deltas.append(sum(r["mfrr_swap_1pct"] - full[c] for r, c in zip(rs, conds)) / len(conds))
-    fig, ax = plt.subplots(figsize=(9, 0.75 * len(labels) + 1.4))
-    ys = range(len(labels))[::-1]
-    cols = [FAIL if d < 0 else JUDGES["ArticSync-ACV-Lite"][1] for d in deltas]
-    ax.barh(list(ys), deltas, color=cols, height=0.55)
-    for y, d in zip(ys, deltas):
-        ax.text(d + (0.05 if d >= 0 else -0.05), y, f"{d:+.2f} pp", va="center", ha="left" if d >= 0 else "right", fontsize=11, color=INK)
-    span = max(abs(d) for d in deltas) if deltas else 1.0
-    ax.set_xlim(min(0, min(deltas, default=0)) - 0.35 * span, max(0, max(deltas, default=0)) + 0.35 * span)
+def fig_ablation(lb, datasets, out):
+    """Held-out change in rejections when one part of ArticSync-ACV is removed (mean over conditions).
+    One dot per held-out set. Positive: removing the part rejects more real clips, so the part helps."""
+    names = {"vb2_b1": ("held-out speakers, 5 languages", INK), "zeroshot_6lang": ("6 unseen languages", "#00897B"),
+             "vb2_dev": ("VoxBlink2 dev", INK), "talkvid": ("TalkVid dev", "#00897B")}
+    fig, ax = plt.subplots(figsize=(9, 0.8 * len(ABLATIONS) + 1.6))
+    ys = list(range(len(ABLATIONS)))[::-1]
+    lo, hi = 0.0, 0.0
+    for k, ds in enumerate(datasets):
+        conds = [c for c, _ in CONDS if row(lb, ds, "ArticSync-ACV", c) is not None]
+        full = {c: row(lb, ds, "ArticSync-ACV", c)["mfrr_swap_1pct"] for c in conds}
+        for y, (arm, _) in zip(ys, ABLATIONS):
+            rs = [row(lb, ds, arm, c) for c in conds]
+            if not conds or any(r is None for r in rs):
+                continue
+            d = sum(r["mfrr_swap_1pct"] - full[c] for r, c in zip(rs, conds)) / len(conds)
+            lo, hi = min(lo, d), max(hi, d)
+            ax.scatter(d, y + (0.12 if k == 0 else -0.12), s=70, color=names[ds][1], zorder=3, edgecolor=PAPER, linewidth=1.5)
+            ax.text(d, y + 0.34 if k == 0 else y - 0.34, f"{d:+.1f}", ha="center", va="center", fontsize=9.5, color=names[ds][1])
     ax.axvline(0, color=QUIET, lw=1)
-    ax.set_yticks(list(ys), labels)
+    span = max(hi - lo, 1.0)
+    ax.set_xlim(lo - 0.15 * span, hi + 0.15 * span)
+    ax.set_ylim(-0.6, len(ABLATIONS) - 0.2)
+    ax.set_yticks(ys, [w for _, w in ABLATIONS])
     ax.grid(axis="y", visible=False); ax.grid(axis="x", visible=True)
-    ax.set_xlabel("extra real clips rejected without this part (percentage points; right = the part helps)")
+    ax.set_xlabel("change in real clips rejected when the part is removed (percentage points)\nleft of 0: the model does better without it")
+    for k, ds in enumerate(datasets):
+        ax.text(1.0, 1.02 + 0.07 * k, names[ds][0], color=names[ds][1], transform=ax.transAxes, ha="right", fontsize=11)
     fig.tight_layout(); fig.savefig(out); plt.close(fig)
 
 
@@ -234,6 +248,8 @@ def fig_cost_volume(cv, out):
         m = d[d.pair == key].pivot(index="t", columns="lag", values="sim")
         ax.imshow(m.values, aspect="auto", cmap="BrBG", vmin=-vmax, vmax=vmax, origin="lower",
                   extent=[m.columns.min() - 0.5, m.columns.max() + 0.5, -0.5, len(m) - 0.5])
+        for lag in (0, 5):
+            ax.axvline(lag, color=INK, lw=0.8, ls=(0, (3, 3)), alpha=0.6)
         ax.set_title(name, fontsize=12, color=INK)
         ax.set_xlabel("lag (frames)")
         ax.grid(False)
@@ -266,7 +282,7 @@ def main():
         main_ds = "vb2_b1"
     fig_language_gap(lb, main_ds, out / "language_gap.png")
     fig_degradations(lb, main_ds, out / "degradations.png")
-    fig_ablation(lb, main_ds, out / "ablation.png")
+    fig_ablation(lb, [d for d in (main_ds, "talkvid" if a.dev else "zeroshot_6lang") if d in set(lb.dataset)], out / "ablation.png")
     fig_tradeoff(lb, main_ds, out / "tradeoff.png")
     cv_p = res / "cost_volume_examples.csv"
     if cv_p.exists():

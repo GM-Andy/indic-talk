@@ -12,7 +12,18 @@ The full write-up, with every number linked to its CSV, is in [REPORT.md](REPORT
 
 ## Headline result
 
-HELDOUT_HEADLINE
+Held-out speakers (VoxBlink2 Split-B1, 5 languages) and 6 languages never trained on, evaluated once. Real clips wrongly rejected when every judge accepts 1% of English wrong-speaker pairs:
+
+| Judge | Split-B1, clean | 6 unseen languages, clean | Split-B1, mouth 75% covered | 5-frame shifts accepted (Split-B1) |
+| --- | --- | --- | --- | --- |
+| SyncNet | 52.0% | 14.3% | 80.0% | 11.7% |
+| AV-HuBERT (English) | 17.1% | 10.0% | 41.2% | 11.1% |
+| Synchformer | 28.7% | 7.3% | 35.1% | 22.7% |
+| **ArticSync** | **11.0%** | **2.7%** | 41.5% | 33.7% |
+
+![per-language rejections](figures/language_gap.png)
+
+On clean video ArticSync rejects fewer real clips than every published judge, in every Split-B1 language, with speaker-bootstrap intervals that exclude zero (e.g. 19.5 points fewer than Synchformer on Split-B1, [13.2, 28.3]). On degraded video it is tied with Synchformer, and it accepts more 200 ms shifts. A plain dot-product head on the same frozen encoders does about as well, so the encoders, not the head, carry the gain. Details and intervals: [REPORT.md, section 6](REPORT.md#6-held-out-results).
 
 ## Repo map
 
@@ -66,6 +77,7 @@ python scripts/predict.py --video clip.mp4 --ckpt ArticSync-ACV-Lite_s0.pt
 
 ## What does not work
 
-- At the 1% wrong-speaker threshold ArticSync still accepts a large share of 5-frame shifts, more than Synchformer. It separates speakers better than it separates small time shifts.
+- At the 1% wrong-speaker threshold ArticSync accepts a third of 5-frame shifts, more than Synchformer. It separates speakers better than it separates small time shifts.
+- Its clean-video advantage disappears on 8 fps, heavily compressed or mouth-covered video, where it ties with Synchformer.
+- The cost-volume head (2D convolution, peak pooling, wrong-speaker state) did not lower false rejections on held-out data; removing those parts helped slightly.
 - Fine-tuning the lip encoder with LoRA lowers clean rejections but loses shift sensitivity, so it stays an ablation.
-- On the dev sets several parts of the head gave small or mixed gains (REPORT.md, "Which parts matter").
