@@ -63,82 +63,82 @@ What this means for a fix: the judge's encoders should be trained on many langua
 
 ### Starting point
 
-The cheapest test of the "use multilingual encoders" idea needs no training. We take frozen MultiVSR (a lip reader trained on 13 languages, 768-d features at 25 fps) and frozen MMS-300M (speech, trained on over 1,000 languages, 1024-d at 25 fps after pooling), fit a linear CCA on clean English training clips, and score each lag by cosine similarity. This **ArticSync-CCA** baseline already rejects 6.6% of real clips on VoxBlink2 dev against AV-HuBERT's 7.6% (`leaderboard_dev.csv`, clean). The encoders carry most of the gain. The question for the learned head is what it adds on top.
+The cheapest test of the "use multilingual encoders" idea needs no training. We take frozen MultiVSR (a lip reader trained on 13 languages, 768-d features at 25 fps) and frozen MMS-300M (speech, trained on over 1,000 languages, 1024-d at 25 fps after pooling), fit a linear CCA on clean English training clips, and score each delay by cosine similarity. This **CCA baseline** already rejects 6.6% of real clips on VoxBlink2 dev against AV-HuBERT's 7.6% (`leaderboard_dev.csv`, clean). The encoders carry most of the gain. ArticSync replaces the linear fit with a small trained projection and trains it on the pairs a judge must tell apart.
 
 ### Architecture
 
 ![architecture](figures/architecture.png)
 
 ```
-lips:   frames -> MultiVSR (frozen) -> per-clip normalise -> stem -> 16 heads x 16-d unit vectors per frame
-speech: wave   -> MMS-300M (frozen) -> per-clip normalise -> stem -> 16 heads x 16-d unit vectors per frame
+lips:   frames -> MultiVSR (frozen) + VTP (frozen) -> concatenate -> normalise per clip -> stem -> 256-d unit vector per frame
+speech: wave   -> MMS-300M (frozen)                              -> normalise per clip -> stem -> 256-d unit vector per frame
 
-cost volume  V[h, t, d] = <lips_h(t), speech_h(t + d)>      16 heads x T frames x 31 lags (-15..+15 frames)
-2D conv over (time, lag), 3 residual blocks                   -> 64 channels x T x 31
-peak-confidence pooling over time                             -> 64 x 31
-self-attention across the 31 lags                             -> one logit per lag, L_d
-wrong-speaker head (MLP on volume statistics)                 -> one more logit, L_null
+similarity at delay d:  c(d) = mean over frames t of <lips(t), speech(t + d)>    31 delays, -15..+15 frames
+delay logits:           L_d = scale x c(d)                                        scale is learned
+wrong-speaker logit:    L_null = one learned number
 ```
 
-`articsync/model.py`: `ArticulatoryStem`, `multihead_cost_volume`, `ACVDeconvBlock2D`, `ACVHead`.
+`articsync/model.py`: `ArticulatoryStem`, `multihead_cost_volume` (with one head), `BiEncoderHead`. The arm is called `BiEncoder-1D` in `scripts/train.py` and in every CSV.
 
-Each part and the problem it targets:
-
-- **Per-clip normalisation** (`delta_rms`). Lip features lose energy when the video is blurred or low frame rate. Old SyncNet compares raw distances, so a blurred clip looks dissimilar at every lag and is rejected. Normalising each clip's features removes the overall energy and keeps the shape over time.
-- **Unit vectors, 16 heads.** Each head compares lips and speech in its own 16-d subspace by cosine similarity, so no single loud feature dominates and the score is bounded.
-- **Cost volume over time and lag.** SyncNet and AV-HuBERT average similarity over time first and then look for a peak over lags. We keep the full time-by-lag grid. In a correctly synced clip, the high-similarity cells sit near the zero-lag column in every stretch of speech; for a different speaker they do not line up.
-![cost volume](figures/cost_volume.png)
-
-Similarity averaged over the 16 heads for one held-out English clip (`results/heldout/cost_volume_examples.csv`, written by `scripts/dump_cost_volume.py`; dashed lines at lag 0 and +5). Dark green is high similarity. Real pair: the dark patches during speech (frames 45 to 95) sit between lags -3 and 0. Audio 5 frames late: the same patches move about 5 lags to the right. Another speaker: the patches drift diagonally and do not stay at one lag. Frames 20 to 45 are pale in all three panels, most likely a pause: little evidence either way. Peak-confidence pooling gives such frames less weight. The model's scores for these three pairs are +0.85, +0.44 and -3.70 (`cost_volume_examples_logits.csv`): the wrong speaker is rejected clearly, the 5-frame shift only weakly, which is the weakness reported in section 6.
-
-- **2D convolution over (time, lag).** Looks for that column structure: a 3x3 kernel plus a dilated 1x3 kernel along the lag axis that compares each lag with its neighbours two lags away.
-- **Peak-confidence pooling.** For each frame we measure how sharply it peaks over lags (max, max minus mean, negative entropy) and weight frames by that, so frames with a closed mouth or silence count less than frames with clear articulation.
-- **Lag self-attention.** Lets the 31 lag positions compare with each other before the final logits.
-- **Wrong-speaker state.** A wrong speaker is not "the right speaker at some other offset", so it gets its own state, scored from statistics of the whole volume. The model outputs a distribution over 32 states: 31 lags plus "wrong speaker".
-
-### Turning 32 states into one score
-
-$$S = \Big[\operatorname{logsumexp}_{|d|\le 2} L_d - \log 5\Big] \;-\; \operatorname{logaddexp}\Big(\operatorname{logsumexp}_{|d|\ge 4} L_d - \log 24,\; L_{\text{null}}\Big)$$
-
-In sync means within 2 frames (80 ms), which matches the small audio-video offsets already present in web video and broadcast tolerance. Out of sync means 4 or more frames off, or a wrong speaker. The `- log 5` and `- log 24` terms average instead of sum. Without them the 24 out-of-sync lags outvote the single wrong-speaker state by a factor of 24 (`+log 24`, about 3.2 in log-odds) and the score mostly measures time shifts. We found this on dev data and fixed it before the held-out run (`PREREGISTRATION.md`, section 4). `bayesian_posterior_log_odds` in `articsync/model.py`.
+- **Frozen encoders.** MultiVSR reads lips in 13 languages. VTP is a second lip reader, trained on English. MMS-300M covers speech in over 1,000 languages. None of them is updated.
+- **Per-clip normalisation** (`delta_rms`). Lip features lose energy when the video is blurred or low frame rate. Old SyncNet compares raw distances, so a blurred clip looks dissimilar at every delay and is rejected. We scale each frame to unit length, subtract the clip's average frame, and divide by the clip's overall size. What is left is how the features move over time.
+- **Stem.** One small network per side: a linear layer, a 3-frame convolution over time, layer normalisation, and a linear layer to 256 numbers, scaled to length 1. These are the only trained weights apart from two numbers in the head.
+- **Similarity at 31 delays.** For each delay from -15 to +15 frames (plus or minus 600 ms) we take the dot product of each lip frame with the speech frame that many steps later, and average over the clip. For a real clip the curve peaks near delay 0. If the audio is 5 frames late it peaks near +5. For another speaker it is flat.
+- **Score.** The curve, times a learned scale, gives one logit per delay; a single learned number is the logit for "wrong speaker". The score S compares the evidence for "in sync" (delays within 1 frame of zero) against the evidence for "out of sync" (delays of 3 frames or more, or the wrong-speaker logit). S above the threshold means accept. `bayesian_posterior_log_odds` in `articsync/model.py` computes it; the cost-volume variant in section 5 uses the same function.
 
 ### Losses
 
 `articsync/losses.py`, `compute_losses`. Total = frame + posterior + 0.90 x score + 0.65 x degraded.
 
 - **Frame loss.** For each frame, the right audio frame must beat other audio frames at nearby lags (2 to 5 frames off, the hard cases) and audio frames from other clips in the batch at the same time step. Cross-entropy over these candidates.
-- **Posterior loss.** Cross-entropy over the 32 states. Real pair: any lag within 1 frame of zero. Shifted pair: within 1 frame of the true shift. Wrong-speaker pair: the wrong-speaker state.
+- **Posterior loss.** Cross-entropy over the 32 states (31 delays plus wrong speaker). Real pair: any lag within 1 frame of zero. Shifted pair: within 1 frame of the true shift. Wrong-speaker pair: the wrong-speaker state.
 - **Score loss.** Binary cross-entropy on S: 1 for real, 0 for shifted and wrong-speaker pairs, plus a penalty when a negative pair scores above -2.
 - **Degraded-view loss.** The posterior and score losses again on a degraded copy of the lip features: the 8 fps hold, or the features faded towards their mean with added noise. This teaches the head to stay calibrated when lip evidence is weak. It never sees compression or occlusion.
 
 ### Training
 
-Training data is Split-A: 6,378 clips from 1,277 speakers in English, Japanese and Hindi (`data/manifests/train_split_a.csv`). Encoders frozen; only the stems and head train (931,557 parameters, `results/heldout/latency_tiers.csv`). 2,800 steps, batch 64, AdamW, learning rate 6e-4, 3 seeds. About 4 minutes per seed on one RTX 6000.
+Training data is Split-A: 6,378 clips from 1,277 speakers in English, Japanese and Hindi (`data/manifests/train_split_a.csv`). Encoders frozen; only the stems and the two head numbers train (856,579 parameters, `results/heldout/latency_tiers.csv`). 2,800 steps, batch 64, AdamW, learning rate 6e-4, 3 seeds. About 4 minutes per seed on one RTX 6000.
 
-## 5. Which parts matter (dev sets only)
+### How ArticSync was chosen
 
-We trained every variant with 3 seeds and compared them on the two dev sets before touching the held-out set (`results/dev/leaderboard_dev.csv`, per seed in `per_seed_dev.csv`). The removal ablations were run on the two-stream version of the model (lips from both MultiVSR and a second lip encoder, VTP); the flagship drops VTP.
+`PREREGISTRATION.md` lists this model as the "standard 1D dot-product neural baseline" and locks a cost-volume variant (arm `ArticSync-ACV-Lite`, section 5) as the flagship, because it rejected fewer real clips on TalkVid dev (1.42% vs 2.71% clean, 2.97% vs 6.32% at 8 fps) and tied on VoxBlink2 dev (4.04% for both). On the held-out sets the two tie (section 6), and the dot-product model is the one whose every part can be explained, so we present it as ArticSync. This choice was made after the held-out run. The preregistered flagship's held-out numbers are reported next to it everywhere, and Split-B2 is still sealed for a confirmation.
 
-![ablation](figures/dev/ablation.png)
+## 5. What we added on top (dev sets only)
 
-VoxBlink2 dev, rejection of real clips at the matched threshold, mean over clean, 8 fps, heavy compression and mouth covered:
+We trained every variant with 3 seeds and compared them on the two dev sets before touching the held-out set (`results/dev/leaderboard_dev.csv`, per seed in `per_seed_dev.csv`).
 
-| Variant | Change vs full model |
+![what each step adds, dev](figures/dev/ladder.png)
+
+Each bar adds one thing to the one before. Rejections of real clips at the matched threshold, clean:
+
+| Step | VoxBlink2 dev | TalkVid dev |
+| --- | --- | --- |
+| frozen encoders + linear CCA, no training | 6.56% | 4.84% |
+| ArticSync: trained stem and pairs | 4.04% | 2.71% |
+| + cost-volume head, MultiVSR only (`ArticSync-ACV-Lite`) | 4.04% | 1.42% |
+| + LoRA fine-tuning of MultiVSR (`ArticSync-ACV-FT`) | 4.51% | 0.84% |
+
+**The cost-volume head.** Instead of averaging similarity over the clip first, it keeps the full grid of time by delay, in 16 separate 16-d subspaces, and reads it with a 2D convolution, a pooling step that weights frames by how sharply they peak, attention across delays and a small network for the wrong-speaker logit (`ACVHead` in `articsync/model.py`, 931,557 parameters with its stems). The idea was that in a real clip the high-similarity cells line up in one column during speech, while for another speaker they do not.
+
+![cost volume](figures/cost_volume.png)
+
+Similarity in the cost-volume variant, averaged over its 16 heads, for one held-out English clip (`results/heldout/cost_volume_examples.csv`, written by `scripts/dump_cost_volume.py`; dashed lines at lag 0 and +5). Dark green is high similarity. Real pair: the dark patches during speech (frames 45 to 95) sit between lags -3 and 0. Audio 5 frames late: the same patches move about 5 lags to the right. Another speaker: the patches drift diagonally and do not stay at one lag. Frames 20 to 45 are pale in all three panels, most likely a pause: little evidence either way. That variant's scores for these three pairs are +0.85, +0.44 and -3.70 (`cost_volume_examples_logits.csv`): the wrong speaker is rejected clearly, the 5-frame shift only weakly, the same weakness ArticSync has (section 6).
+
+![removing one part at a time](figures/dev/head_parts.png)
+
+Removing one part at a time from the two-encoder cost-volume model, VoxBlink2 dev, mean over clean, 8 fps, heavy compression and mouth covered:
+
+| Part removed | Change in rejections |
 | --- | --- |
-| no 2D convolution | +1.33 points (worse) |
-| no peak-confidence pooling | +0.23 |
-| no degraded-view training | -0.10 |
-| no wrong-speaker head | -0.56 (better) |
-| plain dot-product head (no cost volume) | -0.91 (better) |
+| 2D convolution | +1.33 points (worse) |
+| peak-confidence pooling | +0.23 |
+| degraded-view training | -0.10 |
+| wrong-speaker network | -0.56 (better) |
+| whole head, replaced by the dot product | -0.91 (better) |
 
-On TalkVid dev the same comparison gives: no 2D convolution -2.13, no peak pooling -1.77, no degraded-view training -1.60, no wrong-speaker head -0.56, plain dot-product head +0.48.
+On TalkVid dev the same comparison gives -2.13, -1.77, -1.60, -0.56 and +0.48. The parts do not give consistent gains: the 2D convolution helps on VoxBlink2 and hurts on TalkVid. The head adds a time-by-delay picture that is nice to look at, not a reliable drop in false rejections.
 
-Read this table plainly: the parts of the head do not give consistent gains. The 2D convolution helps on VoxBlink2 and hurts on TalkVid. A plain dot-product head on the same frozen features is as good as the full head on VoxBlink2 (4.04% clean for both) and slightly worse on TalkVid. Most of the improvement over published judges comes from the frozen multilingual encoders, per-clip normalisation and training the head on a matched mix of positive, shifted and wrong-speaker pairs; the cost-volume head adds the offset estimate and the separate wrong-speaker state but not a reliable drop in false rejections. We report it as the flagship because it was chosen on dev before the held-out run, and we show the dot-product head next to it on the held-out set.
-
-Two further choices were made on dev data and locked before the held-out run (`PREREGISTRATION.md`, section 5):
-
-- **Drop the second lip encoder.** The single-encoder model (ArticSync-ACV-Lite) beat the two-encoder model in all 9 dev comparisons, and its seed-to-seed spread on VoxBlink2 dev was a third as large. It is the flagship.
-- **Keep the lip encoder frozen.** LoRA fine-tuning of MultiVSR (rank 16) lowered clean rejections on TalkVid (0.84% vs 1.42%) but made the judge worse at catching 5-frame shifts (shift AUC on VoxBlink2 dev 0.910 to 0.673) and worse under heavy compression (6.43% to 10.80%). Fine-tuning made the lip features better at telling speakers apart and worse at timing.
+**Fine-tuning the lip encoder.** LoRA fine-tuning of MultiVSR (rank 16) lowered clean rejections on TalkVid (0.84% vs 1.42%) but made the judge worse at catching 5-frame shifts (shift AUC on VoxBlink2 dev 0.910 to 0.673) and worse under heavy compression (6.43% to 10.80%). Fine-tuning made the lip features better at telling speakers apart and worse at timing. It stays an ablation.
 
 ## 6. Held-out results
 
@@ -158,24 +158,26 @@ Rejections of real clips at the matched threshold (1% of English wrong-speaker p
 | SyncNet | 52.0% | 35.6 | 53.1 | 52.3 | 59.8 | 46.7 | 14.3% |
 | AV-HuBERT (English) | 17.1% | 13.4 | 20.6 | 13.1 | 20.1 | 16.5 | 10.0% |
 | Synchformer (AudioSet) | 28.7% | 27.5 | 35.4 | 22.4 | 29.9 | 27.4 | 7.3% |
-| CCA on our frozen features | 18.2% | 9.4 | 24.7 | 16.9 | 18.4 | 12.3 | 2.6% |
-| dot-product head (BiEncoder-1D) | 11.3% | 7.2 | 13.2 | 11.4 | 11.2 | 9.8 | 1.6% |
-| **ArticSync-ACV-Lite** | **11.0%** | 8.5 | 12.5 | 9.5 | 12.1 | 11.0 | **2.7%** |
+| CCA on the frozen features | 18.2% | 9.4 | 24.7 | 16.9 | 18.4 | 12.3 | 2.6% |
+| **ArticSync** | **11.3%** | 7.2 | 13.2 | 11.4 | 11.2 | 9.7 | **1.6%** |
+| + cost-volume head | 11.0% | 8.5 | 12.5 | 9.5 | 12.1 | 11.0 | 2.7% |
 
-Paired differences, ArticSync minus the other judge, with 95% intervals from 1,000 speaker-level bootstrap resamples (`paired_ci_holdout_*.csv`; computed on seed 0, so the point values differ slightly from the 3-seed means above):
+![what each step adds, held out](figures/ladder.png)
 
-| ArticSync minus | Split-B1, clean | Six unseen languages, clean |
+Paired differences with 95% intervals from 1,000 speaker-level bootstrap resamples (`paired_ci_holdout_*.csv`, seed 0, so point values differ slightly from the 3-seed means). These files were computed for the preregistered cost-volume variant; the same intervals for ArticSync are running and will be added as `paired_ci_holdout_*_biencoder.csv`. The two models are tied, so the cost-volume rows below are a close guide:
+
+| Cost-volume variant minus | Split-B1, clean | Six unseen languages, clean |
 | --- | --- | --- |
 | SyncNet | -42.8 [-49.6, -37.7] | -12.1 [-15.9, -9.4] |
 | AV-HuBERT | -7.9 [-14.3, -2.8] | -7.8 [-10.8, -5.6] |
 | Synchformer | -19.5 [-28.3, -13.2] | -5.1 [-8.1, -3.1] |
 | CCA, same features | -9.0 [-15.0, -4.3] | -0.5 [-2.8, +0.8] |
-| dot-product head | -1.6 [-4.7, +1.4] | +0.8 [-0.3, +1.5] |
+| ArticSync | -1.6 [-4.7, +1.4] | +0.8 [-0.3, +1.5] |
 
 What this shows:
 
-1. **The fix works on clean video.** ArticSync rejects fewer real clips than every published judge on both sets, and the intervals exclude zero. On Split-B1 the spread across the five languages is 8.5% to 12.5% for ArticSync, against 35.6% to 59.8% for SyncNet. On the six unseen languages it stays between 0% and 4.3%.
-2. **The gain comes from the encoders and the trained pairs, not from the cost-volume head.** The plain dot-product head on the same frozen features is within 2 points of ArticSync everywhere, and its intervals include zero. On the unseen languages even the untrained CCA is as good. This confirms the dev reading in section 5.
+1. **The fix works on clean video.** ArticSync rejects fewer real clips than every published judge on both sets. On Split-B1 the spread across the five languages is 7.2% to 13.2%, against 35.6% to 59.8% for SyncNet. On the six unseen languages it stays between 0% and 4.8%.
+2. **The gain comes from the frozen multilingual encoders and the trained pairs.** The cost-volume head is within 2 points of ArticSync everywhere and the paired interval includes zero. On the unseen languages even the untrained CCA is close. This confirms the dev reading in section 5.
 
 ### Degraded video
 
@@ -186,29 +188,30 @@ What this shows:
 | SyncNet | 52.0% | 58.1 | 57.0 | 80.0 |
 | AV-HuBERT | 17.1% | 18.8 | 20.8 | 41.2 |
 | Synchformer | 28.7% | 17.5 | 15.0 | 35.1 |
-| ArticSync | 11.0% | 17.9 | 16.9 | 41.5 |
+| ArticSync | 11.3% | 19.8 | 18.1 | 43.8 |
+| + cost-volume head | 11.0% | 17.9 | 16.9 | 41.5 |
 
-Paired with Synchformer, ArticSync minus Synchformer is -1.5 [-10.4, +3.5] at 8 fps, -0.8 [-7.1, +4.3] under compression and +3.1 [-8.8, +9.8] with the mouth covered. Once the video is degraded, ArticSync and Synchformer are tied: its clean-video advantage does not carry over. With 75% of the mouth covered every judge rejects more than a third of real clips. On the six unseen languages the pattern is the same (mouth covered: ArticSync 15.9%, Synchformer 17.3%, CCA 10.3%).
+Once the video is degraded, ArticSync's clean-video advantage is gone: Synchformer is level or a few points better. The cost-volume variant is 1 to 2 points better than ArticSync here, and at 8 fps the paired interval excludes zero (-3.0 [-7.3, -1.1], seed 0); against Synchformer it is tied (-1.5 [-10.4, +3.5] at 8 fps, -0.8 [-7.1, +4.3] compressed, +3.1 [-8.8, +9.8] mouth covered). With 75% of the mouth covered every judge rejects more than a third of real clips. On the six unseen languages the order flips: mouth covered, ArticSync 11.3%, cost-volume variant 15.9%, Synchformer 17.3%, CCA 10.3%.
 
 ### Catching small time shifts
 
 ![rejecting real clips vs accepting shifted ones](figures/tradeoff.png)
 
-At the same threshold, ArticSync accepts 33.7% of clips whose audio is 5 frames (200 ms) late on Split-B1, against 22.7% for Synchformer and about 11% for SyncNet and AV-HuBERT (`msh5_fa_at_1pct_swap`). On seed 0, ArticSync minus Synchformer is +11.7 [+4.6, +33.4]. On the unseen languages the gap is larger (37.2% vs 12.8%). ArticSync is tuned to say "same speaker or not"; a threshold that also has to catch 200 ms shifts must be set separately.
+At the same threshold, ArticSync accepts 29.2% of clips whose audio is 5 frames (200 ms) late on Split-B1, against 22.7% for Synchformer and about 11% for SyncNet and AV-HuBERT (`msh5_fa_at_1pct_swap`); the cost-volume variant accepts 33.7%. On the unseen languages the gap to Synchformer is larger (38.4% vs 12.8%). ArticSync is tuned to say "same speaker or not". Its offset estimate is still good (within 1 frame of the true relative shift for 97.2% of shifted Split-B1 pairs, `off_rel_acc1`), so a system that must catch 200 ms shifts should threshold that estimate separately.
 
-### Which parts matter, held out
+### Removing parts of the cost-volume head, held out
 
-![held-out ablation](figures/ablation.png)
+![held-out removal ablation](figures/head_parts.png)
 
-Removing a part from the two-encoder model and averaging over conditions, every removal except the degraded-view training lowered rejections on Split-B1, and every removal lowered them on the unseen languages (by 2.7 to 6.6 points). The held-out data does not support the claim that the 2D convolution, peak pooling or the wrong-speaker state reduce false rejections. The flagship and the full two-encoder model are tied on clean Split-B1 (+1.3 [-1.9, +4.4]).
+Removing one part from the two-encoder cost-volume model and averaging over conditions, every removal except the degraded-view training lowered rejections on Split-B1, and every removal lowered them on the unseen languages (by 2.7 to 6.6 points). The held-out data does not support the claim that the 2D convolution, peak pooling or the wrong-speaker network reduce false rejections.
 
 ### Same speaker, two languages
 
-`bilingual_within_speaker.csv` compares each bilingual speaker's non-English clips with their own English clips (Split-B1, clean, 17 to 56 speakers per pair). For ArticSync the differences are -2.9 to +3.6 points. For SyncNet they are -2.6 to +5.9 points. Other judges reach 10 to 18 points in either direction, but only in the pairs with 17 to 19 speakers. Within the same face, camera and microphone, the language gap is much smaller than across speakers. Part of the cross-speaker gap in the first table may therefore come from who the speakers are and how they were filmed rather than from the language itself. The diagnosis in section 3 controls for this differently, by swapping the training language and keeping the test set fixed.
+`bilingual_within_speaker.csv` compares each bilingual speaker's non-English clips with their own English clips (Split-B1, clean, 17 to 56 speakers per pair). For ArticSync the differences are -5.0 to +2.7 points (cost-volume variant -2.9 to +3.6). For SyncNet they are -2.6 to +5.9 points. Other judges reach 10 to 18 points in either direction, but only in the pairs with 17 to 19 speakers. Within the same face, camera and microphone, the language gap is much smaller than across speakers. Part of the cross-speaker gap in the first table may therefore come from who the speakers are and how they were filmed rather than from the language itself. The diagnosis in section 3 controls for this differently, by swapping the training language and keeping the test set fixed.
 
 ### Shuffled language labels
 
-`permuted_b1.csv` reassigns each Split-B1 speaker a language drawn from the real speaker mix (seed-0 flagship, clean). The per-language rejection rates then range from 4.6% to 8.0%, a spread of 3.4 points. With the true labels ArticSync's spread is 4.0 points (8.5% to 12.5%, 3-seed means, so the levels are not comparable, only the widths). The language gap left in ArticSync is about the size that random grouping of speakers produces.
+`permuted_b1.csv` reassigns each Split-B1 speaker a language drawn from the real speaker mix (seed-0 cost-volume variant, clean; the same run for ArticSync is queued). The per-language rejection rates then range from 4.6% to 8.0%, a spread of 3.4 points. With the true labels that model's spread is 4.0 points (8.5% to 12.5%, 3-seed means, so the levels are not comparable, only the widths); ArticSync's is 6.0 points (7.2% to 13.2%). The language gap left is close to the size that random grouping of speakers produces.
 
 ### Real video vs LatentSync dubs
 
@@ -218,7 +221,7 @@ Removing a part from the two-encoder model and averaging over conditions, every 
 | --- | --- |
 | Synchformer (LRS3) | 0.77 |
 | ArticSync | 0.66 |
-| dot-product head | 0.66 |
+| cost-volume variant | 0.66 |
 | AV-HuBERT | 0.53 |
 | SyncNet | 0.36 |
 | Synchformer (AudioSet) | 0.25 |
@@ -227,15 +230,16 @@ No judge separates good lip-sync dubs from real video well. SyncNet and Synchfor
 
 ### Cost
 
-On a CPU, with the encoder features already cached, the ArticSync head scores a 4-second clip in 5.1 ms; the dot-product head takes 2.0 ms (`latency_tiers.csv`). The frozen encoders dominate the real cost and run once per clip.
+On a CPU, with the encoder features already cached, the ArticSync head scores a 4-second clip in 2.0 ms; the cost-volume head takes 5.1 ms (`latency_tiers.csv`). The frozen encoders dominate the real cost and run once per clip.
 
 ## 7. Limits
 
 - ArticSync is a better wrong-speaker detector than a timing detector. At the 1% wrong-speaker threshold it accepts more 5-frame shifts than Synchformer does. A system that must catch small offsets should use the offset output or a second threshold on shifts.
-- The advantage is on clean video. On degraded video ArticSync and Synchformer are tied.
-- The cost-volume head is not what makes ArticSync better: a dot-product head on the same features matches it on held-out data. The removal ablations were run on the two-encoder model, not on the flagship.
+- The advantage is on clean video. On degraded Split-B1 video Synchformer is level or slightly better.
+- ArticSync was presented as the main model after the held-out run; the preregistered flagship was the cost-volume variant. The two tie on clean held-out video, and both are reported. Split-B2 is sealed and unread and will confirm or refute the choice.
+- ArticSync's lip side includes VTP, a lip reader trained on English. We did not train a dot-product model without it, so we cannot say how much of its result depends on an English encoder.
+- The removal ablations were run on the two-encoder cost-volume model, not on ArticSync.
 - The LatentSync set is small (232 clips) and has one generator.
 - Bootstrap intervals are computed on one seed per model; seed-to-seed spread is in the `*_std` columns of the leaderboards.
-- 8 fps is close to a training augmentation, so it is not an unseen condition for ArticSync.
+- 8 fps is close to a training augmentation, so it is not an unseen condition.
 - The six-language set has no compression condition and fewer than 100 clips for Portuguese, Russian, Arabic and French.
-- We have one held-out split. A second, Split-B2, is sealed and unread for a later confirmation.

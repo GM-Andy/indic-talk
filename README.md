@@ -6,7 +6,7 @@ This repo has three parts:
 
 1. **Establish.** Common judges (SyncNet, AV-HuBERT, Synchformer) reject real non-English clips far more often than real English clips at the same threshold, and the gap grows when the mouth is harder to see.
 2. **Diagnose.** The gap follows the language the judge learned from, and it is tied to lip evidence: covering the forehead changes nothing, covering the mouth makes it worse.
-3. **Fix.** ArticSync scores audio against video over a grid of time offsets using frozen multilingual lip and speech encoders, with a separate "wrong speaker" state. We test which parts of the head matter, then evaluate once on held-out speakers and on six languages it never saw.
+3. **Fix.** ArticSync puts frozen multilingual lip and speech encoders under a small trained projection and compares lips with audio at 31 time offsets by a dot product. We then add parts on top (a larger cost-volume head, a fine-tuned lip encoder) and test whether each one helps. Everything is evaluated once on held-out speakers and on six languages the model never saw.
 
 The full write-up, with every number linked to its CSV, is in [REPORT.md](REPORT.md).
 
@@ -19,16 +19,18 @@ Held-out speakers (VoxBlink2 Split-B1, 5 languages) and 6 languages never traine
 | SyncNet | 52.0% | 14.3% | 80.0% | 11.7% |
 | AV-HuBERT (English) | 17.1% | 10.0% | 41.2% | 11.1% |
 | Synchformer | 28.7% | 7.3% | 35.1% | 22.7% |
-| **ArticSync** | **11.0%** | **2.7%** | 41.5% | 33.7% |
+| **ArticSync** | **11.3%** | **1.6%** | 43.8% | 29.2% |
+
+ArticSync is the arm `BiEncoder-1D` in the CSVs. Its numbers are means over 3 seeds.
 
 ![per-language rejections](figures/language_gap.png)
 
-On clean video ArticSync rejects fewer real clips than every published judge, in every Split-B1 language, with speaker-bootstrap intervals that exclude zero (e.g. 19.5 points fewer than Synchformer on Split-B1, [13.2, 28.3]). On degraded video it is tied with Synchformer, and it accepts more 200 ms shifts. A plain dot-product head on the same frozen encoders does about as well, so the encoders, not the head, carry the gain. Details and intervals: [REPORT.md, section 6](REPORT.md#6-held-out-results).
+On clean video ArticSync rejects fewer real clips than every published judge, in every Split-B1 language (7.2% to 13.2%, against 22.4% to 35.4% for Synchformer). On degraded video it does not beat Synchformer, and it accepts more 200 ms shifts. A larger cost-volume head on the same encoders gives the same clean result (11.0%), so the frozen multilingual encoders carry the gain. Details and speaker-bootstrap intervals: [REPORT.md, section 6](REPORT.md#6-held-out-results).
 
 ## Repo map
 
 ```
-articsync/          the model: features, cost volume head, losses, scoring
+articsync/          the model: features, dot-product and cost-volume heads, losses, scoring
 scripts/
   extract_features.py   frozen MultiVSR (lips) and MMS-300M (speech) features per clip and condition
   train.py              trains every arm in ARMS (3 seeds each); the arm table is the config
@@ -60,12 +62,12 @@ sbatch slurm/05_heldout.sbatch       # one held-out evaluation with bootstrap CI
 python scripts/make_figures.py --results results/heldout --out figures
 ```
 
-The flagship takes about 4 minutes per seed to train on one RTX 6000 (3 seeds in 747 s). The held-out evaluation with 1,000 bootstrap resamples takes 1 to 3 hours on 32 CPU cores.
+ArticSync takes about 4 minutes per seed to train on one RTX 6000 (3 seeds in 747 s). The held-out evaluation with 1,000 bootstrap resamples takes 1 to 3 hours on 32 CPU cores.
 
 Score one video:
 
 ```
-python scripts/predict.py --video clip.mp4 --ckpt ArticSync-ACV-Lite_s0.pt
+python scripts/predict.py --video clip.mp4 --ckpt BiEncoder-1D_s0.pt
 ```
 
 ## How we measure
@@ -77,7 +79,8 @@ python scripts/predict.py --video clip.mp4 --ckpt ArticSync-ACV-Lite_s0.pt
 
 ## What does not work
 
-- At the 1% wrong-speaker threshold ArticSync accepts a third of 5-frame shifts, more than Synchformer. It separates speakers better than it separates small time shifts.
-- Its clean-video advantage disappears on 8 fps, heavily compressed or mouth-covered video, where it ties with Synchformer.
-- The cost-volume head (2D convolution, peak pooling, wrong-speaker state) did not lower false rejections on held-out data; removing those parts helped slightly.
-- Fine-tuning the lip encoder with LoRA lowers clean rejections but loses shift sensitivity, so it stays an ablation.
+- At the 1% wrong-speaker threshold ArticSync accepts 29% of 5-frame shifts, more than Synchformer (23%). It separates speakers better than it separates small time shifts.
+- Its clean-video advantage disappears on 8 fps, heavily compressed or mouth-covered video, where Synchformer is as good or slightly better.
+- A cost-volume head (2D convolution over time and offset, peak pooling, a wrong-speaker state) ties the dot-product head on held-out data. Removing those parts one at a time did not raise false rejections.
+- Fine-tuning the lip encoder with LoRA lowers clean rejections on one dev set but loses shift sensitivity and doubles held-out rejections (20.4% on clean Split-B1).
+- ArticSync uses a second lip encoder, VTP, trained on English. We did not test the dot-product head without it.

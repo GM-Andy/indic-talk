@@ -25,16 +25,22 @@ JUDGES = {
     "stock_syncnet": ("SyncNet (2016)", "#6E6A64"),
     "avh_base_en": ("AV-HuBERT (English)", "#3F5FA8"),
     "synchformer_as_p0": ("Synchformer", "#9A6A00"),
-    "ArticSync-ACV-Lite": ("ArticSync (ours)", "#00897B"),
+    "BiEncoder-1D": ("ArticSync (ours)", "#00897B"),
 }
 # Grouped bar charts show more judges; the grey is a deliberate neutral for the oldest baseline.
 BAR_JUDGES = {
     "stock_syncnet": ("SyncNet (2016)", "#ABA59B"),
     "synchformer_as_p0": ("Synchformer", "#9A6A00"),
     "avh_base_en": ("AV-HuBERT (English)", "#3F5FA8"),
-    "BiEncoder-1D": ("ArticSync, dot-product head", "#7B4FA0"),
-    "ArticSync-ACV-Lite": ("ArticSync (ours)", "#00897B"),
+    "ArticSync-ACV-Lite": ("ArticSync + cost-volume head", "#7B4FA0"),
+    "BiEncoder-1D": ("ArticSync (ours)", "#00897B"),
 }
+LADDER = [  # (arm, what it is); read left to right, each step adds one thing to the one before
+    ("ArticSync-CCA", "frozen multilingual\nencoders + linear fit\n(no training)"),
+    ("BiEncoder-1D", "ArticSync:\n+ trained projection\nand pairs"),
+    ("ArticSync-ACV-Lite", "+ cost-volume head\n(and one lip\nencoder, not two)"),
+    ("ArticSync-ACV-FT", "+ fine-tuned\nlip encoder"),
+]
 
 
 def grouped_bars(ax, groups, judges, value, fmt=None):
@@ -130,7 +136,21 @@ def fig_degradations(lb, dataset, out):
     fig.tight_layout(); fig.savefig(out); plt.close(fig)
 
 
-def fig_ablation(lb, datasets, out):
+def fig_ladder(lb, datasets, out):
+    """Clean clips: our model built up one step at a time, on each evaluation set."""
+    names = {"vb2_b1": ("held-out speakers, 5 languages", INK), "zeroshot_6lang": ("6 unseen languages", "#00897B"),
+             "vb2_dev": ("VoxBlink2 dev", INK), "talkvid": ("TalkVid dev", "#00897B")}
+    sets = {d: names[d] for d in datasets}
+    fig, ax = plt.subplots(figsize=(10, 4.8))
+    top = grouped_bars(ax, [a for a, _ in LADDER], sets,
+                       lambda d, a: (lambda r: None if r is None else r["mfrr_swap_1pct"])(row(lb, d, a, "v_null")))
+    ax.set_xticklabels([w for _, w in LADDER], fontsize=10.5)
+    ax.set_ylabel("real clips wrongly rejected (%)")
+    ax.set_ylim(0, top * 1.12)
+    fig.tight_layout(); fig.savefig(out); plt.close(fig)
+
+
+def fig_head_parts(lb, datasets, out):
     """Held-out change in rejections when one part of ArticSync-ACV is removed (mean over conditions).
     One dot per held-out set. Positive: removing the part rejects more real clips, so the part helps."""
     names = {"vb2_b1": ("held-out speakers, 5 languages", INK), "zeroshot_6lang": ("6 unseen languages", "#00897B"),
@@ -221,39 +241,41 @@ def fig_crossover(arms, out):
 
 
 def fig_architecture(out):
-    """ArticSync-ACV-Lite, left to right, with tensor shapes (T frames at 25 fps). Frozen encoders in grey."""
+    """ArticSync (arm BiEncoder-1D), left to right, with tensor shapes (T frames at 25 fps). Frozen encoders in grey."""
     from matplotlib.patches import FancyBboxPatch
-    fig, ax = plt.subplots(figsize=(14.5, 4.2))
-    ax.set_xlim(0, 14.5); ax.set_ylim(0.3, 4.2); ax.axis("off")
-    teal = JUDGES["ArticSync-ACV-Lite"][1]
+    fig, ax = plt.subplots(figsize=(15.5, 4.8))
+    ax.set_xlim(0, 15.5); ax.set_ylim(0.0, 4.8); ax.axis("off")
+    teal = JUDGES["BiEncoder-1D"][1]
 
-    def box(x, y, w, h, title, shape, frozen=False):
-        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.08",
-                                    fc="#E9E4DA" if frozen else PAPER, ec=QUIET if frozen else teal, lw=1.6))
-        n = title.count("\n")
-        ax.text(x + w / 2, y + h / 2 + 0.16 + 0.1 * n, title, ha="center", va="center", fontsize=11.5, color=INK, linespacing=1.15)
-        ax.text(x + w / 2, y + h / 2 - 0.22 - 0.1 * n, shape, ha="center", va="center", fontsize=9.5, color=QUIET, family="IBM Plex Mono")
+    def box(x, y, w, h, title, shape, kind="trained"):
+        fc, ec = {"frozen": ("#E9E4DA", QUIET), "fixed": (PAPER, INK), "trained": (PAPER, teal)}[kind]
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.08", fc=fc, ec=ec, lw=1.6))
+        ax.text(x + w / 2, y + 0.24 + (h - 0.24) / 2 + 0.04, title, ha="center", va="center", fontsize=11.5, color=INK, linespacing=1.15)
+        ax.text(x + w / 2, y + 0.2, shape, ha="center", va="center", fontsize=9.5, color=QUIET, family="IBM Plex Mono")
+        return x, y, w, h
 
     def arrow(x0, y0, x1, y1):
         ax.annotate("", (x1, y1), (x0, y0), arrowprops=dict(arrowstyle="-|>", color=QUIET, lw=1.3, shrinkA=0, shrinkB=0))
 
-    ax.text(0.85, 3.15, "lip frames\n25 fps", ha="center", va="center", fontsize=11.5, color=INK)
-    ax.text(0.85, 1.25, "audio\n16 kHz", ha="center", va="center", fontsize=11.5, color=INK)
-    box(1.8, 2.7, 1.7, 0.9, "MultiVSR", "T x 768", frozen=True)
-    box(1.8, 0.8, 1.7, 0.9, "MMS-300M", "T x 1024", frozen=True)
-    box(3.9, 2.7, 1.9, 0.9, "normalise + stem", "T x 16 x 16")
-    box(3.9, 0.8, 1.9, 0.9, "normalise + stem", "T x 16 x 16")
-    box(6.3, 1.5, 1.8, 1.4, "cost volume", "16 x T x 31")
-    box(8.5, 1.5, 1.8, 1.4, "2D conv x 3,\npeak pooling", "64 x 31")
-    box(10.7, 2.45, 2.0, 0.9, "lag attention", "31 lag logits")
-    box(10.7, 1.05, 2.0, 0.9, "wrong-speaker head", "1 logit")
-    box(13.0, 1.5, 1.4, 1.4, "score S", "1 number")
-    for y in (3.15, 1.25):
-        arrow(1.4, y, 1.8, y); arrow(3.5, y, 3.9, y)
-    arrow(5.8, 3.15, 6.3, 2.6); arrow(5.8, 1.25, 6.3, 1.8)
-    arrow(8.1, 2.2, 8.5, 2.2); arrow(10.3, 2.45, 10.7, 2.9); arrow(10.3, 1.95, 10.7, 1.5)
-    arrow(12.7, 2.9, 13.0, 2.45); arrow(12.7, 1.5, 13.0, 1.95)
-    ax.text(1.8, 3.9, "grey: frozen encoders pretrained on many languages; green: trained here", fontsize=10, color=QUIET)
+    ax.text(0.7, 3.3, "lip frames\n25 fps", ha="center", va="center", fontsize=11.5, color=INK)
+    ax.text(0.7, 0.95, "audio\n16 kHz", ha="center", va="center", fontsize=11.5, color=INK)
+    box(1.6, 3.4, 1.8, 0.85, "MultiVSR", "T x 768", "frozen")
+    box(1.6, 2.35, 1.8, 0.85, "VTP", "T x 512", "frozen")
+    box(1.6, 0.5, 1.8, 0.85, "MMS-300M", "T x 1024", "frozen")
+    box(3.9, 2.75, 1.9, 1.05, "normalise\nper clip", "T x 1280", "fixed")
+    box(3.9, 0.4, 1.9, 1.05, "normalise\nper clip", "T x 1024", "fixed")
+    box(6.3, 2.75, 2.1, 1.05, "stem", "T x 256, length 1")
+    box(6.3, 0.4, 2.1, 1.05, "stem", "T x 256, length 1")
+    box(8.9, 1.35, 2.3, 1.55, "similarity at 31\ndelays, averaged\nover frames", "31 numbers", "fixed")
+    box(11.7, 2.4, 2.0, 0.95, "x learned scale", "31 delay logits")
+    box(11.7, 0.9, 2.0, 0.95, "wrong speaker", "1 learned number")
+    box(14.1, 1.45, 1.3, 1.3, "score S", "1 number", "fixed")
+    arrow(1.25, 3.5, 1.6, 3.8); arrow(1.25, 3.1, 1.6, 2.8); arrow(1.25, 0.95, 1.6, 0.95)
+    arrow(3.4, 3.8, 3.9, 3.45); arrow(3.4, 2.8, 3.9, 3.1); arrow(3.4, 0.93, 3.9, 0.93)
+    arrow(5.8, 3.27, 6.3, 3.27); arrow(5.8, 0.93, 6.3, 0.93)
+    arrow(8.4, 3.27, 8.9, 2.6); arrow(8.4, 0.93, 8.9, 1.65)
+    arrow(11.2, 2.4, 11.7, 2.85); arrow(13.7, 2.85, 14.1, 2.4); arrow(13.7, 1.35, 14.1, 1.8)
+    ax.text(1.6, 4.6, "grey: frozen, pretrained elsewhere;  black: fixed arithmetic;  green: trained here", fontsize=10, color=QUIET)
     fig.savefig(out, bbox_inches="tight"); plt.close(fig)
 
 
@@ -302,7 +324,9 @@ def main():
         main_ds = "vb2_b1"
     fig_language_gap(lb, main_ds, out / "language_gap.png")
     fig_degradations(lb, main_ds, out / "degradations.png")
-    fig_ablation(lb, [d for d in (main_ds, "talkvid" if a.dev else "zeroshot_6lang") if d in set(lb.dataset)], out / "ablation.png")
+    sets = [d for d in (main_ds, "talkvid" if a.dev else "zeroshot_6lang") if d in set(lb.dataset)]
+    fig_ladder(lb, sets, out / "ladder.png")
+    fig_head_parts(lb, sets, out / "head_parts.png")
     fig_tradeoff(lb, main_ds, out / "tradeoff.png")
     cv_p = res / "cost_volume_examples.csv"
     if cv_p.exists():
