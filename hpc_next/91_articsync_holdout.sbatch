@@ -10,8 +10,8 @@ export PYTHONPATH=$CODE:$CODE/hpc_next
 cd "$CODE"
 X=""; [ "${EXTRAS:-1}" = "0" ] && X="--skip_extras"
 "$WORK/envs/indicsync2/bin/python" -u scripts/evaluate.py --work "$WORK" --phase holdout \
-  --flagship ArticSync-ACV-Lite --n_boot 1000 --workers "${WORKERS:-0}" --datasets "${DATASETS:-vb2_b1,zeroshot_6lang}" $X \
-  --out "$WORK/articsync_v3/results_holdout" 2>&1 | grep -v -i "warn"
+  --flagship "${FLAGSHIP:-ArticSync-ACV-Lite}" --n_boot 1000 --workers "${WORKERS:-0}" --datasets "${DATASETS:-vb2_b1,zeroshot_6lang}" $X \
+  --out "${RESDIR:-$WORK/articsync_v3/results_holdout}" 2>&1 | grep -v -i "warn"
 rc=${PIPESTATUS[0]}
-mkdir -p "${OUT:-/tmp}"; cp "$WORK"/articsync_v3/results_holdout/*.csv "${OUT:-/tmp}/" 2>/dev/null
+mkdir -p "${OUT:-/tmp}"; cp "${RESDIR:-$WORK/articsync_v3/results_holdout}"/*.csv "${OUT:-/tmp}/" 2>/dev/null
 exit $rc
