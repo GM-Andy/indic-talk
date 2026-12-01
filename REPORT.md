@@ -294,7 +294,21 @@ No judge separates good lip-sync dubs from real video well. SyncNet and Synchfor
 
 ### Cost
 
-On a CPU, with the encoder features already cached, the ArticSync head scores a 4-second clip in 2.0 ms; the cost-volume head takes 5.1 ms (`latency_tiers.csv`). The frozen encoders dominate the real cost and run once per clip.
+`results/heldout/compute_bench.csv`, measured on one MIG slice (1g.24gb) of an RTX PRO 6000 Blackwell, fp16 autocast as in our evaluation, median of 20 runs. Face detection, cropping and decoding are excluded for both models.
+
+| | ArticSync | Synchformer (AudioSet) |
+|---|---|---|
+| Trained parameters | 856,579 | all (released checkpoint, not trained by us) |
+| Parameters that run per clip | 301M (VTP front end, MultiVSR encoder, MMS-300M first 15 layers, head) | 232M |
+| Parameters loaded | 608M (includes MultiVSR's unused decoder and the unused MMS layers) | 237M |
+| Compute per 10 s clip | 1.87 TFLOPs | 11.4 TFLOPs (two 4.8 s windows) |
+| Latency per 10 s clip | 119 ms | 475 ms |
+| Peak GPU memory | 4.0 GB | 2.4 GB |
+| Head only, features cached | 0.43 GFLOPs, 1.5 ms | n/a |
+
+ArticSync needs about 6 times fewer FLOPs and is about 4 times faster per clip, mainly because its lip encoder sees a 96 x 96 mouth crop while Synchformer runs a video transformer on 224 x 224 frames. It runs and holds more parameters and uses more memory. Its features are computed once per clip; scoring many audio candidates against one video (as in our wrong-speaker tests) then costs only the head.
+
+Training cost: one ArticSync seed trains in 2.5 to 3 minutes on one 1g.24gb slice from cached features (18 ablation runs: 49 slice-minutes in total). Feature extraction is the larger cost: about 0.12 s of slice time per 10 s clip for the encoders [estimate from the latency above], so under an hour of slice time for the roughly 10,000 clips in all sets and conditions [estimate]; decoding and face cropping took longer than the encoders. Scoring all judges' cached outputs for one held-out set takes 1.5 to 5.5 minutes on 8 to 16 CPU cores. We did not train Synchformer and do not quote its training cost.
 
 ## 7. Limits
 
