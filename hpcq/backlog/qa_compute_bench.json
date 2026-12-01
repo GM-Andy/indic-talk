@@ -1,0 +1,17 @@
+[
+ {
+  "id": "qa-compute-bench",
+  "script": "hpc_next/98_compute_bench.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}"
+  },
+  "gpu": "any",
+  "gpu_gb": 20,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.3,
+  "priority": 220,
+  "note": "Q&A: compute comparison ArticSync vs Synchformer"
+ }
+]
