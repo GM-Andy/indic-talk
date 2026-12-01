@@ -1,0 +1,6 @@
+[
+ {"id": "as-langbias", "script": "hpc_next/95_language_bias.sbatch", "args": [],
+  "env": {"OUT": "{out}", "OMP_NUM_THREADS": "2", "WORKERS": "6"},
+  "gpu": "none", "gpu_gb": 0, "cpus": 12, "mem_gb": 40, "hours": 1.5, "priority": 170,
+  "note": "per-judge language-label permutation test (spread, chi-square, non-English/English ratio), held-out sets"}
+]
