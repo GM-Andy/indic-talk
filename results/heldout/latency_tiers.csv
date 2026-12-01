@@ -1,0 +1,5 @@
+tier,device,trainable_params,total_params,ms_per_clip,clips_per_sec,peak_vram_mb
+BiEncoder-1D,cpu,856579,856579,1.971,507.5,0.0
+ArticSync-ACV-Lite,cpu,931557,931557,5.078,196.9,0.0
+ArticSync-ACV,cpu,1062629,1062629,5.219,191.6,0.0
+ArticSync-ACV-FT,cpu,3585765,89035749,98.622,10.1,0.0

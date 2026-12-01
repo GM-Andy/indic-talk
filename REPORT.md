@@ -113,7 +113,7 @@ In sync means within 2 frames (80 ms), which matches the small audio-video offse
 
 ### Training
 
-Training data is Split-A: 6,378 clips from 1,277 speakers in English, Japanese and Hindi (`data/manifests/train_split_a.csv`). Encoders frozen; only the stems and head train (about 1 M parameters [estimate]). 2,800 steps, batch 64, AdamW, learning rate 6e-4, 3 seeds. About 4 minutes per seed on one RTX 6000.
+Training data is Split-A: 6,378 clips from 1,277 speakers in English, Japanese and Hindi (`data/manifests/train_split_a.csv`). Encoders frozen; only the stems and head train (931,557 parameters, `results/heldout/latency_tiers.csv`). 2,800 steps, batch 64, AdamW, learning rate 6e-4, 3 seeds. About 4 minutes per seed on one RTX 6000.
 
 ## 5. Which parts matter (dev sets only)
 
@@ -206,11 +206,35 @@ Removing a part from the two-encoder model and averaging over conditions, every 
 
 `bilingual_within_speaker.csv` compares each bilingual speaker's non-English clips with their own English clips (Split-B1, clean, 17 to 56 speakers per pair). For ArticSync the differences are -2.9 to +3.6 points. For SyncNet they are -2.6 to +5.9 points. Other judges reach 10 to 18 points in either direction, but only in the pairs with 17 to 19 speakers. Within the same face, camera and microphone, the language gap is much smaller than across speakers. Part of the cross-speaker gap in the first table may therefore come from who the speakers are and how they were filmed rather than from the language itself. The diagnosis in section 3 controls for this differently, by swapping the training language and keeping the test set fixed.
 
+### Shuffled language labels
+
+`permuted_b1.csv` reassigns each Split-B1 speaker a language drawn from the real speaker mix (seed-0 flagship, clean). The per-language rejection rates then range from 4.6% to 8.0%, a spread of 3.4 points. With the true labels ArticSync's spread is 4.0 points (8.5% to 12.5%, 3-seed means, so the levels are not comparable, only the widths). The language gap left in ArticSync is about the size that random grouping of speakers produces.
+
+### Real video vs LatentSync dubs
+
+`latentsync_detection.csv`: 120 real Split-B1 clips and 112 fakes in which LatentSync 1.6 regenerated the mouth of the same video to match another speaker's audio (`data/manifests/test_latentsync_b1.csv`; 8 fakes have no features and are skipped). AUROC for telling real from dubbed by the sync score:
+
+| Judge | AUROC |
+| --- | --- |
+| Synchformer (LRS3) | 0.77 |
+| ArticSync | 0.66 |
+| dot-product head | 0.66 |
+| AV-HuBERT | 0.53 |
+| SyncNet | 0.36 |
+| Synchformer (AudioSet) | 0.25 |
+
+No judge separates good lip-sync dubs from real video well. SyncNet and Synchformer (AudioSet) score the dubs as *more* in sync than the real clips; LatentSync is trained with a SyncNet-style sync loss, so this is expected for SyncNet. A sync judge measures whether lips and audio agree, not whether a video is real.
+
+### Cost
+
+On a CPU, with the encoder features already cached, the ArticSync head scores a 4-second clip in 5.1 ms; the dot-product head takes 2.0 ms (`latency_tiers.csv`). The frozen encoders dominate the real cost and run once per clip.
+
 ## 7. Limits
 
 - ArticSync is a better wrong-speaker detector than a timing detector. At the 1% wrong-speaker threshold it accepts more 5-frame shifts than Synchformer does. A system that must catch small offsets should use the offset output or a second threshold on shifts.
 - The advantage is on clean video. On degraded video ArticSync and Synchformer are tied.
 - The cost-volume head is not what makes ArticSync better: a dot-product head on the same features matches it on held-out data. The removal ablations were run on the two-encoder model, not on the flagship.
+- The LatentSync set is small (232 clips) and has one generator.
 - Bootstrap intervals are computed on one seed per model; seed-to-seed spread is in the `*_std` columns of the leaderboards.
 - 8 fps is close to a training augmentation, so it is not an unseen condition for ArticSync.
 - The six-language set has no compression condition and fewer than 100 clips for Portuguese, Russian, Arabic and French.
