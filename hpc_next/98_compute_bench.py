@@ -9,6 +9,7 @@ import sys
 import time
 from pathlib import Path
 
+sys.path = [p for p in sys.path if "modern/pylib" not in p] + [p for p in sys.path if "modern/pylib" in p]
 import numpy as np
 import pandas as pd
 import torch
@@ -17,6 +18,7 @@ from torch.utils.flop_counter import FlopCounterMode
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts"))
 WORK = Path(os.environ.get("WORK", "work")); OUT = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
+MODE = sys.argv[2] if len(sys.argv) > 2 else "both"
 dev = "cuda"
 FPS, SR = 25, 16000
 
@@ -63,38 +65,43 @@ def measure(name, fn, modules, total_params, trainable, seconds):
 
 rows = []
 # ---------------- ArticSync ----------------
-from articsync.features import MVSRWrapper, MMSWrapper
-from evaluate import load_ckpt_model
-mv = MVSRWrapper(WORK / "software", dev); mm = MMSWrapper(dev)
-model, cfg = load_ckpt_model(WORK / "articsync_v3/checkpoints/BiEncoder-1D_s0.pt", dev, str(WORK / "software"))
-n_tr = sum(p.numel() for p in model.parameters() if p.requires_grad) or 856579
-loaded = sum(p.numel() for p in list(mv.enc.parameters()) + list(mv.model.parameters()) + list(mm.model.parameters())) + n_tr
-for sec in (5, 10):
-    T = sec * FPS
-    x = torch.rand(1, 3, T, 96, 96, device=dev); w = torch.randn(1, sec * SR, device=dev) * 0.1
+if MODE in ("both", "art"):
+    from articsync.features import MVSRWrapper, MMSWrapper
+    from evaluate import load_ckpt_model
+    mv = MVSRWrapper(WORK / "software", dev); mm = MMSWrapper(dev)
+    model, cfg = load_ckpt_model(WORK / "articsync_v3/checkpoints/BiEncoder-1D_s0.pt", dev, str(WORK / "software"))
+    n_tr = sum(p.numel() for p in model.parameters() if p.requires_grad) or 856579
+    loaded = sum(p.numel() for p in list(mv.enc.parameters()) + list(mv.model.parameters()) + list(mm.model.parameters())) + n_tr
+    for sec in (5, 10):
+        T = sec * FPS
+        x = torch.rand(1, 3, T, 96, 96, device=dev); w = torch.randn(1, sec * SR, device=dev) * 0.1
 
-    def art():
-        vtp = mv.enc(x)
-        mask = torch.ones(1, 1, vtp.shape[1], dtype=torch.long, device=dev)
-        mem, _ = mv.model.encode(vtp, mask)
-        hs, _ = mm.model.extract_features(w, num_layers=15)
-        n = min(hs[-1].shape[1] // 2, T)
-        h = hs[-1][:, : 2 * n].reshape(1, n, 2, -1).mean(2)
-        if n < T:
-            h = torch.cat([h, h[:, -1:].expand(1, T - n, h.shape[-1])], 1)
-        v = torch.cat([mem.float(), vtp.float()], -1) if cfg["use_vtp"] else mem.float()
-        v = (v / v.norm(dim=-1, keepdim=True)); v = (v - v.mean(1, keepdim=True)); v = v / v.pow(2).sum(-1).mean().sqrt()
-        a = h.float(); a = a / a.norm(dim=-1, keepdim=True); a = a - a.mean(1, keepdim=True); a = a / a.pow(2).sum(-1).mean().sqrt()
-        zv = model.encode_v(mvsr=v[..., :768], vtp=v[..., 768:] if cfg["use_vtp"] else None); za = model.encode_a(a)
-        return model.score_cost_volume(zv, za)
+        def art():
+            vtp = mv.enc(x)
+            mask = torch.ones(1, 1, vtp.shape[1], dtype=torch.long, device=dev)
+            mem, _ = mv.model.encode(vtp, mask)
+            hs, _ = mm.model.extract_features(w, num_layers=15)
+            n = min(hs[-1].shape[1] // 2, T)
+            h = hs[-1][:, : 2 * n].reshape(1, n, 2, -1).mean(2)
+            if n < T:
+                h = torch.cat([h, h[:, -1:].expand(1, T - n, h.shape[-1])], 1)
+            v = torch.cat([mem.float(), vtp.float()], -1) if cfg["use_vtp"] else mem.float()
+            v = (v / v.norm(dim=-1, keepdim=True)); v = (v - v.mean(1, keepdim=True)); v = v / v.pow(2).sum(-1).mean().sqrt()
+            a = h.float(); a = a / a.norm(dim=-1, keepdim=True); a = a - a.mean(1, keepdim=True); a = a / a.pow(2).sum(-1).mean().sqrt()
+            zv = model.encode_v(mvsr=v[..., :768], vtp=v[..., 768:] if cfg["use_vtp"] else None); za = model.encode_a(a)
+            return model.score_cost_volume(zv, za)
 
-    rows.append(measure("ArticSync (encoders + head)", art, [mv.enc, mv.model, mm.model, model], loaded, n_tr, sec))
-    zv0 = torch.randn(1, T, 256, device=dev); za0 = torch.randn(1, T, 256, device=dev)
-    rows.append(measure("ArticSync head only (cached features)", lambda: model.score_cost_volume(model.encode_v(mvsr=torch.randn(1, T, 768, device=dev), vtp=torch.randn(1, T, 512, device=dev) if cfg["use_vtp"] else None), model.encode_a(torch.randn(1, T, 1024, device=dev))), [model], n_tr, n_tr, sec))
-del mv, mm, model; torch.cuda.empty_cache()
+        rows.append(measure("ArticSync (encoders + head)", art, [mv.enc, mv.model, mm.model, model], loaded, n_tr, sec))
+        zv0 = torch.randn(1, T, 256, device=dev); za0 = torch.randn(1, T, 256, device=dev)
+        rows.append(measure("ArticSync head only (cached features)", lambda: model.score_cost_volume(model.encode_v(mvsr=torch.randn(1, T, 768, device=dev), vtp=torch.randn(1, T, 512, device=dev) if cfg["use_vtp"] else None), model.encode_a(torch.randn(1, T, 1024, device=dev))), [model], n_tr, n_tr, sec))
+    del mv, mm, model; torch.cuda.empty_cache()
 
+if MODE in ("both", "synch"):
+    pass
 # ---------------- Synchformer ----------------
 from omegaconf import OmegaConf
+if MODE == "art":
+    pd.DataFrame(rows).to_csv(OUT / "compute_bench_art.csv", index=False); sys.exit(0)
 sy = WORK / "software/Synchformer"; ls = WORK / "software/LatentSync"
 for p in (str(sy), str(ls), f"{sy}/model/modules/feat_extractors/visual"):
     sys.path.insert(0, p)
@@ -129,5 +136,8 @@ rows.append(r)
 r10 = dict(r); r10.update(model="Synchformer, 10 s clip = 2 windows", clip_s=10, gflops=2 * r["gflops"], ms_median=2 * r["ms_median"], ms_p90=2 * r["ms_p90"])
 rows.append(r10)
 OUT.mkdir(parents=True, exist_ok=True)
+prev = OUT / "compute_bench_art.csv"
+if prev.exists():
+    rows = pd.read_csv(prev).to_dict("records") + rows
 pd.DataFrame(rows).to_csv(OUT / "compute_bench.csv", index=False)
 print(pd.DataFrame(rows)[["model", "clip_s", "params_run", "params_loaded", "params_trained", "gflops", "ms_median", "peak_mem_mb"]].round(2).to_string(index=False))
