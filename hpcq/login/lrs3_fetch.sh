@@ -24,6 +24,25 @@ if [ "$STEP" = probe ]; then
   df -h "$WORK" | tail -1
   exit 0
 fi
+if [ "$STEP" = sfcheck ]; then
+  # Can the face-crop dump serve Synchformer's LRS3 protocol (its own pretrain hold-out, data/lrs3_test.txt)?
+  SF=$WORK/software/Synchformer/data
+  head -4 "$SF/fixed_offsets_lrs3/test_size21_crop5_min-2.00_max2.00.csv"; wc -l "$SF/fixed_offsets_lrs3/test_size21_crop5_min-2.00_max2.00.csv"
+  find "$SF/lrs3" | head -8; ls "$SF" | head -30
+  n=0; hit=0; seg=0
+  while read -r id; do
+    n=$((n+1)); f=$(echo "$id" | sed -E 's#^pretrain/##; s#/#_#')
+    [ -f "$D/all/video/$f.mp4" ] && hit=$((hit+1))
+    ls "$D/all/video/${f}_"*.mp4 >/dev/null 2>&1 && seg=$((seg+1))
+    [ $n -ge 300 ] && break
+  done < "$SF/lrs3_test.txt"
+  echo "first $n Synchformer test ids: whole clip present $hit, segmented present $seg"
+  f=$(head -1 "$SF/lrs3_test.txt" | sed -E 's#^pretrain/##; s#/#_#')
+  ls -la "$D/all/video/$f"* | head
+  FP=$WORK/bin/ffprobe; [ -x "$FP" ] || FP=ffprobe
+  for x in $(ls "$D/all/video/$f"* | head -3); do $FP -v error -show_entries stream=width,height,r_frame_rate,duration -of csv=p=0 "$x"; done
+  exit 0
+fi
 if [ "$STEP" = fetchall ]; then
   # No public LRS3 test id list: take every clip (21.7 GB), then identify the 1,321 test clips by matching audio
   # against mattymchen/lrs3-test (scripts/lrs3_match.py, CPU task).
