@@ -116,12 +116,21 @@ def main():
                 todo.append((r, src, outs))
         print(f"[{name} {si}/{sk}] {len(df)} clips, {len(todo)} to do", flush=True)
 
+        def audio_path(r) -> Path:
+            # the same audio file the cached MMS features were computed from
+            if name in ("talkvid", "vb2_dev"):  # factorsync/articsync_extract.py resolve_clip_paths
+                sub = {"talkvid": "bk_versions", "vb2_dev": "bk_versions_vb2dose"}[name]
+                return wdir / sub / r.uid / "v_null.wav"
+            if name == "mt" and isinstance(getattr(r, "wav_path", None), str):
+                return Path(r.wav_path)
+            return Path(r.mp4_path)
+
         def load(item):
             r, src, outs = item
             try:
                 z = np.load(src)
                 cached = z["mms"] if kind == "train" else z["mms_0"]
-                return item, read_wav_float32(Path(r.mp4_path), wdir), cached, None
+                return item, read_wav_float32(audio_path(r), wdir), cached, None
             except Exception as e:  # missing mp4, bad stream
                 return item, None, None, f"{type(e).__name__}: {str(e)[:120]}"
 
@@ -134,6 +143,8 @@ def main():
                         print(f"[{name} WARN] {r.uid}: {err}", flush=True)
                     continue
                 T = len(cached)
+                if name in ("talkvid", "vb2_dev"):
+                    wav = wav[: T * HOP]  # factorsync shifted the truncated wave; scripts/extract_features.py the full one
                 if len(coss) < N_CHECK:
                     coss.append(frame_cos(mms(wav, T), cached))
                 for e, enc in encs.items():
