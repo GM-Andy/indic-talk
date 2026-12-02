@@ -27,8 +27,13 @@ def load_training_pools(
     man_path: Path,
     load_mvsr: bool = True,
     load_raw_vtp: bool = False,
+    speech: str = "mms",
 ):
-    """Load Split-A MultiTalk + VoxBlink2 Wave-1/Wave-2 features into fp16 RAM."""
+    """Load Split-A MultiTalk + VoxBlink2 Wave-1/Wave-2 features into fp16 RAM.
+
+    speech: "mms" (cached with the lip features) or an English encoder from scripts/extract_speech.py,
+    read from articsync_v3/feats_speech/<speech>/. Either way it is stored under the key "mms".
+    """
     df = pd.read_csv(man_path, dtype=str)
     assert_split_a_only(df["speaker_id"].unique(), "train_split_a")
 
@@ -36,12 +41,19 @@ def load_training_pools(
         "train": {"en": [], "ja": [], "hi": []},
         "val": {"en": [], "ja": [], "hi": []},
     }
+    missing_speech = 0
     for r in df.itertuples():
         cdir = (feat_root.parent.parent / "factorsync/articsync_feats/mt") if r.cache_dir == "mt" else (feat_root / r.cache_dir)
         fp = cdir / f"{r.uid}.npz"
         if not fp.exists():
             continue
-        z = np.load(fp)
+        z = dict(np.load(fp))
+        if speech != "mms":
+            sp_p = feat_root.parent / "feats_speech" / speech / r.cache_dir / f"{r.uid}.npz"
+            if not sp_p.exists():
+                missing_speech += 1
+                continue
+            z["mms"] = np.load(sp_p)["sp"]
         T = min(len(z["mvsr_clean"]), len(z["vtp_clean"]), len(z["mms"]))
         if T < WIN_L + 4:
             continue
@@ -62,6 +74,8 @@ def load_training_pools(
             item["raw_vtp_clean"] = z["vtp_clean"][:T].astype(np.float16)
             item["raw_vtp_aug"] = z["vtp_aug"][:T].astype(np.float16)
         pools[sp][r.lang].append(item)
+    if speech != "mms":
+        print(f"[speech={speech}] clips without speech features: {missing_speech}", flush=True)
     return pools
 
 
@@ -141,6 +155,18 @@ ARMS = {
         use_peak_pool=False, use_null_head=False, finetune_mvsr=False, lora_r=0,
         use_aug=True, delta_in=1, delta_out=3,
     ),
+    # Encoder-controlled comparison (PREREG_ENCODER_DESIGN.md): the same model with the multilingual MMS speech
+    # encoder replaced by English-only encoders of the same architecture, with both lip encoders or with the
+    # English-trained VTP front end only.
+    "BiEncoder-1D-SpEN": dict(arch="biencoder", langs=("en", "ja", "hi"), use_vtp=True, use_deconv=False,
+        use_peak_pool=False, use_null_head=False, finetune_mvsr=False, lora_r=0,
+        use_aug=True, delta_in=1, delta_out=3, speech="w2v2en"),
+    "BiEncoder-1D-AllEN": dict(arch="biencoder", langs=("en", "ja", "hi"), use_vtp=True, use_mvsr=False,
+        use_deconv=False, use_peak_pool=False, use_null_head=False, finetune_mvsr=False, lora_r=0,
+        use_aug=True, delta_in=1, delta_out=3, speech="w2v2en"),
+    "BiEncoder-1D-AllEN-HuBERT": dict(arch="biencoder", langs=("en", "ja", "hi"), use_vtp=True, use_mvsr=False,
+        use_deconv=False, use_peak_pool=False, use_null_head=False, finetune_mvsr=False, lora_r=0,
+        use_aug=True, delta_in=1, delta_out=3, speech="hubert_en"),
     # Which parts of ArticSync's training matter: one loss term off, or a weaker per-clip normalisation
     # (run with ARTICSYNC_NORM set to the arm's "norm" value, for training and evaluation).
     "BiEncoder-1D-NoFrameLoss": dict(arch="biencoder", langs=("en", "ja", "hi"), use_vtp=True, use_deconv=False,
@@ -265,6 +291,9 @@ def main():
     need_mvsr = any(not ARMS[a]["finetune_mvsr"] for a in sel_arms)
     need_raw_vtp = any(ARMS[a]["finetune_mvsr"] for a in sel_arms)
     seeds = [int(s) for s in args.seeds.split(",")]
+    speeches = {ARMS[a].get("speech", "mms") for a in sel_arms}
+    if len(speeches) > 1:
+        raise SystemExit(f"train arms with one speech encoder per call, got {sorted(speeches)}")
 
     t0 = time.time()
     pools = load_training_pools(
@@ -272,6 +301,7 @@ def main():
         wdir / "articsync_v3/manifests/train_split_a.csv",
         load_mvsr=need_mvsr,
         load_raw_vtp=need_raw_vtp,
+        speech=speeches.pop(),
     )
     tr_cnt = {k: len(v) for k, v in pools["train"].items()}
     va_cnt = {k: len(v) for k, v in pools["val"].items()}

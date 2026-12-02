@@ -25,13 +25,19 @@ from articsync.features import SHIFTS, delta_rms_f32
 from articsync.model import ArticSyncACVModel
 from articsync.scoring import clip_metrics, fast_auc, score_pair_curves
 from fit_cca import project_and_l2norm, score_cca_clip
+from articsync.sfhead import SyncTransformerHead, score_clip as sf_score_clip
 
 _FORK_CTX = {}
 
 
-def load_ckpt_model(ckpt_path: Path, dev: str, sw_root: str) -> tuple[ArticSyncACVModel, dict]:
+def load_ckpt_model(ckpt_path: Path, dev: str, sw_root: str) -> tuple[torch.nn.Module, dict]:
     ck = torch.load(ckpt_path, map_location="cpu")
     cfg = ck["cfg"]
+    if cfg.get("arch") == "sfhead":
+        from train_sfhead import DIM_A, lip_dim
+        m = SyncTransformerHead(lip_dim(cfg), DIM_A, win=cfg["win"], max_lag=cfg["max_lag"]).to(dev).eval()
+        m.load_state_dict(ck["state"])
+        return m, cfg
     m = ArticSyncACVModel(
         arch=cfg.get("arch", "acv"),
         use_vtp=cfg["use_vtp"],
@@ -54,15 +60,30 @@ def preload_feature_dir(
     feat_dir: Path,
     conds: tuple[str, ...],
     need_raw_vtp: bool = False,
+    alt_speech: dict[str, Path] | None = None,
+    need_raw: bool = False,
 ) -> dict:
-    """Load standardized audio and visual features for one dataset into RAM once."""
-    aud = {}
+    """Load standardized audio and visual features for one dataset into RAM once.
+
+    alt_speech maps an English speech-encoder name to its feature dir (scripts/extract_speech.py). Only clips
+    that have every requested speech encoder are kept, so all arms are scored on the same clips.
+    need_raw also keeps un-normalised copies (keys raw_*) for heads that do their own normalisation.
+    """
+    alt_speech = alt_speech or {}
+    aud, aud_alt, raw_aud = {}, {k: {} for k in alt_speech}, {}
     for r in df.itertuples():
         ap = feat_dir / f"{r.uid}__aud.npz"
-        if not ap.exists():
+        if not ap.exists() or not all((d / f"{r.uid}__aud.npz").exists() for d in alt_speech.values()):
             continue
         za_np = np.load(ap)
         aud[r.uid] = {sh: delta_rms_f32(za_np[f"mms_{sh}"]) for sh in SHIFTS}
+        if need_raw:
+            raw_aud[("mms", r.uid)] = {sh: za_np[f"mms_{sh}"].astype(np.float16) for sh in SHIFTS}
+        for k, d in alt_speech.items():
+            zs = np.load(d / f"{r.uid}__aud.npz")
+            aud_alt[k][r.uid] = {sh: delta_rms_f32(zs[f"sp_{sh}"]) for sh in SHIFTS}
+            if need_raw:
+                raw_aud[(k, r.uid)] = {sh: zs[f"sp_{sh}"].astype(np.float16) for sh in SHIFTS}
 
     sub = df[df["uid"].isin(aud)].reset_index(drop=True)
     vid = {c: {} for c in conds}
@@ -76,10 +97,12 @@ def preload_feature_dir(
                 "mvsr": delta_rms_f32(zv_np["mvsr"]),
                 "vtp": delta_rms_f32(zv_np["vtp"]),
             }
-            if need_raw_vtp:
+            if need_raw_vtp or need_raw:
                 entry["raw_vtp"] = zv_np["vtp"].astype(np.float16)
+            if need_raw:
+                entry["raw_mvsr"] = zv_np["mvsr"].astype(np.float16)
             vid[cond][r.uid] = entry
-    return {"aud": aud, "vid": vid, "sub_df": sub}
+    return {"aud": aud, "aud_alt": aud_alt, "raw_aud": raw_aud, "vid": vid, "sub_df": sub}
 
 
 def eval_articsync_feature_dir(
@@ -92,17 +115,23 @@ def eval_articsync_feature_dir(
     cache: dict | None = None,
 ) -> dict:
     """Evaluate one trained ArticSync-ACV checkpoint over cached or on-disk features."""
+    if cfg.get("arch") == "sfhead":
+        return eval_sfhead(model, cfg, conds, dev, cache)
     is_ft = cfg.get("finetune_mvsr", False)
     za_map = {}
+    speech = cfg.get("speech", "mms")
     with torch.no_grad():
         if cache is not None:
-            for uid, aud_sh in cache["aud"].items():
+            aud_src = cache["aud"] if speech == "mms" else cache["aud_alt"][speech]
+            for uid, aud_sh in aud_src.items():
                 za_map[uid] = {
                     sh: model.encode_a(torch.from_numpy(arr).to(dev).unsqueeze(0))[0]
                     for sh, arr in aud_sh.items()
                 }
             sub = cache["sub_df"]
         else:
+            if speech != "mms":
+                raise ValueError("arms with an English speech encoder need a preloaded cache")
             for r in df.itertuples():
                 ap = feat_dir / f"{r.uid}__aud.npz"
                 if not ap.exists():
@@ -177,6 +206,38 @@ def eval_articsync_feature_dir(
                 pos_off=pos_off, sh3_off=sh3_off, sh5_off=sh5_off,
                 sub_df=sub,
             )
+    return out
+
+
+def eval_sfhead(head: SyncTransformerHead, cfg: dict, conds: tuple[str, ...], dev: str, cache: dict) -> dict:
+    """Score a Synchformer-style head on raw cached features; same candidates and output arrays as ArticSync."""
+    if cache is None or not cache.get("raw_aud"):
+        raise ValueError("sfhead arms need a cache preloaded with need_raw=True")
+    sub, speech = cache["sub_df"], cfg["speech"]
+    to = lambda x: torch.from_numpy(np.asarray(x, dtype=np.float32)).to(dev)
+    out = {}
+    for cond in conds:
+        N = len(sub)
+        pos, swp = np.full(N, np.nan, np.float32), np.full((N, 20), np.nan, np.float32)
+        sh3, sh5 = np.full((N, 2), np.nan, np.float32), np.full((N, 2), np.nan, np.float32)
+        pos_off, sh3_off, sh5_off = np.full(N, np.nan, np.float32), np.full((N, 2), np.nan, np.float32), np.full((N, 2), np.nan, np.float32)
+        vcache = cache["vid"].get(cond, {})
+        for i, r in enumerate(sub.itertuples()):
+            e = vcache.get(r.uid)
+            if e is None:
+                continue
+            v = np.concatenate(([e["raw_mvsr"]] if cfg["use_mvsr"] else []) + [e["raw_vtp"]], axis=1)
+            own = cache["raw_aud"][(speech, r.uid)]
+            dons = [d for d in str(getattr(r, "donors", "")).split(";") if (speech, d) in cache["raw_aud"]][:20]
+            auds = [own[0], own[-5], own[-3], own[3], own[5]] + [cache["raw_aud"][(speech, d)][0] for d in dons]
+            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=(dev == "cuda")):
+                res = sf_score_clip(head, to(v), [to(a) for a in auds])
+            sc, off = res["sync_logodds"], res["pred_offset"]
+            pos[i], sh5[i], sh3[i] = sc[0], [sc[1], sc[4]], [sc[2], sc[3]]
+            if dons:
+                swp[i, : len(dons)] = sc[5:]
+            pos_off[i], sh5_off[i], sh3_off[i] = off[0], [off[1], off[4]], [off[2], off[3]]
+        out[cond] = dict(pos=pos, swp=swp, sh3=sh3, sh5=sh5, pos_off=pos_off, sh3_off=sh3_off, sh5_off=sh5_off, sub_df=sub)
     return out
 
 
@@ -515,6 +576,25 @@ def latency_benchmark(ckpts: list[tuple[str, Path]], sw_root: str, dev: str) -> 
     return pd.DataFrame(rows)
 
 
+def save_clip_scores(arm_runs: dict, ds_name: str, out_dir: Path):
+    """Per-clip scores for re-analysis off the cluster: one CSV per arm, rows = seed x condition x clip.
+    Wrong-speaker scores are kept for English clips only (they set the thresholds)."""
+    for arm, runs in arm_runs.items():
+        rows = []
+        for seed, run in enumerate(runs):
+            for cond, d in run.items():
+                sd = d["sub_df"]
+                en = sd["lang"].to_numpy() == "en"
+                for i, r in enumerate(sd.itertuples()):
+                    rows.append(dict(
+                        uid=r.uid, speaker_id=r.speaker_id, lang=r.lang, calib=getattr(r, "calib", ""), cond=cond, seed=seed,
+                        pos=d["pos"][i], sh5m=d["sh5"][i, 0], sh5p=d["sh5"][i, 1], sh3m=d["sh3"][i, 0], sh3p=d["sh3"][i, 1],
+                        swp=";".join(f"{x:.4f}" for x in d["swp"][i] if np.isfinite(x)) if en[i] else "",
+                    ))
+        if rows:
+            pd.DataFrame(rows).round(4).to_csv(out_dir / f"clip_scores_{ds_name}_{arm}.csv", index=False)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--work", default="/scratch/tanmay.mohan.ug24/indicsync_v2")
@@ -526,6 +606,7 @@ def main():
     ap.add_argument("--datasets", default="vb2_b1,zeroshot_6lang", help="Holdout sets to score (comma-separated)")
     ap.add_argument("--skip_extras", action="store_true", help="Holdout: skip bilingual, LatentSync, permuted and latency blocks")
     ap.add_argument("--refs", default="", help="Holdout: comma-separated reference arms for paired CIs (default: the standard list)")
+    ap.add_argument("--save_clip_scores", action="store_true", help="write per-clip scores for every arm (clip_scores_*.csv)")
     ap.add_argument("--arms", default="", help="Comma-separated subset of trained arms to score (default: all in ARMS)")
     args = ap.parse_args()
 
@@ -539,7 +620,17 @@ def main():
 
     from train import ARMS
     arm_names = [a.strip() for a in args.arms.split(",") if a.strip()] or list(ARMS.keys())
-    has_ft_ckpts = any((ckpt_dir / f"{a}_s{s}.pt").exists() for a in arm_names if ARMS[a].get("finetune_mvsr") for s in (0, 1, 2))
+    has_ft_ckpts = any((ckpt_dir / f"{a}_s{s}.pt").exists() for a in arm_names if ARMS.get(a, {}).get("finetune_mvsr") for s in (0, 1, 2))
+    # Arms may use an English speech encoder or the Synchformer-style head: read each arm's config from its checkpoint.
+    arm_cfgs = {}
+    for a in arm_names:
+        cps = [ckpt_dir / f"{a}_s{s}.pt" for s in (0, 1, 2) if (ckpt_dir / f"{a}_s{s}.pt").exists()]
+        if cps:
+            arm_cfgs[a] = torch.load(cps[0], map_location="cpu")["cfg"]
+    alt_keys = sorted({c.get("speech", "mms") for c in arm_cfgs.values()} - {"mms"})
+    need_raw = any(c.get("arch") == "sfhead" for c in arm_cfgs.values())
+    alt_for = lambda ds: {k: wdir / "articsync_v3/feats_speech" / k / ds for k in alt_keys}
+    print(f"[ARMS] {sorted(arm_cfgs)} English speech={alt_keys} raw={need_raw}", flush=True)
 
     if args.phase == "dev":
         datasets = [
@@ -554,7 +645,7 @@ def main():
             if ds_name == "vb2_dev":
                 assert_no_split_b2(df["speaker_id"].unique(), "dev_vb2")
             t_load = time.time()
-            cache = preload_feature_dir(df, fdir, conds, need_raw_vtp=has_ft_ckpts)
+            cache = preload_feature_dir(df, fdir, conds, need_raw_vtp=has_ft_ckpts, alt_speech=alt_for(ds_name), need_raw=need_raw)
             print(f"[PRELOAD {ds_name}] {len(cache['sub_df'])} clips loaded in {time.time()-t_load:.1f}s (workers={workers}, dev={dev})", flush=True)
             t_ev = time.time()
             arm_runs = eval_checkpoints_dict(arm_names, ckpt_dir, df, fdir, conds, dev, sw_root, cache, workers=workers)
@@ -584,6 +675,8 @@ def main():
             lb, s_df = summarize_dataset(ds_name, arm_runs, conds)
             all_lbs.append(lb)
             all_seeds.append(s_df)
+            if args.save_clip_scores:
+                save_clip_scores(arm_runs, ds_name, out_dir)
 
         full_lb = pd.concat(all_lbs, ignore_index=True)
         full_lb.to_csv(out_dir / "leaderboard_dev.csv", index=False)
@@ -623,7 +716,7 @@ def main():
         if ds_name == "vb2_b1":
             assert_no_split_b2(df["speaker_id"].unique(), "holdout_vb2_b1")
         t_load = time.time()
-        cache = preload_feature_dir(df, fdir, conds, need_raw_vtp=has_ft_ckpts)
+        cache = preload_feature_dir(df, fdir, conds, need_raw_vtp=has_ft_ckpts, alt_speech=alt_for(ds_name), need_raw=need_raw)
         print(f"[PRELOAD {ds_name}] {len(cache['sub_df'])} clips loaded in {time.time()-t_load:.1f}s", flush=True)
         arm_runs = eval_checkpoints_dict(arm_names, ckpt_dir, df, fdir, conds, dev, sw_root, cache, workers=workers)
         cca_p = ckpt_dir / "ArticSync-CCA.npz"
@@ -654,6 +747,8 @@ def main():
         lb, s_df = summarize_dataset(ds_name, arm_runs, conds)
         all_lbs.append(lb)
         all_seeds.append(s_df)
+        if args.save_clip_scores:
+            save_clip_scores(arm_runs, ds_name, out_dir)
         lb.to_csv(out_dir / f"leaderboard_holdout_{ds_name}.csv", index=False)
         s_df.to_csv(out_dir / f"per_seed_holdout_{ds_name}.csv", index=False)
         print(f"[SAVED] leaderboard_holdout_{ds_name}.csv", flush=True)

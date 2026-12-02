@@ -1,0 +1,587 @@
+[
+ {
+  "id": "encd-ext-smoke",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "extract",
+   "SHARD": "0/1",
+   "LIMIT": "4"
+  },
+  "gpu": "any",
+  "gpu_gb": 10,
+  "cpus": 6,
+  "mem_gb": 40,
+  "hours": 0.5,
+  "priority": 200,
+  "note": "English speech features, 4 clips per set; logs MMS alignment check",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/cache/torch/hub/checkpoints/wav2vec2_fairseq_large_lv60k_asr_ls960.pth",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/cache/torch/hub/checkpoints/hubert_fairseq_large_ll60k_asr_ls960.pth"
+  ]
+ },
+ {
+  "id": "encd-ext-0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "extract",
+   "SHARD": "0/4"
+  },
+  "gpu": "any",
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 40,
+  "hours": 3,
+  "priority": 190,
+  "note": "encd-ext-0",
+  "after": [
+   "encd-ext-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/cache/torch/hub/checkpoints/wav2vec2_fairseq_large_lv60k_asr_ls960.pth",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/cache/torch/hub/checkpoints/hubert_fairseq_large_ll60k_asr_ls960.pth"
+  ]
+ },
+ {
+  "id": "encd-ext-1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "extract",
+   "SHARD": "1/4"
+  },
+  "gpu": "any",
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 40,
+  "hours": 3,
+  "priority": 190,
+  "note": "encd-ext-1",
+  "after": [
+   "encd-ext-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/cache/torch/hub/checkpoints/wav2vec2_fairseq_large_lv60k_asr_ls960.pth",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/cache/torch/hub/checkpoints/hubert_fairseq_large_ll60k_asr_ls960.pth"
+  ]
+ },
+ {
+  "id": "encd-ext-2",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "extract",
+   "SHARD": "2/4"
+  },
+  "gpu": "any",
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 40,
+  "hours": 3,
+  "priority": 190,
+  "note": "encd-ext-2",
+  "after": [
+   "encd-ext-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/cache/torch/hub/checkpoints/wav2vec2_fairseq_large_lv60k_asr_ls960.pth",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/cache/torch/hub/checkpoints/hubert_fairseq_large_ll60k_asr_ls960.pth"
+  ]
+ },
+ {
+  "id": "encd-ext-3",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "extract",
+   "SHARD": "3/4"
+  },
+  "gpu": "any",
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 40,
+  "hours": 3,
+  "priority": 190,
+  "note": "encd-ext-3",
+  "after": [
+   "encd-ext-smoke"
+  ],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/cache/torch/hub/checkpoints/wav2vec2_fairseq_large_lv60k_asr_ls960.pth",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/cache/torch/hub/checkpoints/hubert_fairseq_large_ll60k_asr_ls960.pth"
+  ]
+ },
+ {
+  "id": "encd-sf-smoke",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "sftrain",
+   "ARM": "SF-ML",
+   "SEED": "0",
+   "STEPS": "300",
+   "TAG": "-smoke"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 0.5,
+  "priority": 200,
+  "note": "encd-sf-smoke"
+ },
+ {
+  "id": "encd-dev-smoke",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "eval",
+   "ARMS": "BiEncoder-1D,SF-ML-smoke",
+   "DS": "dev",
+   "RES": "smoke"
+  },
+  "gpu": "any",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 64,
+  "hours": 1.5,
+  "priority": 200,
+  "note": "encd-dev-smoke",
+  "after": [
+   "encd-sf-smoke"
+  ]
+ },
+ {
+  "id": "encd-sf-ml-lr5e-5",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "sftrain",
+   "ARM": "SF-ML",
+   "SEED": "0",
+   "LR": "5e-5",
+   "TAG": "-lr5e-5"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 180,
+  "note": "encd-sf-ml-lr5e-5",
+  "after": [
+   "encd-sf-smoke"
+  ]
+ },
+ {
+  "id": "encd-sf-ml-lr1.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "sftrain",
+   "ARM": "SF-ML",
+   "SEED": "0",
+   "LR": "1.5e-4",
+   "TAG": "-lr1.5e-4"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 180,
+  "note": "encd-sf-ml-lr1.5e-4",
+  "after": [
+   "encd-sf-smoke"
+  ]
+ },
+ {
+  "id": "encd-sf-ml-lr4.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "sftrain",
+   "ARM": "SF-ML",
+   "SEED": "0",
+   "LR": "4.5e-4",
+   "TAG": "-lr4.5e-4"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 180,
+  "note": "encd-sf-ml-lr4.5e-4",
+  "after": [
+   "encd-sf-smoke"
+  ]
+ },
+ {
+  "id": "encd-sf-allen-lr5e-5",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "sftrain",
+   "ARM": "SF-AllEN",
+   "SEED": "0",
+   "LR": "5e-5",
+   "TAG": "-lr5e-5"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 180,
+  "note": "encd-sf-allen-lr5e-5",
+  "after": [
+   "encd-ext-0",
+   "encd-ext-1",
+   "encd-ext-2",
+   "encd-ext-3",
+   "encd-sf-smoke"
+  ]
+ },
+ {
+  "id": "encd-sf-allen-lr1.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "sftrain",
+   "ARM": "SF-AllEN",
+   "SEED": "0",
+   "LR": "1.5e-4",
+   "TAG": "-lr1.5e-4"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 180,
+  "note": "encd-sf-allen-lr1.5e-4",
+  "after": [
+   "encd-ext-0",
+   "encd-ext-1",
+   "encd-ext-2",
+   "encd-ext-3",
+   "encd-sf-smoke"
+  ]
+ },
+ {
+  "id": "encd-sf-allen-lr4.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "sftrain",
+   "ARM": "SF-AllEN",
+   "SEED": "0",
+   "LR": "4.5e-4",
+   "TAG": "-lr4.5e-4"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 180,
+  "note": "encd-sf-allen-lr4.5e-4",
+  "after": [
+   "encd-ext-0",
+   "encd-ext-1",
+   "encd-ext-2",
+   "encd-ext-3",
+   "encd-sf-smoke"
+  ]
+ },
+ {
+  "id": "encd-tr-spen-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-SpEN",
+   "SEED": "0"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 185,
+  "note": "encd-tr-spen-s0",
+  "after": [
+   "encd-ext-0",
+   "encd-ext-1",
+   "encd-ext-2",
+   "encd-ext-3"
+  ]
+ },
+ {
+  "id": "encd-tr-spen-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-SpEN",
+   "SEED": "1"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 185,
+  "note": "encd-tr-spen-s1",
+  "after": [
+   "encd-ext-0",
+   "encd-ext-1",
+   "encd-ext-2",
+   "encd-ext-3"
+  ]
+ },
+ {
+  "id": "encd-tr-spen-s2",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-SpEN",
+   "SEED": "2"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 185,
+  "note": "encd-tr-spen-s2",
+  "after": [
+   "encd-ext-0",
+   "encd-ext-1",
+   "encd-ext-2",
+   "encd-ext-3"
+  ]
+ },
+ {
+  "id": "encd-tr-allen-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-AllEN",
+   "SEED": "0"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 185,
+  "note": "encd-tr-allen-s0",
+  "after": [
+   "encd-ext-0",
+   "encd-ext-1",
+   "encd-ext-2",
+   "encd-ext-3"
+  ]
+ },
+ {
+  "id": "encd-tr-allen-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-AllEN",
+   "SEED": "1"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 185,
+  "note": "encd-tr-allen-s1",
+  "after": [
+   "encd-ext-0",
+   "encd-ext-1",
+   "encd-ext-2",
+   "encd-ext-3"
+  ]
+ },
+ {
+  "id": "encd-tr-allen-s2",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-AllEN",
+   "SEED": "2"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 185,
+  "note": "encd-tr-allen-s2",
+  "after": [
+   "encd-ext-0",
+   "encd-ext-1",
+   "encd-ext-2",
+   "encd-ext-3"
+  ]
+ },
+ {
+  "id": "encd-tr-allenhub-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-AllEN-HuBERT",
+   "SEED": "0"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 185,
+  "note": "encd-tr-allenhub-s0",
+  "after": [
+   "encd-ext-0",
+   "encd-ext-1",
+   "encd-ext-2",
+   "encd-ext-3"
+  ]
+ },
+ {
+  "id": "encd-tr-allenhub-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-AllEN-HuBERT",
+   "SEED": "1"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 185,
+  "note": "encd-tr-allenhub-s1",
+  "after": [
+   "encd-ext-0",
+   "encd-ext-1",
+   "encd-ext-2",
+   "encd-ext-3"
+  ]
+ },
+ {
+  "id": "encd-tr-allenhub-s2",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-AllEN-HuBERT",
+   "SEED": "2"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 185,
+  "note": "encd-tr-allenhub-s2",
+  "after": [
+   "encd-ext-0",
+   "encd-ext-1",
+   "encd-ext-2",
+   "encd-ext-3"
+  ]
+ },
+ {
+  "id": "encd-dev-1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "eval",
+   "DS": "dev",
+   "RES": "wave1",
+   "ARMS": "BiEncoder-1D,BiEncoder-1D-VTPOnly,BiEncoder-1D-SpEN,BiEncoder-1D-AllEN,BiEncoder-1D-AllEN-HuBERT,SF-ML-lr5e-5,SF-ML-lr1.5e-4,SF-ML-lr4.5e-4,SF-AllEN-lr5e-5,SF-AllEN-lr1.5e-4,SF-AllEN-lr4.5e-4"
+  },
+  "gpu": "any",
+  "gpu_gb": 20,
+  "cpus": 8,
+  "mem_gb": 96,
+  "hours": 4,
+  "priority": 175,
+  "note": "dev: ArticSync-head arms + Synchformer-head learning-rate search",
+  "after": [
+   "encd-sf-ml-lr5e-5",
+   "encd-sf-ml-lr1.5e-4",
+   "encd-sf-ml-lr4.5e-4",
+   "encd-sf-allen-lr5e-5",
+   "encd-sf-allen-lr1.5e-4",
+   "encd-sf-allen-lr4.5e-4",
+   "encd-tr-spen-s0",
+   "encd-tr-spen-s1",
+   "encd-tr-spen-s2",
+   "encd-tr-allen-s0",
+   "encd-tr-allen-s1",
+   "encd-tr-allen-s2",
+   "encd-tr-allenhub-s0",
+   "encd-tr-allenhub-s1",
+   "encd-tr-allenhub-s2"
+  ]
+ }
+]
