@@ -139,6 +139,7 @@ def main():
         "zeroshot_6lang": (a3 / "manifests/test_zeroshot_6lang.csv", a3 / "feats/zeroshot_6lang", "test", ("v_null", "v_fps8", "v_occ75")),
         "bilingual_b1": (a3 / "manifests/test_bilingual_b1.csv", a3 / "feats/bilingual_b1", "test", ("v_null", "v_occ75")),
         "bilingual_a": (a3 / "manifests/test_bilingual_a.csv", a3 / "feats/bilingual_a", "test", ("v_null", "v_occ75")),
+        "lrs3_test": (a3 / "manifests/test_lrs3.csv", a3 / "feats/lrs3_test", "test", ("v_null",)),
     }
     mp_det = None
     for name in args.sets.split(","):

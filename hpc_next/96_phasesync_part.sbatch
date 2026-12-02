@@ -32,6 +32,19 @@ case "$MODE" in
   lrs3match)
     "$PY" -u scripts/lrs3_match.py --lrs3 "$WORK/lrs3" --threads "${OMP_NUM_THREADS:-16}" 2>&1 | tee "$OUT/lrs3_match.log"
     rc=${PIPESTATUS[0]}; cp "$WORK/lrs3/test_match.csv" "$OUT/" 2>/dev/null ;;
+  lrs3ext)    # VTP/MultiVSR + MMS features for the matched LRS3 test clips (GPU)
+    "$PY" -u scripts/extract_features.py --work "$WORK" --mode lrs3_test --shard "${SHARD:-0/1}" 2>&1 | grep -v -i warn | tee "$OUT/lrs3ext.log"
+    rc=${PIPESTATUS[0]}; cp "$WORK/articsync_v3/manifests/test_lrs3.csv" "$OUT/" 2>/dev/null ;;
+  lrs3speech) # English speech encoders on the same clips (needs lrs3ext)
+    "$PY" -u scripts/extract_speech.py --work "$WORK" --sets lrs3_test --shard "${SHARD:-0/1}" 2>&1 | grep -v -i warn | tee "$OUT/lrs3speech.log"
+    rc=${PIPESTATUS[0]} ;;
+  lrs3sf)     # Synchformer's own encoders (TAG=sf_lrs3|sf_as)
+    "$PY" -u scripts/extract_synchformer_feats.py --work "$WORK" --tag "$TAG" --sets lrs3_test --shard "${SHARD:-0/1}" 2>&1 | grep -v -i warn | tee "$OUT/lrs3sf.log"
+    rc=${PIPESTATUS[0]} ;;
+  lrs3eval)   # VocaLiST offset protocol on LRS3 test for every listed arm
+    RES=$WORK/articsync_v3/results_phasesync/lrs3_${RES:-eval}; mkdir -p "$RES"
+    "$PY" -u scripts/lrs3_eval.py --work "$WORK" --arms "$ARMS" --ckpt_dir "$CKPT" --out "$RES" 2>&1 | grep -v -i warn | tee "$OUT/lrs3eval.log"
+    rc=${PIPESTATUS[0]}; cp "$RES"/*.csv "$OUT/" 2>/dev/null ;;
   *) echo "unknown MODE $MODE"; rc=2 ;;
 esac
 echo "PART_DONE mode=$MODE rc=$rc $(( $(date +%s) - t0 ))s"

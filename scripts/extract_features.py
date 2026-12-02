@@ -79,6 +79,7 @@ def extract_eval_set(
     max_t: int,
     shard: tuple[int, int],
     face_crop_wide: bool = False,
+    min_t: int = 50,
 ):
     if "vb2" in name or "bil" in name:
         assert_no_split_b2(df["speaker_id"].unique(), name)
@@ -98,7 +99,7 @@ def extract_eval_set(
             wav = read_wav_float32(mp4, wdir)
             fr0 = read_video_frames_224(mp4, max_t=max_t, face_crop_if_wide=face_crop_wide, mp_detector=mp_det)
             T = min(len(fr0), len(wav) // HOP, max_t)
-            if T < 50:
+            if T < min_t:
                 continue
             fr0 = fr0[:T]
             if not aud_p.exists():
@@ -127,7 +128,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--work", default="/scratch/tanmay.mohan.ug24/indicsync_v2")
     ap.add_argument("--manifests", default="")
-    ap.add_argument("--mode", required=True, choices=["build_manifests", "train_a", "vb2_b1", "bilingual_b1", "bilingual_a", "zeroshot_6lang", "latentsync_b1"])
+    ap.add_argument("--mode", required=True, choices=["build_manifests", "lrs3_test", "train_a", "vb2_b1", "bilingual_b1", "bilingual_a", "zeroshot_6lang", "latentsync_b1"])
     ap.add_argument("--conds", default="v_null,v_fps8,v_crf34,v_occ75")
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--max_t", type=int, default=150)
@@ -172,6 +173,20 @@ def main():
         conds = tuple(c.strip() for c in args.conds.split(",") if c.strip())
         mp_det = MediaPipeBoxer(wdir / "software")
         extract_eval_set("zeroshot_6lang", df, conds, feat_root / "zeroshot_6lang", mv, mm, wdir, mp_det, args.max_t, (si, sk), face_crop_wide=True)
+    elif args.mode == "lrs3_test":
+        # LRS3 test (official 224x224 face crops, 25 fps), matched by scripts/lrs3_match.py. Clips are short, so the
+        # minimum is 25 frames (enough for the +-15 frame VocaLiST protocol at 5 frames of context), and no cap.
+        man = man_dir / "test_lrs3.csv"
+        if not man.exists():
+            m = pd.read_csv(wdir / "lrs3/test_match.csv", dtype={"file": str})
+            m = m[m["corr"].astype(float) >= 0.8].drop_duplicates("file")
+            stem = m["file"].str.replace(r"\.mp4$", "", regex=True)
+            pd.DataFrame(dict(uid="lrs3_" + stem, mp4_path=[str(wdir / "lrs3/test" / f) for f in m["file"]],
+                              speaker_id="lrs3_" + stem.str.replace(r"_[0-9]{5}$", "", regex=True), lang="en",
+                              label=m["label"])).to_csv(man, index=False)
+        df = pd.read_csv(man, dtype=str)
+        extract_eval_set("lrs3_test", df, ("v_null",), feat_root / "lrs3_test", mv, mm, wdir, None, 10000, (si, sk),
+                         face_crop_wide=False, min_t=25)
     elif args.mode == "latentsync_b1":
         df = pd.read_csv(man_dir / "test_latentsync_b1.csv", dtype=str)
         extract_eval_set("latentsync_b1", df, ("v_null",), feat_root / "latentsync_b1", mv, mm, wdir, None, args.max_t, (si, sk), face_crop_wide=False)
