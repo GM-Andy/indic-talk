@@ -1873,5 +1873,25 @@
    "ps-tr-phasesync-plain-s1",
    "ps-tr-phasesync-plain-s2"
   ]
+ },
+ {
+  "id": "ps-lrs3-match",
+  "script": "hpc_next/96_phasesync_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "16",
+   "MODE": "lrs3match"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 16,
+  "mem_gb": 32,
+  "hours": 4,
+  "priority": 195,
+  "note": "identify LRS3 test clips in the mp4 dump by audio match",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/lrs3/all/.done"
+  ]
  }
 ]

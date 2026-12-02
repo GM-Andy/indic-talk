@@ -24,6 +24,23 @@ if [ "$STEP" = probe ]; then
   df -h "$WORK" | tail -1
   exit 0
 fi
+if [ "$STEP" = fetchall ]; then
+  # No public LRS3 test id list: take every clip (21.7 GB), then identify the 1,321 test clips by matching audio
+  # against mattymchen/lrs3-test (scripts/lrs3_match.py, CPU task).
+  mkdir -p "$D/all"
+  if [ ! -f "$D/all/.done" ]; then
+    curl -sL --retry 5 "$HF/Darknsu/lrs3_all_video_wav/resolve/main/video.tar.gz" | tar -xz -C "$D/all" && touch "$D/all/.done"
+  fi
+  echo "clips: $(ls "$D/all/video" | wc -l)"
+  for p in train-00000-of-00002-6d235766a16b101a train-00001-of-00002-a89b175a3b0aa629; do
+    [ -f "$D/roi_$p.parquet" ] || curl -sL --retry 5 -o "$D/roi_$p.parquet" "$HF/mattymchen/lrs3-test/resolve/main/data/$p.parquet"
+  done
+  command -v uv >/dev/null || export PATH=$WORK/bin:$HOME/.local/bin:$PATH
+  export UV_CACHE_DIR=$WORK/cache/uv UV_HTTP_TIMEOUT=600
+  "$WORK/envs/indicsync2/bin/python" -c "import pyarrow" 2>/dev/null || uv pip install -q --python "$WORK/envs/indicsync2/bin/python" pyarrow
+  "$WORK/envs/indicsync2/bin/python" -c "import pyarrow; print('pyarrow', pyarrow.__version__)"
+  ls -la "$D" | head; du -sh "$D"; exit 0
+fi
 if [ "$STEP" = fetch ]; then
   TL=${TESTLIST:?set TESTLIST to the LRS3 test list path}
   sed -E 's#^(test/)?##; s#/#_#; s#\.mp4$##' "$TL" | sort -u > "$D/test_ids.txt"

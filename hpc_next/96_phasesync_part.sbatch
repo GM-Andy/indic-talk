@@ -1,6 +1,7 @@
 #!/bin/bash
 # One piece of the PhaseSync experiments (research/PREREG_PHASESYNC.md), run by backlog workers.
 # MODE=train ARM=<arm> SEED=<k> [STEPS=..] [CKPT=dir]: one seed (scripts/train.py, GPU).
+# MODE=lrs3match: find the LRS3 test clips in the flat mp4 dump (scripts/lrs3_match.py, CPU).
 # MODE=eval ARMS=a,b,.. DS=dev|vb2_b1|zeroshot_6lang [CKPT=dir] [FLAG=arm] [REFS=a,b] [RES=name]: score arms.
 set -u
 export WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
@@ -28,6 +29,9 @@ case "$MODE" in
         --out "$RES" 2>&1 | grep -v -i warn
     fi
     rc=${PIPESTATUS[0]}; cp "$RES"/*.csv "$OUT/" 2>/dev/null ;;
+  lrs3match)
+    "$PY" -u scripts/lrs3_match.py --lrs3 "$WORK/lrs3" --threads "${OMP_NUM_THREADS:-16}" 2>&1 | tee "$OUT/lrs3_match.log"
+    rc=${PIPESTATUS[0]}; cp "$WORK/lrs3/test_match.csv" "$OUT/" 2>/dev/null ;;
   *) echo "unknown MODE $MODE"; rc=2 ;;
 esac
 echo "PART_DONE mode=$MODE rc=$rc $(( $(date +%s) - t0 ))s"
