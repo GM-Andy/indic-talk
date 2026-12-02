@@ -27,7 +27,7 @@ fi
 if [ "$STEP" = fetch ]; then
   TL=${TESTLIST:?set TESTLIST to the LRS3 test list path}
   sed -E 's#^(test/)?##; s#/#_#; s#\.mp4$##' "$TL" | sort -u > "$D/test_ids.txt"
-  cut -d_ -f1 "$D/test_ids.txt" | sort -u > "$D/test_ytids.txt"
+  sed -E 's/_[0-9]{5}$//' "$D/test_ids.txt" | sort -u > "$D/test_ytids.txt"   # YouTube ids may contain _
   echo "test clips $(wc -l < "$D/test_ids.txt"), videos $(wc -l < "$D/test_ytids.txt")"
   for kind in video; do   # official LRS3 mp4s carry their audio; the 41 GB wav tarball is not needed
     mkdir -p "$D/$kind"
