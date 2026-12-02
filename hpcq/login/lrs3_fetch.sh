@@ -1,0 +1,43 @@
+#!/bin/bash
+# Login node: get the LRS3 test set onto scratch for the published sync protocols (research/PREREG_PHASESYNC.md).
+# STEP=probe (default): list Synchformer/VocaLiST LRS3 split files in our software tree; test HF reachability.
+# STEP=fetch: stream the public mirror Darknsu/lrs3_all_video_wav video tarball (21.7 GB) (official 224x224 face crops,
+#   flattened names <ytid>_<clip>.mp4), keeping only clips whose <ytid> is in the LRS3 test list (TESTLIST, one
+#   "test/<ytid>/<clip>" or "<ytid>/<clip>" per line). Also fetches mattymchen/lrs3-test (1,321 mouth ROIs + labels)
+#   as a cross-check of the clip count.
+set -uo pipefail
+WORK=${WORK:-/scratch/$USER/indicsync_v2}
+D=$WORK/lrs3; mkdir -p "$D"
+STEP=${STEP:-probe}
+HF=https://huggingface.co/datasets
+if [ "$STEP" = probe ]; then
+  echo "== LRS3-related files in software/"
+  find "$WORK/software" -maxdepth 6 \( -iname '*lrs3*' -o -iname '*lrs*test*' \) 2>/dev/null | head -40
+  for f in $(find "$WORK/software" -maxdepth 6 -type f \( -iname '*lrs3*test*' -o -iname '*lrs3*.txt' -o -iname '*lrs3*.csv' -o -iname '*lrs3*.tsv' \) 2>/dev/null | head -8); do
+    echo "-- $f ($(wc -l < "$f") lines)"; head -3 "$f"
+  done
+  echo "== Synchformer configs mentioning lrs3"
+  grep -ril "lrs3" "$WORK/software" --include=*.yaml --include=*.py 2>/dev/null | head -15
+  echo "== HF reachability"
+  curl -s -o /dev/null -w "api %{http_code}\n" "https://huggingface.co/api/datasets/mattymchen/lrs3-test"
+  curl -sL -r 0-1000 -o /dev/null -w "range %{http_code} %{speed_download}\n" "$HF/Darknsu/lrs3_all_video_wav/resolve/main/video.tar.gz"
+  df -h "$WORK" | tail -1
+  exit 0
+fi
+if [ "$STEP" = fetch ]; then
+  TL=${TESTLIST:?set TESTLIST to the LRS3 test list path}
+  sed -E 's#^(test/)?##; s#/#_#; s#\.mp4$##' "$TL" | sort -u > "$D/test_ids.txt"
+  cut -d_ -f1 "$D/test_ids.txt" | sort -u > "$D/test_ytids.txt"
+  echo "test clips $(wc -l < "$D/test_ids.txt"), videos $(wc -l < "$D/test_ytids.txt")"
+  for kind in video; do   # official LRS3 mp4s carry their audio; the 41 GB wav tarball is not needed
+    mkdir -p "$D/$kind"
+    awk -v k="$kind" '{print k "/" $1 "_*"}' "$D/test_ytids.txt" > "$D/patterns_$kind.txt"
+    curl -sL --retry 5 "$HF/Darknsu/lrs3_all_video_wav/resolve/main/$kind.tar.gz" \
+      | tar -xz -C "$D" --wildcards -T "$D/patterns_$kind.txt" 2>"$D/tar_$kind.err"
+    echo "$kind: $(ls "$D/$kind" | wc -l) files"
+  done
+  for p in train-00000-of-00002-6d235766a16b101a train-00001-of-00002-a89b175a3b0aa629; do
+    [ -f "$D/roi_$p.parquet" ] || curl -sL --retry 5 -o "$D/roi_$p.parquet" "$HF/mattymchen/lrs3-test/resolve/main/data/$p.parquet"
+  done
+  ls -la "$D" | head; du -sh "$D"
+fi
