@@ -1,9 +1,20 @@
-"""Train Synchformer's synchronisation head (articsync/sfhead.py) on frozen features, strictly on Split-A.
+"""Train Synchformer's synchronisation head (articsync/sfhead.py) or SyncNet's design (articsync/snhead.py)
+on frozen features, strictly on Split-A.
 
 Same training clips, language-balanced batches, pixel augmentation (half the samples use lip features from
 augmented frames) and seeds as scripts/train.py; the head and its objective are Synchformer's: offset
 classification over -15..+15 frames with cross-entropy, offsets drawn uniformly, no wrong-speaker pairs.
 The checkpoint kept is the one with the lowest validation loss (Split-A val clips).
+
+Isolating head, objective and scoring (professor comparison, PREREG_ENCODER_DESIGN.md):
+  SF-ML      Synchformer head, its objective, its score.
+  SF-ML+LO   the same checkpoint scored with ArticSync's log-odds (written next to each SF checkpoint).
+  SF-ML-Obj  Synchformer head trained with ArticSync's clip-level objective (31 lags + a no-sync state;
+             in-sync, shifted and two same-language wrong-speaker pairs per sample; the posterior
+             cross-entropy and log-odds terms of articsync/losses.py with their weights) and its score.
+  SN-ML      SyncNet design: 5-frame streams, contrastive loss on in-sync and randomly shifted pairs,
+             SGD with momentum and a log-decaying learning rate, median-minus-min confidence.
+  SN-ML+LO   the same checkpoint scored near-against-far.
 """
 
 import argparse
@@ -21,7 +32,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from articsync.data import assert_split_a_only
+from articsync.losses import multi_positive_ce
+from articsync.model import bayesian_posterior_log_odds
 from articsync.sfhead import MAX_LAG, SyncTransformerHead
+from articsync.snhead import SN_WIN, SyncNetHead, contrastive_loss
 
 WIN = 50
 
@@ -33,8 +47,13 @@ SF_ARMS = {
     "SF-SFEnc-LRS3": dict(arch="sfhead", lips="vtp", speech="mms", feats="sf_lrs3", dim_vtp=768, dim_a=768),
     "SF-SFEnc-AS": dict(arch="sfhead", lips="vtp", speech="mms", feats="sf_as", dim_vtp=768, dim_a=768),
 }
+SF_ARMS["SF-ML-Obj"] = dict(arch="sfhead", lips="both", speech="mms", obj="ours", n_null=1, score="lo")
+SF_ARMS["SN-ML"] = dict(arch="snhead", lips="both", speech="mms")
+KS_SHIFT = np.array([-12, -10, -8, -7, -6, -5, -4, -3, 3, 4, 5, 6, 7, 8, 10, 12])  # as scripts/train.py
+SN_SHIFT_MAX = 50  # SyncNet negatives: audio shifted at random by up to 2 s
 for _name, _c in SF_ARMS.items():
     _c.update(langs=("en", "ja", "hi"), use_vtp=True, use_mvsr=_c["lips"] == "both", win=WIN, max_lag=MAX_LAG)
+    _c.setdefault("score", "native")
 DIM_A = 1024
 
 
@@ -102,6 +121,97 @@ def sample_batch(pool: dict, langs, rng: np.random.Generator, bs: int, dev: str,
     return to(vs), to(as_), torch.tensor(ys, device=dev)
 
 
+def sample_batch_ours(pool: dict, langs, rng: np.random.Generator, bs: int, dev: str, aug: bool = True):
+    """ArticSync's clip-level training pairs on Synchformer windows: for each sample, the in-sync audio, audio
+    shifted by k from KS_SHIFT, and two wrong-speaker audios from other clips of the same language in the batch."""
+    per = [bs // len(langs)] * len(langs)
+    for i in range(bs - sum(per)):
+        per[i] += 1
+    vs, a0, ash, ks = [], [], [], []
+    for lg, n in zip(langs, per):
+        items = pool[lg]
+        for idx in rng.integers(0, len(items), size=n):
+            c = items[idx]
+            T = c["T"]
+            cands = KS_SHIFT[np.abs(KS_SHIFT) <= T - WIN]
+            k = int(rng.choice(cands))
+            s = int(rng.integers(max(0, k), T - WIN + min(0, k) + 1))
+            src = c["v_aug"] if (aug and rng.random() < 0.5) else c["v_clean"]
+            vs.append(src[s : s + WIN])
+            a0.append(c["a"][s : s + WIN])
+            ash.append(c["a"][s - k : s - k + WIN])
+            ks.append(k)
+    perm, off = [], 0
+    for n in per:  # same-language wrong-speaker audio, as scripts/train.py (roll by 1 and by 2)
+        perm.extend(list(np.roll(np.arange(off, off + n), 1)))
+        off += n
+    to = lambda x: torch.from_numpy(np.stack(x)).to(dev).float()
+    p1 = torch.tensor(perm, device=dev)
+    return to(vs), to(a0), to(ash), torch.tensor(ks, device=dev), p1
+
+
+def loss_ours(head, v, a0, ash, ks, p1, d_in=1, d_out=3):
+    """Clip-level terms of articsync/losses.py (posterior CE over 31 lags + no-sync, log-odds BCE and tail guard),
+    same weights. The frame-level InfoNCE needs per-frame embeddings, which this head has not, and the
+    degraded-view term is left out to keep the run cheap; both are noted in the write-up."""
+    B, M = v.shape[0], MAX_LAG
+    a_sw, a_sw2 = a0[p1], a0[torch.roll(p1, 1)]
+    lg = head(torch.cat([v, v, v, v]), torch.cat([a0, ash, a_sw, a_sw2])).float()
+    l_pos, l_sh, l_sw, l_sw2 = lg.split(B)
+    lp = lambda x: torch.log_softmax(x, -1)
+    lo = lambda x: bayesian_posterior_log_odds(lp(x)[:, : 2 * M + 1], lp(x)[:, 2 * M + 1], max_lag=M,
+                                               delta_in=d_in, delta_out=d_out)
+    d = torch.arange(-M, M + 1, device=v.device)
+    NL = 2 * M + 1
+    m_pos = torch.zeros(B, NL + 1, dtype=torch.bool, device=v.device)
+    m_pos[:, :NL] = (d.abs() <= 1)[None]
+    m_sh = torch.zeros_like(m_pos)
+    m_sh[:, :NL] = (d[None] - ks[:, None]).abs() <= 1
+    null = torch.full((B,), NL, dtype=torch.long, device=v.device)
+    l_post = (multi_positive_ce(l_pos, m_pos) + 0.85 * multi_positive_ce(l_sh, m_sh)
+              + 0.5 * (F.cross_entropy(l_sw, null) + F.cross_entropy(l_sw2, null))) / 2.85
+    lo_pos, lo_sh, lo_sw, lo_sw2 = lo(l_pos), lo(l_sh), lo(l_sw), lo(l_sw2)
+    bce = F.binary_cross_entropy_with_logits
+    sh_w = torch.where(ks.abs() >= 4, torch.ones_like(lo_sh), torch.full_like(lo_sh, 0.5))
+    l_tail = 0.40 * F.relu(lo_sw + 2.0).pow(2).mean() + 0.40 * F.relu(lo_sh + 2.0).pow(2).mean()
+    l_lo = (bce(lo_pos, torch.ones_like(lo_pos)) + 1.15 * 0.5 * (bce(lo_sw, torch.zeros_like(lo_sw)) + bce(lo_sw2, torch.zeros_like(lo_sw2)))
+            + 1.15 * (sh_w * bce(lo_sh, torch.zeros_like(lo_sh), reduction="none")).mean() + l_tail)
+    loss = l_post + 0.90 * l_lo
+    acc = ((l_sh[:, :NL].argmax(-1) - M - ks).abs() <= 1).float().mean()  # shifted pairs: offset found within 1 frame
+    return loss, acc
+
+
+def sample_batch_sn(pool: dict, langs, rng: np.random.Generator, bs: int, dev: str, aug: bool = True):
+    """SyncNet pairs: half in sync, half with the audio window shifted by a random 3..50 frames (up to 2 s)."""
+    per = [bs // len(langs)] * len(langs)
+    for i in range(bs - sum(per)):
+        per[i] += 1
+    vs, as_, ys = [], [], []
+    for lg, n in zip(langs, per):
+        items = pool[lg]
+        for idx in rng.integers(0, len(items), size=n):
+            c = items[idx]
+            T = c["T"]
+            neg = rng.random() < 0.5
+            k = 0
+            if neg:
+                kmax = min(SN_SHIFT_MAX, T - SN_WIN)
+                k = int(rng.integers(3, kmax + 1)) * (1 if rng.random() < 0.5 else -1)
+            s = int(rng.integers(max(0, k), T - SN_WIN + min(0, k) + 1))
+            src = c["v_aug"] if (aug and rng.random() < 0.5) else c["v_clean"]
+            vs.append(src[s : s + SN_WIN])
+            as_.append(c["a"][s - k : s - k + SN_WIN])
+            ys.append(0.0 if neg else 1.0)
+    to = lambda x: torch.from_numpy(np.stack(x)).to(dev).float()
+    return to(vs), to(as_), torch.tensor(ys, device=dev)
+
+
+def build_head(cfg: dict):
+    if cfg["arch"] == "snhead":
+        return SyncNetHead(lip_dim(cfg), cfg.get("dim_a", DIM_A))
+    return SyncTransformerHead(lip_dim(cfg), cfg.get("dim_a", DIM_A), win=WIN, n_null=cfg.get("n_null", 0))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--work", default=os.environ.get("WORK", "work"))
@@ -130,17 +240,37 @@ def main():
             continue
         torch.manual_seed(seed)
         rng_tr, rng_va = np.random.default_rng(1000 + seed), np.random.default_rng(9999)
-        head = SyncTransformerHead(lip_dim(cfg), cfg.get("dim_a", DIM_A), win=WIN).to(dev)
-        opt = torch.optim.AdamW(head.parameters(), lr=args.lr, weight_decay=0.01)
-        sched = torch.optim.lr_scheduler.LambdaLR(
-            opt, lambda st: min(1.0, (st + 1) / args.warmup) * 0.5 * (1 + np.cos(np.pi * min(st, args.steps) / args.steps)))
-        val_batches = [sample_batch(pools["val"], cfg["langs"], rng_va, 64, dev) for _ in range(12)]
+        head = build_head(cfg).to(dev)
+        sn, ours = cfg["arch"] == "snhead", cfg.get("obj") == "ours"
+        if sn:  # SyncNet: SGD with momentum, learning rate decaying log-linearly from lr to lr/100
+            opt = torch.optim.SGD(head.parameters(), lr=args.lr, momentum=0.9, weight_decay=5e-4)
+            sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda st: 0.01 ** (min(st, args.steps) / args.steps))
+            sampler = sample_batch_sn
+        else:
+            opt = torch.optim.AdamW(head.parameters(), lr=args.lr, weight_decay=0.01)
+            sched = torch.optim.lr_scheduler.LambdaLR(
+                opt, lambda st: min(1.0, (st + 1) / args.warmup) * 0.5 * (1 + np.cos(np.pi * min(st, args.steps) / args.steps)))
+            sampler = sample_batch_ours if ours else sample_batch
+
+        def step_loss(batch):
+            if sn:
+                v, a, y = batch
+                ev, ea = head.embed_v(v).float(), head.embed_a(a).float()
+                acc = ((torch.linalg.norm(ev - ea, dim=-1) < 0.5).float() == y).float().mean()
+                return contrastive_loss(ev, ea, y), acc
+            if ours:
+                return loss_ours(head, *batch)
+            v, a, y = batch
+            lg = head(v, a).float()
+            return F.cross_entropy(lg, y), ((lg.argmax(-1) - y).abs() <= 1).float().mean()
+
+        val_batches = [sampler(pools["val"], cfg["langs"], rng_va, 64, dev) for _ in range(12)]
         best, best_sd, t0 = 1e9, None, time.time()
         for step in range(1, args.steps + 1):
             head.train()
-            v, a, y = sample_batch(pools["train"], cfg["langs"], rng_tr, args.bs, dev)
+            batch = sampler(pools["train"], cfg["langs"], rng_tr, args.bs, dev)
             with torch.autocast("cuda", dtype=torch.bfloat16, enabled=(dev == "cuda")):
-                loss = F.cross_entropy(head(v, a).float(), y)
+                loss, _ = step_loss(batch)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(head.parameters(), 1.0)  # Synchformer max_clip_norm
@@ -150,17 +280,20 @@ def main():
                 head.eval()
                 with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16, enabled=(dev == "cuda")):
                     vl, acc = [], []
-                    for vv, va, vy in val_batches:
-                        lg = head(vv, va).float()
-                        vl.append(F.cross_entropy(lg, vy).item())
-                        acc.append(((lg.argmax(-1) - vy).abs() <= 1).float().mean().item())
+                    for vb in val_batches:
+                        l, a_ = step_loss(vb)
+                        vl.append(l.item())
+                        acc.append(a_.item())
                 vl_m = float(np.mean(vl))
                 print(f"  [{name} s{seed}] step {step} train {loss.item():.3f} val {vl_m:.3f} "
-                      f"acc+-1 {np.mean(acc):.3f} ({time.time()-t0:.0f}s)", flush=True)
+                      f"acc {np.mean(acc):.3f} ({time.time()-t0:.0f}s)", flush=True)
                 if vl_m < best:
                     best, best_sd = vl_m, {k: t.detach().cpu().clone() for k, t in head.state_dict().items()}
         torch.save({"state": best_sd, "cfg": cfg, "best_val": best, "arm": name, "seed": seed}, ckpt_p)
         print(f"  [{name} s{seed}] best_val={best:.4f} saved {ckpt_p.name}", flush=True)
+        if cfg.get("score", "native") == "native":  # the same weights, scored with our log-odds (scoring swap)
+            torch.save({"state": best_sd, "cfg": dict(cfg, score="lo"), "best_val": best, "arm": name + "+LO", "seed": seed},
+                       out_dir / f"{args.arm}+LO{args.tag}_s{seed}.pt")
 
 
 if __name__ == "__main__":

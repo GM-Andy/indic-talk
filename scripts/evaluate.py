@@ -8,6 +8,7 @@ and scores Synchformer strictly by p(offset = 0) (`p_zero` / `coherence`), never
 
 import argparse
 import multiprocessing as mp
+import os
 import sys
 import time
 from pathlib import Path
@@ -25,17 +26,21 @@ from articsync.features import SHIFTS, delta_rms_f32
 from articsync.model import ArticSyncACVModel
 from articsync.scoring import clip_metrics, fast_auc, score_pair_curves
 from fit_cca import project_and_l2norm, score_cca_clip
-from articsync.sfhead import SyncTransformerHead, score_clip as sf_score_clip
+from articsync.sfhead import SyncTransformerHead, clip_probs as sf_clip_probs, score_from_probs as sf_score_from_probs
+from articsync.snhead import clip_curves as sn_clip_curves, score_from_curves as sn_score_from_curves
 
 _FORK_CTX = {}
 
 
+_HEAD_MEMO: dict = {}  # (weights, uid, cond, n candidates) -> class probabilities or distance curves
+EVAL_SEEDS = tuple(int(x) for x in os.environ.get("EVAL_SEEDS", "0,1,2").split(","))  # preliminary runs: fewer seeds, same for every arm
+
 def load_ckpt_model(ckpt_path: Path, dev: str, sw_root: str) -> tuple[torch.nn.Module, dict]:
     ck = torch.load(ckpt_path, map_location="cpu")
     cfg = ck["cfg"]
-    if cfg.get("arch") == "sfhead":
-        from train_sfhead import DIM_A, lip_dim
-        m = SyncTransformerHead(lip_dim(cfg), cfg.get("dim_a", DIM_A), win=cfg["win"], max_lag=cfg["max_lag"]).to(dev).eval()
+    if cfg.get("arch") in ("sfhead", "snhead"):
+        from train_sfhead import build_head
+        m = build_head(cfg).to(dev).eval()
         m.load_state_dict(ck["state"])
         return m, cfg
     m = ArticSyncACVModel(
@@ -116,7 +121,7 @@ def eval_articsync_feature_dir(
     cache: dict | None = None,
 ) -> dict:
     """Evaluate one trained ArticSync-ACV checkpoint over cached or on-disk features."""
-    if cfg.get("arch") == "sfhead":
+    if cfg.get("arch") in ("sfhead", "snhead"):
         return eval_sfhead(model, cfg, conds, dev, cache)
     is_ft = cfg.get("finetune_mvsr", False)
     za_map = {}
@@ -211,10 +216,16 @@ def eval_articsync_feature_dir(
 
 
 def eval_sfhead(head: SyncTransformerHead, cfg: dict, conds: tuple[str, ...], dev: str, cache: dict) -> dict:
-    """Score a Synchformer-style head on raw cached features; same candidates and output arrays as ArticSync."""
+    """Score a Synchformer- or SyncNet-style head on raw cached features; same candidates and output arrays as
+    ArticSync. With SWP_EN_ONLY=1 wrong-speaker candidates are scored for English clips only: they are all the
+    1% rule needs, and they cost most of the compute (this changes auc_swap, which then uses English pairs)."""
     if cache is None or not cache.get("raw_aud"):
         raise ValueError("sfhead arms need a cache preloaded with need_raw=True")
     sub, speech = cache["sub_df"], cfg["speech"]
+    sn = cfg["arch"] == "snhead"
+    head_key = tuple(round(float(t.float().sum()), 4) for t in list(head.state_dict().values())[-2:])
+    if len(_HEAD_MEMO) > 2_000_000:
+        _HEAD_MEMO.clear()
     to = lambda x: torch.from_numpy(np.asarray(x, dtype=np.float32)).to(dev)
     out = {}
     for cond in conds:
@@ -230,9 +241,21 @@ def eval_sfhead(head: SyncTransformerHead, cfg: dict, conds: tuple[str, ...], de
             v = np.concatenate(([e["raw_mvsr"]] if cfg["use_mvsr"] else []) + [e["raw_vtp"]], axis=1)
             own = cache["raw_aud"][(speech, r.uid)]
             dons = [d for d in str(getattr(r, "donors", "")).split(";") if (speech, d) in cache["raw_aud"]][:20]
+            if os.environ.get("SWP_EN_ONLY") == "1" and r.lang != "en":
+                dons = []
             auds = [own[0], own[-5], own[-3], own[3], own[5]] + [cache["raw_aud"][(speech, d)][0] for d in dons]
-            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=(dev == "cuda")):
-                res = sf_score_clip(head, to(v), [to(a) for a in auds])
+            # "+LO" arms share weights with their base arm: probabilities are computed once per weights and clip
+            mkey = (head_key, r.uid, cond, len(auds))
+            raw = _HEAD_MEMO.get(mkey)
+            if raw is None:
+                with torch.autocast("cuda", dtype=torch.bfloat16, enabled=(dev == "cuda")):
+                    raw = (sn_clip_curves(head, to(v), [to(a) for a in auds]) if sn
+                           else sf_clip_probs(head, to(v), [to(a) for a in auds])).float()
+                _HEAD_MEMO[mkey] = raw
+            if sn:
+                res = sn_score_from_curves(raw, score="lo" if cfg.get("score") == "lo" else "conf")
+            else:
+                res = sf_score_from_probs(raw, head.max_lag, head.n_null, "lo" if cfg.get("score") == "lo" else "near")
             sc, off = res["sync_logodds"], res["pred_offset"]
             pos[i], sh5[i], sh3[i] = sc[0], [sc[1], sc[4]], [sc[2], sc[3]]
             if dons:
@@ -285,7 +308,7 @@ def eval_checkpoints_dict(
 ) -> dict[str, list[dict]]:
     tasks = []
     for aname in arm_names:
-        for s in (0, 1, 2):
+        for s in EVAL_SEEDS:
             cp = ckpt_dir / f"{aname}_s{s}.pt"
             if cp.exists():
                 tasks.append((aname, s, str(cp)))
@@ -630,7 +653,9 @@ def main():
     ap.add_argument("--refs", default="", help="Holdout: comma-separated reference arms for paired CIs (default: the standard list)")
     ap.add_argument("--save_clip_scores", action="store_true", help="write per-clip scores for every arm (clip_scores_*.csv)")
     ap.add_argument("--arms", default="", help="Comma-separated subset of trained arms to score (default: all in ARMS)")
+    ap.add_argument("--conds", default="", help="Score only these video conditions (comma-separated; default: all)")
     args = ap.parse_args()
+    keep_conds = lambda cs: tuple(c for c in cs if not args.conds or c in args.conds.split(","))
 
     wdir = Path(args.work)
     sw_root = str(wdir / "software")
@@ -650,7 +675,7 @@ def main():
         if cps:
             arm_cfgs[a] = torch.load(cps[0], map_location="cpu")["cfg"]
     alt_keys = sorted({c.get("speech", "mms") for c in arm_cfgs.values()} - {"mms"})
-    need_raw = any(c.get("arch") == "sfhead" for c in arm_cfgs.values())
+    need_raw = any(c.get("arch") in ("sfhead", "snhead") for c in arm_cfgs.values())
     alt_for = lambda ds: {k: wdir / "articsync_v3/feats_speech" / k / ds for k in alt_keys}
     sf_dir_for = lambda ds: (lambda tag: wdir / "articsync_v3/feats_sf" / tag / ds)
     print(f"[ARMS] {sorted(arm_cfgs)} English speech={alt_keys} raw={need_raw}", flush=True)
@@ -664,6 +689,7 @@ def main():
         ]
         all_lbs, all_seeds = [], []
         for ds_name, man_p, fdir, conds in datasets:
+            conds = keep_conds(conds)
             df = pd.read_csv(man_p, dtype=str)
             if ds_name == "vb2_dev":
                 assert_no_split_b2(df["speaker_id"].unique(), "dev_vb2")
@@ -738,6 +764,7 @@ def main():
     holdout_sets = [h for h in holdout_sets if h[0] in wanted]
     tag = "_".join(h[0] for h in holdout_sets)
     for ds_name, man_p, fdir, conds in holdout_sets:
+        conds = keep_conds(conds)
         df = pd.read_csv(man_p, dtype=str)
         if ds_name in ("vb2_b1", "bilingual_b1", "bilingual_a"):
             assert_no_split_b2(df["speaker_id"].unique(), f"holdout_{ds_name}")

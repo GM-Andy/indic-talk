@@ -6,6 +6,7 @@
 # MODE=sfext TAG=sf_lrs3|sf_as SHARD=i/k [LIMIT=n] [SETS=..]: Synchformer's own encoder features (GPU).
 # MODE=bilman: build test_bilingual_a.csv (CPU). MODE=feat FMODE=<extract_features mode> CONDS=..: lip + MMS features (GPU).
 # MODE=base DSET=<dataset> JUDGE=<judge> CONDS=..: a published judge on a dataset (scripts/eval_baselines.py, GPU).
+# MODE=sfsel ARM=<SF/SN arm> LRS=a,b,c [SEEDS=k]: pick the lr by Split-A validation loss, train more seeds (scripts/select_lr.py).
 # MODE=eval ARMS=a,b,.. DS=dev|vb2_b1|zeroshot_6lang [FLAG=arm] [REFS=a,b] [RES=name]: score arms, paired CIs (GPU).
 set -u
 export WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
@@ -24,15 +25,17 @@ case "$MODE" in
   train)
     "$PY" -u scripts/train.py --work "$WORK" --arms "$ARM" --seeds "$SEED" --steps "${STEPS:-2800}" 2>&1 | grep -v -i warn | tee "$OUT/train.log"; rc=${PIPESTATUS[0]} ;;
   sftrain)
-    "$PY" -u scripts/train_sfhead.py --work "$WORK" --arm "$ARM" --seeds "$SEED" --lr "${LR:-1.5e-4}" --tag "${TAG:-}" \
+    "$PY" -u scripts/train_sfhead.py --work "$WORK" --arm "$ARM" --seeds "$SEED" --lr "${LR:-1.5e-4}" --tag="${TAG:-}" \
       --steps "${STEPS:-6000}" 2>&1 | grep -v -i warn | tee "$OUT/train.log"; rc=${PIPESTATUS[0]} ;;
+  sfsel)
+    "$PY" -u scripts/select_lr.py --work "$WORK" --arm "$ARM" --lrs "$LRS" --seeds "${SEEDS:-}" --steps "${STEPS:-6000}" 2>&1 | grep -v -i warn | tee "$OUT/sfsel.log"; rc=${PIPESTATUS[0]} ;;
   eval)
     RES=$WORK/articsync_v3/results_encdesign/${RES:-eval}_${DS}; mkdir -p "$RES"
     if [ "$DS" = "dev" ]; then
-      "$PY" -u scripts/evaluate.py --work "$WORK" --phase dev --arms "$ARMS" --workers 1 --save_clip_scores --out "$RES" 2>&1 | grep -v -i warn
+      "$PY" -u scripts/evaluate.py --work "$WORK" --phase dev --arms "$ARMS" --workers "${WORKERS:-1}" ${CONDS:+--conds "$CONDS"} --save_clip_scores --out "$RES" 2>&1 | grep -v -i warn
     else
       "$PY" -u scripts/evaluate.py --work "$WORK" --phase holdout --arms "$ARMS" --flagship "${FLAG:-BiEncoder-1D}" --refs "${REFS:-}" \
-        --n_boot "${N_BOOT:-1000}" --workers 1 --datasets "$DS" --skip_extras --save_clip_scores --out "$RES" 2>&1 | grep -v -i warn
+        --n_boot "${N_BOOT:-1000}" --workers "${WORKERS:-1}" ${CONDS:+--conds "$CONDS"} --datasets "$DS" --skip_extras --save_clip_scores --out "$RES" 2>&1 | grep -v -i warn
     fi
     rc=${PIPESTATUS[0]}; cp "$RES"/*.csv "$OUT/" 2>/dev/null ;;
   sfext)

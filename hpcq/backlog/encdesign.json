@@ -167,78 +167,6 @@
   ]
  },
  {
-  "id": "encd-sf-ml-lr5e-5",
-  "script": "hpc_next/95_encdesign_part.sbatch",
-  "args": [],
-  "env": {
-   "OUT": "{out}",
-   "OMP_NUM_THREADS": "6",
-   "MODE": "sftrain",
-   "ARM": "SF-ML",
-   "SEED": "0",
-   "LR": "5e-5",
-   "TAG": "-lr5e-5"
-  },
-  "gpu": "any",
-  "gpu_gb": 12,
-  "cpus": 6,
-  "mem_gb": 48,
-  "hours": 1.5,
-  "priority": 180,
-  "note": "encd-sf-ml-lr5e-5",
-  "after": [
-   "encd-sf-smoke"
-  ]
- },
- {
-  "id": "encd-sf-ml-lr1.5e-4",
-  "script": "hpc_next/95_encdesign_part.sbatch",
-  "args": [],
-  "env": {
-   "OUT": "{out}",
-   "OMP_NUM_THREADS": "6",
-   "MODE": "sftrain",
-   "ARM": "SF-ML",
-   "SEED": "0",
-   "LR": "1.5e-4",
-   "TAG": "-lr1.5e-4"
-  },
-  "gpu": "any",
-  "gpu_gb": 12,
-  "cpus": 6,
-  "mem_gb": 48,
-  "hours": 1.5,
-  "priority": 180,
-  "note": "encd-sf-ml-lr1.5e-4",
-  "after": [
-   "encd-sf-smoke"
-  ]
- },
- {
-  "id": "encd-sf-ml-lr4.5e-4",
-  "script": "hpc_next/95_encdesign_part.sbatch",
-  "args": [],
-  "env": {
-   "OUT": "{out}",
-   "OMP_NUM_THREADS": "6",
-   "MODE": "sftrain",
-   "ARM": "SF-ML",
-   "SEED": "0",
-   "LR": "4.5e-4",
-   "TAG": "-lr4.5e-4"
-  },
-  "gpu": "any",
-  "gpu_gb": 12,
-  "cpus": 6,
-  "mem_gb": 48,
-  "hours": 1.5,
-  "priority": 180,
-  "note": "encd-sf-ml-lr4.5e-4",
-  "after": [
-   "encd-sf-smoke"
-  ]
- },
- {
   "id": "encd-sf-allen-lr5e-5",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
@@ -557,7 +485,7 @@
    "MODE": "eval",
    "DS": "dev",
    "RES": "wave1",
-   "ARMS": "BiEncoder-1D,BiEncoder-1D-VTPOnly,BiEncoder-1D-SpEN,BiEncoder-1D-AllEN,BiEncoder-1D-AllEN-HuBERT,SF-ML-lr5e-5,SF-ML-lr1.5e-4,SF-ML-lr4.5e-4,SF-AllEN-lr5e-5,SF-AllEN-lr1.5e-4,SF-AllEN-lr4.5e-4"
+   "ARMS": "BiEncoder-1D,BiEncoder-1D-VTPOnly,BiEncoder-1D-SpEN,BiEncoder-1D-AllEN,BiEncoder-1D-AllEN-HuBERT,SF-AllEN-lr5e-5,SF-AllEN-lr1.5e-4,SF-AllEN-lr4.5e-4,SF-ML,SF-ML+LO,SF-ML-Obj,SN-ML,SN-ML+LO"
   },
   "gpu": "any",
   "gpu_gb": 20,
@@ -567,9 +495,6 @@
   "priority": 175,
   "note": "dev: ArticSync-head arms + Synchformer-head learning-rate search",
   "after": [
-   "encd-sf-ml-lr5e-5",
-   "encd-sf-ml-lr1.5e-4",
-   "encd-sf-ml-lr4.5e-4",
    "encd-sf-allen-lr5e-5",
    "encd-sf-allen-lr1.5e-4",
    "encd-sf-allen-lr4.5e-4",

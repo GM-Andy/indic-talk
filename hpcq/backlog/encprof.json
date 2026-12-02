@@ -1,0 +1,529 @@
+[
+ {
+  "id": "encp-sf-ml-lr5e-5",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "16",
+   "MKL_NUM_THREADS": "16",
+   "MODE": "sftrain",
+   "ARM": "SF-ML",
+   "SEED": "0",
+   "LR": "5e-5",
+   "TAG": "-lr5e-5"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 16,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 260,
+  "note": "professor comparison: SF-ML seed 0 lr 5e-5",
+  "after": []
+ },
+ {
+  "id": "encp-sf-ml-lr1.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "16",
+   "MKL_NUM_THREADS": "16",
+   "MODE": "sftrain",
+   "ARM": "SF-ML",
+   "SEED": "0",
+   "LR": "1.5e-4",
+   "TAG": "-lr1.5e-4"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 16,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 260,
+  "note": "professor comparison: SF-ML seed 0 lr 1.5e-4",
+  "after": []
+ },
+ {
+  "id": "encp-sf-ml-lr4.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "16",
+   "MKL_NUM_THREADS": "16",
+   "MODE": "sftrain",
+   "ARM": "SF-ML",
+   "SEED": "0",
+   "LR": "4.5e-4",
+   "TAG": "-lr4.5e-4"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 16,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 260,
+  "note": "professor comparison: SF-ML seed 0 lr 4.5e-4",
+  "after": []
+ },
+ {
+  "id": "encp-sf-ml-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "16",
+   "MKL_NUM_THREADS": "16",
+   "MODE": "sfsel",
+   "ARM": "SF-ML",
+   "LRS": "5e-5,1.5e-4,4.5e-4",
+   "SEEDS": "1"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 16,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 250,
+  "note": "SF-ML: lr by Split-A val loss, seed 1",
+  "after": [
+   "encp-sf-ml-lr5e-5",
+   "encp-sf-ml-lr1.5e-4",
+   "encp-sf-ml-lr4.5e-4"
+  ]
+ },
+ {
+  "id": "encp-sf-ml-s2",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "16",
+   "MKL_NUM_THREADS": "16",
+   "MODE": "sfsel",
+   "ARM": "SF-ML",
+   "LRS": "5e-5,1.5e-4,4.5e-4",
+   "SEEDS": "2"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 16,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 230,
+  "note": "SF-ML: lr by Split-A val loss, seed 2",
+  "after": [
+   "encp-sf-ml-lr5e-5",
+   "encp-sf-ml-lr1.5e-4",
+   "encp-sf-ml-lr4.5e-4"
+  ]
+ },
+ {
+  "id": "encp-sn-ml-lr1e-3",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SN-ML",
+   "SEED": "0",
+   "LR": "1e-3",
+   "TAG": "-lr1e-3"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 1.5,
+  "priority": 260,
+  "note": "professor comparison: SN-ML seed 0 lr 1e-3",
+  "after": []
+ },
+ {
+  "id": "encp-sn-ml-lr1e-2",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SN-ML",
+   "SEED": "0",
+   "LR": "1e-2",
+   "TAG": "-lr1e-2"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 1.5,
+  "priority": 260,
+  "note": "professor comparison: SN-ML seed 0 lr 1e-2",
+  "after": []
+ },
+ {
+  "id": "encp-sn-ml-lr1e-1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SN-ML",
+   "SEED": "0",
+   "LR": "1e-1",
+   "TAG": "-lr1e-1"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 1.5,
+  "priority": 260,
+  "note": "professor comparison: SN-ML seed 0 lr 1e-1",
+  "after": []
+ },
+ {
+  "id": "encp-sn-ml-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sfsel",
+   "ARM": "SN-ML",
+   "LRS": "1e-3,1e-2,1e-1",
+   "SEEDS": "1"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 1.5,
+  "priority": 250,
+  "note": "SN-ML: lr by Split-A val loss, seed 1",
+  "after": [
+   "encp-sn-ml-lr1e-3",
+   "encp-sn-ml-lr1e-2",
+   "encp-sn-ml-lr1e-1"
+  ]
+ },
+ {
+  "id": "encp-sn-ml-s2",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sfsel",
+   "ARM": "SN-ML",
+   "LRS": "1e-3,1e-2,1e-1",
+   "SEEDS": "2"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 1.5,
+  "priority": 230,
+  "note": "SN-ML: lr by Split-A val loss, seed 2",
+  "after": [
+   "encp-sn-ml-lr1e-3",
+   "encp-sn-ml-lr1e-2",
+   "encp-sn-ml-lr1e-1"
+  ]
+ },
+ {
+  "id": "encp-dev",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "16",
+   "MKL_NUM_THREADS": "16",
+   "MODE": "eval",
+   "ARMS": "BiEncoder-1D,SF-ML,SF-ML+LO,SF-ML-Obj,SN-ML,SN-ML+LO",
+   "CONDS": "v_null",
+   "SWP_EN_ONLY": "1",
+   "EVAL_SEEDS": "0,1",
+   "RES": "prof_prelim",
+   "WORKERS": "1",
+   "DS": "dev"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 16,
+  "mem_gb": 96,
+  "hours": 6,
+  "priority": 245,
+  "note": "professor comparison: dev clean video, seeds 0-1",
+  "after": [
+   "encp-sf-ml-s1",
+   "encp-sf-obj-s1",
+   "encp-sn-ml-s1"
+  ]
+ },
+ {
+  "id": "encp-vb2_b1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "16",
+   "MKL_NUM_THREADS": "16",
+   "MODE": "eval",
+   "ARMS": "BiEncoder-1D,SF-ML,SF-ML+LO,SF-ML-Obj,SN-ML,SN-ML+LO",
+   "CONDS": "v_null",
+   "SWP_EN_ONLY": "1",
+   "EVAL_SEEDS": "0,1",
+   "RES": "prof_prelim",
+   "WORKERS": "1",
+   "DS": "vb2_b1",
+   "FLAG": "BiEncoder-1D",
+   "REFS": "SF-ML,SF-ML+LO,SF-ML-Obj,SN-ML,SN-ML+LO,synchformer_lrs3_p0,synchformer_as_p0,stock_syncnet"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 16,
+  "mem_gb": 96,
+  "hours": 8,
+  "priority": 245,
+  "note": "professor comparison: vb2_b1 clean video, seeds 0-1",
+  "after": [
+   "encp-sf-ml-s1",
+   "encp-sf-obj-s1",
+   "encp-sn-ml-s1"
+  ]
+ },
+ {
+  "id": "encp-zeroshot_6lang",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "16",
+   "MKL_NUM_THREADS": "16",
+   "MODE": "eval",
+   "ARMS": "BiEncoder-1D,SF-ML,SF-ML+LO,SF-ML-Obj,SN-ML,SN-ML+LO",
+   "CONDS": "v_null",
+   "SWP_EN_ONLY": "1",
+   "EVAL_SEEDS": "0,1",
+   "RES": "prof_prelim",
+   "WORKERS": "1",
+   "DS": "zeroshot_6lang",
+   "FLAG": "BiEncoder-1D",
+   "REFS": "SF-ML,SF-ML+LO,SF-ML-Obj,SN-ML,SN-ML+LO,synchformer_lrs3_p0,synchformer_as_p0,stock_syncnet"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 16,
+  "mem_gb": 96,
+  "hours": 8,
+  "priority": 245,
+  "note": "professor comparison: zeroshot_6lang clean video, seeds 0-1",
+  "after": [
+   "encp-sf-ml-s1",
+   "encp-sf-obj-s1",
+   "encp-sn-ml-s1"
+  ]
+ },
+ {
+  "id": "encp-sf-obj-lr5e-5-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "16",
+   "MKL_NUM_THREADS": "16",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-Obj",
+   "SEED": "0",
+   "LR": "5e-5",
+   "TAG": "-lr5e-5"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 16,
+  "mem_gb": 32,
+  "hours": 6,
+  "priority": 265,
+  "note": "professor comparison: SF-ML-Obj seed 0 lr 5e-5",
+  "after": []
+ },
+ {
+  "id": "encp-sf-obj-lr5e-5-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "16",
+   "MKL_NUM_THREADS": "16",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-Obj",
+   "SEED": "1",
+   "LR": "5e-5",
+   "TAG": "-lr5e-5"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 16,
+  "mem_gb": 32,
+  "hours": 6,
+  "priority": 262,
+  "note": "professor comparison: SF-ML-Obj seed 1 lr 5e-5",
+  "after": []
+ },
+ {
+  "id": "encp-sf-obj-lr1.5e-4-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "16",
+   "MKL_NUM_THREADS": "16",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-Obj",
+   "SEED": "0",
+   "LR": "1.5e-4",
+   "TAG": "-lr1.5e-4"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 16,
+  "mem_gb": 32,
+  "hours": 6,
+  "priority": 265,
+  "note": "professor comparison: SF-ML-Obj seed 0 lr 1.5e-4",
+  "after": []
+ },
+ {
+  "id": "encp-sf-obj-lr1.5e-4-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "16",
+   "MKL_NUM_THREADS": "16",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-Obj",
+   "SEED": "1",
+   "LR": "1.5e-4",
+   "TAG": "-lr1.5e-4"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 16,
+  "mem_gb": 32,
+  "hours": 6,
+  "priority": 262,
+  "note": "professor comparison: SF-ML-Obj seed 1 lr 1.5e-4",
+  "after": []
+ },
+ {
+  "id": "encp-sf-obj-lr4.5e-4-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "16",
+   "MKL_NUM_THREADS": "16",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-Obj",
+   "SEED": "0",
+   "LR": "4.5e-4",
+   "TAG": "-lr4.5e-4"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 16,
+  "mem_gb": 32,
+  "hours": 6,
+  "priority": 265,
+  "note": "professor comparison: SF-ML-Obj seed 0 lr 4.5e-4",
+  "after": []
+ },
+ {
+  "id": "encp-sf-obj-lr4.5e-4-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "16",
+   "MKL_NUM_THREADS": "16",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-Obj",
+   "SEED": "1",
+   "LR": "4.5e-4",
+   "TAG": "-lr4.5e-4"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 16,
+  "mem_gb": 32,
+  "hours": 6,
+  "priority": 262,
+  "note": "professor comparison: SF-ML-Obj seed 1 lr 4.5e-4",
+  "after": []
+ },
+ {
+  "id": "encp-sf-obj-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MKL_NUM_THREADS": "4",
+   "MODE": "sfsel",
+   "ARM": "SF-ML-Obj",
+   "LRS": "5e-5,1.5e-4,4.5e-4",
+   "SEEDS": ""
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 2,
+  "mem_gb": 8,
+  "hours": 0.5,
+  "priority": 265,
+  "note": "SF-ML-Obj: lr by Split-A val loss (seeds 0-1 trained at every lr)",
+  "after": [
+   "encp-sf-obj-lr5e-5-s0",
+   "encp-sf-obj-lr5e-5-s1",
+   "encp-sf-obj-lr1.5e-4-s0",
+   "encp-sf-obj-lr1.5e-4-s1",
+   "encp-sf-obj-lr4.5e-4-s0",
+   "encp-sf-obj-lr4.5e-4-s1"
+  ]
+ },
+ {
+  "id": "encp-sf-obj-s2",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "16",
+   "MKL_NUM_THREADS": "16",
+   "MODE": "sfsel",
+   "ARM": "SF-ML-Obj",
+   "LRS": "5e-5,1.5e-4,4.5e-4",
+   "SEEDS": "2"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 16,
+  "mem_gb": 32,
+  "hours": 8,
+  "priority": 200,
+  "note": "SF-ML-Obj seed 2 at the chosen lr",
+  "after": [
+   "encp-sf-obj-s1"
+  ]
+ }
+]

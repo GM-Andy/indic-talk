@@ -110,3 +110,35 @@ as an encoder effect, not a design advantage.
 
 English speech features: about 2 GPU-hours. Training: 15 ArticSync-head runs (minutes each) and about 25
 Synchformer-head runs (about 15 minutes each). Synchformer-encoder features: about 4 GPU-hours. Evaluation: about 2 GPU-hours. Under 25 H200-hours total.
+
+## Amendment, 2 Dec 2026, before any run: head, objective and scoring on the same encoders
+
+The professor's question is narrower than the 2x2: with the encoders fixed (MultiVSR + VTP lips, MMS
+speech), does ArticSync's design add anything over Synchformer's and SyncNet's? A ladder of arms isolates
+the three parts of the design. All train on the same Split-A clips with the same augmentation.
+
+| Arm | Head | Objective | Score |
+|---|---|---|---|
+| `SN-ML` | SyncNet (5-frame streams, Euclidean distance) | contrastive, in-sync vs randomly shifted | median minus min |
+| `SN-ML+LO` | same weights | same | near (delay within 2 frames) against far (4 or more) |
+| `SF-ML` | Synchformer transformer | offset cross-entropy | mass within +-2 frames |
+| `SF-ML+LO` | same weights | same | ArticSync log-odds |
+| `SF-ML-Obj` | Synchformer transformer + no-sync state | ArticSync clip-level terms (shifted and wrong-speaker pairs) | ArticSync log-odds |
+| `BiEncoder-1D` | ArticSync (per-clip normalisation, dot product per delay) | ArticSync | ArticSync log-odds |
+
+`SF-ML` to `SF-ML+LO` is the scoring effect, `SF-ML+LO` to `SF-ML-Obj` the objective effect, and
+`SF-ML-Obj` to `BiEncoder-1D` the architecture effect. `SF-ML-Obj` drops two ArticSync loss terms: the
+frame-level InfoNCE (the transformer has no per-frame embeddings) and the degraded-view term (cost).
+SyncNet head: each stream's convolutional trunk becomes a two-layer MLP on the 5-frame feature window;
+SGD with momentum 0.9 and a learning rate decaying log-linearly by 100x, as SyncNet; negatives shift the
+audio by 3 to 50 frames.
+
+Changes to the plan above, all fixed now, before any of these arms is trained or scored. All GPUs are
+busy, so these heads train on CPU. Every Synchformer- and SyncNet-head learning rate (all arms, including
+`SF-AllEN` and the second wave) is chosen by the lowest Split-A validation loss of seed 0, not by dev false
+rejection; grids: Synchformer head {5e-5, 1.5e-4, 4.5e-4}, SyncNet head {1e-3, 1e-2, 1e-1}. The
+preliminary report (for 3 Dec) uses seeds 0 and 1 for every arm, clean video only, and scores
+wrong-speaker pairs for English clips only (all the 1% rule needs). It reads Split-B1 and the six-language
+set once, for this ladder; nothing is changed after that look, and the seed-2 numbers are added later
+under the same rules. Decision rule for each step of the ladder: as above (matters if the paired CI
+excludes 0 and the point estimate is at least 3 points), on pooled false rejection and on G.

@@ -23,6 +23,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from articsync.model import bayesian_posterior_log_odds
+
 N_EMBD, N_HEAD, N_LAYER, PDROP = 768, 8, 3, 0.1
 MAX_LAG = 15
 NEAR = 2
@@ -70,9 +72,9 @@ def init_weights(module):
 class SyncTransformerHead(nn.Module):
     """vproj/aproj + Synchformer GlobalTransformer + offset classifier over 2*MAX_LAG+1 classes."""
 
-    def __init__(self, dim_v: int, dim_a: int, win: int = 50, max_lag: int = MAX_LAG):
+    def __init__(self, dim_v: int, dim_a: int, win: int = 50, max_lag: int = MAX_LAG, n_null: int = 0):
         super().__init__()
-        self.win, self.max_lag = win, max_lag
+        self.win, self.max_lag, self.n_null = win, max_lag, n_null
         self.vproj, self.aproj = nn.Linear(dim_v, N_EMBD), nn.Linear(dim_a, N_EMBD)
         self.vis_in_lnorm, self.aud_in_lnorm = nn.LayerNorm(N_EMBD), nn.LayerNorm(N_EMBD)
         self.OFF_tok = nn.Parameter(torch.randn(1, 1, N_EMBD))
@@ -81,7 +83,7 @@ class SyncTransformerHead(nn.Module):
         self.drop = nn.Dropout(PDROP)
         self.blocks = nn.Sequential(*[Block() for _ in range(N_LAYER)])
         self.ln_f = nn.LayerNorm(N_EMBD)
-        self.off_head = nn.Linear(N_EMBD, 2 * max_lag + 1)
+        self.off_head = nn.Linear(N_EMBD, 2 * max_lag + 1 + n_null)  # n_null=1: ArticSync's objective adds a no-sync state
         self.apply(init_weights)  # as Synchformer: applied after construction; the vproj/aproj Linears get it too
 
     def forward(self, v: torch.Tensor, a: torch.Tensor) -> torch.Tensor:
@@ -103,10 +105,10 @@ def window_starts(T: int, win: int, stride: int) -> list[int]:
 
 
 @torch.no_grad()
-def score_clip(head: SyncTransformerHead, v: torch.Tensor, auds: list[torch.Tensor], stride: int = 25) -> dict:
-    """v [T, dim_v]; auds list of [T_i, dim_a] (true, shifted and donor audio). Probabilities are averaged
-    over windows of head.win frames covering the clip. Returns per-candidate accept log-odds and offset."""
-    W, M = head.win, head.max_lag
+def clip_probs(head: SyncTransformerHead, v: torch.Tensor, auds: list[torch.Tensor], stride: int = 25) -> torch.Tensor:
+    """v [T, dim_v]; auds list of [T_i, dim_a] (true, shifted and donor audio). Class probabilities averaged
+    over windows of head.win frames covering the clip: [N, 2*max_lag+1 (+1 no-sync)]."""
+    W = head.win
     T = min(v.shape[0], min(a.shape[0] for a in auds))
     if T < W:  # pad by repeating the last frame; only clips with 50 <= T < W would need it
         pad = W - T
@@ -118,9 +120,28 @@ def score_clip(head: SyncTransformerHead, v: torch.Tensor, auds: list[torch.Tens
     N, n = len(auds), len(starts)
     aw = torch.stack([torch.stack([a[s : s + W] for s in starts]) for a in auds])  # [N, n, W, da]
     logits = head(vw.unsqueeze(0).expand(N, -1, -1, -1).reshape(N * n, W, -1), aw.reshape(N * n, W, -1))
-    p = torch.softmax(logits.float(), -1).view(N, n, -1).mean(1)        # [N, 2M+1]
-    near = p[:, M - NEAR : M + NEAR + 1].sum(-1).clamp(1e-6, 1 - 1e-6)
+    return torch.softmax(logits.float(), -1).view(N, n, -1).mean(1)
+
+
+def score_from_probs(p: torch.Tensor, max_lag: int = MAX_LAG, n_null: int = 0, score: str = "near") -> dict:
+    """score "near": log-odds of mass within +-2 frames against the rest (Synchformer-style).
+    score "lo": ArticSync's prior-balanced log-odds (|d| <= 2 against |d| >= 4 or no-sync), as scoring.py."""
+    M, N = max_lag, p.shape[0]
+    lags = p[:, : 2 * M + 1]
+    if score == "lo":
+        lp = torch.log(p.clamp_min(1e-12))
+        null = lp[:, 2 * M + 1] if n_null else torch.full((N,), -1e4, device=p.device)
+        lo = bayesian_posterior_log_odds(lp[:, : 2 * M + 1], null, max_lag=M, delta_in=NEAR, delta_out=NEAR + 2)
+    else:
+        near = (lags[:, M - NEAR : M + NEAR + 1].sum(-1) / p.sum(-1)).clamp(1e-6, 1 - 1e-6)
+        lo = torch.log(near / (1 - near))
     return {
-        "sync_logodds": torch.log(near / (1 - near)).cpu().numpy().astype(np.float32),
-        "pred_offset": (p.argmax(-1) - M).float().cpu().numpy().astype(np.float32),
+        "sync_logodds": lo.cpu().numpy().astype(np.float32),
+        "pred_offset": (lags.argmax(-1) - M).float().cpu().numpy().astype(np.float32),
     }
+
+
+@torch.no_grad()
+def score_clip(head: SyncTransformerHead, v: torch.Tensor, auds: list[torch.Tensor], stride: int = 25,
+               score: str = "near") -> dict:
+    return score_from_probs(clip_probs(head, v, auds, stride), head.max_lag, head.n_null, score)
