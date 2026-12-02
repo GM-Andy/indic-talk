@@ -320,9 +320,11 @@ class ArticSyncACVModel(nn.Module):
         delta_in: int = 1,
         delta_out: int = 3,
         mvsr_encoder: MultiVSRLoRAEncoder | None = None,
+        phase: dict | None = None,
     ):
         super().__init__()
         self.arch = arch
+        self.phase_cfg = dict(phase or {})
         self.use_vtp = use_vtp
         self.use_mvsr = use_mvsr
         if not (use_vtp or use_mvsr):
@@ -346,6 +348,22 @@ class ArticSyncACVModel(nn.Module):
             eff_heads, eff_hdim = n_heads, head_dim
 
         dim_v = (768 if use_mvsr else 0) + (512 if use_vtp else 0)
+        if arch == "phase":
+            from .phase import ChannelStem, LanguageAdversary, PhaseHead
+
+            pc = self.phase_cfg
+            k = int(pc.get("k", 32))
+            self.stem_v = ChannelStem(dim_v, k=k, dim_hid=dim_hid)
+            self.stem_a = ChannelStem(1024, k=k, dim_hid=dim_hid)
+            self.head = PhaseHead(
+                max_lag=max_lag, delta_in=delta_in, delta_out=delta_out,
+                beta=pc.get("beta", 1.0), studentise=bool(pc.get("studentise", True)),
+            )
+            if float(pc.get("adv", 0.0)) > 0:
+                self.adv_v = LanguageAdversary(k=k, n_lang=int(pc.get("n_lang", 3)))
+                self.adv_a = LanguageAdversary(k=k, n_lang=int(pc.get("n_lang", 3)))
+            self.log_scale_frame = nn.Parameter(torch.tensor(math.log(14.0)))
+            return
         self.stem_v = ArticulatoryStem(dim_v, dim_hid=dim_hid, n_heads=eff_heads, head_dim=eff_hdim)
         self.stem_a = ArticulatoryStem(1024, dim_hid=dim_hid, n_heads=eff_heads, head_dim=eff_hdim)
 
@@ -407,6 +425,8 @@ class ArticSyncACVModel(nn.Module):
         return self.stem_a(mms.float())
 
     def score_cost_volume(self, zv: torch.Tensor, za: torch.Tensor) -> dict[str, torch.Tensor]:
+        if self.arch == "phase":
+            return self.head.forward_streams(zv, za)
         vol = multihead_cost_volume(zv, za, max_lag=self.max_lag)
         return self.head(vol)
 

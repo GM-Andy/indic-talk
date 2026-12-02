@@ -50,6 +50,7 @@ def load_ckpt_model(ckpt_path: Path, dev: str, sw_root: str) -> tuple[torch.nn.M
         sw_root=sw_root,
         delta_in=cfg["delta_in"],
         delta_out=cfg["delta_out"],
+        phase=cfg.get("phase"),
     ).to(dev).eval()
     m.load_trainable_state_dict(ck["state"])
     return m, cfg
@@ -607,12 +608,13 @@ def main():
     ap.add_argument("--skip_extras", action="store_true", help="Holdout: skip bilingual, LatentSync, permuted and latency blocks")
     ap.add_argument("--refs", default="", help="Holdout: comma-separated reference arms for paired CIs (default: the standard list)")
     ap.add_argument("--save_clip_scores", action="store_true", help="write per-clip scores for every arm (clip_scores_*.csv)")
+    ap.add_argument("--ckpt_dir", default="", help="checkpoint folder (default: WORK/articsync_v3/checkpoints)")
     ap.add_argument("--arms", default="", help="Comma-separated subset of trained arms to score (default: all in ARMS)")
     args = ap.parse_args()
 
     wdir = Path(args.work)
     sw_root = str(wdir / "software")
-    ckpt_dir = wdir / "articsync_v3/checkpoints"
+    ckpt_dir = Path(args.ckpt_dir) if args.ckpt_dir else wdir / "articsync_v3/checkpoints"
     out_dir = Path(args.out) if args.out else (wdir / f"articsync_v3/results_{args.phase}")
     out_dir.mkdir(parents=True, exist_ok=True)
     dev = "cuda" if torch.cuda.is_available() else "cpu"

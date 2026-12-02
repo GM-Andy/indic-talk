@@ -245,6 +245,28 @@ ARMS = {
 }
 
 
+# PhaseSync (research/PREREG_PHASESYNC.md): K channel time series per stream, beta-PHAT cross-correlation,
+# optional studentised per-clip readout, language adversary. Each ablation switches one part off.
+_PH_BASE = dict(arch="phase", langs=("en", "ja", "hi"), use_vtp=True, use_deconv=False, use_peak_pool=False,
+                use_null_head=False, finetune_mvsr=False, lora_r=0, use_aug=True, delta_in=1, delta_out=3)
+_PH_FULL = dict(k=32, beta=1.0, studentise=False, adv=0.3)
+_PH_VARIANTS = {
+    "": {}, "-Stud": dict(studentise=True), "-NoPHAT": dict(beta=0.0), "-NoAdv": dict(adv=0.0),
+    "-LearnBeta": dict(beta=None), "-Plain": dict(beta=0.0, studentise=False, adv=0.0),
+}
+for _enc, _ekw in {"": {}, "-AllEN": dict(use_mvsr=False, speech="w2v2en"),
+                   "-AllEN-HuBERT": dict(use_mvsr=False, speech="hubert_en")}.items():
+    for _v, _pkw in _PH_VARIANTS.items():
+        if _enc == "-AllEN-HuBERT" and _v not in ("", "-Plain"):
+            continue
+        ARMS[f"PhaseSync{_enc}{_v}"] = dict(_PH_BASE, **_ekw, phase=dict(_PH_FULL, **_pkw))
+# English-only training on English-only encoders: no non-English data anywhere in the pipeline.
+for _v, _pkw in {"": dict(adv=0.0, n_lang=1), "-Plain": dict(beta=0.0, adv=0.0, n_lang=1)}.items():
+    ARMS[f"PhaseSync-AllEN-TrainEN{_v}"] = dict(_PH_BASE, langs=("en",), use_mvsr=False, speech="w2v2en",
+                                               phase=dict(_PH_FULL, **_pkw))
+ARMS["BiEncoder-1D-AllEN-TrainEN"] = dict(ARMS["BiEncoder-1D-AllEN"], langs=("en",))
+
+
 def build_model_from_cfg(cfg: dict, sw_root: str) -> ArticSyncACVModel:
     return ArticSyncACVModel(
         arch=cfg["arch"],
@@ -258,7 +280,16 @@ def build_model_from_cfg(cfg: dict, sw_root: str) -> ArticSyncACVModel:
         sw_root=sw_root,
         delta_in=cfg["delta_in"],
         delta_out=cfg["delta_out"],
+        phase=cfg.get("phase"),
     )
+
+
+def lang_labels(n_langs: int, bs: int, dev: str) -> torch.Tensor:
+    """Language index of each row of a sample_batch batch (rows come in language blocks)."""
+    per = [bs // n_langs] * n_langs
+    for i in range(bs - sum(per)):
+        per[i] += 1
+    return torch.cat([torch.full((n, ), j, dtype=torch.long) for j, n in enumerate(per)]).to(dev)
 
 
 def main():
@@ -355,6 +386,11 @@ def main():
                     pools["train"], cfg["langs"], rng_tr, args.bs, dev,
                     aug_pix=use_aug, need_mvsr=(not is_ft), need_raw_vtp=is_ft,
                 )
+                adv_kw = {}
+                if (cfg.get("phase") or {}).get("adv", 0) > 0:
+                    p_prog = step / args.steps
+                    adv_kw = dict(lang_t=lang_labels(len(cfg["langs"]), args.bs, dev),
+                                  adv_lam=float(2.0 / (1.0 + np.exp(-10.0 * p_prog)) - 1.0))
                 opt.zero_grad(set_to_none=True)
                 with torch.amp.autocast("cuda", dtype=torch.float16, enabled=(dev == "cuda" and is_ft)):
                     loss, _ = compute_losses(
@@ -363,7 +399,7 @@ def main():
                         vt if cfg["use_vtp"] else None,
                         rvt if is_ft else None,
                         mm, mm_sh, ks, perm, rng_tr,
-                        use_aug=use_aug, is_val=False, **loss_w,
+                        use_aug=use_aug, is_val=False, **loss_w, **adv_kw,
                     )
                 if scaler.is_enabled():
                     scaler.scale(loss).backward()

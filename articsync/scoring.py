@@ -29,8 +29,7 @@ def score_pair_curves(
     N = len(audio_embs)
     zv_b = zv[:T].unsqueeze(0).expand(N, -1, -1, -1)
     za_b = torch.stack([a[:T] for a in audio_embs], dim=0)
-    vol = multihead_cost_volume(zv_b, za_b, max_lag=M)
-    res = model.head(vol)
+    res = model.score_cost_volume(zv_b, za_b)
 
     logits_lag = res["logits_lag"].float()
     logit_null = res["logit_null"].float()

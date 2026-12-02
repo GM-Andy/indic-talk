@@ -58,6 +58,8 @@ def compute_losses(
     w_post: float = 1.0,
     w_score: float = 0.90,
     w_deg: float = 0.65,
+    lang_t: torch.Tensor | None = None,
+    adv_lam: float = 0.0,
 ) -> tuple[torch.Tensor, dict[str, float]]:
     """Compute joint frame InfoNCE, 32-state Lag-or-Null posterior CE, Bayesian log-odds, and degraded-view loss."""
     zv = model.encode_v(mvsr=mvsr, vtp=vtp, raw_vtp=raw_vtp)
@@ -158,12 +160,24 @@ def compute_losses(
     else:
         l_deg = torch.tensor(0.0, device=zv.device)
 
-    total = w_frame * l_frame + w_post * l_post + w_score * l_logodds + w_deg * l_deg
+    # 5. Language adversary through gradient reversal (PhaseSync arms with phase.adv > 0)
+    l_adv = torch.tensor(0.0, device=zv.device)
+    if lang_t is not None and getattr(model, "adv_v", None) is not None:
+        from .phase import grad_reverse
+
+        w_adv = float(model.phase_cfg.get("adv", 0.0))
+        l_adv = 0.5 * (
+            F.cross_entropy(model.adv_v(grad_reverse(zv, adv_lam)), lang_t)
+            + F.cross_entropy(model.adv_a(grad_reverse(za, adv_lam)), lang_t)
+        ) * w_adv
+
+    total = l_adv + w_frame * l_frame + w_post * l_post + w_score * l_logodds + w_deg * l_deg
     stats = {
         "total": float(total.detach()),
         "l_frame": float(l_frame.detach()),
         "l_post": float(l_post.detach()),
         "l_logodds": float(l_logodds.detach()),
         "l_deg": float(l_deg.detach()),
+        "l_adv": float(l_adv.detach()),
     }
     return total, stats
