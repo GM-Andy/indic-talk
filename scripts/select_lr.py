@@ -25,6 +25,7 @@ def main():
     ap.add_argument("--lrs", required=True, help="comma-separated candidates; checkpoint tag is -lr<value>")
     ap.add_argument("--seeds", default="", help="seeds to train at the chosen rate (empty: only select)")
     ap.add_argument("--steps", type=int, default=6000)
+    ap.add_argument("--redo", action="store_true", help="the grid was extended: if the choice changed, replace the plain-name checkpoints")
     args = ap.parse_args()
 
     ck = Path(args.work) / "articsync_v3/checkpoints"
@@ -37,7 +38,13 @@ def main():
         sys.exit(f"no candidate checkpoints for {args.arm}")
     best = min(vals, key=vals.get)
     print(f"[{args.arm}] validation loss by lr: {vals} -> {best}", flush=True)
-    (ck / f"{args.arm}_lr_choice.json").write_text(json.dumps({"arm": args.arm, "val_loss": vals, "lr": best}))
+    choice_p = ck / f"{args.arm}_lr_choice.json"
+    if args.redo and choice_p.exists() and json.loads(choice_p.read_text())["lr"] != best:
+        for a in (args.arm, args.arm + "+LO"):
+            for sd in (0, 1, 2):
+                (ck / f"{a}_s{sd}.pt").unlink(missing_ok=True)
+        print(f"[{args.arm}] choice changed: old plain-name checkpoints removed", flush=True)
+    choice_p.write_text(json.dumps({"arm": args.arm, "val_loss": vals, "lr": best}))
     pairs = [(f"{a}-lr{best}_s{sd}.pt", f"{a}_s{sd}.pt") for a in (args.arm, args.arm + "+LO") for sd in (0, 1, 2)]
     for src, dst in pairs:  # every seed already trained at the chosen rate keeps its weights
         if (ck / src).exists() and not (ck / dst).exists():

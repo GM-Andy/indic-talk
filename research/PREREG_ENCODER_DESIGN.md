@@ -142,3 +142,6 @@ wrong-speaker pairs for English clips only (all the 1% rule needs). It reads Spl
 set once, for this ladder; nothing is changed after that look, and the seed-2 numbers are added later
 under the same rules. Decision rule for each step of the ladder: as above (matters if the paired CI
 excludes 0 and the point estimate is at least 3 points), on pooled false rejection and on G.
+Learning-rate grid rule (added 3 Dec, after seeing only Split-A validation losses): if the lowest
+validation loss falls at the edge of a grid, the grid is extended by factors of about 3 in that direction
+until the choice is interior. The SyncNet-head grid chose 1e-1, its upper edge, so 3e-1 and 1 were added.

@@ -28,7 +28,7 @@ case "$MODE" in
     "$PY" -u scripts/train_sfhead.py --work "$WORK" --arm "$ARM" --seeds "$SEED" --lr "${LR:-1.5e-4}" --tag="${TAG:-}" \
       --steps "${STEPS:-6000}" 2>&1 | grep -v -i warn | tee "$OUT/train.log"; rc=${PIPESTATUS[0]} ;;
   sfsel)
-    "$PY" -u scripts/select_lr.py --work "$WORK" --arm "$ARM" --lrs "$LRS" --seeds "${SEEDS:-}" --steps "${STEPS:-6000}" 2>&1 | grep -v -i warn | tee "$OUT/sfsel.log"; rc=${PIPESTATUS[0]} ;;
+    "$PY" -u scripts/select_lr.py --work "$WORK" --arm "$ARM" --lrs "$LRS" --seeds "${SEEDS:-}" --steps "${STEPS:-6000}" ${REDO:+--redo} 2>&1 | grep -v -i warn | tee "$OUT/sfsel.log"; rc=${PIPESTATUS[0]} ;;
   eval)
     RES=$WORK/articsync_v3/results_encdesign/${RES:-eval}_${DS}; mkdir -p "$RES"
     if [ "$DS" = "dev" ]; then
