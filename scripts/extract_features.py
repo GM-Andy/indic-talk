@@ -127,7 +127,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--work", default="/scratch/tanmay.mohan.ug24/indicsync_v2")
     ap.add_argument("--manifests", default="")
-    ap.add_argument("--mode", required=True, choices=["build_manifests", "train_a", "vb2_b1", "bilingual_b1", "zeroshot_6lang", "latentsync_b1"])
+    ap.add_argument("--mode", required=True, choices=["build_manifests", "train_a", "vb2_b1", "bilingual_b1", "bilingual_a", "zeroshot_6lang", "latentsync_b1"])
     ap.add_argument("--conds", default="v_null,v_fps8,v_crf34,v_occ75")
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--max_t", type=int, default=150)
@@ -163,6 +163,10 @@ def main():
         df = pd.read_csv(man_dir / "test_bilingual_b1.csv", dtype=str)
         conds = tuple(c.strip() for c in args.conds.split(",") if c.strip())
         extract_eval_set("bilingual_b1", df, conds, feat_root / "bilingual_b1", mv, mm, wdir, None, args.max_t, (si, sk), face_crop_wide=False)
+    elif args.mode == "bilingual_a":
+        df = pd.read_csv(man_dir / "test_bilingual_a.csv", dtype=str)
+        conds = tuple(c.strip() for c in args.conds.split(",") if c.strip())
+        extract_eval_set("bilingual_a", df, conds, feat_root / "bilingual_a", mv, mm, wdir, None, args.max_t, (si, sk), face_crop_wide=False)
     elif args.mode == "zeroshot_6lang":
         df = pd.read_csv(man_dir / "test_zeroshot_6lang.csv", dtype=str)
         conds = tuple(c.strip() for c in args.conds.split(",") if c.strip())

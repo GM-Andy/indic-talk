@@ -704,6 +704,9 @@ def main():
     holdout_sets = [
         ("vb2_b1", man_dir / "test_vb2_split_b1.csv", feat_root / "vb2_b1", ("v_null", "v_fps8", "v_crf34", "v_occ75")),
         ("zeroshot_6lang", man_dir / "test_zeroshot_6lang.csv", feat_root / "zeroshot_6lang", ("v_null", "v_fps8", "v_occ75")),
+        # same speaker in two languages; thresholds come from Split-B1 at analysis time (clip_scores)
+        ("bilingual_b1", man_dir / "test_bilingual_b1.csv", feat_root / "bilingual_b1", ("v_null", "v_occ75")),
+        ("bilingual_a", man_dir / "test_bilingual_a.csv", feat_root / "bilingual_a", ("v_null", "v_occ75")),
     ]
     all_lbs, all_seeds, all_cis = [], [], []
     vb2_b1_taus = {}
@@ -713,8 +716,8 @@ def main():
     tag = "_".join(h[0] for h in holdout_sets)
     for ds_name, man_p, fdir, conds in holdout_sets:
         df = pd.read_csv(man_p, dtype=str)
-        if ds_name == "vb2_b1":
-            assert_no_split_b2(df["speaker_id"].unique(), "holdout_vb2_b1")
+        if ds_name in ("vb2_b1", "bilingual_b1", "bilingual_a"):
+            assert_no_split_b2(df["speaker_id"].unique(), f"holdout_{ds_name}")
         t_load = time.time()
         cache = preload_feature_dir(df, fdir, conds, need_raw_vtp=has_ft_ckpts, alt_speech=alt_for(ds_name), need_raw=need_raw)
         print(f"[PRELOAD {ds_name}] {len(cache['sub_df'])} clips loaded in {time.time()-t_load:.1f}s", flush=True)

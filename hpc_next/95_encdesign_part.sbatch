@@ -3,6 +3,8 @@
 # MODE=extract SHARD=i/k [SETS=..] [LIMIT=n]: English speech features (GPU).
 # MODE=train ARM=<arm> SEED=<k>: one ArticSync-head seed (scripts/train.py, GPU).
 # MODE=sftrain ARM=<SF arm> SEED=<k> [LR=..] [TAG=..] [STEPS=..]: one Synchformer-head seed (GPU).
+# MODE=bilman: build test_bilingual_a.csv (CPU). MODE=feat FMODE=<extract_features mode> CONDS=..: lip + MMS features (GPU).
+# MODE=base DSET=<dataset> JUDGE=<judge> CONDS=..: a published judge on a dataset (scripts/eval_baselines.py, GPU).
 # MODE=eval ARMS=a,b,.. DS=dev|vb2_b1|zeroshot_6lang [FLAG=arm] [REFS=a,b] [RES=name]: score arms, paired CIs (GPU).
 set -u
 export WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
@@ -32,6 +34,14 @@ case "$MODE" in
         --n_boot "${N_BOOT:-1000}" --workers 1 --datasets "$DS" --skip_extras --save_clip_scores --out "$RES" 2>&1 | grep -v -i warn
     fi
     rc=${PIPESTATUS[0]}; cp "$RES"/*.csv "$OUT/" 2>/dev/null ;;
+  bilman)
+    "$PY" -u scripts/build_bilingual_a.py --work "$WORK" 2>&1 | tee "$OUT/bilman.log"; rc=${PIPESTATUS[0]}
+    cp "$WORK/articsync_v3/manifests/test_bilingual_a.csv" "$OUT/" ;;
+  feat)
+    "$PY" -u scripts/extract_features.py --work "$WORK" --mode "$FMODE" --conds "$CONDS" --shard "${SHARD:-0/1}" 2>&1 | grep -v -i warn | tee "$OUT/feat.log"; rc=${PIPESTATUS[0]} ;;
+  base)
+    "$PY" -u scripts/eval_baselines.py --work "$WORK" --dataset "$DSET" --judge "$JUDGE" --conds "$CONDS" 2>&1 | grep -v -i warn | tail -50 > "$OUT/base.log"; rc=${PIPESTATUS[0]}
+    cp "$WORK/articsync_v3/baseline_csv/"*"_${DSET}_"*.csv "$OUT/" 2>/dev/null ;;
   *) echo "unknown MODE $MODE"; rc=2 ;;
 esac
 echo "PART_DONE mode=$MODE rc=$rc $(( $(date +%s) - t0 ))s"
