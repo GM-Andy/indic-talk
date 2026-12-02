@@ -320,6 +320,8 @@ class ArticSyncACVModel(nn.Module):
         delta_in: int = 1,
         delta_out: int = 3,
         mvsr_encoder: MultiVSRLoRAEncoder | None = None,
+        dim_vtp: int = 512,
+        dim_a: int = 1024,
     ):
         super().__init__()
         self.arch = arch
@@ -345,9 +347,9 @@ class ArticSyncACVModel(nn.Module):
         else:
             eff_heads, eff_hdim = n_heads, head_dim
 
-        dim_v = (768 if use_mvsr else 0) + (512 if use_vtp else 0)
+        dim_v = (768 if use_mvsr else 0) + (dim_vtp if use_vtp else 0)
         self.stem_v = ArticulatoryStem(dim_v, dim_hid=dim_hid, n_heads=eff_heads, head_dim=eff_hdim)
-        self.stem_a = ArticulatoryStem(1024, dim_hid=dim_hid, n_heads=eff_heads, head_dim=eff_hdim)
+        self.stem_a = ArticulatoryStem(dim_a, dim_hid=dim_hid, n_heads=eff_heads, head_dim=eff_hdim)
 
         if arch == "biencoder":
             self.head = BiEncoderHead(max_lag=max_lag, delta_in=delta_in, delta_out=delta_out)

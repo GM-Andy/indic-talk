@@ -35,13 +35,15 @@ def load_ckpt_model(ckpt_path: Path, dev: str, sw_root: str) -> tuple[torch.nn.M
     cfg = ck["cfg"]
     if cfg.get("arch") == "sfhead":
         from train_sfhead import DIM_A, lip_dim
-        m = SyncTransformerHead(lip_dim(cfg), DIM_A, win=cfg["win"], max_lag=cfg["max_lag"]).to(dev).eval()
+        m = SyncTransformerHead(lip_dim(cfg), cfg.get("dim_a", DIM_A), win=cfg["win"], max_lag=cfg["max_lag"]).to(dev).eval()
         m.load_state_dict(ck["state"])
         return m, cfg
     m = ArticSyncACVModel(
         arch=cfg.get("arch", "acv"),
         use_vtp=cfg["use_vtp"],
         use_mvsr=cfg.get("use_mvsr", True),
+        dim_vtp=cfg.get("dim_vtp", 512),
+        dim_a=cfg.get("dim_a", 1024),
         use_deconv=cfg.get("use_deconv", True),
         use_peak_pool=cfg.get("use_peak_pool", True),
         use_null_head=cfg.get("use_null_head", True),
@@ -93,13 +95,12 @@ def preload_feature_dir(
             if not vp.exists():
                 continue
             zv_np = np.load(vp)
-            entry = {
-                "mvsr": delta_rms_f32(zv_np["mvsr"]),
-                "vtp": delta_rms_f32(zv_np["vtp"]),
-            }
+            entry = {"vtp": delta_rms_f32(zv_np["vtp"])}
+            if "mvsr" in zv_np:  # absent in the Synchformer-encoder cache (feats_sf), whose arms use VTP slots only
+                entry["mvsr"] = delta_rms_f32(zv_np["mvsr"])
             if need_raw_vtp or need_raw:
                 entry["raw_vtp"] = zv_np["vtp"].astype(np.float16)
-            if need_raw:
+            if need_raw and "mvsr" in zv_np:
                 entry["raw_mvsr"] = zv_np["mvsr"].astype(np.float16)
             vid[cond][r.uid] = entry
     return {"aud": aud, "aud_alt": aud_alt, "raw_aud": raw_aud, "vid": vid, "sub_df": sub}
@@ -167,7 +168,7 @@ def eval_articsync_feature_dir(
                         with torch.amp.autocast("cuda", dtype=torch.float16, enabled=(dev == "cuda")):
                             zv = model.encode_v(mvsr=None, vtp=vt, raw_vtp=rvt)[0]
                     else:
-                        mv = torch.from_numpy(entry["mvsr"]).to(dev).unsqueeze(0)
+                        mv = torch.from_numpy(entry["mvsr"]).to(dev).unsqueeze(0) if cfg.get("use_mvsr", True) else None
                         vt = torch.from_numpy(entry["vtp"]).to(dev).unsqueeze(0) if cfg["use_vtp"] else None
                         zv = model.encode_v(mvsr=mv, vtp=vt, raw_vtp=None)[0]
                 else:
@@ -239,6 +240,27 @@ def eval_sfhead(head: SyncTransformerHead, cfg: dict, conds: tuple[str, ...], de
             pos_off[i], sh5_off[i], sh3_off[i] = off[0], [off[1], off[4]], [off[2], off[3]]
         out[cond] = dict(pos=pos, swp=swp, sh3=sh3, sh5=sh5, pos_off=pos_off, sh3_off=sh3_off, sh5_off=sh5_off, sub_df=sub)
     return out
+
+
+def eval_grouped(arm_names, arm_cfgs, ckpt_dir, df, fdir, conds, dev, sw_root, workers, preload_kw, sf_dir):
+    """Score arms whose features live in different caches (native, or Synchformer's encoders under feats_sf/<tag>).
+    Every cache is restricted to the clips all of them have, so all arms are scored on the same clips."""
+    groups = {}
+    for a in arm_names:
+        groups.setdefault(arm_cfgs.get(a, {}).get("feats", "native"), []).append(a)
+    caches = {}
+    for g in groups:
+        caches[g] = preload_feature_dir(df, fdir if g == "native" else sf_dir(g), conds,
+                                        **(preload_kw if g == "native" else dict(need_raw=preload_kw.get("need_raw", False))))
+    if "native" not in caches:
+        caches["native"] = preload_feature_dir(df, fdir, conds, **preload_kw)
+    common = set.intersection(*(set(c["sub_df"]["uid"]) for c in caches.values()))
+    for c in caches.values():
+        c["sub_df"] = c["sub_df"][c["sub_df"]["uid"].isin(common)].reset_index(drop=True)
+    arm_runs = {}
+    for g, arms in groups.items():
+        arm_runs.update(eval_checkpoints_dict(arms, ckpt_dir, df, fdir, conds, dev, sw_root, caches[g], workers=workers))
+    return caches["native"], arm_runs
 
 
 def _eval_worker_ckpt(task: tuple[str, int, str]):
@@ -630,6 +652,7 @@ def main():
     alt_keys = sorted({c.get("speech", "mms") for c in arm_cfgs.values()} - {"mms"})
     need_raw = any(c.get("arch") == "sfhead" for c in arm_cfgs.values())
     alt_for = lambda ds: {k: wdir / "articsync_v3/feats_speech" / k / ds for k in alt_keys}
+    sf_dir_for = lambda ds: (lambda tag: wdir / "articsync_v3/feats_sf" / tag / ds)
     print(f"[ARMS] {sorted(arm_cfgs)} English speech={alt_keys} raw={need_raw}", flush=True)
 
     if args.phase == "dev":
@@ -645,10 +668,10 @@ def main():
             if ds_name == "vb2_dev":
                 assert_no_split_b2(df["speaker_id"].unique(), "dev_vb2")
             t_load = time.time()
-            cache = preload_feature_dir(df, fdir, conds, need_raw_vtp=has_ft_ckpts, alt_speech=alt_for(ds_name), need_raw=need_raw)
+            cache, arm_runs = eval_grouped(arm_names, arm_cfgs, ckpt_dir, df, fdir, conds, dev, sw_root, workers,
+                                           dict(need_raw_vtp=has_ft_ckpts, alt_speech=alt_for(ds_name), need_raw=need_raw), sf_dir_for(ds_name))
             print(f"[PRELOAD {ds_name}] {len(cache['sub_df'])} clips loaded in {time.time()-t_load:.1f}s (workers={workers}, dev={dev})", flush=True)
             t_ev = time.time()
-            arm_runs = eval_checkpoints_dict(arm_names, ckpt_dir, df, fdir, conds, dev, sw_root, cache, workers=workers)
             print(f"[EVAL {ds_name}] evaluated {sum(len(v) for v in arm_runs.values())} checkpoints in {time.time()-t_ev:.1f}s", flush=True)
 
             cca_p = ckpt_dir / "ArticSync-CCA.npz"
@@ -719,9 +742,9 @@ def main():
         if ds_name in ("vb2_b1", "bilingual_b1", "bilingual_a"):
             assert_no_split_b2(df["speaker_id"].unique(), f"holdout_{ds_name}")
         t_load = time.time()
-        cache = preload_feature_dir(df, fdir, conds, need_raw_vtp=has_ft_ckpts, alt_speech=alt_for(ds_name), need_raw=need_raw)
+        cache, arm_runs = eval_grouped(arm_names, arm_cfgs, ckpt_dir, df, fdir, conds, dev, sw_root, workers,
+                                       dict(need_raw_vtp=has_ft_ckpts, alt_speech=alt_for(ds_name), need_raw=need_raw), sf_dir_for(ds_name))
         print(f"[PRELOAD {ds_name}] {len(cache['sub_df'])} clips loaded in {time.time()-t_load:.1f}s", flush=True)
-        arm_runs = eval_checkpoints_dict(arm_names, ckpt_dir, df, fdir, conds, dev, sw_root, cache, workers=workers)
         cca_p = ckpt_dir / "ArticSync-CCA.npz"
         if cca_p.exists():
             arm_runs["ArticSync-CCA"] = [eval_cca_feature_dir(dict(np.load(cca_p)), df, fdir, conds, cache=cache)]
