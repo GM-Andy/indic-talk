@@ -30,6 +30,8 @@ SF_ARMS = {
     "SF-ML": dict(arch="sfhead", lips="both", speech="mms"),
     "SF-AllEN": dict(arch="sfhead", lips="vtp", speech="w2v2en"),
     "SF-AllEN-HuBERT": dict(arch="sfhead", lips="vtp", speech="hubert_en"),
+    "SF-SFEnc-LRS3": dict(arch="sfhead", lips="vtp", speech="mms", feats="sf_lrs3", dim_vtp=768, dim_a=768),
+    "SF-SFEnc-AS": dict(arch="sfhead", lips="vtp", speech="mms", feats="sf_as", dim_vtp=768, dim_a=768),
 }
 for _name, _c in SF_ARMS.items():
     _c.update(langs=("en", "ja", "hi"), use_vtp=True, use_mvsr=_c["lips"] == "both", win=WIN, max_lag=MAX_LAG)
@@ -37,10 +39,10 @@ DIM_A = 1024
 
 
 def lip_dim(cfg: dict) -> int:
-    return 512 + (768 if cfg["use_mvsr"] else 0)
+    return cfg.get("dim_vtp", 512) + (768 if cfg["use_mvsr"] else 0)
 
 
-def load_pools(wdir: Path, lips: str, speech: str) -> dict:
+def load_pools(wdir: Path, lips: str, speech: str, feats: str = "native") -> dict:
     a3 = wdir / "articsync_v3"
     df = pd.read_csv(a3 / "manifests/train_split_a.csv", dtype=str)
     assert_split_a_only(df["speaker_id"].unique(), "train_split_a")
@@ -48,10 +50,14 @@ def load_pools(wdir: Path, lips: str, speech: str) -> dict:
     miss = 0
     for r in df.itertuples():
         cdir = (wdir / "factorsync/articsync_feats/mt") if r.cache_dir == "mt" else (a3 / "feats" / r.cache_dir)
+        if feats != "native":
+            cdir = a3 / "feats_sf" / feats / r.cache_dir
         fp = cdir / f"{r.uid}.npz"
         if not fp.exists() or r.lang not in pools["train"]:
             continue
-        z = np.load(fp)
+        z = dict(np.load(fp))
+        if feats != "native":
+            z["mvsr_clean"] = z["vtp_clean"]  # frame count only (lips="vtp")
         if speech == "mms":
             a = z["mms"]
         else:
@@ -114,7 +120,7 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     cfg = dict(SF_ARMS[args.arm], lr=args.lr, steps=args.steps, bs=args.bs)
-    pools = load_pools(wdir, cfg["lips"], cfg["speech"])
+    pools = load_pools(wdir, cfg["lips"], cfg["speech"], cfg.get("feats", "native"))
     name = args.arm + args.tag
 
     for seed in (int(s) for s in args.seeds.split(",")):
@@ -124,7 +130,7 @@ def main():
             continue
         torch.manual_seed(seed)
         rng_tr, rng_va = np.random.default_rng(1000 + seed), np.random.default_rng(9999)
-        head = SyncTransformerHead(lip_dim(cfg), DIM_A, win=WIN).to(dev)
+        head = SyncTransformerHead(lip_dim(cfg), cfg.get("dim_a", DIM_A), win=WIN).to(dev)
         opt = torch.optim.AdamW(head.parameters(), lr=args.lr, weight_decay=0.01)
         sched = torch.optim.lr_scheduler.LambdaLR(
             opt, lambda st: min(1.0, (st + 1) / args.warmup) * 0.5 * (1 + np.cos(np.pi * min(st, args.steps) / args.steps)))

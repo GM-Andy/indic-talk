@@ -409,7 +409,7 @@ def main():
     os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
     ap = argparse.ArgumentParser()
     ap.add_argument("--work", default="/scratch/tanmay.mohan.ug24/indicsync_v2")
-    ap.add_argument("--dataset", required=True, choices=["vb2_b1", "bilingual_b1", "zeroshot_6lang", "latentsync_b1"])
+    ap.add_argument("--dataset", required=True, choices=["vb2_b1", "bilingual_b1", "bilingual_a", "zeroshot_6lang", "latentsync_b1"])
     ap.add_argument("--judge", required=True, choices=["syncnet_both", "avh_base_en", "synchformer_as", "synchformer_lrs3"])
     ap.add_argument("--conds", default="v_null,v_fps8,v_crf34,v_occ75")
     ap.add_argument("--shard", default="0/1")
@@ -420,11 +420,12 @@ def main():
     man_map = {
         "vb2_b1": "test_vb2_split_b1.csv",
         "bilingual_b1": "test_bilingual_b1.csv",
+        "bilingual_a": "test_bilingual_a.csv",
         "zeroshot_6lang": "test_zeroshot_6lang.csv",
         "latentsync_b1": "test_latentsync_b1.csv",
     }
     df = pd.read_csv(wdir / "articsync_v3/manifests" / man_map[args.dataset], dtype=str)
-    if args.dataset in ("vb2_b1", "bilingual_b1", "latentsync_b1"):
+    if args.dataset in ("vb2_b1", "bilingual_b1", "bilingual_a", "latentsync_b1"):
         assert_no_split_b2(df["speaker_id"].unique(), args.dataset)
 
     out_dir = wdir / "articsync_v3/baseline_csv"

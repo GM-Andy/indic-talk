@@ -59,6 +59,8 @@ C1, same frozen encoders under every head. Each row shares identical features, s
 | VTP + MultiVSR lips, MMS speech | `BiEncoder-1D` | `SF-ML` | `PhaseSync` |
 | VTP lips, wav2vec 2.0 LV-60k + LS-960 (English only) | `BiEncoder-1D-AllEN` | `SF-AllEN` | `PhaseSync-AllEN` |
 | VTP lips, HuBERT Large (English only) | `BiEncoder-1D-AllEN-HuBERT` | `SF-AllEN-HuBERT` | `PhaseSync-AllEN-HuBERT` |
+| Synchformer's own encoders, LRS3 checkpoint (primary match) | `BiEncoder-1D-SFEnc-LRS3` | Synchformer as released | `PhaseSync-SFEnc-LRS3` |
+| Synchformer's own encoders, AudioSet checkpoint | `BiEncoder-1D-SFEnc-AS` | Synchformer (AudioSet) | `PhaseSync-SFEnc-AS` |
 
 The English-only rows use less pretraining data than Synchformer's own encoders (Kinetics/ImageNet video,
 AudioSet audio, then LRS3) on the audio side, and are English-only on both sides.
@@ -67,8 +69,12 @@ C2, English-only everything: English encoders and Split-A English clips only (`P
 `-TrainEN-Plain`, `BiEncoder-1D-AllEN-TrainEN`). No non-English audio or video anywhere in the pipeline, so
 any small gap here cannot come from exposure.
 
-C3 (second wave, not part of this decision): the PhaseSync head on Synchformer's own encoders, and on SyncNet v2's
-towers fine-tuned end to end against SyncNet's own head on the same clips.
+The Synchformer-encoder rows use exactly Synchformer's pretraining; there PhaseSync and the dot product are trained
+on Split-A, while released Synchformer saw LRS3 only. Following PREREG_ENCODER_DESIGN, "design is stronger" is
+claimed only per encoder set, and the Synchformer-encoder LRS3 row is the primary one for that claim.
+
+C3 (later, not part of this decision): SyncNet v2's towers fine-tuned end to end with the PhaseSync head against
+SyncNet's own head on the same clips.
 
 Ablations (C1 multilingual and English rows): `-Stud` (+ studentised), `-NoPHAT` (beta 0), `-NoAdv`,
 `-LearnBeta`, `-Plain` (beta 0, no adversary: the channel stem under a dot product).
@@ -92,8 +98,9 @@ averaged over seeds 0-2; seed spread reported; failed or diverged seeds reported
 G = non-English minus English FRR on Split-B1 clean. An effect "matters" if its 95% CI excludes 0 and the point
 estimate is at least 3 points; "absent" if the CI lies within +-3 points; otherwise inconclusive.
 
-- H1 (fair win). On English-only encoders, PhaseSync-AllEN has lower overall FRR than both BiEncoder-1D-AllEN
-  and SF-AllEN (paired CI excludes 0), and |G| no larger than either.
+- H1 (fair win). On Synchformer's own LRS3 encoders (primary) and on English-only encoders (secondary), PhaseSync
+  has lower overall FRR than every other scoring method on the same encoders (dot product; Synchformer's head or
+  released Synchformer), paired CI excluding 0, and |G| no larger than theirs.
 - H2 (no language gap without multilingual encoders). G for PhaseSync-AllEN is absent, and its label-shuffle
   test (`language_bias_test.py`) gives p >= 0.05.
 - H3 (mechanism). Within the English row, PHAT is what does it: G(-NoPHAT) - G(PhaseSync) matters. Same for
@@ -112,5 +119,5 @@ FRR rose; seed spread larger than the effect.
 
 ## Budget
 
-Training: 17 PhaseSync/TrainEN arms x 3 seeds, a few minutes each on a slice (about 5 GPU-hours). Dev eval about
+Training: 22 PhaseSync/TrainEN arms x 3 seeds, a few minutes each on a slice (about 5 GPU-hours). Dev eval about
 2 GPU-hours, held-out eval with bootstrap about 3 hours. Under 15 GPU-hours.

@@ -583,5 +583,776 @@
    "encd-tr-allenhub-s1",
    "encd-tr-allenhub-s2"
   ]
+ },
+ {
+  "id": "encd-bil-man",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "MODE": "bilman"
+  },
+  "gpu": "none",
+  "gpu_gb": 8,
+  "cpus": 2,
+  "mem_gb": 8,
+  "hours": 0.3,
+  "priority": 200,
+  "note": "encd-bil-man"
+ },
+ {
+  "id": "encd-bil-feat-a",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "feat",
+   "FMODE": "bilingual_a",
+   "CONDS": "v_null,v_occ75"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 40,
+  "hours": 3,
+  "priority": 150,
+  "note": "encd-bil-feat-a",
+  "after": [
+   "encd-bil-man"
+  ]
+ },
+ {
+  "id": "encd-bil-feat-b1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "feat",
+   "FMODE": "bilingual_b1",
+   "CONDS": "v_null,v_occ75"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 40,
+  "hours": 2,
+  "priority": 150,
+  "note": "encd-bil-feat-b1"
+ },
+ {
+  "id": "encd-bil-base-a-syncnet",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "base",
+   "DSET": "bilingual_a",
+   "JUDGE": "syncnet_both",
+   "CONDS": "v_null,v_occ75"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 150,
+  "note": "encd-bil-base-a-syncnet",
+  "after": [
+   "encd-bil-man"
+  ]
+ },
+ {
+  "id": "encd-bil-base-a-avh",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "base",
+   "DSET": "bilingual_a",
+   "JUDGE": "avh_base_en",
+   "CONDS": "v_null,v_occ75"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 150,
+  "note": "encd-bil-base-a-avh",
+  "after": [
+   "encd-bil-man"
+  ]
+ },
+ {
+  "id": "encd-bil-base-a-synchformer",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "base",
+   "DSET": "bilingual_a",
+   "JUDGE": "synchformer_as",
+   "CONDS": "v_null,v_occ75"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 150,
+  "note": "encd-bil-base-a-synchformer",
+  "after": [
+   "encd-bil-man"
+  ]
+ },
+ {
+  "id": "encd-bil-base-a-synchformerl",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "base",
+   "DSET": "bilingual_a",
+   "JUDGE": "synchformer_lrs3",
+   "CONDS": "v_null,v_occ75"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 150,
+  "note": "encd-bil-base-a-synchformerl",
+  "after": [
+   "encd-bil-man"
+  ]
+ },
+ {
+  "id": "encd-bil-base-b1-syncnet",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "base",
+   "DSET": "bilingual_b1",
+   "JUDGE": "syncnet_both",
+   "CONDS": "v_null,v_occ75"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 150,
+  "note": "encd-bil-base-b1-syncnet"
+ },
+ {
+  "id": "encd-bil-base-b1-avh",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "base",
+   "DSET": "bilingual_b1",
+   "JUDGE": "avh_base_en",
+   "CONDS": "v_null,v_occ75"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 150,
+  "note": "encd-bil-base-b1-avh"
+ },
+ {
+  "id": "encd-bil-base-b1-synchformer",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "base",
+   "DSET": "bilingual_b1",
+   "JUDGE": "synchformer_as",
+   "CONDS": "v_null,v_occ75"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 150,
+  "note": "encd-bil-base-b1-synchformer"
+ },
+ {
+  "id": "encd-bil-base-b1-synchformerl",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "base",
+   "DSET": "bilingual_b1",
+   "JUDGE": "synchformer_lrs3",
+   "CONDS": "v_null,v_occ75"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 150,
+  "note": "encd-bil-base-b1-synchformerl"
+ },
+ {
+  "id": "encd-bil-speech",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "extract",
+   "SHARD": "0/1",
+   "SETS": "bilingual_b1,bilingual_a"
+  },
+  "gpu": "any",
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 40,
+  "hours": 1.5,
+  "priority": 150,
+  "note": "encd-bil-speech",
+  "after": [
+   "encd-bil-feat-a",
+   "encd-bil-feat-b1",
+   "encd-ext-smoke"
+  ]
+ },
+ {
+  "id": "encd-sfext-smoke",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "sfext",
+   "TAG": "sf_lrs3",
+   "SHARD": "0/1",
+   "LIMIT": "2",
+   "SETS": "vb2_train_a,mt,talkvid,vb2_dev,vb2_b1,zeroshot_6lang"
+  },
+  "gpu": "any",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 40,
+  "hours": 0.75,
+  "priority": 199,
+  "note": "encd-sfext-smoke"
+ },
+ {
+  "id": "encd-sfext-lrs3-0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "sfext",
+   "TAG": "sf_lrs3",
+   "SHARD": "0/4"
+  },
+  "gpu": "any",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 174,
+  "note": "encd-sfext-lrs3-0",
+  "after": [
+   "encd-sfext-smoke",
+   "encd-bil-man"
+  ]
+ },
+ {
+  "id": "encd-sfext-lrs3-1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "sfext",
+   "TAG": "sf_lrs3",
+   "SHARD": "1/4"
+  },
+  "gpu": "any",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 174,
+  "note": "encd-sfext-lrs3-1",
+  "after": [
+   "encd-sfext-smoke",
+   "encd-bil-man"
+  ]
+ },
+ {
+  "id": "encd-sfext-lrs3-2",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "sfext",
+   "TAG": "sf_lrs3",
+   "SHARD": "2/4"
+  },
+  "gpu": "any",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 174,
+  "note": "encd-sfext-lrs3-2",
+  "after": [
+   "encd-sfext-smoke",
+   "encd-bil-man"
+  ]
+ },
+ {
+  "id": "encd-sfext-lrs3-3",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "sfext",
+   "TAG": "sf_lrs3",
+   "SHARD": "3/4"
+  },
+  "gpu": "any",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 174,
+  "note": "encd-sfext-lrs3-3",
+  "after": [
+   "encd-sfext-smoke",
+   "encd-bil-man"
+  ]
+ },
+ {
+  "id": "encd-sfext-as-0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "sfext",
+   "TAG": "sf_as",
+   "SHARD": "0/4"
+  },
+  "gpu": "any",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 168,
+  "note": "encd-sfext-as-0",
+  "after": [
+   "encd-sfext-smoke",
+   "encd-bil-man"
+  ]
+ },
+ {
+  "id": "encd-sfext-as-1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "sfext",
+   "TAG": "sf_as",
+   "SHARD": "1/4"
+  },
+  "gpu": "any",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 168,
+  "note": "encd-sfext-as-1",
+  "after": [
+   "encd-sfext-smoke",
+   "encd-bil-man"
+  ]
+ },
+ {
+  "id": "encd-sfext-as-2",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "sfext",
+   "TAG": "sf_as",
+   "SHARD": "2/4"
+  },
+  "gpu": "any",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 168,
+  "note": "encd-sfext-as-2",
+  "after": [
+   "encd-sfext-smoke",
+   "encd-bil-man"
+  ]
+ },
+ {
+  "id": "encd-sfext-as-3",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "sfext",
+   "TAG": "sf_as",
+   "SHARD": "3/4"
+  },
+  "gpu": "any",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 168,
+  "note": "encd-sfext-as-3",
+  "after": [
+   "encd-sfext-smoke",
+   "encd-bil-man"
+  ]
+ },
+ {
+  "id": "encd-tr-sfenclrs3-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-SFEnc-LRS3",
+   "SEED": "0"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 172,
+  "note": "encd-tr-sfenclrs3-s0",
+  "after": [
+   "encd-sfext-lrs3-0",
+   "encd-sfext-lrs3-1",
+   "encd-sfext-lrs3-2",
+   "encd-sfext-lrs3-3"
+  ]
+ },
+ {
+  "id": "encd-tr-sfenclrs3-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-SFEnc-LRS3",
+   "SEED": "1"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 172,
+  "note": "encd-tr-sfenclrs3-s1",
+  "after": [
+   "encd-sfext-lrs3-0",
+   "encd-sfext-lrs3-1",
+   "encd-sfext-lrs3-2",
+   "encd-sfext-lrs3-3"
+  ]
+ },
+ {
+  "id": "encd-tr-sfenclrs3-s2",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-SFEnc-LRS3",
+   "SEED": "2"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 172,
+  "note": "encd-tr-sfenclrs3-s2",
+  "after": [
+   "encd-sfext-lrs3-0",
+   "encd-sfext-lrs3-1",
+   "encd-sfext-lrs3-2",
+   "encd-sfext-lrs3-3"
+  ]
+ },
+ {
+  "id": "encd-sf-sfenclrs3-lr5e-5",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "sftrain",
+   "ARM": "SF-SFEnc-LRS3",
+   "SEED": "0",
+   "LR": "5e-5",
+   "TAG": "-lr5e-5"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 172,
+  "note": "encd-sf-sfenclrs3-lr5e-5",
+  "after": [
+   "encd-sfext-lrs3-0",
+   "encd-sfext-lrs3-1",
+   "encd-sfext-lrs3-2",
+   "encd-sfext-lrs3-3"
+  ]
+ },
+ {
+  "id": "encd-sf-sfenclrs3-lr1.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "sftrain",
+   "ARM": "SF-SFEnc-LRS3",
+   "SEED": "0",
+   "LR": "1.5e-4",
+   "TAG": "-lr1.5e-4"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 172,
+  "note": "encd-sf-sfenclrs3-lr1.5e-4",
+  "after": [
+   "encd-sfext-lrs3-0",
+   "encd-sfext-lrs3-1",
+   "encd-sfext-lrs3-2",
+   "encd-sfext-lrs3-3"
+  ]
+ },
+ {
+  "id": "encd-sf-sfenclrs3-lr4.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "sftrain",
+   "ARM": "SF-SFEnc-LRS3",
+   "SEED": "0",
+   "LR": "4.5e-4",
+   "TAG": "-lr4.5e-4"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 172,
+  "note": "encd-sf-sfenclrs3-lr4.5e-4",
+  "after": [
+   "encd-sfext-lrs3-0",
+   "encd-sfext-lrs3-1",
+   "encd-sfext-lrs3-2",
+   "encd-sfext-lrs3-3"
+  ]
+ },
+ {
+  "id": "encd-tr-sfencas-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-SFEnc-AS",
+   "SEED": "0"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 172,
+  "note": "encd-tr-sfencas-s0",
+  "after": [
+   "encd-sfext-as-0",
+   "encd-sfext-as-1",
+   "encd-sfext-as-2",
+   "encd-sfext-as-3"
+  ]
+ },
+ {
+  "id": "encd-tr-sfencas-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-SFEnc-AS",
+   "SEED": "1"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 172,
+  "note": "encd-tr-sfencas-s1",
+  "after": [
+   "encd-sfext-as-0",
+   "encd-sfext-as-1",
+   "encd-sfext-as-2",
+   "encd-sfext-as-3"
+  ]
+ },
+ {
+  "id": "encd-tr-sfencas-s2",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-SFEnc-AS",
+   "SEED": "2"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 32,
+  "hours": 0.75,
+  "priority": 172,
+  "note": "encd-tr-sfencas-s2",
+  "after": [
+   "encd-sfext-as-0",
+   "encd-sfext-as-1",
+   "encd-sfext-as-2",
+   "encd-sfext-as-3"
+  ]
+ },
+ {
+  "id": "encd-sf-sfencas-lr5e-5",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "sftrain",
+   "ARM": "SF-SFEnc-AS",
+   "SEED": "0",
+   "LR": "5e-5",
+   "TAG": "-lr5e-5"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 172,
+  "note": "encd-sf-sfencas-lr5e-5",
+  "after": [
+   "encd-sfext-as-0",
+   "encd-sfext-as-1",
+   "encd-sfext-as-2",
+   "encd-sfext-as-3"
+  ]
+ },
+ {
+  "id": "encd-sf-sfencas-lr1.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "sftrain",
+   "ARM": "SF-SFEnc-AS",
+   "SEED": "0",
+   "LR": "1.5e-4",
+   "TAG": "-lr1.5e-4"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 172,
+  "note": "encd-sf-sfencas-lr1.5e-4",
+  "after": [
+   "encd-sfext-as-0",
+   "encd-sfext-as-1",
+   "encd-sfext-as-2",
+   "encd-sfext-as-3"
+  ]
+ },
+ {
+  "id": "encd-sf-sfencas-lr4.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "sftrain",
+   "ARM": "SF-SFEnc-AS",
+   "SEED": "0",
+   "LR": "4.5e-4",
+   "TAG": "-lr4.5e-4"
+  },
+  "gpu": "any",
+  "gpu_gb": 12,
+  "cpus": 6,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 172,
+  "note": "encd-sf-sfencas-lr4.5e-4",
+  "after": [
+   "encd-sfext-as-0",
+   "encd-sfext-as-1",
+   "encd-sfext-as-2",
+   "encd-sfext-as-3"
+  ]
  }
 ]

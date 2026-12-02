@@ -76,6 +76,8 @@ def sets(wdir: Path) -> dict:
         "vb2_dev": (wdir / "factorsync/manifests/eval_vb2_dev.csv", wdir / "factorsync/articsync_feats/vb2_dev", "eval"),
         "vb2_b1": (a3 / "manifests/test_vb2_split_b1.csv", a3 / "feats/vb2_b1", "eval"),
         "zeroshot_6lang": (a3 / "manifests/test_zeroshot_6lang.csv", a3 / "feats/zeroshot_6lang", "eval"),
+        "bilingual_b1": (a3 / "manifests/test_bilingual_b1.csv", a3 / "feats/bilingual_b1", "eval"),
+        "bilingual_a": (a3 / "manifests/test_bilingual_a.csv", a3 / "feats/bilingual_a", "eval"),
     }
 
 
@@ -102,7 +104,7 @@ def main():
         if kind == "train":
             assert_split_a_only(df["speaker_id"].unique(), name)
             df = df[df["cache_dir"] == name]
-        elif name in ("vb2_dev", "vb2_b1"):
+        elif name in ("vb2_dev", "vb2_b1", "bilingual_b1", "bilingual_a"):
             assert_no_split_b2(df["speaker_id"].unique(), name)
         df = df.iloc[si::sk].reset_index(drop=True)
         if args.limit:

@@ -28,6 +28,7 @@ def load_training_pools(
     load_mvsr: bool = True,
     load_raw_vtp: bool = False,
     speech: str = "mms",
+    feats: str = "native",
 ):
     """Load Split-A MultiTalk + VoxBlink2 Wave-1/Wave-2 features into fp16 RAM.
 
@@ -44,10 +45,14 @@ def load_training_pools(
     missing_speech = 0
     for r in df.itertuples():
         cdir = (feat_root.parent.parent / "factorsync/articsync_feats/mt") if r.cache_dir == "mt" else (feat_root / r.cache_dir)
+        if feats != "native":  # Synchformer's own encoders (scripts/extract_synchformer_feats.py): keys vtp_*, mms
+            cdir = feat_root.parent / "feats_sf" / feats / r.cache_dir
         fp = cdir / f"{r.uid}.npz"
         if not fp.exists():
             continue
         z = dict(np.load(fp))
+        if feats != "native":
+            z["mvsr_clean"], z["mvsr_aug"] = z["vtp_clean"], z["vtp_aug"]  # placeholders; these arms set use_mvsr=False
         if speech != "mms":
             sp_p = feat_root.parent / "feats_speech" / speech / r.cache_dir / f"{r.uid}.npz"
             if not sp_p.exists():
@@ -167,6 +172,14 @@ ARMS = {
     "BiEncoder-1D-AllEN-HuBERT": dict(arch="biencoder", langs=("en", "ja", "hi"), use_vtp=True, use_mvsr=False,
         use_deconv=False, use_peak_pool=False, use_null_head=False, finetune_mvsr=False, lora_r=0,
         use_aug=True, delta_in=1, delta_out=3, speech="hubert_en"),
+    # Second wave: Synchformer's own frozen encoders (MotionFormer video, AST audio, 768-d) from its LRS3 or
+    # AudioSet checkpoint, features in articsync_v3/feats_sf/<feats>/.
+    "BiEncoder-1D-SFEnc-LRS3": dict(arch="biencoder", langs=("en", "ja", "hi"), use_vtp=True, use_mvsr=False,
+        use_deconv=False, use_peak_pool=False, use_null_head=False, finetune_mvsr=False, lora_r=0,
+        use_aug=True, delta_in=1, delta_out=3, feats="sf_lrs3", dim_vtp=768, dim_a=768),
+    "BiEncoder-1D-SFEnc-AS": dict(arch="biencoder", langs=("en", "ja", "hi"), use_vtp=True, use_mvsr=False,
+        use_deconv=False, use_peak_pool=False, use_null_head=False, finetune_mvsr=False, lora_r=0,
+        use_aug=True, delta_in=1, delta_out=3, feats="sf_as", dim_vtp=768, dim_a=768),
     # Which parts of ArticSync's training matter: one loss term off, or a weaker per-clip normalisation
     # (run with ARTICSYNC_NORM set to the arm's "norm" value, for training and evaluation).
     "BiEncoder-1D-NoFrameLoss": dict(arch="biencoder", langs=("en", "ja", "hi"), use_vtp=True, use_deconv=False,
@@ -260,6 +273,13 @@ for _enc, _ekw in {"": {}, "-AllEN": dict(use_mvsr=False, speech="w2v2en"),
         if _enc == "-AllEN-HuBERT" and _v not in ("", "-Plain"):
             continue
         ARMS[f"PhaseSync{_enc}{_v}"] = dict(_PH_BASE, **_ekw, phase=dict(_PH_FULL, **_pkw))
+# Synchformer's own frozen encoders (pretraining matched to Synchformer exactly; primary: LRS3 checkpoint).
+for _tag, _feats in {"-SFEnc-LRS3": "sf_lrs3", "-SFEnc-AS": "sf_as"}.items():
+    for _v, _pkw in {"": {}, "-Stud": dict(studentise=True), "-Plain": dict(beta=0.0, studentise=False, adv=0.0)}.items():
+        if _tag == "-SFEnc-AS" and _v == "-Stud":
+            continue
+        ARMS[f"PhaseSync{_tag}{_v}"] = dict(_PH_BASE, use_mvsr=False, feats=_feats, dim_vtp=768, dim_a=768,
+                                           phase=dict(_PH_FULL, **_pkw))
 # English-only training on English-only encoders: no non-English data anywhere in the pipeline.
 for _v, _pkw in {"": dict(adv=0.0, n_lang=1), "-Plain": dict(beta=0.0, adv=0.0, n_lang=1)}.items():
     ARMS[f"PhaseSync-AllEN-TrainEN{_v}"] = dict(_PH_BASE, langs=("en",), use_mvsr=False, speech="w2v2en",
@@ -272,6 +292,8 @@ def build_model_from_cfg(cfg: dict, sw_root: str) -> ArticSyncACVModel:
         arch=cfg["arch"],
         use_vtp=cfg["use_vtp"],
         use_mvsr=cfg.get("use_mvsr", True),
+        dim_vtp=cfg.get("dim_vtp", 512),
+        dim_a=cfg.get("dim_a", 1024),
         use_deconv=cfg["use_deconv"],
         use_peak_pool=cfg["use_peak_pool"],
         use_null_head=cfg["use_null_head"],
@@ -323,8 +345,9 @@ def main():
     need_raw_vtp = any(ARMS[a]["finetune_mvsr"] for a in sel_arms)
     seeds = [int(s) for s in args.seeds.split(",")]
     speeches = {ARMS[a].get("speech", "mms") for a in sel_arms}
-    if len(speeches) > 1:
-        raise SystemExit(f"train arms with one speech encoder per call, got {sorted(speeches)}")
+    featss = {ARMS[a].get("feats", "native") for a in sel_arms}
+    if len(speeches) > 1 or len(featss) > 1:
+        raise SystemExit(f"train arms with one feature source per call, got {sorted(speeches)} {sorted(featss)}")
 
     t0 = time.time()
     pools = load_training_pools(
@@ -333,6 +356,7 @@ def main():
         load_mvsr=need_mvsr,
         load_raw_vtp=need_raw_vtp,
         speech=speeches.pop(),
+        feats=featss.pop(),
     )
     tr_cnt = {k: len(v) for k, v in pools["train"].items()}
     va_cnt = {k: len(v) for k, v in pools["val"].items()}

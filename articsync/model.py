@@ -320,6 +320,8 @@ class ArticSyncACVModel(nn.Module):
         delta_in: int = 1,
         delta_out: int = 3,
         mvsr_encoder: MultiVSRLoRAEncoder | None = None,
+        dim_vtp: int = 512,
+        dim_a: int = 1024,
         phase: dict | None = None,
     ):
         super().__init__()
@@ -347,14 +349,14 @@ class ArticSyncACVModel(nn.Module):
         else:
             eff_heads, eff_hdim = n_heads, head_dim
 
-        dim_v = (768 if use_mvsr else 0) + (512 if use_vtp else 0)
+        dim_v = (768 if use_mvsr else 0) + (dim_vtp if use_vtp else 0)
         if arch == "phase":
             from .phase import ChannelStem, LanguageAdversary, PhaseHead
 
             pc = self.phase_cfg
             k = int(pc.get("k", 32))
             self.stem_v = ChannelStem(dim_v, k=k, dim_hid=dim_hid)
-            self.stem_a = ChannelStem(1024, k=k, dim_hid=dim_hid)
+            self.stem_a = ChannelStem(dim_a, k=k, dim_hid=dim_hid)
             self.head = PhaseHead(
                 max_lag=max_lag, delta_in=delta_in, delta_out=delta_out,
                 beta=pc.get("beta", 1.0), studentise=bool(pc.get("studentise", True)),
@@ -365,7 +367,7 @@ class ArticSyncACVModel(nn.Module):
             self.log_scale_frame = nn.Parameter(torch.tensor(math.log(14.0)))
             return
         self.stem_v = ArticulatoryStem(dim_v, dim_hid=dim_hid, n_heads=eff_heads, head_dim=eff_hdim)
-        self.stem_a = ArticulatoryStem(1024, dim_hid=dim_hid, n_heads=eff_heads, head_dim=eff_hdim)
+        self.stem_a = ArticulatoryStem(dim_a, dim_hid=dim_hid, n_heads=eff_heads, head_dim=eff_hdim)
 
         if arch == "biencoder":
             self.head = BiEncoderHead(max_lag=max_lag, delta_in=delta_in, delta_out=delta_out)

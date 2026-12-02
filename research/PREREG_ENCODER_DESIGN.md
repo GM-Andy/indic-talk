@@ -89,13 +89,24 @@ above every other cell (the encoder is weak, not biased); a Synchformer-head cel
 offsets on dev (offset accuracy within 1 frame below 50%, then the head is undertrained and we report it
 as a failed reproduction, not as evidence about design).
 
-## Second wave (not part of this decision)
+## Second wave: Synchformer's own encoders (the pretraining-matched comparison)
 
-The same two heads on Synchformer's own pretrained feature extractors (Motionformer video, AST audio,
-from the LRS3 and AudioSet checkpoints), retrained on Split-A. This needs new feature extraction and is
-run after the first wave.
+Requirement (Tanmay, 2 Dec): a claim that a head is better must hold with the pretraining data of every
+component matched. The cleanest match to Synchformer is its own encoders. Both heads are retrained on
+Split-A on top of Synchformer's frozen stage-1 extractors (MotionFormer on RGB, AST on audio, 768-d each),
+from the LRS3 checkpoint (English talking faces, primary) and the AudioSet checkpoint (secondary):
+`BiEncoder-1D-SFEnc-LRS3`, `SF-SFEnc-LRS3`, `BiEncoder-1D-SFEnc-AS`, `SF-SFEnc-AS`
+(`scripts/extract_synchformer_feats.py`; every 16-frame segment of the clip, stride 8, tokens mapped back
+to 25 fps). The Synchformer-head learning rate is chosen on dev as in the first wave.
+
+Head comparison, reported for each encoder set (multilingual, English-only, Synchformer LRS3, Synchformer
+AudioSet): ArticSync head minus Synchformer head on overall false rejection, on G, and on accepted
+5-frame shifts, with paired CIs. "Our design is stronger" is claimed only for an encoder set where the
+ArticSync head is better on false rejection and no worse on G (CI of the difference within +3 points),
+and the write-up names the encoder set. A win that holds only with the multilingual encoders is reported
+as an encoder effect, not a design advantage.
 
 ## Budget
 
-English speech features: about 2 GPU-hours. Training: 9 ArticSync-head runs (minutes each) and 15
-Synchformer-head runs (about 15 minutes each). Evaluation: about 2 GPU-hours. Under 15 H200-hours total.
+English speech features: about 2 GPU-hours. Training: 15 ArticSync-head runs (minutes each) and about 25
+Synchformer-head runs (about 15 minutes each). Synchformer-encoder features: about 4 GPU-hours. Evaluation: about 2 GPU-hours. Under 25 H200-hours total.
