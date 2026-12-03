@@ -60,6 +60,11 @@ if [ "$STEP" = fetchall ]; then
   "$WORK/envs/indicsync2/bin/python" -c "import pyarrow; print('pyarrow', pyarrow.__version__)"
   ls -la "$D" | head; du -sh "$D"; exit 0
 fi
+if [ "$STEP" = tokfind ]; then   # paths only, never contents
+  ls -la "$WORK/cache/huggingface/" 2>&1 | head; ls -la "$HOME/.cache/huggingface/" 2>&1 | head
+  find /scratch/$USER "$HOME" -maxdepth 6 \( -name token -o -name '*hf*token*' -o -name '.hf_token' \) -type f 2>/dev/null | head -20
+  exit 0
+fi
 if [ "$STEP" = tokcheck ]; then
   TF=$WORK/cache/huggingface/token; [ -s "$TF" ] && echo "token file present" || echo "no token file"
   [ -s "$TF" ] || exit 0
