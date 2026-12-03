@@ -2439,7 +2439,7 @@
   "env": {
    "OUT": "{out}",
    "OMP_NUM_THREADS": "2",
-   "MODE": "lrs3sf",
+   "MODE": "lrs3sfp",
    "STEP": "manifest"
   },
   "gpu": "none",
@@ -2458,7 +2458,7 @@
   "env": {
    "OUT": "{out}",
    "OMP_NUM_THREADS": "8",
-   "MODE": "lrs3sf",
+   "MODE": "lrs3sfp",
    "STEP": "ext",
    "SHARD": "0/4"
   },
@@ -2480,7 +2480,7 @@
   "env": {
    "OUT": "{out}",
    "OMP_NUM_THREADS": "8",
-   "MODE": "lrs3sf",
+   "MODE": "lrs3sfp",
    "STEP": "ext",
    "SHARD": "1/4"
   },
@@ -2502,7 +2502,7 @@
   "env": {
    "OUT": "{out}",
    "OMP_NUM_THREADS": "8",
-   "MODE": "lrs3sf",
+   "MODE": "lrs3sfp",
    "STEP": "ext",
    "SHARD": "2/4"
   },
@@ -2524,7 +2524,7 @@
   "env": {
    "OUT": "{out}",
    "OMP_NUM_THREADS": "8",
-   "MODE": "lrs3sf",
+   "MODE": "lrs3sfp",
    "STEP": "ext",
    "SHARD": "3/4"
   },
@@ -2546,7 +2546,7 @@
   "env": {
    "OUT": "{out}",
    "OMP_NUM_THREADS": "8",
-   "MODE": "lrs3sf",
+   "MODE": "lrs3sfp",
    "STEP": "speech"
   },
   "gpu": "any",
@@ -2570,7 +2570,7 @@
   "env": {
    "OUT": "{out}",
    "OMP_NUM_THREADS": "8",
-   "MODE": "lrs3sf",
+   "MODE": "lrs3sfp",
    "STEP": "sffeat",
    "TAG": "sf_lrs3"
   },
@@ -2595,7 +2595,7 @@
   "env": {
    "OUT": "{out}",
    "OMP_NUM_THREADS": "8",
-   "MODE": "lrs3sf",
+   "MODE": "lrs3sfp",
    "STEP": "sffeat",
    "TAG": "sf_as"
   },
@@ -2620,7 +2620,7 @@
   "env": {
    "OUT": "{out}",
    "OMP_NUM_THREADS": "8",
-   "MODE": "lrs3sf",
+   "MODE": "lrs3sfp",
    "STEP": "released"
   },
   "gpu": "any",
@@ -2641,7 +2641,7 @@
   "env": {
    "OUT": "{out}",
    "OMP_NUM_THREADS": "8",
-   "MODE": "lrs3sf",
+   "MODE": "lrs3sfp",
    "STEP": "heads",
    "ARMS": "BiEncoder-1D,BiEncoder-1D-AllEN,BiEncoder-1D-AllEN-HuBERT,BiEncoder-1D-AllEN-TrainEN,BiEncoder-1D-SFEnc-LRS3,BiEncoder-1D-SFEnc-AS,PhaseSync*",
    "PHASE_EVAL_WIN": "56"

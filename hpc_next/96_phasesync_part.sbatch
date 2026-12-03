@@ -45,7 +45,7 @@ case "$MODE" in
     RES=$WORK/articsync_v3/results_phasesync/lrs3_${RES:-eval}; mkdir -p "$RES"
     "$PY" -u scripts/lrs3_eval.py --work "$WORK" --arms "$ARMS" --ckpt_dir "$CKPT" --out "$RES" 2>&1 | grep -v -i warn | tee "$OUT/lrs3eval.log"
     rc=${PIPESTATUS[0]}; cp "$RES"/*.csv "$OUT/" 2>/dev/null ;;
-  lrs3sf)     # Synchformer's own LRS3 protocol (scripts/lrs3_sf_protocol.py). STEP: manifest|ext|speech|sffeat|released|heads
+  lrs3sfp)    # Synchformer's own LRS3 protocol (scripts/lrs3_sf_protocol.py). STEP: manifest|ext|speech|sffeat|released|heads
     RES=$WORK/articsync_v3/results_phasesync/lrs3sf; mkdir -p "$RES"
     case $STEP in
       manifest) n=$(ls "$WORK"/lrs3/sf/.done_* 2>/dev/null | wc -l); [ "$n" -ge 100 ] || { echo "fetch incomplete: $n/100 tars"; exit 1; }
