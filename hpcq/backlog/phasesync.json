@@ -2124,5 +2124,312 @@
   "priority": 175,
   "note": "dev diagnosis 3 Dec: English-encoder PhaseSync arms on 56-frame windows",
   "after": []
+ },
+ {
+  "id": "ps-tr-phasesync-ht-s0",
+  "script": "hpc_next/96_phasesync_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "train",
+   "ARM": "PhaseSync-HT",
+   "SEED": "0"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 40,
+  "hours": 1.5,
+  "priority": 180,
+  "note": "train PhaseSync-HT seed 0 (HT weighting, dev diagnosis 3 Dec)",
+  "after": [
+   "ps-smoke-dev"
+  ]
+ },
+ {
+  "id": "ps-tr-phasesync-ht-s1",
+  "script": "hpc_next/96_phasesync_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "train",
+   "ARM": "PhaseSync-HT",
+   "SEED": "1"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 40,
+  "hours": 1.5,
+  "priority": 180,
+  "note": "train PhaseSync-HT seed 1 (HT weighting, dev diagnosis 3 Dec)",
+  "after": [
+   "ps-smoke-dev"
+  ]
+ },
+ {
+  "id": "ps-tr-phasesync-ht-s2",
+  "script": "hpc_next/96_phasesync_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "train",
+   "ARM": "PhaseSync-HT",
+   "SEED": "2"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 8,
+  "mem_gb": 40,
+  "hours": 1.5,
+  "priority": 180,
+  "note": "train PhaseSync-HT seed 2 (HT weighting, dev diagnosis 3 Dec)",
+  "after": [
+   "ps-smoke-dev"
+  ]
+ },
+ {
+  "id": "ps-tr-phasesync-allen-ht-s0",
+  "script": "hpc_next/96_phasesync_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "train",
+   "ARM": "PhaseSync-AllEN-HT",
+   "SEED": "0"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 6,
+  "mem_gb": 40,
+  "hours": 0.75,
+  "priority": 180,
+  "note": "train PhaseSync-AllEN-HT seed 0 (HT weighting, dev diagnosis 3 Dec)",
+  "after": [
+   "ps-smoke-dev",
+   "encd-ext-0",
+   "encd-ext-1",
+   "encd-ext-2",
+   "encd-ext-3"
+  ]
+ },
+ {
+  "id": "ps-tr-phasesync-allen-ht-s1",
+  "script": "hpc_next/96_phasesync_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "train",
+   "ARM": "PhaseSync-AllEN-HT",
+   "SEED": "1"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 6,
+  "mem_gb": 40,
+  "hours": 0.75,
+  "priority": 180,
+  "note": "train PhaseSync-AllEN-HT seed 1 (HT weighting, dev diagnosis 3 Dec)",
+  "after": [
+   "ps-smoke-dev",
+   "encd-ext-0",
+   "encd-ext-1",
+   "encd-ext-2",
+   "encd-ext-3"
+  ]
+ },
+ {
+  "id": "ps-tr-phasesync-allen-ht-s2",
+  "script": "hpc_next/96_phasesync_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "train",
+   "ARM": "PhaseSync-AllEN-HT",
+   "SEED": "2"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 6,
+  "mem_gb": 40,
+  "hours": 0.75,
+  "priority": 180,
+  "note": "train PhaseSync-AllEN-HT seed 2 (HT weighting, dev diagnosis 3 Dec)",
+  "after": [
+   "ps-smoke-dev",
+   "encd-ext-0",
+   "encd-ext-1",
+   "encd-ext-2",
+   "encd-ext-3"
+  ]
+ },
+ {
+  "id": "ps-tr-phasesync-sfenc-lrs3-ht-s0",
+  "script": "hpc_next/96_phasesync_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "train",
+   "ARM": "PhaseSync-SFEnc-LRS3-HT",
+   "SEED": "0"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 6,
+  "mem_gb": 40,
+  "hours": 0.75,
+  "priority": 180,
+  "note": "train PhaseSync-SFEnc-LRS3-HT seed 0 (HT weighting, dev diagnosis 3 Dec)",
+  "after": [
+   "ps-smoke-dev",
+   "encd-sfext-lrs3-0",
+   "encd-sfext-lrs3-1",
+   "encd-sfext-lrs3-2",
+   "encd-sfext-lrs3-3"
+  ]
+ },
+ {
+  "id": "ps-tr-phasesync-sfenc-lrs3-ht-s1",
+  "script": "hpc_next/96_phasesync_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "train",
+   "ARM": "PhaseSync-SFEnc-LRS3-HT",
+   "SEED": "1"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 6,
+  "mem_gb": 40,
+  "hours": 0.75,
+  "priority": 180,
+  "note": "train PhaseSync-SFEnc-LRS3-HT seed 1 (HT weighting, dev diagnosis 3 Dec)",
+  "after": [
+   "ps-smoke-dev",
+   "encd-sfext-lrs3-0",
+   "encd-sfext-lrs3-1",
+   "encd-sfext-lrs3-2",
+   "encd-sfext-lrs3-3"
+  ]
+ },
+ {
+  "id": "ps-tr-phasesync-sfenc-lrs3-ht-s2",
+  "script": "hpc_next/96_phasesync_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "train",
+   "ARM": "PhaseSync-SFEnc-LRS3-HT",
+   "SEED": "2"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 6,
+  "mem_gb": 40,
+  "hours": 0.75,
+  "priority": 180,
+  "note": "train PhaseSync-SFEnc-LRS3-HT seed 2 (HT weighting, dev diagnosis 3 Dec)",
+  "after": [
+   "ps-smoke-dev",
+   "encd-sfext-lrs3-0",
+   "encd-sfext-lrs3-1",
+   "encd-sfext-lrs3-2",
+   "encd-sfext-lrs3-3"
+  ]
+ },
+ {
+  "id": "ps-devht-ml",
+  "script": "hpc_next/96_phasesync_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "eval",
+   "ARMS": "PhaseSync-HT,PhaseSync-AllEN-HT,PhaseSync-Plain,PhaseSync-AllEN-Plain,BiEncoder-1D,BiEncoder-1D-AllEN",
+   "DS": "dev",
+   "RES": "devht",
+   "PHASE_EVAL_WIN": "0"
+  },
+  "gpu": "any",
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 40,
+  "hours": 5,
+  "priority": 180,
+  "note": "dev: HT arms, whole clip",
+  "after": [
+   "ps-tr-phasesync-ht-s0",
+   "ps-tr-phasesync-ht-s1",
+   "ps-tr-phasesync-ht-s2",
+   "ps-tr-phasesync-allen-ht-s0",
+   "ps-tr-phasesync-allen-ht-s1",
+   "ps-tr-phasesync-allen-ht-s2"
+  ]
+ },
+ {
+  "id": "ps-devht-win",
+  "script": "hpc_next/96_phasesync_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "eval",
+   "ARMS": "PhaseSync-HT,PhaseSync-AllEN-HT,PhaseSync-Plain,PhaseSync-AllEN-Plain,BiEncoder-1D,BiEncoder-1D-AllEN",
+   "DS": "dev",
+   "RES": "devhtwin",
+   "PHASE_EVAL_WIN": "56"
+  },
+  "gpu": "any",
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 40,
+  "hours": 5,
+  "priority": 180,
+  "note": "dev: HT arms, 56-frame windows",
+  "after": [
+   "ps-tr-phasesync-ht-s0",
+   "ps-tr-phasesync-ht-s1",
+   "ps-tr-phasesync-ht-s2",
+   "ps-tr-phasesync-allen-ht-s0",
+   "ps-tr-phasesync-allen-ht-s1",
+   "ps-tr-phasesync-allen-ht-s2"
+  ]
+ },
+ {
+  "id": "ps-devht-sf",
+  "script": "hpc_next/96_phasesync_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "eval",
+   "ARMS": "PhaseSync-SFEnc-LRS3-HT,PhaseSync-SFEnc-LRS3-Plain,PhaseSync-SFEnc-LRS3,BiEncoder-1D-SFEnc-LRS3",
+   "DS": "dev",
+   "RES": "devhtsf",
+   "PHASE_EVAL_WIN": "56"
+  },
+  "gpu": "any",
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 40,
+  "hours": 5,
+  "priority": 180,
+  "note": "dev: SFEnc-LRS3 HT vs heads on the same encoders, 56-frame windows",
+  "after": [
+   "ps-tr-phasesync-sfenc-lrs3-ht-s0",
+   "ps-tr-phasesync-sfenc-lrs3-ht-s1",
+   "ps-tr-phasesync-sfenc-lrs3-ht-s2",
+   "ps-dev-sf"
+  ]
  }
 ]

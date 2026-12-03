@@ -133,3 +133,12 @@ so timing is learned; the sync score is what fails. As run, H1 cannot hold for f
 noise floor and scale change with clip length while the null is a constant. Diagnosis task `ps-devwin-*` scores the
 same checkpoints on 56-frame windows averaged per clip (`PHASE_EVAL_WIN=56`). This is an amendment for diagnosis;
 any new readout chosen from it is selected on dev only and gets its own prereg before held-out use.
+
+Diagnosis result (3 Dec, seed 0, clean condition, mean of both dev sets; FRR all / gap = mean non-English minus English):
+scoring on 56-frame windows roughly halves full PHAT's error (PhaseSync 49.1 / 9.8 whole clip, 23.0 / 4.7 windowed;
+PhaseSync-AllEN 27.0 / 3.3 to 23.6 / 1.8) but leaves it far behind the plain correlation (PhaseSync-Plain 5.9 / 4.0
+whole, 3.9 / 2.4 windowed; BiEncoder-1D 3.6 / 3.1; BiEncoder-1D-AllEN 6.7 / -0.2). So length mismatch is part of the
+failure, and PHAT itself is the rest: lip-audio coherence is low, and PHAT gives every frequency equal weight,
+including incoherent ones (the known weakness of GCC-PHAT at low SNR). Next, exploratory: Hannan-Thomson
+(maximum-likelihood GCC) weighting, `PhaseSync*-HT`, chosen on dev only. Windowed scoring is reported as its own
+readout, not substituted silently.

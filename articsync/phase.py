@@ -74,6 +74,7 @@ class PhaseHead(nn.Module):
         studentise: bool = True,
         fps: float = 25.0,
         band_hz: tuple[float, float] = (0.5, 10.0),
+        weighting: str = "phat",
     ):
         super().__init__()
         self.max_lag = max_lag
@@ -82,11 +83,15 @@ class PhaseHead(nn.Module):
         self.studentise = studentise
         self.fps = fps
         self.band_hz = band_hz
+        # "phat": divide by |C|^beta. "ht": Hannan-Thomson (maximum-likelihood GCC) weighting, the textbook fix for
+        # PHAT at low coherence: phase C/|C| weighted by g2 / (1 - g2), with g2 the magnitude-squared coherence
+        # estimated across the K channels. Incoherent frequencies get little weight instead of equal weight.
+        self.weighting = weighting
         # beta=None: learned in (0, 1); otherwise fixed.
         self.learn_beta = beta is None
         self.raw_beta = nn.Parameter(torch.tensor(2.0)) if beta is None else None
         self.fixed_beta = 1.0 if beta is None else float(beta)
-        self.log_scale = nn.Parameter(torch.tensor(math.log(4.0 if studentise else 20.0)))
+        self.log_scale = nn.Parameter(torch.tensor(math.log(4.0 if studentise else (40.0 if weighting == "ht" else 20.0))))
         self.raw_tau_null = nn.Parameter(torch.tensor(1.0 if studentise else 0.2))
         # Eval-time windowing (dev diagnosis, 3 Dec): heads train on 56-frame windows, but eval scored whole clips,
         # so the PHAT curve's scale and noise floor at eval differ from training. With eval_win > 0, a clip longer
@@ -132,9 +137,15 @@ class PhaseHead(nn.Module):
         f_hz = torch.fft.rfftfreq(n, d=1.0 / self.fps).to(C.device)
         band = ((f_hz >= self.band_hz[0]) & (f_hz <= self.band_hz[1])).float()
         mag = C.abs()
-        beta = self.beta.to(C.device)
         eps = 1e-3 * mag.mean(dim=-1, keepdim=True) + 1e-8
-        W = C * band[None, :] / (mag + eps).pow(beta)
+        if self.weighting == "ht":
+            sxx = (X.abs() ** 2).sum(dim=-1)
+            syy = (Y.abs() ** 2).sum(dim=-1)
+            g2 = (mag**2 / (sxx * syy + 1e-12)).clamp(max=0.95)
+            W = C / (mag + eps) * (g2 / (1.0 - g2)) * band[None, :]
+        else:
+            beta = self.beta.to(C.device)
+            W = C * band[None, :] / (mag + eps).pow(beta)
         r_full = torch.fft.irfft(W, n=n, dim=-1)  # r_full[d mod n]
         idx = torch.arange(-M, M + 1, device=C.device) % n
         r = r_full[:, idx]

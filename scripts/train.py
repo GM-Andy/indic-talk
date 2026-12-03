@@ -280,6 +280,11 @@ for _tag, _feats in {"-SFEnc-LRS3": "sf_lrs3", "-SFEnc-AS": "sf_as"}.items():
             continue
         ARMS[f"PhaseSync{_tag}{_v}"] = dict(_PH_BASE, use_mvsr=False, feats=_feats, dim_vtp=768, dim_a=768,
                                            phase=dict(_PH_FULL, **_pkw))
+# Dev diagnosis 3 Dec (PREREG_PHASESYNC, dev outcome): full PHAT fails at low lip-audio coherence. Hannan-Thomson
+# (maximum-likelihood GCC) weighting, no adversary (the adversary did not help on dev), on the three main encoder sets.
+for _enc, _ekw in {"": {}, "-AllEN": dict(use_mvsr=False, speech="w2v2en"),
+                   "-SFEnc-LRS3": dict(use_mvsr=False, feats="sf_lrs3", dim_vtp=768, dim_a=768)}.items():
+    ARMS[f"PhaseSync{_enc}-HT"] = dict(_PH_BASE, **_ekw, phase=dict(_PH_FULL, weighting="ht", adv=0.0))
 # English-only training on English-only encoders: no non-English data anywhere in the pipeline.
 for _v, _pkw in {"": dict(adv=0.0, n_lang=1), "-Plain": dict(beta=0.0, adv=0.0, n_lang=1)}.items():
     ARMS[f"PhaseSync-AllEN-TrainEN{_v}"] = dict(_PH_BASE, langs=("en",), use_mvsr=False, speech="w2v2en",

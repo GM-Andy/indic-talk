@@ -360,6 +360,7 @@ class ArticSyncACVModel(nn.Module):
             self.head = PhaseHead(
                 max_lag=max_lag, delta_in=delta_in, delta_out=delta_out,
                 beta=pc.get("beta", 1.0), studentise=bool(pc.get("studentise", True)),
+                weighting=pc.get("weighting", "phat"),
             )
             if float(pc.get("adv", 0.0)) > 0:
                 self.adv_v = LanguageAdversary(k=k, n_lang=int(pc.get("n_lang", 3)))
