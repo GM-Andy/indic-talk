@@ -2775,5 +2775,32 @@
   "priority": 186,
   "note": "dev check: dot-product heads scored on 56-frame windows (same readout change that helped PhaseSync-Plain)",
   "after": []
+ },
+ {
+  "id": "ps-lrs3sf-heads-a",
+  "script": "hpc_next/96_phasesync_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "lrs3sfp",
+   "STEP": "heads",
+   "ARMS": "BiEncoder-1D,BiEncoder-1D-AllEN,BiEncoder-1D-AllEN-TrainEN,PhaseSync-Plain,PhaseSync-HT,PhaseSync,PhaseSync-AllEN-Plain,PhaseSync-AllEN-HT,PhaseSync-AllEN-TrainEN-Plain",
+   "PHASE_EVAL_WIN": "56"
+  },
+  "gpu": "any",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 40,
+  "hours": 4,
+  "priority": 190,
+  "note": "LRS3-SF: heads whose checkpoints exist now (no Synchformer-encoder arms)",
+  "after": [
+   "ps-lrs3sf-ext-0",
+   "ps-lrs3sf-ext-1",
+   "ps-lrs3sf-ext-2",
+   "ps-lrs3sf-ext-3",
+   "ps-lrs3sf-speech"
+  ]
  }
 ]
