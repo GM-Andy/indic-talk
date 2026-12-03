@@ -21,33 +21,33 @@ t0=$(date +%s)
 case "$MODE" in
   extract)
     "$PY" -u scripts/extract_speech.py --work "$WORK" --shard "$SHARD" --sets "${SETS:-vb2_train_a,mt,talkvid,vb2_dev,vb2_b1,zeroshot_6lang}" \
-      --limit "${LIMIT:-0}" 2>&1 | grep -v -i warn | tee "$OUT/extract.log"; rc=${PIPESTATUS[0]} ;;
+      --limit "${LIMIT:-0}" 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/extract.log"; rc=${PIPESTATUS[0]} ;;
   train)
-    "$PY" -u scripts/train.py --work "$WORK" --arms "$ARM" --seeds "$SEED" --steps "${STEPS:-2800}" 2>&1 | grep -v -i warn | tee "$OUT/train.log"; rc=${PIPESTATUS[0]} ;;
+    "$PY" -u scripts/train.py --work "$WORK" --arms "$ARM" --seeds "$SEED" --steps "${STEPS:-2800}" 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/train.log"; rc=${PIPESTATUS[0]} ;;
   sftrain)
     "$PY" -u scripts/train_sfhead.py --work "$WORK" --arm "$ARM" --seeds "$SEED" --lr "${LR:-1.5e-4}" --tag="${TAG:-}" \
-      --steps "${STEPS:-6000}" 2>&1 | grep -v -i warn | tee "$OUT/train.log"; rc=${PIPESTATUS[0]} ;;
+      --steps "${STEPS:-6000}" 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/train.log"; rc=${PIPESTATUS[0]} ;;
   sfsel)
-    "$PY" -u scripts/select_lr.py --work "$WORK" --arm "$ARM" --lrs "$LRS" --seeds "${SEEDS:-}" --steps "${STEPS:-6000}" ${REDO:+--redo} 2>&1 | grep -v -i warn | tee "$OUT/sfsel.log"; rc=${PIPESTATUS[0]} ;;
+    "$PY" -u scripts/select_lr.py --work "$WORK" --arm "$ARM" --lrs "$LRS" --seeds "${SEEDS:-}" --steps "${STEPS:-6000}" ${REDO:+--redo} 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/sfsel.log"; rc=${PIPESTATUS[0]} ;;
   eval)
     RES=$WORK/articsync_v3/results_encdesign/${RES:-eval}_${DS}; mkdir -p "$RES"
     if [ "$DS" = "dev" ]; then
-      "$PY" -u scripts/evaluate.py --work "$WORK" --phase dev --arms "$ARMS" --workers "${WORKERS:-1}" ${CONDS:+--conds "$CONDS"} --save_clip_scores --out "$RES" 2>&1 | grep -v -i warn
+      "$PY" -u scripts/evaluate.py --work "$WORK" --phase dev --arms "$ARMS" --workers "${WORKERS:-1}" ${CONDS:+--conds "$CONDS"} --save_clip_scores --out "$RES" 2>&1 | grep --line-buffered -v -i warn
     else
       "$PY" -u scripts/evaluate.py --work "$WORK" --phase holdout --arms "$ARMS" --flagship "${FLAG:-BiEncoder-1D}" --refs "${REFS:-}" \
-        --n_boot "${N_BOOT:-1000}" --workers "${WORKERS:-1}" ${CONDS:+--conds "$CONDS"} --datasets "$DS" --skip_extras --save_clip_scores --out "$RES" 2>&1 | grep -v -i warn
+        --n_boot "${N_BOOT:-1000}" --workers "${WORKERS:-1}" ${CONDS:+--conds "$CONDS"} --datasets "$DS" --skip_extras --save_clip_scores --out "$RES" 2>&1 | grep --line-buffered -v -i warn
     fi
     rc=${PIPESTATUS[0]}; cp "$RES"/*.csv "$OUT/" 2>/dev/null ;;
   sfext)
     "$PY" -u scripts/extract_synchformer_feats.py --work "$WORK" --tag "$TAG" --shard "$SHARD" --limit "${LIMIT:-0}" \
-      ${SETS:+--sets "$SETS"} 2>&1 | grep -v -i warn | tee "$OUT/sfext.log"; rc=${PIPESTATUS[0]} ;;
+      ${SETS:+--sets "$SETS"} 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/sfext.log"; rc=${PIPESTATUS[0]} ;;
   bilman)
     "$PY" -u scripts/build_bilingual_a.py --work "$WORK" 2>&1 | tee "$OUT/bilman.log"; rc=${PIPESTATUS[0]}
     cp "$WORK/articsync_v3/manifests/test_bilingual_a.csv" "$OUT/" ;;
   feat)
-    "$PY" -u scripts/extract_features.py --work "$WORK" --mode "$FMODE" --conds "$CONDS" --shard "${SHARD:-0/1}" 2>&1 | grep -v -i warn | tee "$OUT/feat.log"; rc=${PIPESTATUS[0]} ;;
+    "$PY" -u scripts/extract_features.py --work "$WORK" --mode "$FMODE" --conds "$CONDS" --shard "${SHARD:-0/1}" 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/feat.log"; rc=${PIPESTATUS[0]} ;;
   base)
-    "$PY" -u scripts/eval_baselines.py --work "$WORK" --dataset "$DSET" --judge "$JUDGE" --conds "$CONDS" 2>&1 | grep -v -i warn | tail -50 > "$OUT/base.log"; rc=${PIPESTATUS[0]}
+    "$PY" -u scripts/eval_baselines.py --work "$WORK" --dataset "$DSET" --judge "$JUDGE" --conds "$CONDS" 2>&1 | grep --line-buffered -v -i warn | tail -50 > "$OUT/base.log"; rc=${PIPESTATUS[0]}
     cp "$WORK/articsync_v3/baseline_csv/"*"_${DSET}_"*.csv "$OUT/" 2>/dev/null ;;
   *) echo "unknown MODE $MODE"; rc=2 ;;
 esac

@@ -289,6 +289,9 @@ def main():
                       f"acc {np.mean(acc):.3f} ({time.time()-t0:.0f}s)", flush=True)
                 if vl_m < best:
                     best, best_sd = vl_m, {k: t.detach().cpu().clone() for k, t in head.state_dict().items()}
+        if ckpt_p.exists():  # a duplicate run on another worker (CPU and GPU) finished first: keep its weights
+            print(f"[SKIP SAVE] {ckpt_p.name} was written by another run", flush=True)
+            continue
         torch.save({"state": best_sd, "cfg": cfg, "best_val": best, "arm": name, "seed": seed}, ckpt_p)
         print(f"  [{name} s{seed}] best_val={best:.4f} saved {ckpt_p.name}", flush=True)
         if cfg.get("score", "native") == "native":  # the same weights, scored with our log-odds (scoring swap)
