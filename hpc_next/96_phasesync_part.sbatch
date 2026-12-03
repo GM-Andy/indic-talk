@@ -48,7 +48,8 @@ case "$MODE" in
   lrs3sf)     # Synchformer's own LRS3 protocol (scripts/lrs3_sf_protocol.py). STEP: manifest|ext|speech|sffeat|released|heads
     RES=$WORK/articsync_v3/results_phasesync/lrs3sf; mkdir -p "$RES"
     case $STEP in
-      manifest) "$PY" -u scripts/lrs3_sf_protocol.py --work "$WORK" --mode manifest --out "$RES" 2>&1 | tee "$OUT/lrs3sf.log" ;;
+      manifest) n=$(ls "$WORK"/lrs3/sf/.done_* 2>/dev/null | wc -l); [ "$n" -ge 100 ] || { echo "fetch incomplete: $n/100 tars"; exit 1; }
+                "$PY" -u scripts/lrs3_sf_protocol.py --work "$WORK" --mode manifest --out "$RES" 2>&1 | tee "$OUT/lrs3sf.log" ;;
       ext)      "$PY" -u scripts/extract_features.py --work "$WORK" --mode lrs3_sf --shard "${SHARD:-0/1}" 2>&1 | grep -v -i warn | tee "$OUT/lrs3sf.log" ;;
       speech)   "$PY" -u scripts/extract_speech.py --work "$WORK" --sets lrs3_sf --shard "${SHARD:-0/1}" 2>&1 | grep -v -i warn | tee "$OUT/lrs3sf.log" ;;
       sffeat)   "$PY" -u scripts/extract_synchformer_feats.py --work "$WORK" --tag "$TAG" --sets lrs3_sf --shard "${SHARD:-0/1}" 2>&1 | grep -v -i warn | tee "$OUT/lrs3sf.log" ;;
