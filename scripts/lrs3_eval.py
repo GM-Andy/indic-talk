@@ -90,7 +90,7 @@ def main():
 
     arms = []
     for a in (x.strip() for x in args.arms.split(",") if x.strip()):
-        arms += [k for k in ARMS if k.startswith(a[:-1])] if a.endswith("*") else [a]
+        arms += [k for k in ARMS if k.startswith(a[:-1])] if a.endswith(("*", "+")) else [a]  # "+": prefix (queue env has no *)
     cfgs = {}
     for arm in arms:
         cps = [ckpt_dir / f"{arm}_s{s}.pt" for s in (0, 1, 2) if (ckpt_dir / f"{arm}_s{s}.pt").exists()]

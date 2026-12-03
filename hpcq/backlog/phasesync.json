@@ -1984,7 +1984,7 @@
    "OUT": "{out}",
    "OMP_NUM_THREADS": "8",
    "MODE": "lrs3eval",
-   "ARMS": "BiEncoder-1D,BiEncoder-1D-AllEN,BiEncoder-1D-AllEN-HuBERT,BiEncoder-1D-SFEnc-LRS3,BiEncoder-1D-SFEnc-AS,BiEncoder-1D-AllEN-TrainEN,PhaseSync*",
+   "ARMS": "BiEncoder-1D,BiEncoder-1D-AllEN,BiEncoder-1D-AllEN-HuBERT,BiEncoder-1D-SFEnc-LRS3,BiEncoder-1D-SFEnc-AS,BiEncoder-1D-AllEN-TrainEN,PhaseSync+",
    "RES": "v1"
   },
   "gpu": "any",
@@ -2643,7 +2643,7 @@
    "OMP_NUM_THREADS": "8",
    "MODE": "lrs3sfp",
    "STEP": "heads",
-   "ARMS": "BiEncoder-1D,BiEncoder-1D-AllEN,BiEncoder-1D-AllEN-HuBERT,BiEncoder-1D-AllEN-TrainEN,BiEncoder-1D-SFEnc-LRS3,BiEncoder-1D-SFEnc-AS,PhaseSync*",
+   "ARMS": "BiEncoder-1D,BiEncoder-1D-AllEN,BiEncoder-1D-AllEN-HuBERT,BiEncoder-1D-AllEN-TrainEN,BiEncoder-1D-SFEnc-LRS3,BiEncoder-1D-SFEnc-AS,PhaseSync+",
    "PHASE_EVAL_WIN": "56"
   },
   "gpu": "any",
