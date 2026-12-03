@@ -143,6 +143,9 @@ def main():
     mp_det = None
     for name in args.sets.split(","):
         man, cache, kind, conds = sets[name]
+        if not man.exists():  # e.g. bilingual_a before scripts/build_bilingual_a.py has run; rerun later to fill it
+            print(f"[SKIP] {name}: no manifest {man}", flush=True)
+            continue
         df = pd.read_csv(man, dtype=str)
         if kind == "train":
             assert_split_a_only(df["speaker_id"].unique(), name)
