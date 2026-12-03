@@ -9,6 +9,11 @@ R=$W/articsync_v3/results_encdesign/${RES:-prof_prelim}
 for spec in dev:talkvid dev:vb2_dev vb2_b1:vb2_b1 zeroshot_6lang:zeroshot_6lang; do
   d=${spec%%:*}; ds=${spec##*:}; dir=${R}_$d
   [ -d "$dir" ] || { echo "missing $dir"; continue; }
+  if [ -n "${BASE:-}" ]; then  # arms not re-scored in this run: take their clip scores from the BASE run
+    for f in "$W/articsync_v3/results_encdesign/${BASE}_$d"/clip_scores_*.csv; do
+      [ -e "$dir/$(basename "$f")" ] || cp "$f" "$dir/"
+    done
+  fi
   "$PY" -u "$HPCQ_CODE/scripts/analyze_ladder.py" --dir "$dir" --ds "$ds" --n_boot "${N_BOOT:-1000}" --out "$HPCQ_OUT" 2>&1 | grep -v -i warn
   [ -f "$HPCQ_OUT/ladder_${ds}_v_null.csv" ] && "$PY" "$HPCQ_CODE/scripts/plot_ladder.py" --csv "$HPCQ_OUT/ladder_${ds}_v_null.csv" \
     --title "$ds, clean video (preliminary)" --out "$HPCQ_OUT/ladder_${ds}.png"

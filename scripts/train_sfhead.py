@@ -100,7 +100,12 @@ def load_pools(wdir: Path, lips: str, speech: str, feats: str = "native", wshift
                 miss += 1
                 continue
             zs = np.load(sp)
-            sh = {int(k[4:]): zs[k][:T].astype(np.float16) for k in zs.files}
+            if "mms_0" not in zs.files:  # every window must come from one encoding pass (extract_shifted_train.py)
+                miss += 1
+                continue
+            sh = {int(k[4:]): zs[k][:T].astype(np.float16) for k in zs.files if k != "mms_0"}
+            a = zs["mms_0"]
+            T = min(T, len(a))
 
         def lip(kind):
             parts = ([z[f"mvsr_{kind}"][:T]] if lips == "both" else []) + [z[f"vtp_{kind}"][:T]]

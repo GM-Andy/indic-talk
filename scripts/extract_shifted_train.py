@@ -7,7 +7,11 @@ audio). Synchformer itself shifts the raw signals before its encoders. This scri
 training clips: for each clip, 8 offsets drawn once from -15..-1, 1..15 (seeded by the clip id), the
 waveform shifted by shift_audio_f32 and encoded by MMS layer 15, keeping the clip's frame count T.
 
-Output: articsync_v3/feats_shift/mms/<cache_dir>/<uid>.npz with keys mms_<k>.
+The unshifted audio is encoded in the same batch and saved as mms_0. Training must take every audio window,
+shifted or not, from this one encoding pass: the cached training features come from a separate pass, and a
+head trained with k = 0 from the cache and k != 0 from here can tell the classes apart by encoding pass alone.
+
+Output: articsync_v3/feats_shift/mms/<cache_dir>/<uid>.npz with keys mms_0 and mms_<k>.
 """
 
 import argparse
@@ -79,8 +83,16 @@ def main():
             return Path(mt_wav[r.uid])
         return Path(r.mp4_path)
 
-    todo = [r for r in df.itertuples() if (cache(r) / f"{r.uid}.npz").exists()
-            and not (a3 / "feats_shift/mms" / r.cache_dir / f"{r.uid}.npz").exists()]
+    def done_already(r):
+        p = a3 / "feats_shift/mms" / r.cache_dir / f"{r.uid}.npz"
+        if not p.exists():
+            return False
+        try:
+            return "mms_0" in np.load(p).files
+        except Exception:
+            return False
+
+    todo = [r for r in df.itertuples() if (cache(r) / f"{r.uid}.npz").exists() and not done_already(r)]
     print(f"[shard {si}/{sk}] {len(df)} clips, {len(todo)} to do", flush=True)
 
     def load(r):
@@ -103,7 +115,7 @@ def main():
             if len(coss) < 40 and (r.cache_dir == "mt" or len(coss) < 20):  # the unshifted encoding must match the cached training features
                 a, b = z[0].astype(np.float32), cached.astype(np.float32)
                 coss.append(float(np.mean((a * b).sum(1) / (np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1) + 1e-6))))
-            atomic_save_npz(a3 / "feats_shift/mms" / r.cache_dir / f"{r.uid}.npz", **{f"mms_{k}": z[i + 1] for i, k in enumerate(ks)})
+            atomic_save_npz(a3 / "feats_shift/mms" / r.cache_dir / f"{r.uid}.npz", mms_0=z[0], **{f"mms_{k}": z[i + 1] for i, k in enumerate(ks)})
             done += 1
             if done % 250 == 0:
                 print(f"[shard {si}/{sk}] done={done} fail={fail} ({time.time()-t0:.0f}s)", flush=True)
