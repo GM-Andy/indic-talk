@@ -121,3 +121,15 @@ FRR rose; seed spread larger than the effect.
 
 Training: 22 PhaseSync/TrainEN arms x 3 seeds, a few minutes each on a slice (about 5 GPU-hours). Dev eval about
 2 GPU-hours, held-out eval with bootstrap about 3 hours. Under 15 GPU-hours.
+
+## Dev outcome (3 Dec 2026, exploratory, seed 0, dev only)
+
+Mean `mfrr_swap_1pct` over both dev sets and all conditions: BiEncoder-1D 5.11, PhaseSync-Plain 8.01,
+PhaseSync-NoPHAT 8.83, BiEncoder-1D-AllEN 8.99, PhaseSync-AllEN-Plain 16.30, PhaseSync-Stud 50.55,
+PhaseSync 56.71, PhaseSync-AllEN 52.40, PhaseSync-AllEN-TrainEN 46.08. The readout rule picks `-Stud`, but every
+full-PHAT arm is far worse than the dot product on the same encoders. Offset accuracy within 1 frame is about 50%,
+so timing is learned; the sync score is what fails. As run, H1 cannot hold for full PHAT. Leading explanation
+(being tested, not established): heads train on 56-frame windows and dev scores whole clips, and the PHAT curve's
+noise floor and scale change with clip length while the null is a constant. Diagnosis task `ps-devwin-*` scores the
+same checkpoints on 56-frame windows averaged per clip (`PHASE_EVAL_WIN=56`). This is an amendment for diagnosis;
+any new readout chosen from it is selected on dev only and gets its own prereg before held-out use.
