@@ -15,9 +15,12 @@ Code: `scripts/lrs3_sf_protocol.py`. Clips: Synchformer's `data/lrs3_test.txt` w
 Heads: mean +- sd over seeds 0-2 (per-seed file alongside). Released Synchformer: one deterministic run.
 
 Caveats before any claim:
-1. Reproduction check failed for the LRS3 checkpoint: 58.9 exact here vs 86.6 published, while within-one-class
-   is 99.7. Most errors are one class off, which points to a convention mismatch (crop, frame rounding or clip
-   copies), not a weak model. Until this is resolved, no comparison against that checkpoint is valid.
+1. Reproduction check failed for the LRS3 checkpoint: 58.9 exact here vs 86.6 published. Error breakdown
+   (`hpcq/login/lrs3sf_diff.sh`): 2,249 exact, 1,560 exactly one class late (+0.2 s), almost nothing else, and the
+   same share at every true offset. So the checkpoint carries a constant offset of about +0.1 s on these copies.
+   The AudioSet checkpoint, never trained on LRS3, shows no such shift (95.1 exact). Most likely the LRS3
+   checkpoint learned a fixed audio-video delay of the authors' own re-encoded LRS3 videos, which the official
+   mp4s do not have. Not established; until it is, no claim is made against the LRS3 checkpoint.
 2. Task form differs: Synchformer classifies one pair into 21 classes; a head scores 21 candidate pairs and
    picks the best. Heads also read audio features encoded over the whole clip and then re-indexed, not
    re-encoded from shifted audio.
