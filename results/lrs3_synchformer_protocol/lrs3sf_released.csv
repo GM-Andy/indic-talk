@@ -1,0 +1,3 @@
+model,seed,acc,acc_pm1,clips
+synchformer_sf_as,0,95.08,99.95,3821
+synchformer_sf_lrs3,0,58.86,99.69,3821

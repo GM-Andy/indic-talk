@@ -1,0 +1,12 @@
+,acc,acc,acc,acc_pm1,acc_pm1,acc_pm1
+,mean,std,count,mean,std,count
+model,,,,,,
+BiEncoder-1D,99.78,0.02,3,99.89,0.02,3
+BiEncoder-1D-AllEN,99.79,0.0,3,99.88,0.02,3
+BiEncoder-1D-AllEN-TrainEN,99.76,0.0,3,99.81,0.05,3
+PhaseSync,99.57,0.01,3,99.76,0.0,3
+PhaseSync-AllEN-HT,99.74,0.03,3,99.78,0.03,3
+PhaseSync-AllEN-Plain,99.81,0.04,3,99.83,0.01,3
+PhaseSync-AllEN-TrainEN-Plain,99.71,0.04,3,99.76,0.03,3
+PhaseSync-HT,99.84,0.03,3,99.91,0.01,3
+PhaseSync-Plain,99.8,0.05,3,99.9,0.03,3
