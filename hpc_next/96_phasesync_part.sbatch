@@ -45,6 +45,18 @@ case "$MODE" in
     RES=$WORK/articsync_v3/results_phasesync/lrs3_${RES:-eval}; mkdir -p "$RES"
     "$PY" -u scripts/lrs3_eval.py --work "$WORK" --arms "$ARMS" --ckpt_dir "$CKPT" --out "$RES" 2>&1 | grep -v -i warn | tee "$OUT/lrs3eval.log"
     rc=${PIPESTATUS[0]}; cp "$RES"/*.csv "$OUT/" 2>/dev/null ;;
+  lrs3sf)     # Synchformer's own LRS3 protocol (scripts/lrs3_sf_protocol.py). STEP: manifest|ext|speech|sffeat|released|heads
+    RES=$WORK/articsync_v3/results_phasesync/lrs3sf; mkdir -p "$RES"
+    case $STEP in
+      manifest) "$PY" -u scripts/lrs3_sf_protocol.py --work "$WORK" --mode manifest --out "$RES" 2>&1 | tee "$OUT/lrs3sf.log" ;;
+      ext)      "$PY" -u scripts/extract_features.py --work "$WORK" --mode lrs3_sf --shard "${SHARD:-0/1}" 2>&1 | grep -v -i warn | tee "$OUT/lrs3sf.log" ;;
+      speech)   "$PY" -u scripts/extract_speech.py --work "$WORK" --sets lrs3_sf --shard "${SHARD:-0/1}" 2>&1 | grep -v -i warn | tee "$OUT/lrs3sf.log" ;;
+      sffeat)   "$PY" -u scripts/extract_synchformer_feats.py --work "$WORK" --tag "$TAG" --sets lrs3_sf --shard "${SHARD:-0/1}" 2>&1 | grep -v -i warn | tee "$OUT/lrs3sf.log" ;;
+      released) "$PY" -u scripts/lrs3_sf_protocol.py --work "$WORK" --mode released --out "$RES" 2>&1 | grep -v -i warn | tee "$OUT/lrs3sf.log" ;;
+      heads)    "$PY" -u scripts/lrs3_sf_protocol.py --work "$WORK" --mode heads --arms "$ARMS" --ckpt_dir "$CKPT" --out "$RES" 2>&1 | grep -v -i warn | tee "$OUT/lrs3sf.log" ;;
+      *) echo "unknown STEP $STEP"; false ;;
+    esac
+    rc=${PIPESTATUS[0]}; cp "$RES"/lrs3sf_released.csv "$RES"/lrs3sf_heads*.csv "$OUT/" 2>/dev/null; cp "$WORK/articsync_v3/manifests/test_lrs3sf.csv" "$OUT/" 2>/dev/null ;;
   *) echo "unknown MODE $MODE"; rc=2 ;;
 esac
 echo "PART_DONE mode=$MODE rc=$rc $(( $(date +%s) - t0 ))s"

@@ -79,6 +79,7 @@ def sets(wdir: Path) -> dict:
         "bilingual_b1": (a3 / "manifests/test_bilingual_b1.csv", a3 / "feats/bilingual_b1", "eval"),
         "bilingual_a": (a3 / "manifests/test_bilingual_a.csv", a3 / "feats/bilingual_a", "eval"),
         "lrs3_test": (a3 / "manifests/test_lrs3.csv", a3 / "feats/lrs3_test", "eval"),
+        "lrs3_sf": (a3 / "manifests/test_lrs3sf.csv", a3 / "feats/lrs3_sf", "eval"),
     }
 
 

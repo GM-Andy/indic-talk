@@ -142,3 +142,14 @@ failure, and PHAT itself is the rest: lip-audio coherence is low, and PHAT gives
 including incoherent ones (the known weakness of GCC-PHAT at low SNR). Next, exploratory: Hannan-Thomson
 (maximum-likelihood GCC) weighting, `PhaseSync*-HT`, chosen on dev only. Windowed scoring is reported as its own
 readout, not substituted silently.
+
+## External benchmark: LRS3 on Synchformer's own protocol (added 3 Dec, before any LRS3 run)
+
+`scripts/lrs3_sf_protocol.py`. Synchformer's test list and fixed offsets (21 classes, -2 to +2 s, 4.8 s crop),
+full-face LRS3 pretrain clips from a mirror that holds 3,821 of the 5,966 test clips; coverage is reported with every
+number. Released Synchformer (LRS3 and AudioSet checkpoints) runs first with its own transforms as the reproduction
+check: if its accuracy on our copies is far from the published 86.6 / 99.6 (exact / within one class), the clip
+copies or readers differ and the comparison is reported with that caveat. Heads trained on Split-A score each of
+the 21 candidates as a pair (video crop vs audio moved by offset minus candidate) and pick the highest sync
+log-odds. Metrics: exact and within-one-class accuracy, mean and spread over seeds 0-2, video-clustered bootstrap
+CIs for paired differences. Nothing is trained or tuned on LRS3.

@@ -128,7 +128,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--work", default="/scratch/tanmay.mohan.ug24/indicsync_v2")
     ap.add_argument("--manifests", default="")
-    ap.add_argument("--mode", required=True, choices=["build_manifests", "lrs3_test", "train_a", "vb2_b1", "bilingual_b1", "bilingual_a", "zeroshot_6lang", "latentsync_b1"])
+    ap.add_argument("--mode", required=True, choices=["build_manifests", "lrs3_test", "lrs3_sf", "train_a", "vb2_b1", "bilingual_b1", "bilingual_a", "zeroshot_6lang", "latentsync_b1"])
     ap.add_argument("--conds", default="v_null,v_fps8,v_crf34,v_occ75")
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--max_t", type=int, default=150)
@@ -187,6 +187,13 @@ def main():
         df = pd.read_csv(man, dtype=str)
         extract_eval_set("lrs3_test", df, ("v_null",), feat_root / "lrs3_test", mv, mm, wdir, None, 10000, (si, sk),
                          face_crop_wide=False, min_t=25)
+    elif args.mode == "lrs3_sf":
+        # Synchformer's own LRS3 test list (pretrain 10% video hold-out) with its fixed offsets; full-face LRS3 mp4s
+        # from the mirror (hpcq/login/lrs3_fetch.sh STEP=sffetch). Manifest from scripts/lrs3_sf_protocol.py
+        # (--mode manifest). Synchformer reads at most 11 s of each clip, so do we (275 frames).
+        df = pd.read_csv(man_dir / "test_lrs3sf.csv", dtype=str)
+        extract_eval_set("lrs3_sf", df, ("v_null",), feat_root / "lrs3_sf", mv, mm, wdir, None, 275, (si, sk),
+                         face_crop_wide=False, min_t=125)
     elif args.mode == "latentsync_b1":
         df = pd.read_csv(man_dir / "test_latentsync_b1.csv", dtype=str)
         extract_eval_set("latentsync_b1", df, ("v_null",), feat_root / "latentsync_b1", mv, mm, wdir, None, args.max_t, (si, sk), face_crop_wide=False)
