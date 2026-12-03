@@ -74,14 +74,15 @@ if [ "$STEP" = sffetch ]; then
   # mirror TheNHz/ellipsis-lrs3-raw (uncompressed tars pretrain.00..NN, ~1.3 GB each). The mirror holds 89% of
   # pretrain; 3,821 of the 5,966 test clips are present (checked 3 Dec against verification/pretrain_mp4.lst).
   # Token: read from $WORK/cache/huggingface/token (placed by Tanmay; never printed or committed).
-  # TARS="00 01 ..." picks the tars for this job (each job stays under the login time cap).
+  # TARS=00,01,... picks the tars for this job (each job stays under the login time cap).
+  : "${TARS:?set TARS}"
   TF=$WORK/cache/huggingface/token; [ -s "$TF" ] || { echo "no token at \$WORK/cache/huggingface/token"; exit 3; }
   HDR=$(mktemp "$WORK/cache/.hfhdr.XXXXXX"); chmod 600 "$HDR"; trap 'rm -f "$HDR"' EXIT
   printf 'Authorization: Bearer %s\n' "$(tr -d '[:space:]' < "$TF")" > "$HDR"   # header from a file: not visible in ps
   SFL=$WORK/software/Synchformer/data/lrs3_test.txt
   mkdir -p "$D/sf"; sed -E 's#\r##; s#$#.*#' "$SFL" > "$D/sf/patterns.txt"
   R=https://huggingface.co/datasets/TheNHz/ellipsis-lrs3-raw/resolve/main/ainncy
-  for i in ${TARS:?set TARS}; do
+  for i in ${TARS//,/ }; do   # TARS=00,01,... (commas: queue env values cannot hold spaces)
     [ -f "$D/sf/.done_$i" ] && { echo "tar $i done"; continue; }
     curl -sL --retry 5 -H @"$HDR" "$R/pretrain.$i.tar" \
       | tar -x -C "$D/sf" --wildcards -T "$D/sf/patterns.txt" 2>>"$D/sf/tar_$i.err"
