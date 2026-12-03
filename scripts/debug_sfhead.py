@@ -26,7 +26,7 @@ for lg in ("en", "ja", "hi"):
         T = c["T"]
         for k in (0, 5, -5):
             s = 20
-            if T - WIN - 20 < 0: continue
+            if T < s + WIN + 6: continue
             vs.append(c["v_clean"][s:s + WIN]); as_.append(c["a"][s - k:s - k + WIN]); ks.append(k)
 p = pred(vs, as_); ks = np.array(ks)
 for k in (0, 5, -5): print(f"(a) val k={k:+d}: mean pred {p[ks==k].mean():+.2f}, within 1: {(np.abs(p[ks==k]-k)<=1).mean():.2f}")
@@ -40,7 +40,7 @@ for r in df.itertuples():
     v = np.concatenate(([zv["mvsr"]] if cfg["use_mvsr"] else []) + [zv["vtp"]], axis=1).astype(np.float32)
     T = min(len(v), len(za["mms_0"]))
     s = 20
-    if T - WIN - 20 < 0: continue
+    if T < s + WIN + 6: continue
     for k in (0, 5, -5):
         vb.append(v[s:s + WIN]); ab.append(za["mms_0"][s - k:s - k + WIN]); kb.append(k)
         vc.append(v[s:s + WIN]); ac.append(za[f"mms_{k}"][s:s + WIN]); kc.append(k)
