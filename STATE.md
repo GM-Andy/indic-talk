@@ -1,6 +1,6 @@
 # Project state
 
-Last refreshed: 3 Dec 2026, 21:00 IST (15:30 UTC). Refreshed daily by a scheduled task; see README.md.
+Last refreshed: 3 Dec 2026, 23:50 IST (18:20 UTC). Refreshed daily by a scheduled task; see README.md.
 
 ## Goal
 An Interspeech 2027 paper on lip-sync judges (the models used to filter talking-head data and score
@@ -58,7 +58,7 @@ Hard rules from Tanmay (2 Dec):
 | Thread | Status | Next / ETA |
 |---|---|---|
 | Test whether encoders or design remove bias | running | Data-matched test: heads on Synchformer's own encoders. Extraction re-queued 3 Dec 20:15 IST; ETA night of 3 Dec or morning 4 Dec. Then seed 2, degraded video, ArticSync-WS, English-encoder cells, external benchmarks |
-| Design a new bias-free sync judge architecture (PhaseSync) | running | LRS3: Synchformer-encoder features, released-Synchformer reproduction check, then all heads on LRS3. Then one joint held-out eval with the 2x2 thread |
+| Design a new bias-free sync judge architecture (PhaseSync) | running | LRS3: all encoder features extracted (3,821 clips, 312 videos); released-Synchformer reproduction check re-running after a scorer label fix; already-trained heads being scored on LRS3, Synchformer-encoder heads after. Synchformer-encoder arms on dev waiting on the 2x2 extraction. Then one joint held-out eval with the 2x2 thread |
 | Separate video and audio speed effects | done, waiting on Tanmay | Offers an ArticSync stream-level arm |
 | Analyse judge internals; Explain the viva deck; Isolate window length; Test the mouth-shape explanation | stale (26-30 Nov) | Superseded by the 3 Dec framing; do not resume without a reason |
 | Ideas ledger | standing ask | Keep >= 10 lit-checked ideas in project files `ideas/LEDGER.md` |
