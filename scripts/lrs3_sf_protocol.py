@@ -111,7 +111,12 @@ def run_released(wdir: Path, man: pd.DataFrame, tags: list[str], out: Path):
                     lg = m.transformer(vf.view(B, S * tv, D), af.view(B, -1, D))
                 lg = lg[0] if isinstance(lg, tuple) else lg
                 pred = int(lg.float().argmax(-1)[0])
-                true = int(item["targets"]["offset_label"]) if "offset_label" in item["targets"] else cls_of(float(r.offset_sec))
+                if i <= 3:
+                    print(f"[{tag} check] {r.uid} offset={r.offset_sec} label={item['targets'].get('offset_label')} "
+                          f"true={cls_of(float(r.offset_sec))} pred={pred} logits={tuple(lg.shape)}", flush=True)
+                # the true class always comes from the fixed offset; offset_label is a float (seconds) unless the
+                # transform's offset_type is "grid", so it is only used as a cross-check
+                true = cls_of(float(r.offset_sec))
                 rows.append(dict(model=f"synchformer_{tag}", seed=0, uid=r.uid, true=true, pred=pred))
             except Exception as exc:  # reported, never silently dropped
                 n_err += 1
