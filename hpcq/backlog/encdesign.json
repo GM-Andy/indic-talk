@@ -803,8 +803,7 @@
   "priority": 174,
   "note": "encd-sfext-lrs3-0",
   "after": [
-   "encd-sfext-smoke",
-   "encd-bil-man"
+   "encd-sfext-smoke"
   ]
  },
  {
@@ -826,8 +825,7 @@
   "priority": 174,
   "note": "encd-sfext-lrs3-1",
   "after": [
-   "encd-sfext-smoke",
-   "encd-bil-man"
+   "encd-sfext-smoke"
   ]
  },
  {
@@ -849,8 +847,7 @@
   "priority": 174,
   "note": "encd-sfext-lrs3-2",
   "after": [
-   "encd-sfext-smoke",
-   "encd-bil-man"
+   "encd-sfext-smoke"
   ]
  },
  {
@@ -872,8 +869,7 @@
   "priority": 174,
   "note": "encd-sfext-lrs3-3",
   "after": [
-   "encd-sfext-smoke",
-   "encd-bil-man"
+   "encd-sfext-smoke"
   ]
  },
  {
@@ -895,8 +891,7 @@
   "priority": 168,
   "note": "encd-sfext-as-0",
   "after": [
-   "encd-sfext-smoke",
-   "encd-bil-man"
+   "encd-sfext-smoke"
   ]
  },
  {
@@ -918,8 +913,7 @@
   "priority": 168,
   "note": "encd-sfext-as-1",
   "after": [
-   "encd-sfext-smoke",
-   "encd-bil-man"
+   "encd-sfext-smoke"
   ]
  },
  {
@@ -941,8 +935,7 @@
   "priority": 168,
   "note": "encd-sfext-as-2",
   "after": [
-   "encd-sfext-smoke",
-   "encd-bil-man"
+   "encd-sfext-smoke"
   ]
  },
  {
@@ -964,8 +957,7 @@
   "priority": 168,
   "note": "encd-sfext-as-3",
   "after": [
-   "encd-sfext-smoke",
-   "encd-bil-man"
+   "encd-sfext-smoke"
   ]
  },
  {
