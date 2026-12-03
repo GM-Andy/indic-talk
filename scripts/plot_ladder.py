@@ -36,9 +36,13 @@ def main():
     ap.add_argument("--csv", required=True, help="ladder_<ds>_<cond>.csv")
     ap.add_argument("--title", default="")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--arms", default="", help="arm=label pairs separated by ';' to plot only these, in this order (top first)")
     args = ap.parse_args()
     df = pd.read_csv(args.csv).set_index("arm")
     rows = [(a, l, f) for a, l, f in ORDER if a in df.index]
+    if args.arms:
+        fam = {a: f for a, _, f in ORDER}
+        rows = [(a, l, fam[a]) for a, l in (x.split("=", 1) for x in args.arms.split(";")) if a in df.index][::-1]
 
     plt.rcParams.update({"font.size": 9, "text.color": TEXT, "axes.labelcolor": TEXT2,
                          "xtick.color": TEXT2, "ytick.color": TEXT})
