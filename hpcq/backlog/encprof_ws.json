@@ -1,0 +1,825 @@
+[
+ {
+  "id": "encw-ext-0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "shiftext",
+   "SHARD": "0/4"
+  },
+  "gpu": "h200",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 2.5,
+  "priority": 310,
+  "note": "MMS of shifted training audio, encoded after the shift",
+  "after": []
+ },
+ {
+  "id": "encw-ext-1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "shiftext",
+   "SHARD": "1/4"
+  },
+  "gpu": "h200",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 2.5,
+  "priority": 310,
+  "note": "MMS of shifted training audio, encoded after the shift",
+  "after": []
+ },
+ {
+  "id": "encw-ext-2",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "shiftext",
+   "SHARD": "2/4"
+  },
+  "gpu": "h200",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 2.5,
+  "priority": 310,
+  "note": "MMS of shifted training audio, encoded after the shift",
+  "after": []
+ },
+ {
+  "id": "encw-ext-3",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "shiftext",
+   "SHARD": "3/4"
+  },
+  "gpu": "h200",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 2.5,
+  "priority": 310,
+  "note": "MMS of shifted training audio, encoded after the shift",
+  "after": []
+ },
+ {
+  "id": "encw-sf-lr5e-5-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-WS",
+   "SEED": "0",
+   "LR": "5e-5",
+   "TAG": "-lr5e-5"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 305,
+  "note": "encw-sf-lr5e-5-s0",
+  "after": [
+   "encw-ext-0",
+   "encw-ext-1",
+   "encw-ext-2",
+   "encw-ext-3"
+  ]
+ },
+ {
+  "id": "encw-sf-lr5e-5-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-WS",
+   "SEED": "1",
+   "LR": "5e-5",
+   "TAG": "-lr5e-5"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 305,
+  "note": "encw-sf-lr5e-5-s1",
+  "after": [
+   "encw-ext-0",
+   "encw-ext-1",
+   "encw-ext-2",
+   "encw-ext-3"
+  ]
+ },
+ {
+  "id": "encw-sf-lr1.5e-4-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-WS",
+   "SEED": "0",
+   "LR": "1.5e-4",
+   "TAG": "-lr1.5e-4"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 305,
+  "note": "encw-sf-lr1.5e-4-s0",
+  "after": [
+   "encw-ext-0",
+   "encw-ext-1",
+   "encw-ext-2",
+   "encw-ext-3"
+  ]
+ },
+ {
+  "id": "encw-sf-lr1.5e-4-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-WS",
+   "SEED": "1",
+   "LR": "1.5e-4",
+   "TAG": "-lr1.5e-4"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 305,
+  "note": "encw-sf-lr1.5e-4-s1",
+  "after": [
+   "encw-ext-0",
+   "encw-ext-1",
+   "encw-ext-2",
+   "encw-ext-3"
+  ]
+ },
+ {
+  "id": "encw-sf-lr4.5e-4-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-WS",
+   "SEED": "0",
+   "LR": "4.5e-4",
+   "TAG": "-lr4.5e-4"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 305,
+  "note": "encw-sf-lr4.5e-4-s0",
+  "after": [
+   "encw-ext-0",
+   "encw-ext-1",
+   "encw-ext-2",
+   "encw-ext-3"
+  ]
+ },
+ {
+  "id": "encw-sf-lr4.5e-4-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-WS",
+   "SEED": "1",
+   "LR": "4.5e-4",
+   "TAG": "-lr4.5e-4"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 305,
+  "note": "encw-sf-lr4.5e-4-s1",
+  "after": [
+   "encw-ext-0",
+   "encw-ext-1",
+   "encw-ext-2",
+   "encw-ext-3"
+  ]
+ },
+ {
+  "id": "encw-obj-lr5e-5-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-Obj-WS",
+   "SEED": "0",
+   "LR": "5e-5",
+   "TAG": "-lr5e-5"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 305,
+  "note": "encw-obj-lr5e-5-s0",
+  "after": [
+   "encw-ext-0",
+   "encw-ext-1",
+   "encw-ext-2",
+   "encw-ext-3"
+  ]
+ },
+ {
+  "id": "encw-obj-lr5e-5-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-Obj-WS",
+   "SEED": "1",
+   "LR": "5e-5",
+   "TAG": "-lr5e-5"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 305,
+  "note": "encw-obj-lr5e-5-s1",
+  "after": [
+   "encw-ext-0",
+   "encw-ext-1",
+   "encw-ext-2",
+   "encw-ext-3"
+  ]
+ },
+ {
+  "id": "encw-obj-lr1.5e-4-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-Obj-WS",
+   "SEED": "0",
+   "LR": "1.5e-4",
+   "TAG": "-lr1.5e-4"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 305,
+  "note": "encw-obj-lr1.5e-4-s0",
+  "after": [
+   "encw-ext-0",
+   "encw-ext-1",
+   "encw-ext-2",
+   "encw-ext-3"
+  ]
+ },
+ {
+  "id": "encw-obj-lr1.5e-4-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-Obj-WS",
+   "SEED": "1",
+   "LR": "1.5e-4",
+   "TAG": "-lr1.5e-4"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 305,
+  "note": "encw-obj-lr1.5e-4-s1",
+  "after": [
+   "encw-ext-0",
+   "encw-ext-1",
+   "encw-ext-2",
+   "encw-ext-3"
+  ]
+ },
+ {
+  "id": "encw-obj-lr4.5e-4-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-Obj-WS",
+   "SEED": "0",
+   "LR": "4.5e-4",
+   "TAG": "-lr4.5e-4"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 305,
+  "note": "encw-obj-lr4.5e-4-s0",
+  "after": [
+   "encw-ext-0",
+   "encw-ext-1",
+   "encw-ext-2",
+   "encw-ext-3"
+  ]
+ },
+ {
+  "id": "encw-obj-lr4.5e-4-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-Obj-WS",
+   "SEED": "1",
+   "LR": "4.5e-4",
+   "TAG": "-lr4.5e-4"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 305,
+  "note": "encw-obj-lr4.5e-4-s1",
+  "after": [
+   "encw-ext-0",
+   "encw-ext-1",
+   "encw-ext-2",
+   "encw-ext-3"
+  ]
+ },
+ {
+  "id": "encw-sn-lr1e-2-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SN-ML-WS",
+   "SEED": "0",
+   "LR": "1e-2",
+   "TAG": "-lr1e-2"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 305,
+  "note": "encw-sn-lr1e-2-s0",
+  "after": [
+   "encw-ext-0",
+   "encw-ext-1",
+   "encw-ext-2",
+   "encw-ext-3"
+  ]
+ },
+ {
+  "id": "encw-sn-lr1e-2-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SN-ML-WS",
+   "SEED": "1",
+   "LR": "1e-2",
+   "TAG": "-lr1e-2"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 305,
+  "note": "encw-sn-lr1e-2-s1",
+  "after": [
+   "encw-ext-0",
+   "encw-ext-1",
+   "encw-ext-2",
+   "encw-ext-3"
+  ]
+ },
+ {
+  "id": "encw-sn-lr1e-1-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SN-ML-WS",
+   "SEED": "0",
+   "LR": "1e-1",
+   "TAG": "-lr1e-1"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 305,
+  "note": "encw-sn-lr1e-1-s0",
+  "after": [
+   "encw-ext-0",
+   "encw-ext-1",
+   "encw-ext-2",
+   "encw-ext-3"
+  ]
+ },
+ {
+  "id": "encw-sn-lr1e-1-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SN-ML-WS",
+   "SEED": "1",
+   "LR": "1e-1",
+   "TAG": "-lr1e-1"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 305,
+  "note": "encw-sn-lr1e-1-s1",
+  "after": [
+   "encw-ext-0",
+   "encw-ext-1",
+   "encw-ext-2",
+   "encw-ext-3"
+  ]
+ },
+ {
+  "id": "encw-sn-lr3e-1-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SN-ML-WS",
+   "SEED": "0",
+   "LR": "3e-1",
+   "TAG": "-lr3e-1"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 305,
+  "note": "encw-sn-lr3e-1-s0",
+  "after": [
+   "encw-ext-0",
+   "encw-ext-1",
+   "encw-ext-2",
+   "encw-ext-3"
+  ]
+ },
+ {
+  "id": "encw-sn-lr3e-1-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SN-ML-WS",
+   "SEED": "1",
+   "LR": "3e-1",
+   "TAG": "-lr3e-1"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 305,
+  "note": "encw-sn-lr3e-1-s1",
+  "after": [
+   "encw-ext-0",
+   "encw-ext-1",
+   "encw-ext-2",
+   "encw-ext-3"
+  ]
+ },
+ {
+  "id": "encw-sn-lr1-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SN-ML-WS",
+   "SEED": "0",
+   "LR": "1",
+   "TAG": "-lr1"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 305,
+  "note": "encw-sn-lr1-s0",
+  "after": [
+   "encw-ext-0",
+   "encw-ext-1",
+   "encw-ext-2",
+   "encw-ext-3"
+  ]
+ },
+ {
+  "id": "encw-sn-lr1-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SN-ML-WS",
+   "SEED": "1",
+   "LR": "1",
+   "TAG": "-lr1"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 305,
+  "note": "encw-sn-lr1-s1",
+  "after": [
+   "encw-ext-0",
+   "encw-ext-1",
+   "encw-ext-2",
+   "encw-ext-3"
+  ]
+ },
+ {
+  "id": "encw-sf-sel",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "MKL_NUM_THREADS": "2",
+   "MODE": "sfsel",
+   "ARM": "SF-ML-WS",
+   "LRS": "5e-5,1.5e-4,4.5e-4",
+   "SEEDS": ""
+  },
+  "gpu": "h200",
+  "gpu_gb": 2,
+  "cpus": 2,
+  "mem_gb": 48,
+  "hours": 0.3,
+  "priority": 304,
+  "note": "encw-sf-sel",
+  "after": [
+   "encw-sf-lr5e-5-s0",
+   "encw-sf-lr5e-5-s1",
+   "encw-sf-lr1.5e-4-s0",
+   "encw-sf-lr1.5e-4-s1",
+   "encw-sf-lr4.5e-4-s0",
+   "encw-sf-lr4.5e-4-s1"
+  ]
+ },
+ {
+  "id": "encw-obj-sel",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "MKL_NUM_THREADS": "2",
+   "MODE": "sfsel",
+   "ARM": "SF-ML-Obj-WS",
+   "LRS": "5e-5,1.5e-4,4.5e-4",
+   "SEEDS": ""
+  },
+  "gpu": "h200",
+  "gpu_gb": 2,
+  "cpus": 2,
+  "mem_gb": 48,
+  "hours": 0.3,
+  "priority": 304,
+  "note": "encw-obj-sel",
+  "after": [
+   "encw-obj-lr5e-5-s0",
+   "encw-obj-lr5e-5-s1",
+   "encw-obj-lr1.5e-4-s0",
+   "encw-obj-lr1.5e-4-s1",
+   "encw-obj-lr4.5e-4-s0",
+   "encw-obj-lr4.5e-4-s1"
+  ]
+ },
+ {
+  "id": "encw-sn-sel",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "MKL_NUM_THREADS": "2",
+   "MODE": "sfsel",
+   "ARM": "SN-ML-WS",
+   "LRS": "1e-2,1e-1,3e-1,1",
+   "SEEDS": ""
+  },
+  "gpu": "h200",
+  "gpu_gb": 2,
+  "cpus": 2,
+  "mem_gb": 48,
+  "hours": 0.3,
+  "priority": 304,
+  "note": "encw-sn-sel",
+  "after": [
+   "encw-sn-lr1e-2-s0",
+   "encw-sn-lr1e-2-s1",
+   "encw-sn-lr1e-1-s0",
+   "encw-sn-lr1e-1-s1",
+   "encw-sn-lr3e-1-s0",
+   "encw-sn-lr3e-1-s1",
+   "encw-sn-lr1-s0",
+   "encw-sn-lr1-s1"
+  ]
+ },
+ {
+  "id": "encw-dev",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "eval",
+   "DS": "dev",
+   "ARMS": "BiEncoder-1D,SF-ML,SF-ML+LO,SF-ML-Obj,SN-ML,SN-ML+LO,SF-ML-WS,SF-ML-WS+LO,SF-ML-Obj-WS,SN-ML-WS,SN-ML-WS+LO",
+   "CONDS": "v_null",
+   "SWP_EN_ONLY": "1",
+   "EVAL_SEEDS": "0,1",
+   "RES": "prof_prelim2",
+   "WORKERS": "1"
+  },
+  "gpu": "h200",
+  "gpu_gb": 30,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 2,
+  "priority": 300,
+  "note": "encw-dev",
+  "after": [
+   "encw-sf-sel",
+   "encw-obj-sel",
+   "encw-sn-sel"
+  ]
+ },
+ {
+  "id": "encw-vb2_b1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "eval",
+   "DS": "vb2_b1",
+   "ARMS": "BiEncoder-1D,SF-ML,SF-ML+LO,SF-ML-Obj,SN-ML,SN-ML+LO,SF-ML-WS,SF-ML-WS+LO,SF-ML-Obj-WS,SN-ML-WS,SN-ML-WS+LO",
+   "CONDS": "v_null",
+   "SWP_EN_ONLY": "1",
+   "EVAL_SEEDS": "0,1",
+   "RES": "prof_prelim2",
+   "WORKERS": "1",
+   "FLAG": "BiEncoder-1D",
+   "REFS": "SF-ML,SF-ML-WS,SF-ML-WS+LO,SF-ML-Obj-WS,SN-ML,SN-ML-WS,SN-ML-WS+LO,synchformer_lrs3_p0,synchformer_as_p0,stock_syncnet"
+  },
+  "gpu": "h200",
+  "gpu_gb": 30,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 2,
+  "priority": 300,
+  "note": "encw-vb2_b1",
+  "after": [
+   "encw-sf-sel",
+   "encw-obj-sel",
+   "encw-sn-sel"
+  ]
+ },
+ {
+  "id": "encw-zeroshot_6lang",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "eval",
+   "DS": "zeroshot_6lang",
+   "ARMS": "BiEncoder-1D,SF-ML,SF-ML+LO,SF-ML-Obj,SN-ML,SN-ML+LO,SF-ML-WS,SF-ML-WS+LO,SF-ML-Obj-WS,SN-ML-WS,SN-ML-WS+LO",
+   "CONDS": "v_null",
+   "SWP_EN_ONLY": "1",
+   "EVAL_SEEDS": "0,1",
+   "RES": "prof_prelim2",
+   "WORKERS": "1",
+   "FLAG": "BiEncoder-1D",
+   "REFS": "SF-ML,SF-ML-WS,SF-ML-WS+LO,SF-ML-Obj-WS,SN-ML,SN-ML-WS,SN-ML-WS+LO,synchformer_lrs3_p0,synchformer_as_p0,stock_syncnet"
+  },
+  "gpu": "h200",
+  "gpu_gb": 30,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 2,
+  "priority": 300,
+  "note": "encw-zeroshot_6lang",
+  "after": [
+   "encw-sf-sel",
+   "encw-obj-sel",
+   "encw-sn-sel"
+  ]
+ }
+]

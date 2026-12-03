@@ -145,3 +145,17 @@ excludes 0 and the point estimate is at least 3 points), on pooled false rejecti
 Learning-rate grid rule (added 3 Dec, after seeing only Split-A validation losses): if the lowest
 validation loss falls at the edge of a grid, the grid is extended by factors of about 3 in that direction
 until the choice is interior. The SyncNet-head grid chose 1e-1, its upper edge, so 3e-1 and 1 were added.
+
+## Amendment, 3 Dec 2026: shift-then-encode training for the Synchformer and SyncNet heads
+
+The first preliminary run showed the Synchformer-style head rejecting about 90% of real Split-B1 clips at
+the 1% rule. `scripts/debug_sfhead.py` traced it: trained on windows sliced from one feature sequence, the
+head finds 5-frame shifts on such slices (about 40% within one frame, as on validation) but not on the
+evaluation candidates, whose audio is shifted as a waveform and then encoded (8-17%). Slicing leaves cues of
+absolute position from the contextual encoders in both windows, and the head matches those. Synchformer
+itself shifts the raw signals before its encoders, so its recipe is shift-then-encode. New arms
+`SF-ML-WS`, `SF-ML-Obj-WS`, `SN-ML-WS` (+LO scoring variants) train on training audio shifted and then
+encoded by MMS (`scripts/extract_shifted_train.py`, 8 offsets per clip drawn once from +-1..15), with
+wrong-speaker windows at the video window's own position. The slicing arms stay in the report. Everything
+else (grids, selection by validation loss, seeds 0-1, clean video, English-only wrong-speaker pairs) is as
+in the first amendment. ArticSync keeps its published recipe.

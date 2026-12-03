@@ -19,9 +19,12 @@ ORDER = [  # (arm, label, family)
     ("SN-ML+LO", "SyncNet head + our score", "syncnet"),
     ("synchformer_lrs3_p0", "Synchformer LRS3, released", "released"),
     ("synchformer_as_p0", "Synchformer AudioSet, released", "released"),
+    ("SN-ML-WS", "SyncNet head, shift-then-encode", "syncnet"),
     ("SF-ML", "Synchformer head", "synchformer"),
     ("SF-ML+LO", "Synchformer head + our score", "synchformer"),
     ("SF-ML-Obj", "Synchformer head + our objective and score", "synchformer"),
+    ("SF-ML-WS", "Synchformer head, shift-then-encode", "synchformer"),
+    ("SF-ML-Obj-WS", "Synchformer head + our objective, shift-then-encode", "synchformer"),
     ("BiEncoder-1D", "ArticSync", "ours"),
 ]
 COLOR = {"ours": "#257de0", "synchformer": "#f47230", "syncnet": "#00b894", "released": "#8c8c8c"}

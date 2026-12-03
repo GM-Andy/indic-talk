@@ -6,6 +6,7 @@
 # MODE=sfext TAG=sf_lrs3|sf_as SHARD=i/k [LIMIT=n] [SETS=..]: Synchformer's own encoder features (GPU).
 # MODE=bilman: build test_bilingual_a.csv (CPU). MODE=feat FMODE=<extract_features mode> CONDS=..: lip + MMS features (GPU).
 # MODE=base DSET=<dataset> JUDGE=<judge> CONDS=..: a published judge on a dataset (scripts/eval_baselines.py, GPU).
+# MODE=shiftext SHARD=i/k: MMS features of shifted training audio, encoded after the shift (GPU).
 # MODE=sfsel ARM=<SF/SN arm> LRS=a,b,c [SEEDS=k]: pick the lr by Split-A validation loss, train more seeds (scripts/select_lr.py).
 # MODE=eval ARMS=a,b,.. DS=dev|vb2_b1|zeroshot_6lang [FLAG=arm] [REFS=a,b] [RES=name]: score arms, paired CIs (GPU).
 set -u
@@ -27,6 +28,8 @@ case "$MODE" in
   sftrain)
     "$PY" -u scripts/train_sfhead.py --work "$WORK" --arm "$ARM" --seeds "$SEED" --lr "${LR:-1.5e-4}" --tag="${TAG:-}" \
       --steps "${STEPS:-6000}" 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/train.log"; rc=${PIPESTATUS[0]} ;;
+  shiftext)
+    "$PY" -u scripts/extract_shifted_train.py --work "$WORK" --shard "$SHARD" --limit "${LIMIT:-0}" 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/shiftext.log"; rc=${PIPESTATUS[0]} ;;
   sfsel)
     "$PY" -u scripts/select_lr.py --work "$WORK" --arm "$ARM" --lrs "$LRS" --seeds "${SEEDS:-}" --steps "${STEPS:-6000}" ${REDO:+--redo} 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/sfsel.log"; rc=${PIPESTATUS[0]} ;;
   eval)

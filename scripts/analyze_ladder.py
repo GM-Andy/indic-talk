@@ -22,6 +22,13 @@ LADDER = [  # (step name, from arm, to arm): positive = the step lowers false re
     ("all of ArticSync vs Synchformer head", "SF-ML", "BiEncoder-1D"),
     ("scoring (SyncNet head)", "SN-ML", "SN-ML+LO"),
     ("all of ArticSync vs SyncNet head", "SN-ML", "BiEncoder-1D"),
+    ("scoring (Synchformer head, shift-then-encode)", "SF-ML-WS", "SF-ML-WS+LO"),
+    ("objective (Synchformer head, shift-then-encode)", "SF-ML-WS+LO", "SF-ML-Obj-WS"),
+    ("architecture (shift-then-encode baseline)", "SF-ML-Obj-WS", "BiEncoder-1D"),
+    ("all of ArticSync vs Synchformer head, shift-then-encode", "SF-ML-WS", "BiEncoder-1D"),
+    ("all of ArticSync vs SyncNet head, shift-then-encode", "SN-ML-WS", "BiEncoder-1D"),
+    ("shift-then-encode vs slicing (Synchformer head)", "SF-ML", "SF-ML-WS"),
+    ("shift-then-encode vs slicing (SyncNet head)", "SN-ML", "SN-ML-WS"),
     ("retrained vs released Synchformer (LRS3)", "synchformer_lrs3_p0", "SF-ML"),
     ("retrained vs released SyncNet", "stock_syncnet", "SN-ML"),
 ]
@@ -73,7 +80,7 @@ def main():
     ap.add_argument("--dir", required=True, help="folder with clip_scores_*.csv")
     ap.add_argument("--ds", required=True)
     ap.add_argument("--cond", default="v_null")
-    ap.add_argument("--arms", default="BiEncoder-1D,SF-ML,SF-ML+LO,SF-ML-Obj,SN-ML,SN-ML+LO,synchformer_lrs3_p0,synchformer_as_p0,stock_syncnet")
+    ap.add_argument("--arms", default="BiEncoder-1D,SF-ML,SF-ML+LO,SF-ML-Obj,SN-ML,SN-ML+LO,SF-ML-WS,SF-ML-WS+LO,SF-ML-Obj-WS,SN-ML-WS,SN-ML-WS+LO,synchformer_lrs3_p0,synchformer_as_p0,stock_syncnet")
     ap.add_argument("--n_boot", type=int, default=1000)
     ap.add_argument("--out", default="")
     args = ap.parse_args()
@@ -82,6 +89,7 @@ def main():
 
     tabs = {a: load_arm(d, args.ds, a, args.cond) for a in args.arms.split(",")}
     tabs = {a: t for a, t in tabs.items() if t is not None}
+    print(f"arms found: {list(tabs)}", flush=True)
     common = set.intersection(*(set(t.index) for t in tabs.values()))
     tabs = {a: t.loc[sorted(common)] for a, t in tabs.items()}
     ref = next(iter(tabs.values()))

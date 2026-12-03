@@ -49,6 +49,11 @@ SF_ARMS = {
 }
 SF_ARMS["SF-ML-Obj"] = dict(arch="sfhead", lips="both", speech="mms", obj="ours", n_null=1, score="lo")
 SF_ARMS["SN-ML"] = dict(arch="snhead", lips="both", speech="mms")
+# Shift-then-encode variants (Synchformer shifts raw signals before its encoders): shifted audio comes from
+# scripts/extract_shifted_train.py, and wrong-speaker windows are taken at the same position as the video,
+# as at evaluation. This removes the position cue that slicing one feature sequence leaves in both windows.
+for _b in ("SF-ML", "SF-ML-Obj", "SN-ML"):
+    SF_ARMS[_b + "-WS"] = dict(SF_ARMS[_b], wshift=True)
 KS_SHIFT = np.array([-12, -10, -8, -7, -6, -5, -4, -3, 3, 4, 5, 6, 7, 8, 10, 12])  # as scripts/train.py
 SN_SHIFT_MAX = 50  # SyncNet negatives: audio shifted at random by up to 2 s
 for _name, _c in SF_ARMS.items():
@@ -61,7 +66,7 @@ def lip_dim(cfg: dict) -> int:
     return cfg.get("dim_vtp", 512) + (768 if cfg["use_mvsr"] else 0)
 
 
-def load_pools(wdir: Path, lips: str, speech: str, feats: str = "native") -> dict:
+def load_pools(wdir: Path, lips: str, speech: str, feats: str = "native", wshift: bool = False) -> dict:
     a3 = wdir / "articsync_v3"
     df = pd.read_csv(a3 / "manifests/train_split_a.csv", dtype=str)
     assert_split_a_only(df["speaker_id"].unique(), "train_split_a")
@@ -88,13 +93,21 @@ def load_pools(wdir: Path, lips: str, speech: str, feats: str = "native") -> dic
         T = min(len(z["mvsr_clean"]), len(z["vtp_clean"]), len(a))
         if T < 60:  # same minimum as scripts/train.py (WIN_L + 4)
             continue
+        sh = {}
+        if wshift:
+            sp = a3 / "feats_shift/mms" / r.cache_dir / f"{r.uid}.npz"
+            if not sp.exists():
+                miss += 1
+                continue
+            zs = np.load(sp)
+            sh = {int(k[4:]): zs[k][:T].astype(np.float16) for k in zs.files}
 
         def lip(kind):
             parts = ([z[f"mvsr_{kind}"][:T]] if lips == "both" else []) + [z[f"vtp_{kind}"][:T]]
             return np.concatenate(parts, axis=1).astype(np.float16)
 
         pools["val" if r.split == "val" else "train"][r.lang].append(
-            dict(T=T, v_clean=lip("clean"), v_aug=lip("aug"), a=a[:T].astype(np.float16)))
+            dict(T=T, v_clean=lip("clean"), v_aug=lip("aug"), a=a[:T].astype(np.float16), sh=sh))
     print(f"[pools lips={lips} speech={speech}] train={ {k: len(v) for k, v in pools['train'].items()} } "
           f"val={ {k: len(v) for k, v in pools['val'].items()} } missing speech={miss}", flush=True)
     return pools
@@ -110,10 +123,17 @@ def sample_batch(pool: dict, langs, rng: np.random.Generator, bs: int, dev: str,
         for idx in rng.integers(0, len(items), size=n):
             c = items[idx]
             T = c["T"]
+            src = c["v_aug"] if (aug and rng.random() < 0.5) else c["v_clean"]
+            if c["sh"]:  # shift-then-encode: offsets from the stored set plus 0, window at the same position
+                k = int(rng.choice([0] + list(c["sh"])))
+                s = int(rng.integers(0, T - WIN + 1))
+                vs.append(src[s : s + WIN])
+                as_.append((c["a"] if k == 0 else c["sh"][k])[s : s + WIN])
+                ys.append(k + MAX_LAG)
+                continue
             kmax = min(MAX_LAG, T - WIN)
             k = int(rng.integers(-kmax, kmax + 1))
             s = int(rng.integers(max(0, k), T - WIN + min(0, k) + 1))
-            src = c["v_aug"] if (aug and rng.random() < 0.5) else c["v_clean"]
             vs.append(src[s : s + WIN])
             as_.append(c["a"][s - k : s - k + WIN])  # audio delayed by k frames, as shift_audio_f32(+k)
             ys.append(k + MAX_LAG)
@@ -127,35 +147,53 @@ def sample_batch_ours(pool: dict, langs, rng: np.random.Generator, bs: int, dev:
     per = [bs // len(langs)] * len(langs)
     for i in range(bs - sum(per)):
         per[i] += 1
-    vs, a0, ash, ks = [], [], [], []
+    vs, a0, ash, ks, starts, items_used = [], [], [], [], [], []
     for lg, n in zip(langs, per):
         items = pool[lg]
         for idx in rng.integers(0, len(items), size=n):
             c = items[idx]
             T = c["T"]
-            cands = KS_SHIFT[np.abs(KS_SHIFT) <= T - WIN]
-            k = int(rng.choice(cands))
-            s = int(rng.integers(max(0, k), T - WIN + min(0, k) + 1))
             src = c["v_aug"] if (aug and rng.random() < 0.5) else c["v_clean"]
+            if c["sh"]:  # shift-then-encode; |k| >= 3 as KS_SHIFT
+                k = int(rng.choice([x for x in c["sh"] if abs(x) >= 3] or list(c["sh"])))
+                s = int(rng.integers(0, T - WIN + 1))
+                sh_win = c["sh"][k][s : s + WIN]
+            else:
+                cands = KS_SHIFT[np.abs(KS_SHIFT) <= T - WIN]
+                k = int(rng.choice(cands))
+                s = int(rng.integers(max(0, k), T - WIN + min(0, k) + 1))
+                sh_win = c["a"][s - k : s - k + WIN]
             vs.append(src[s : s + WIN])
             a0.append(c["a"][s : s + WIN])
-            ash.append(c["a"][s - k : s - k + WIN])
+            ash.append(sh_win)
             ks.append(k)
+            starts.append(s)
+            items_used.append(c)
     perm, off = [], 0
     for n in per:  # same-language wrong-speaker audio, as scripts/train.py (roll by 1 and by 2)
         perm.extend(list(np.roll(np.arange(off, off + n), 1)))
         off += n
     to = lambda x: torch.from_numpy(np.stack(x)).to(dev).float()
     p1 = torch.tensor(perm, device=dev)
+    if items_used and items_used[0]["sh"]:
+        # wrong-speaker audio at the video window's own position (as evaluation donors), not the donor's window
+        def at_pos(j, s):
+            c = items_used[j]
+            s2 = min(s, c["T"] - WIN)
+            return c["a"][s2 : s2 + WIN]
+        sw1 = [at_pos(perm[i], starts[i]) for i in range(len(perm))]
+        perm2 = list(np.array(perm)[np.roll(np.arange(len(perm)), 1)])
+        sw2 = [at_pos(perm2[i], starts[i]) for i in range(len(perm))]
+        return to(vs), to(a0), to(ash), torch.tensor(ks, device=dev), p1, to(sw1), to(sw2)
     return to(vs), to(a0), to(ash), torch.tensor(ks, device=dev), p1
 
 
-def loss_ours(head, v, a0, ash, ks, p1, d_in=1, d_out=3):
+def loss_ours(head, v, a0, ash, ks, p1, sw1=None, sw2=None, d_in=1, d_out=3):
     """Clip-level terms of articsync/losses.py (posterior CE over 31 lags + no-sync, log-odds BCE and tail guard),
     same weights. The frame-level InfoNCE needs per-frame embeddings, which this head has not, and the
     degraded-view term is left out to keep the run cheap; both are noted in the write-up."""
     B, M = v.shape[0], MAX_LAG
-    a_sw, a_sw2 = a0[p1], a0[torch.roll(p1, 1)]
+    a_sw, a_sw2 = (a0[p1], a0[torch.roll(p1, 1)]) if sw1 is None else (sw1, sw2)
     lg = head(torch.cat([v, v, v, v]), torch.cat([a0, ash, a_sw, a_sw2])).float()
     l_pos, l_sh, l_sw, l_sw2 = lg.split(B)
     lp = lambda x: torch.log_softmax(x, -1)
@@ -194,6 +232,15 @@ def sample_batch_sn(pool: dict, langs, rng: np.random.Generator, bs: int, dev: s
             T = c["T"]
             neg = rng.random() < 0.5
             k = 0
+            if c["sh"]:  # shift-then-encode negatives (|k| >= 3 of the stored offsets), same position
+                src = c["v_aug"] if (aug and rng.random() < 0.5) else c["v_clean"]
+                s = int(rng.integers(0, T - SN_WIN + 1))
+                if neg:
+                    k = int(rng.choice([x for x in c["sh"] if abs(x) >= 3] or list(c["sh"])))
+                vs.append(src[s : s + SN_WIN])
+                as_.append((c["sh"][k] if neg else c["a"])[s : s + SN_WIN])
+                ys.append(0.0 if neg else 1.0)
+                continue
             if neg:
                 kmax = min(SN_SHIFT_MAX, T - SN_WIN)
                 k = int(rng.integers(3, kmax + 1)) * (1 if rng.random() < 0.5 else -1)
@@ -230,7 +277,7 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     cfg = dict(SF_ARMS[args.arm], lr=args.lr, steps=args.steps, bs=args.bs)
-    pools = load_pools(wdir, cfg["lips"], cfg["speech"], cfg.get("feats", "native"))
+    pools = load_pools(wdir, cfg["lips"], cfg["speech"], cfg.get("feats", "native"), cfg.get("wshift", False))
     name = args.arm + args.tag
 
     for seed in (int(s) for s in args.seeds.split(",")):
