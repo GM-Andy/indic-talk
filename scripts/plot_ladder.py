@@ -24,6 +24,7 @@ ORDER = [  # (arm, label, family)
     ("SF-ML+LO", "Synchformer head + our score", "synchformer"),
     ("SF-ML-Obj", "Synchformer head + our objective and score", "synchformer"),
     ("SF-ML-WS", "Synchformer head, shift-then-encode", "synchformer"),
+    ("SF-ML-WS2", "Synchformer head, two-stage recipe", "synchformer"),
     ("SF-ML-Obj-WS", "Synchformer head + our objective, shift-then-encode", "synchformer"),
     ("BiEncoder-1D", "ArticSync", "ours"),
 ]

@@ -34,7 +34,7 @@ sys.path.insert(0, str(ROOT))
 from articsync.data import assert_split_a_only
 from articsync.losses import multi_positive_ce
 from articsync.model import bayesian_posterior_log_odds
-from articsync.sfhead import MAX_LAG, SyncTransformerHead
+from articsync.sfhead import MAX_LAG, N_EMBD as N_EMBD_SF, SyncTransformerHead
 from articsync.snhead import SN_WIN, SyncNetHead, contrastive_loss
 
 WIN = 50
@@ -54,12 +54,21 @@ SF_ARMS["SN-ML"] = dict(arch="snhead", lips="both", speech="mms")
 # as at evaluation. This removes the position cue that slicing one feature sequence leaves in both windows.
 for _b in ("SF-ML", "SF-ML-Obj", "SN-ML"):
     SF_ARMS[_b + "-WS"] = dict(SF_ARMS[_b], wshift=True)
+# Synchformer's full two-stage recipe on our encoders: stage 1 aligns the audio and visual streams with a
+# segment-level contrastive loss (Synchformer pre-trains its segment encoders this way before the
+# synchronisation module), stage 2 trains offset classification. Without stage 1 the offset head never learns
+# audio-visual correspondence here: it predicts offset 0 for wrong-speaker audio as often as for in-sync audio
+# (scripts/debug_sf_scores.py). Training windows also stay clear of the clip edges, where the zero padding
+# of a shifted waveform gives the offset away from the audio alone.
+SF_ARMS["SF-ML-WS2"] = dict(SF_ARMS["SF-ML"], wshift=True, stage1=2000, edge=MAX_LAG)
 KS_SHIFT = np.array([-12, -10, -8, -7, -6, -5, -4, -3, 3, 4, 5, 6, 7, 8, 10, 12])  # as scripts/train.py
 SN_SHIFT_MAX = 50  # SyncNet negatives: audio shifted at random by up to 2 s
 for _name, _c in SF_ARMS.items():
     _c.update(langs=("en", "ja", "hi"), use_vtp=True, use_mvsr=_c["lips"] == "both", win=WIN, max_lag=MAX_LAG)
     _c.setdefault("score", "native")
 DIM_A = 1024
+EDGE = 0  # frames kept clear of each clip edge in shift-then-encode windows (set from cfg["edge"])
+SEG = 16  # Synchformer segment: 0.64 s = 16 frames at 25 fps
 
 
 def lip_dim(cfg: dict) -> int:
@@ -131,7 +140,8 @@ def sample_batch(pool: dict, langs, rng: np.random.Generator, bs: int, dev: str,
             src = c["v_aug"] if (aug and rng.random() < 0.5) else c["v_clean"]
             if c["sh"]:  # shift-then-encode: offsets from the stored set plus 0, window at the same position
                 k = int(rng.choice([0] + list(c["sh"])))
-                s = int(rng.integers(0, T - WIN + 1))
+                e = EDGE if T - WIN - 2 * EDGE >= 0 else 0
+                s = int(rng.integers(e, T - WIN - e + 1))
                 vs.append(src[s : s + WIN])
                 as_.append((c["a"] if k == 0 else c["sh"][k])[s : s + WIN])
                 ys.append(k + MAX_LAG)
@@ -264,6 +274,51 @@ def build_head(cfg: dict):
     return SyncTransformerHead(lip_dim(cfg), cfg.get("dim_a", DIM_A), win=WIN, n_null=cfg.get("n_null", 0))
 
 
+def segment_infonce(head, v: torch.Tensor, a: torch.Tensor, logit_scale: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    """Synchformer stage 1 on our features: in-sync windows are cut into SEG-frame segments, each stream's
+    projected tokens are mean-pooled per segment, and a symmetric InfoNCE matches every visual segment to its own
+    audio segment against all other segments in the batch (other times of the same clip and other clips)."""
+    B, Wn = v.shape[0], (v.shape[1] // SEG) * SEG
+    zv = head.vis_in_lnorm(head.vproj(v[:, :Wn])).view(B, -1, SEG, N_EMBD_SF).mean(2).reshape(-1, N_EMBD_SF)
+    za = head.aud_in_lnorm(head.aproj(a[:, :Wn])).view(B, -1, SEG, N_EMBD_SF).mean(2).reshape(-1, N_EMBD_SF)
+    zv, za = F.normalize(zv.float(), dim=-1), F.normalize(za.float(), dim=-1)
+    lg = logit_scale.exp().clamp(max=100) * zv @ za.t()
+    y = torch.arange(len(lg), device=lg.device)
+    return 0.5 * (F.cross_entropy(lg, y) + F.cross_entropy(lg.t(), y)), (lg.argmax(1) == y).float().mean()
+
+
+def run_stage1(head, pools, cfg, rng, dev, steps: int, bs: int, name: str):
+    """In-sync windows only (k = 0); AdamW at 1e-3 on the projections and their LayerNorms, cosine decay."""
+    params = [p for n, p in head.named_parameters() if n.split(".")[0] in ("vproj", "aproj", "vis_in_lnorm", "aud_in_lnorm")]
+    logit_scale = torch.nn.Parameter(torch.tensor(float(np.log(1 / 0.07)), device=dev))
+    opt = torch.optim.AdamW(params + [logit_scale], lr=1e-3, weight_decay=0.01)
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda st: min(1.0, (st + 1) / 200) * 0.5 * (1 + np.cos(np.pi * min(st, steps) / steps)))
+    rng_va = np.random.default_rng(4242)
+
+    def insync(pool, r, n):
+        v, a, y = sample_batch(pool, cfg["langs"], r, n, dev)
+        keep = y == MAX_LAG
+        return v[keep], a[keep]
+
+    val = [insync(pools["val"], rng_va, 256) for _ in range(4)]
+    t0 = time.time()
+    for st in range(1, steps + 1):
+        head.train()
+        v, a = insync(pools["train"], rng, bs * 6)  # about 1 in 9 sampled windows is in sync
+        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=(dev == "cuda")):
+            loss, _ = segment_infonce(head, v, a, logit_scale)
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        opt.step()
+        sched.step()
+        if st % 500 == 0 or st == steps:
+            head.eval()
+            with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16, enabled=(dev == "cuda")):
+                r = [segment_infonce(head, *vb, logit_scale) for vb in val]
+            print(f"  [{name} stage1] step {st} train {loss.item():.3f} val {np.mean([x[0].item() for x in r]):.3f} "
+                  f"top1 {np.mean([x[1].item() for x in r]):.3f} ({time.time()-t0:.0f}s)", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--work", default=os.environ.get("WORK", "work"))
@@ -293,6 +348,10 @@ def main():
         torch.manual_seed(seed)
         rng_tr, rng_va = np.random.default_rng(1000 + seed), np.random.default_rng(9999)
         head = build_head(cfg).to(dev)
+        global EDGE
+        EDGE = int(cfg.get("edge", 0))
+        if cfg.get("stage1"):
+            run_stage1(head, pools, cfg, np.random.default_rng(500 + seed), dev, int(cfg["stage1"]), args.bs, name)
         sn, ours = cfg["arch"] == "snhead", cfg.get("obj") == "ours"
         if sn:  # SyncNet: SGD with momentum, learning rate decaying log-linearly from lr to lr/100
             opt = torch.optim.SGD(head.parameters(), lr=args.lr, momentum=0.9, weight_decay=5e-4)

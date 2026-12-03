@@ -27,6 +27,9 @@ LADDER = [  # (step name, from arm, to arm): positive = the step lowers false re
     ("architecture (shift-then-encode baseline)", "SF-ML-Obj-WS", "BiEncoder-1D"),
     ("all of ArticSync vs Synchformer head, shift-then-encode", "SF-ML-WS", "BiEncoder-1D"),
     ("all of ArticSync vs SyncNet head, shift-then-encode", "SN-ML-WS", "BiEncoder-1D"),
+    ("objective (Synchformer two-stage recipe)", "SF-ML-WS2", "SF-ML-Obj-WS"),
+    ("all of ArticSync vs Synchformer two-stage recipe", "SF-ML-WS2", "BiEncoder-1D"),
+    ("stage-1 alignment (Synchformer head)", "SF-ML-WS", "SF-ML-WS2"),
     ("shift-then-encode vs slicing (Synchformer head)", "SF-ML", "SF-ML-WS"),
     ("shift-then-encode vs slicing (SyncNet head)", "SN-ML", "SN-ML-WS"),
     ("retrained vs released Synchformer (LRS3)", "synchformer_lrs3_p0", "SF-ML"),
@@ -80,7 +83,7 @@ def main():
     ap.add_argument("--dir", required=True, help="folder with clip_scores_*.csv")
     ap.add_argument("--ds", required=True)
     ap.add_argument("--cond", default="v_null")
-    ap.add_argument("--arms", default="BiEncoder-1D,SF-ML,SF-ML+LO,SF-ML-Obj,SN-ML,SN-ML+LO,SF-ML-WS,SF-ML-WS+LO,SF-ML-Obj-WS,SN-ML-WS,SN-ML-WS+LO,synchformer_lrs3_p0,synchformer_as_p0,stock_syncnet")
+    ap.add_argument("--arms", default="BiEncoder-1D,SF-ML,SF-ML+LO,SF-ML-Obj,SN-ML,SN-ML+LO,SF-ML-WS,SF-ML-WS+LO,SF-ML-Obj-WS,SN-ML-WS,SN-ML-WS+LO,SF-ML-WS2,SF-ML-WS2+LO,synchformer_lrs3_p0,synchformer_as_p0,stock_syncnet")
     ap.add_argument("--n_boot", type=int, default=1000)
     ap.add_argument("--out", default="")
     args = ap.parse_args()

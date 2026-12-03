@@ -1,0 +1,257 @@
+[
+ {
+  "id": "encw4-sf-lr5e-5-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-WS2",
+   "SEED": "0",
+   "LR": "5e-5",
+   "TAG": "-lr5e-5"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 2.0,
+  "priority": 340,
+  "note": "Synchformer two-stage recipe (segment contrastive, then offsets), edge-safe windows",
+  "after": []
+ },
+ {
+  "id": "encw4-sf-lr5e-5-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-WS2",
+   "SEED": "1",
+   "LR": "5e-5",
+   "TAG": "-lr5e-5"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 2.0,
+  "priority": 340,
+  "note": "Synchformer two-stage recipe (segment contrastive, then offsets), edge-safe windows",
+  "after": []
+ },
+ {
+  "id": "encw4-sf-lr1.5e-4-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-WS2",
+   "SEED": "0",
+   "LR": "1.5e-4",
+   "TAG": "-lr1.5e-4"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 2.0,
+  "priority": 340,
+  "note": "Synchformer two-stage recipe (segment contrastive, then offsets), edge-safe windows",
+  "after": []
+ },
+ {
+  "id": "encw4-sf-lr1.5e-4-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-WS2",
+   "SEED": "1",
+   "LR": "1.5e-4",
+   "TAG": "-lr1.5e-4"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 2.0,
+  "priority": 340,
+  "note": "Synchformer two-stage recipe (segment contrastive, then offsets), edge-safe windows",
+  "after": []
+ },
+ {
+  "id": "encw4-sf-lr4.5e-4-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-WS2",
+   "SEED": "0",
+   "LR": "4.5e-4",
+   "TAG": "-lr4.5e-4"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 2.0,
+  "priority": 340,
+  "note": "Synchformer two-stage recipe (segment contrastive, then offsets), edge-safe windows",
+  "after": []
+ },
+ {
+  "id": "encw4-sf-lr4.5e-4-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-WS2",
+   "SEED": "1",
+   "LR": "4.5e-4",
+   "TAG": "-lr4.5e-4"
+  },
+  "gpu": "h200",
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 2.0,
+  "priority": 340,
+  "note": "Synchformer two-stage recipe (segment contrastive, then offsets), edge-safe windows",
+  "after": []
+ },
+ {
+  "id": "encw4-sf-sel",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "MKL_NUM_THREADS": "2",
+   "MODE": "sfsel",
+   "ARM": "SF-ML-WS2",
+   "LRS": "5e-5,1.5e-4,4.5e-4",
+   "SEEDS": ""
+  },
+  "gpu": "h200",
+  "gpu_gb": 2,
+  "cpus": 2,
+  "mem_gb": 48,
+  "hours": 0.3,
+  "priority": 340,
+  "note": "encw-sf-sel",
+  "after": [
+   "encw4-sf-lr5e-5-s0",
+   "encw4-sf-lr5e-5-s1",
+   "encw4-sf-lr1.5e-4-s0",
+   "encw4-sf-lr1.5e-4-s1",
+   "encw4-sf-lr4.5e-4-s0",
+   "encw4-sf-lr4.5e-4-s1"
+  ]
+ },
+ {
+  "id": "encw4-dev",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "eval",
+   "DS": "dev",
+   "ARMS": "SF-ML-WS2,SF-ML-WS2+LO",
+   "CONDS": "v_null",
+   "SWP_EN_ONLY": "1",
+   "EVAL_SEEDS": "0,1",
+   "RES": "prof_prelim4",
+   "WORKERS": "1"
+  },
+  "gpu": "h200",
+  "gpu_gb": 30,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 2,
+  "priority": 340,
+  "note": "encw-dev",
+  "after": [
+   "encw4-sf-sel"
+  ]
+ },
+ {
+  "id": "encw4-vb2_b1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "eval",
+   "DS": "vb2_b1",
+   "ARMS": "SF-ML-WS2,SF-ML-WS2+LO",
+   "CONDS": "v_null",
+   "SWP_EN_ONLY": "1",
+   "EVAL_SEEDS": "0,1",
+   "RES": "prof_prelim4",
+   "WORKERS": "1",
+   "FLAG": "BiEncoder-1D",
+   "REFS": "SF-ML,SF-ML-WS,SF-ML-WS+LO,SF-ML-Obj-WS,SN-ML,SN-ML-WS,SN-ML-WS+LO,synchformer_lrs3_p0,synchformer_as_p0,stock_syncnet"
+  },
+  "gpu": "h200",
+  "gpu_gb": 30,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 2,
+  "priority": 340,
+  "note": "encw-vb2_b1",
+  "after": [
+   "encw4-sf-sel"
+  ]
+ },
+ {
+  "id": "encw4-zeroshot_6lang",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "eval",
+   "DS": "zeroshot_6lang",
+   "ARMS": "SF-ML-WS2,SF-ML-WS2+LO",
+   "CONDS": "v_null",
+   "SWP_EN_ONLY": "1",
+   "EVAL_SEEDS": "0,1",
+   "RES": "prof_prelim4",
+   "WORKERS": "1",
+   "FLAG": "BiEncoder-1D",
+   "REFS": "SF-ML,SF-ML-WS,SF-ML-WS+LO,SF-ML-Obj-WS,SN-ML,SN-ML-WS,SN-ML-WS+LO,synchformer_lrs3_p0,synchformer_as_p0,stock_syncnet"
+  },
+  "gpu": "h200",
+  "gpu_gb": 30,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 2,
+  "priority": 340,
+  "note": "encw-zeroshot_6lang",
+  "after": [
+   "encw4-sf-sel"
+  ]
+ }
+]
