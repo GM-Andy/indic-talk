@@ -60,6 +60,37 @@ if [ "$STEP" = fetchall ]; then
   "$WORK/envs/indicsync2/bin/python" -c "import pyarrow; print('pyarrow', pyarrow.__version__)"
   ls -la "$D" | head; du -sh "$D"; exit 0
 fi
+if [ "$STEP" = tokcheck ]; then
+  TF=$WORK/cache/huggingface/token; [ -s "$TF" ] && echo "token file present" || echo "no token file"
+  [ -s "$TF" ] || exit 0
+  HDR=$(mktemp "$WORK/cache/.hfhdr.XXXXXX"); chmod 600 "$HDR"; trap 'rm -f "$HDR"' EXIT
+  printf 'Authorization: Bearer %s\n' "$(tr -d '[:space:]' < "$TF")" > "$HDR"
+  curl -s -o /dev/null -w "gated api %{http_code}\n" -H @"$HDR" https://huggingface.co/api/datasets/TheNHz/ellipsis-lrs3-raw/tree/main/verification
+  curl -sL -r 0-1023 -o /dev/null -w "tar range %{http_code}\n" -H @"$HDR" https://huggingface.co/datasets/TheNHz/ellipsis-lrs3-raw/resolve/main/ainncy/pretrain.00.tar
+  exit 0
+fi
+if [ "$STEP" = sffetch ]; then
+  # Full-face LRS3 pretrain clips for Synchformer's own test list (data/lrs3_test.txt, 5,966 clips) from the gated
+  # mirror TheNHz/ellipsis-lrs3-raw (uncompressed tars pretrain.00..NN, ~1.3 GB each). The mirror holds 89% of
+  # pretrain; 3,821 of the 5,966 test clips are present (checked 3 Dec against verification/pretrain_mp4.lst).
+  # Token: read from $WORK/cache/huggingface/token (placed by Tanmay; never printed or committed).
+  # TARS="00 01 ..." picks the tars for this job (each job stays under the login time cap).
+  TF=$WORK/cache/huggingface/token; [ -s "$TF" ] || { echo "no token at \$WORK/cache/huggingface/token"; exit 3; }
+  HDR=$(mktemp "$WORK/cache/.hfhdr.XXXXXX"); chmod 600 "$HDR"; trap 'rm -f "$HDR"' EXIT
+  printf 'Authorization: Bearer %s\n' "$(tr -d '[:space:]' < "$TF")" > "$HDR"   # header from a file: not visible in ps
+  SFL=$WORK/software/Synchformer/data/lrs3_test.txt
+  mkdir -p "$D/sf"; sed -E 's#\r##; s#$#.*#' "$SFL" > "$D/sf/patterns.txt"
+  R=https://huggingface.co/datasets/TheNHz/ellipsis-lrs3-raw/resolve/main/ainncy
+  for i in ${TARS:?set TARS}; do
+    [ -f "$D/sf/.done_$i" ] && { echo "tar $i done"; continue; }
+    curl -sL --retry 5 -H @"$HDR" "$R/pretrain.$i.tar" \
+      | tar -x -C "$D/sf" --wildcards -T "$D/sf/patterns.txt" 2>>"$D/sf/tar_$i.err"
+    rc=("${PIPESTATUS[@]}")   # tar fails on every pattern absent from this tar; trust curl's exit status
+    [ "${rc[0]}" = 0 ] && touch "$D/sf/.done_$i"
+    echo "tar $i: curl ${rc[0]} clips so far $(find "$D/sf/pretrain" -name '*.mp4' 2>/dev/null | wc -l)"
+  done
+  du -sh "$D/sf"; ls "$D/sf"/.done_* | wc -l; exit 0
+fi
 if [ "$STEP" = fetch ]; then
   TL=${TESTLIST:?set TESTLIST to the LRS3 test list path}
   sed -E 's#^(test/)?##; s#/#_#; s#\.mp4$##' "$TL" | sort -u > "$D/test_ids.txt"
