@@ -30,6 +30,9 @@ case "$MODE" in
       --steps "${STEPS:-6000}" 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/train.log"; rc=${PIPESTATUS[0]} ;;
   shiftext)
     "$PY" -u scripts/extract_shifted_train.py --work "$WORK" --shard "$SHARD" --limit "${LIMIT:-0}" 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/shiftext.log"; rc=${PIPESTATUS[0]} ;;
+  rmws)  # remove shift-then-encode checkpoints made before the training features were complete
+    ls "$WORK"/articsync_v3/checkpoints/*-WS* 2>/dev/null | tee "$OUT/removed.txt"
+    rm -f "$WORK"/articsync_v3/checkpoints/*-WS*; rc=0 ;;
   sfsel)
     "$PY" -u scripts/select_lr.py --work "$WORK" --arm "$ARM" --lrs "$LRS" --seeds "${SEEDS:-}" --steps "${STEPS:-6000}" ${REDO:+--redo} 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/sfsel.log"; rc=${PIPESTATUS[0]} ;;
   eval)

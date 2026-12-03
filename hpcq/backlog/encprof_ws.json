@@ -1,6 +1,6 @@
 [
  {
-  "id": "encw-ext-0",
+  "id": "encw2-ext-0",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -20,7 +20,7 @@
   "after": []
  },
  {
-  "id": "encw-ext-1",
+  "id": "encw2-ext-1",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -40,7 +40,7 @@
   "after": []
  },
  {
-  "id": "encw-ext-2",
+  "id": "encw2-ext-2",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -60,7 +60,7 @@
   "after": []
  },
  {
-  "id": "encw-ext-3",
+  "id": "encw2-ext-3",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -80,7 +80,7 @@
   "after": []
  },
  {
-  "id": "encw-sf-lr5e-5-s0",
+  "id": "encw2-sf-lr5e-5-s0",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -101,14 +101,11 @@
   "priority": 305,
   "note": "encw-sf-lr5e-5-s0",
   "after": [
-   "encw-ext-0",
-   "encw-ext-1",
-   "encw-ext-2",
-   "encw-ext-3"
+   "encw2-rmws"
   ]
  },
  {
-  "id": "encw-sf-lr5e-5-s1",
+  "id": "encw2-sf-lr5e-5-s1",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -129,14 +126,11 @@
   "priority": 305,
   "note": "encw-sf-lr5e-5-s1",
   "after": [
-   "encw-ext-0",
-   "encw-ext-1",
-   "encw-ext-2",
-   "encw-ext-3"
+   "encw2-rmws"
   ]
  },
  {
-  "id": "encw-sf-lr1.5e-4-s0",
+  "id": "encw2-sf-lr1.5e-4-s0",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -157,14 +151,11 @@
   "priority": 305,
   "note": "encw-sf-lr1.5e-4-s0",
   "after": [
-   "encw-ext-0",
-   "encw-ext-1",
-   "encw-ext-2",
-   "encw-ext-3"
+   "encw2-rmws"
   ]
  },
  {
-  "id": "encw-sf-lr1.5e-4-s1",
+  "id": "encw2-sf-lr1.5e-4-s1",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -185,14 +176,11 @@
   "priority": 305,
   "note": "encw-sf-lr1.5e-4-s1",
   "after": [
-   "encw-ext-0",
-   "encw-ext-1",
-   "encw-ext-2",
-   "encw-ext-3"
+   "encw2-rmws"
   ]
  },
  {
-  "id": "encw-sf-lr4.5e-4-s0",
+  "id": "encw2-sf-lr4.5e-4-s0",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -213,14 +201,11 @@
   "priority": 305,
   "note": "encw-sf-lr4.5e-4-s0",
   "after": [
-   "encw-ext-0",
-   "encw-ext-1",
-   "encw-ext-2",
-   "encw-ext-3"
+   "encw2-rmws"
   ]
  },
  {
-  "id": "encw-sf-lr4.5e-4-s1",
+  "id": "encw2-sf-lr4.5e-4-s1",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -241,14 +226,11 @@
   "priority": 305,
   "note": "encw-sf-lr4.5e-4-s1",
   "after": [
-   "encw-ext-0",
-   "encw-ext-1",
-   "encw-ext-2",
-   "encw-ext-3"
+   "encw2-rmws"
   ]
  },
  {
-  "id": "encw-obj-lr5e-5-s0",
+  "id": "encw2-obj-lr5e-5-s0",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -269,14 +251,11 @@
   "priority": 305,
   "note": "encw-obj-lr5e-5-s0",
   "after": [
-   "encw-ext-0",
-   "encw-ext-1",
-   "encw-ext-2",
-   "encw-ext-3"
+   "encw2-rmws"
   ]
  },
  {
-  "id": "encw-obj-lr5e-5-s1",
+  "id": "encw2-obj-lr5e-5-s1",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -297,14 +276,11 @@
   "priority": 305,
   "note": "encw-obj-lr5e-5-s1",
   "after": [
-   "encw-ext-0",
-   "encw-ext-1",
-   "encw-ext-2",
-   "encw-ext-3"
+   "encw2-rmws"
   ]
  },
  {
-  "id": "encw-obj-lr1.5e-4-s0",
+  "id": "encw2-obj-lr1.5e-4-s0",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -325,14 +301,11 @@
   "priority": 305,
   "note": "encw-obj-lr1.5e-4-s0",
   "after": [
-   "encw-ext-0",
-   "encw-ext-1",
-   "encw-ext-2",
-   "encw-ext-3"
+   "encw2-rmws"
   ]
  },
  {
-  "id": "encw-obj-lr1.5e-4-s1",
+  "id": "encw2-obj-lr1.5e-4-s1",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -353,14 +326,11 @@
   "priority": 305,
   "note": "encw-obj-lr1.5e-4-s1",
   "after": [
-   "encw-ext-0",
-   "encw-ext-1",
-   "encw-ext-2",
-   "encw-ext-3"
+   "encw2-rmws"
   ]
  },
  {
-  "id": "encw-obj-lr4.5e-4-s0",
+  "id": "encw2-obj-lr4.5e-4-s0",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -381,14 +351,11 @@
   "priority": 305,
   "note": "encw-obj-lr4.5e-4-s0",
   "after": [
-   "encw-ext-0",
-   "encw-ext-1",
-   "encw-ext-2",
-   "encw-ext-3"
+   "encw2-rmws"
   ]
  },
  {
-  "id": "encw-obj-lr4.5e-4-s1",
+  "id": "encw2-obj-lr4.5e-4-s1",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -409,14 +376,11 @@
   "priority": 305,
   "note": "encw-obj-lr4.5e-4-s1",
   "after": [
-   "encw-ext-0",
-   "encw-ext-1",
-   "encw-ext-2",
-   "encw-ext-3"
+   "encw2-rmws"
   ]
  },
  {
-  "id": "encw-sn-lr1e-2-s0",
+  "id": "encw2-sn-lr1e-2-s0",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -437,14 +401,11 @@
   "priority": 305,
   "note": "encw-sn-lr1e-2-s0",
   "after": [
-   "encw-ext-0",
-   "encw-ext-1",
-   "encw-ext-2",
-   "encw-ext-3"
+   "encw2-rmws"
   ]
  },
  {
-  "id": "encw-sn-lr1e-2-s1",
+  "id": "encw2-sn-lr1e-2-s1",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -465,14 +426,11 @@
   "priority": 305,
   "note": "encw-sn-lr1e-2-s1",
   "after": [
-   "encw-ext-0",
-   "encw-ext-1",
-   "encw-ext-2",
-   "encw-ext-3"
+   "encw2-rmws"
   ]
  },
  {
-  "id": "encw-sn-lr1e-1-s0",
+  "id": "encw2-sn-lr1e-1-s0",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -493,14 +451,11 @@
   "priority": 305,
   "note": "encw-sn-lr1e-1-s0",
   "after": [
-   "encw-ext-0",
-   "encw-ext-1",
-   "encw-ext-2",
-   "encw-ext-3"
+   "encw2-rmws"
   ]
  },
  {
-  "id": "encw-sn-lr1e-1-s1",
+  "id": "encw2-sn-lr1e-1-s1",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -521,14 +476,11 @@
   "priority": 305,
   "note": "encw-sn-lr1e-1-s1",
   "after": [
-   "encw-ext-0",
-   "encw-ext-1",
-   "encw-ext-2",
-   "encw-ext-3"
+   "encw2-rmws"
   ]
  },
  {
-  "id": "encw-sn-lr3e-1-s0",
+  "id": "encw2-sn-lr3e-1-s0",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -549,14 +501,11 @@
   "priority": 305,
   "note": "encw-sn-lr3e-1-s0",
   "after": [
-   "encw-ext-0",
-   "encw-ext-1",
-   "encw-ext-2",
-   "encw-ext-3"
+   "encw2-rmws"
   ]
  },
  {
-  "id": "encw-sn-lr3e-1-s1",
+  "id": "encw2-sn-lr3e-1-s1",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -577,14 +526,11 @@
   "priority": 305,
   "note": "encw-sn-lr3e-1-s1",
   "after": [
-   "encw-ext-0",
-   "encw-ext-1",
-   "encw-ext-2",
-   "encw-ext-3"
+   "encw2-rmws"
   ]
  },
  {
-  "id": "encw-sn-lr1-s0",
+  "id": "encw2-sn-lr1-s0",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -605,14 +551,11 @@
   "priority": 305,
   "note": "encw-sn-lr1-s0",
   "after": [
-   "encw-ext-0",
-   "encw-ext-1",
-   "encw-ext-2",
-   "encw-ext-3"
+   "encw2-rmws"
   ]
  },
  {
-  "id": "encw-sn-lr1-s1",
+  "id": "encw2-sn-lr1-s1",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -633,14 +576,11 @@
   "priority": 305,
   "note": "encw-sn-lr1-s1",
   "after": [
-   "encw-ext-0",
-   "encw-ext-1",
-   "encw-ext-2",
-   "encw-ext-3"
+   "encw2-rmws"
   ]
  },
  {
-  "id": "encw-sf-sel",
+  "id": "encw2-sf-sel",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -660,16 +600,16 @@
   "priority": 304,
   "note": "encw-sf-sel",
   "after": [
-   "encw-sf-lr5e-5-s0",
-   "encw-sf-lr5e-5-s1",
-   "encw-sf-lr1.5e-4-s0",
-   "encw-sf-lr1.5e-4-s1",
-   "encw-sf-lr4.5e-4-s0",
-   "encw-sf-lr4.5e-4-s1"
+   "encw2-sf-lr5e-5-s0",
+   "encw2-sf-lr5e-5-s1",
+   "encw2-sf-lr1.5e-4-s0",
+   "encw2-sf-lr1.5e-4-s1",
+   "encw2-sf-lr4.5e-4-s0",
+   "encw2-sf-lr4.5e-4-s1"
   ]
  },
  {
-  "id": "encw-obj-sel",
+  "id": "encw2-obj-sel",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -689,16 +629,16 @@
   "priority": 304,
   "note": "encw-obj-sel",
   "after": [
-   "encw-obj-lr5e-5-s0",
-   "encw-obj-lr5e-5-s1",
-   "encw-obj-lr1.5e-4-s0",
-   "encw-obj-lr1.5e-4-s1",
-   "encw-obj-lr4.5e-4-s0",
-   "encw-obj-lr4.5e-4-s1"
+   "encw2-obj-lr5e-5-s0",
+   "encw2-obj-lr5e-5-s1",
+   "encw2-obj-lr1.5e-4-s0",
+   "encw2-obj-lr1.5e-4-s1",
+   "encw2-obj-lr4.5e-4-s0",
+   "encw2-obj-lr4.5e-4-s1"
   ]
  },
  {
-  "id": "encw-sn-sel",
+  "id": "encw2-sn-sel",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -718,18 +658,18 @@
   "priority": 304,
   "note": "encw-sn-sel",
   "after": [
-   "encw-sn-lr1e-2-s0",
-   "encw-sn-lr1e-2-s1",
-   "encw-sn-lr1e-1-s0",
-   "encw-sn-lr1e-1-s1",
-   "encw-sn-lr3e-1-s0",
-   "encw-sn-lr3e-1-s1",
-   "encw-sn-lr1-s0",
-   "encw-sn-lr1-s1"
+   "encw2-sn-lr1e-2-s0",
+   "encw2-sn-lr1e-2-s1",
+   "encw2-sn-lr1e-1-s0",
+   "encw2-sn-lr1e-1-s1",
+   "encw2-sn-lr3e-1-s0",
+   "encw2-sn-lr3e-1-s1",
+   "encw2-sn-lr1-s0",
+   "encw2-sn-lr1-s1"
   ]
  },
  {
-  "id": "encw-dev",
+  "id": "encw2-dev",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -753,13 +693,13 @@
   "priority": 300,
   "note": "encw-dev",
   "after": [
-   "encw-sf-sel",
-   "encw-obj-sel",
-   "encw-sn-sel"
+   "encw2-sf-sel",
+   "encw2-obj-sel",
+   "encw2-sn-sel"
   ]
  },
  {
-  "id": "encw-vb2_b1",
+  "id": "encw2-vb2_b1",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -785,13 +725,13 @@
   "priority": 300,
   "note": "encw-vb2_b1",
   "after": [
-   "encw-sf-sel",
-   "encw-obj-sel",
-   "encw-sn-sel"
+   "encw2-sf-sel",
+   "encw2-obj-sel",
+   "encw2-sn-sel"
   ]
  },
  {
-  "id": "encw-zeroshot_6lang",
+  "id": "encw2-zeroshot_6lang",
   "script": "hpc_next/95_encdesign_part.sbatch",
   "args": [],
   "env": {
@@ -817,9 +757,31 @@
   "priority": 300,
   "note": "encw-zeroshot_6lang",
   "after": [
-   "encw-sf-sel",
-   "encw-obj-sel",
-   "encw-sn-sel"
+   "encw2-sf-sel",
+   "encw2-obj-sel",
+   "encw2-sn-sel"
+  ]
+ },
+ {
+  "id": "encw2-rmws",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "MODE": "rmws"
+  },
+  "gpu": "h200",
+  "gpu_gb": 1,
+  "cpus": 1,
+  "mem_gb": 2,
+  "hours": 0.2,
+  "priority": 309,
+  "note": "remove WS checkpoints trained on incomplete features",
+  "after": [
+   "encw2-ext-0",
+   "encw2-ext-1",
+   "encw2-ext-2",
+   "encw2-ext-3"
   ]
  }
 ]

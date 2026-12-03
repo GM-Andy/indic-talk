@@ -71,9 +71,12 @@ def main():
     def cache(r):
         return (wdir / "factorsync/articsync_feats/mt") if r.cache_dir == "mt" else (a3 / "feats" / r.cache_dir)
 
+    # MultiTalk clips: the cached features were computed from the wav in factorsync/manifests/train_mt.csv
+    mt_wav = pd.read_csv(wdir / "factorsync/manifests/train_mt.csv", dtype=str).set_index("uid")["wav_path"].to_dict()
+
     def audio_path(r):
-        if r.cache_dir == "mt" and isinstance(getattr(r, "wav_path", None), str):
-            return Path(r.wav_path)
+        if r.cache_dir == "mt":
+            return Path(mt_wav[r.uid])
         return Path(r.mp4_path)
 
     todo = [r for r in df.itertuples() if (cache(r) / f"{r.uid}.npz").exists()
@@ -97,7 +100,7 @@ def main():
             T = len(cached)
             ks = clip_shifts(r.uid)
             z = encode_batch(mms, [wav] + [shift_audio_f32(wav, k) for k in ks], T)
-            if len(coss) < 20:  # the unshifted encoding must match the cached training features
+            if len(coss) < 40 and (r.cache_dir == "mt" or len(coss) < 20):  # the unshifted encoding must match the cached training features
                 a, b = z[0].astype(np.float32), cached.astype(np.float32)
                 coss.append(float(np.mean((a * b).sum(1) / (np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1) + 1e-6))))
             atomic_save_npz(a3 / "feats_shift/mms" / r.cache_dir / f"{r.uid}.npz", **{f"mms_{k}": z[i + 1] for i, k in enumerate(ks)})
