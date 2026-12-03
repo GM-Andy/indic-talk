@@ -2080,5 +2080,49 @@
    "encd-tr-spen-s1",
    "encd-tr-spen-s2"
   ]
+ },
+ {
+  "id": "ps-devwin-ml",
+  "script": "hpc_next/96_phasesync_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "16",
+   "MODE": "eval",
+   "ARMS": "PhaseSync,PhaseSync-Stud,PhaseSync-NoPHAT,PhaseSync-NoAdv,PhaseSync-LearnBeta,PhaseSync-Plain",
+   "DS": "dev",
+   "RES": "devwin56ml",
+   "PHASE_EVAL_WIN": "56"
+  },
+  "gpu": "none",
+  "gpu_gb": 0,
+  "cpus": 16,
+  "mem_gb": 60,
+  "hours": 8,
+  "priority": 175,
+  "note": "dev diagnosis 3 Dec: PhaseSync scored on 56-frame windows (as trained), averaged per clip",
+  "after": []
+ },
+ {
+  "id": "ps-devwin-en",
+  "script": "hpc_next/96_phasesync_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "eval",
+   "ARMS": "PhaseSync-AllEN,PhaseSync-AllEN-Stud,PhaseSync-AllEN-NoPHAT,PhaseSync-AllEN-LearnBeta,PhaseSync-AllEN-Plain,PhaseSync-AllEN-TrainEN",
+   "DS": "dev",
+   "RES": "devwin56en",
+   "PHASE_EVAL_WIN": "56"
+  },
+  "gpu": "any",
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 40,
+  "hours": 5,
+  "priority": 175,
+  "note": "dev diagnosis 3 Dec: English-encoder PhaseSync arms on 56-frame windows",
+  "after": []
  }
 ]

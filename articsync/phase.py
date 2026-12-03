@@ -17,6 +17,7 @@ PHAT removes the first two from the null distribution by construction; the adver
 """
 
 import math
+import os
 
 import torch
 import torch.nn as nn
@@ -87,6 +88,11 @@ class PhaseHead(nn.Module):
         self.fixed_beta = 1.0 if beta is None else float(beta)
         self.log_scale = nn.Parameter(torch.tensor(math.log(4.0 if studentise else 20.0)))
         self.raw_tau_null = nn.Parameter(torch.tensor(1.0 if studentise else 0.2))
+        # Eval-time windowing (dev diagnosis, 3 Dec): heads train on 56-frame windows, but eval scored whole clips,
+        # so the PHAT curve's scale and noise floor at eval differ from training. With eval_win > 0, a clip longer
+        # than eval_win is cut into windows of eval_win frames (hop eval_win // 2) and the per-window curves are
+        # averaged, so every window is scored exactly as in training. Set by PHASE_EVAL_WIN; 0 = whole clip.
+        self.eval_win = int(os.environ.get("PHASE_EVAL_WIN", "0"))
 
     @property
     def beta(self) -> torch.Tensor:
@@ -101,6 +107,24 @@ class PhaseHead(nn.Module):
         T = min(x.shape[1], y.shape[1])
         x, y = x[:, :T], y[:, :T]
         M = self.max_lag
+        W = self.eval_win
+        if W > 0 and not self.training and T > W + W // 2:
+            hop = W // 2
+            starts = list(range(0, T - W + 1, hop))
+            if starts[-1] != T - W:
+                starts.append(T - W)
+            B, K = x.shape[0], x.shape[-1]
+            xs = torch.stack([x[:, s : s + W] for s in starts], dim=1).reshape(B * len(starts), W, K)
+            ys = torch.stack([y[:, s : s + W] for s in starts], dim=1).reshape(B * len(starts), W, K)
+            # re-standardise each window per channel, as the stem does for a training window
+            xs = (xs - xs.mean(1, keepdim=True)) / (xs.std(1, keepdim=True) + 1e-4) / math.sqrt(K)
+            ys = (ys - ys.mean(1, keepdim=True)) / (ys.std(1, keepdim=True) + 1e-4) / math.sqrt(K)
+            self.eval_win, w0 = 0, W
+            try:
+                r = self.curve(xs.unsqueeze(2), ys.unsqueeze(2))
+            finally:
+                self.eval_win = w0
+            return r.reshape(B, len(starts), -1).mean(dim=1)
         n = 1 << int(math.ceil(math.log2(T + M + 1)))
         X = torch.fft.rfft(x, n=n, dim=1)
         Y = torch.fft.rfft(y, n=n, dim=1)
