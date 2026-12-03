@@ -2752,5 +2752,28 @@
    "ps-tr-phasesync-sfenc-lrs3-ht-s1",
    "ps-tr-phasesync-sfenc-lrs3-ht-s2"
   ]
+ },
+ {
+  "id": "ps-devwin-dot",
+  "script": "hpc_next/96_phasesync_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "6",
+   "MODE": "eval",
+   "ARMS": "BiEncoder-1D,BiEncoder-1D-AllEN,BiEncoder-1D-AllEN-TrainEN",
+   "DS": "dev",
+   "RES": "devwindot",
+   "PHASE_EVAL_WIN": "56",
+   "SCORE_EVAL_WIN": "56"
+  },
+  "gpu": "any",
+  "gpu_gb": 20,
+  "cpus": 6,
+  "mem_gb": 40,
+  "hours": 5,
+  "priority": 186,
+  "note": "dev check: dot-product heads scored on 56-frame windows (same readout change that helped PhaseSync-Plain)",
+  "after": []
  }
 ]

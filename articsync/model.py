@@ -2,6 +2,7 @@
 
 import copy
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -430,6 +431,14 @@ class ArticSyncACVModel(nn.Module):
     def score_cost_volume(self, zv: torch.Tensor, za: torch.Tensor) -> dict[str, torch.Tensor]:
         if self.arch == "phase":
             return self.head.forward_streams(zv, za)
+        W = int(os.environ.get("SCORE_EVAL_WIN", "0"))  # dev check 3 Dec: score training-length windows, average
+        T = min(zv.shape[1], za.shape[1])
+        if W > 0 and not self.training and T > W + W // 2:
+            starts = list(range(0, T - W + 1, W // 2))
+            if starts[-1] != T - W:
+                starts.append(T - W)
+            outs = [self.head(multihead_cost_volume(zv[:, s : s + W], za[:, s : s + W], max_lag=self.max_lag)) for s in starts]
+            return {k: torch.stack([o[k] for o in outs]).mean(0) for k in outs[0] if torch.is_tensor(outs[0][k])}
         vol = multihead_cost_volume(zv, za, max_lag=self.max_lag)
         return self.head(vol)
 

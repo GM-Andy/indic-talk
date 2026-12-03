@@ -153,3 +153,12 @@ copies or readers differ and the comparison is reported with that caveat. Heads 
 the 21 candidates as a pair (video crop vs audio moved by offset minus candidate) and pick the highest sync
 log-odds. Metrics: exact and within-one-class accuracy, mean and spread over seeds 0-2, video-clustered bootstrap
 CIs for paired differences. Nothing is trained or tuned on LRS3.
+
+Hannan-Thomson result (3 Dec, seed 0, dev, mean over both dev sets and all conditions; clean FRR / gap in brackets):
+whole clip PhaseSync-HT 16.4 (11.6 / 3.5), windowed 6.6 (4.8 / 2.6); PhaseSync-Plain windowed 4.9 (3.9 / 2.4);
+BiEncoder-1D 5.4 (3.6 / 3.2). English-only encoders: PhaseSync-AllEN-HT windowed 14.0 (9.0 / 0.7),
+PhaseSync-AllEN-Plain windowed 14.9 (10.2 / -0.7), BiEncoder-1D-AllEN 9.8 (6.7 / -0.2), released Synchformer
+(AudioSet) 8.0 (6.9 / -0.2). Coherence weighting recovers most of what full PHAT lost but does not beat the plain
+correlation, and no phase-normalised head beats the dot product on English-only encoders. On dev, the gap
+appears with the multilingual encoders and is near zero with English-only ones for every head. Exploratory only.
+Next check: the same windowed readout on the dot-product heads (`ps-devwin-dot`, `SCORE_EVAL_WIN=56`).
