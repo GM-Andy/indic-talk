@@ -1,6 +1,6 @@
 # Project state
 
-Last refreshed: 3 Dec 2026, 23:50 IST (18:20 UTC). Refreshed daily by a scheduled task; see README.md.
+Last refreshed: 4 Dec 2026, 23:50 IST (18:20 UTC). Refreshed daily by a scheduled task; see README.md.
 
 ## Goal
 An Interspeech 2027 paper on lip-sync judges (the models used to filter talking-head data and score
@@ -50,6 +50,11 @@ Hard rules from Tanmay (2 Dec):
 - Dev observation: language gap ~+3 pts with multilingual encoders, ~0 with English-only encoders, every head.
 - PhaseSync (new phase-correlation head): full PHAT fails; Hannan-Thomson version recovers but does not beat
   the dot product. Negative result recorded.
+- LRS3 on Synchformer's own protocol (3,821 of 5,966 test clips, 21 offsets, nothing tuned on LRS3): released
+  Synchformer AudioSet ckpt 95.1 exact / 99.95 within one step; LRS3 ckpt 58.9 / 99.7 (does not reproduce the
+  published 86.6: a constant one-step late shift on these mirror copies); our dot-product heads ~99.8 exact with
+  either encoder set. Protocol is near ceiling and cannot separate heads; our heads pick the best of 21 pairs while
+  Synchformer classifies one. Results in `results/lrs3_synchformer_protocol/` on branch claude/project-thread-edne3d.
 - Speed test (3 Dec, 575 clips, project files `ratemix/`): the slow-speech penalty of SyncNet/StableSyncNet
   splits ~50/50 between lips and audio; it is a stream-matching effect, not a lip-motion prior, and does not
   explain the Japanese gap. The older "1.32x speed-up raises every judge's score" claim is retracted.
@@ -57,10 +62,9 @@ Hard rules from Tanmay (2 Dec):
 ## Open work and ETAs
 | Thread | Status | Next / ETA |
 |---|---|---|
-| Test whether encoders or design remove bias | running | Data-matched test: heads on Synchformer's own encoders. Extraction re-queued 3 Dec 20:15 IST; ETA night of 3 Dec or morning 4 Dec. Then seed 2, degraded video, ArticSync-WS, English-encoder cells, external benchmarks |
-| Design a new bias-free sync judge architecture (PhaseSync) | running | LRS3: all encoder features extracted (3,821 clips, 312 videos); released-Synchformer reproduction check re-running after a scorer label fix; already-trained heads being scored on LRS3, Synchformer-encoder heads after. Synchformer-encoder arms on dev waiting on the 2x2 extraction. Then one joint held-out eval with the 2x2 thread |
+| Test whether encoders or design remove bias | no update since 3 Dec 20:15 IST | Data-matched test (heads on Synchformer's own encoders) was due night of 3 Dec; no result posted by 4 Dec 23:50 IST. Check the encd-sfext-* / encd-tr-sfenc* tasks in the backlog. Then seed 2, degraded video, ArticSync-WS, English-encoder cells, external benchmarks |
+| Design a new bias-free sync judge architecture (PhaseSync) | review ready (last update 4 Dec 02:00 IST) | LRS3 protocol done (above). Waiting on the Synchformer-encoder extraction for its SFEnc arms on dev and LRS3, then one joint held-out eval with the 2x2 thread |
 | Separate video and audio speed effects | done, waiting on Tanmay | Offers an ArticSync stream-level arm |
-| Analyse judge internals; Explain the viva deck; Isolate window length; Test the mouth-shape explanation | stale (26-30 Nov) | Superseded by the 3 Dec framing; do not resume without a reason |
 | Ideas ledger | standing ask | Keep >= 10 lit-checked ideas in project files `ideas/LEDGER.md` |
 
 ## Decisions already made (do not re-ask)

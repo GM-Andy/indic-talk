@@ -52,3 +52,6 @@ H200 idle; auto-mode blocked starting H200 workers without Tanmay's own approval
 HT dev 3 Dec (seed 0, all-cond mean): PhaseSync-HT windowed 6.6 vs BiEncoder-1D 5.4; AllEN-HT 14.0 vs BiEncoder-1D-AllEN
 9.8 vs Synchformer-AS 8.0. Phase family does NOT beat dot product. Gap ~+3 with multilingual encoders, ~0 with
 English-only for every head (dev). Next: ps-devwin-dot (SCORE_EVAL_WIN=56 windowed readout for dot product).
+LRS3 Synchformer protocol 3 Dec (3,821/5,966 clips; results/lrs3_synchformer_protocol/ on branch): released SF
+AudioSet ckpt 95.1 exact / 99.95 within-1; LRS3 ckpt 58.9 / 99.7 (constant +1 class shift on these copies, does not
+reproduce 86.6); every Split-A head ~99.8 exact (near ceiling, protocol does not separate heads). Caveats in README.
