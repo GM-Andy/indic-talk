@@ -83,8 +83,8 @@ for arm in ("SF-ML-Win", "SF-ML-Obj-Win", "SF-SFEnc-AS-Win"):
         items = [c for lg in pl["train"].values() for c in lg]
         hit_own = hit_oth = tot = 0
         with torch.no_grad():
-            for c in items[:60]:
-                d = items[(items.index(c) + 7) % len(items)]
+            for ci, c in enumerate(items[:60]):
+                d = items[(ci + 7) % len(items)]
                 for k in (x for x in c["a"] if x):
                     a = torch.from_numpy(c["a"][k][:1]).float()
                     for vv, acc in ((c["v_clean"][:1], "own"), (d["v_clean"][:1], "oth")):

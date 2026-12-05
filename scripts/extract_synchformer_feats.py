@@ -141,6 +141,12 @@ def main():
         "bilingual_a": (a3 / "manifests/test_bilingual_a.csv", a3 / "feats/bilingual_a", "test", ("v_null", "v_occ75")),
     }
     mp_det = None
+    # MultiTalk face tracks: the train manifest's mp4_path (mt_train/clips/<uid>.mp4) does not exist; every mt clip
+    # failed here before (3 Dec). Real paths come from factorsync/manifests/train_mt.csv.
+    mt_paths = {}
+    if (W / "factorsync/manifests/train_mt.csv").exists():
+        for r in pd.read_csv(W / "factorsync/manifests/train_mt.csv", dtype=str).fillna("").itertuples():
+            mt_paths[r.uid] = (Path(r.video_path), Path(r.wav_path) if r.wav_path else None)
     for name in args.sets.split(","):
         man, cache, kind, conds = sets[name]
         if not man.exists():  # e.g. bilingual_a before scripts/build_bilingual_a.py has run; rerun later to fill it
@@ -167,10 +173,11 @@ def main():
                     if op.exists() or not src.exists():
                         continue
                     T = len(np.load(src)["mms"])
-                    fr = read_video_frames_224(Path(r.mp4_path), max_t=T, face_crop_if_wide=False)[:T]
+                    mp4, wav_p = mt_paths.get(r.uid, (Path(r.mp4_path), None)) if name == "mt" else (Path(r.mp4_path), None)
+                    fr = read_video_frames_224(mp4, max_t=T, face_crop_if_wide=False)[:T]
                     T = min(T, len(fr))
                     rng = np.random.default_rng(int(hashlib.sha256(r.uid.encode()).hexdigest()[:8], 16))
-                    wav = read_wav_float32(Path(r.mp4_path), W)
+                    wav = read_wav_float32(wav_p or mp4, W)
                     atomic_save_npz(op, vtp_clean=enc.video(fr, T), vtp_aug=enc.video(low_evidence_pixel_aug(fr[:T], rng), T),
                                     mms=enc.audio(wav, T))
                 else:
@@ -209,7 +216,7 @@ def main():
             except Exception as e:
                 fail += 1
                 if fail <= 10:
-                    print(f"[{name} WARN] {r.uid}: {type(e).__name__}: {str(e)[:160]}", flush=True)
+                    print(f"[{name} FAIL] {r.uid}: {type(e).__name__}: {str(e)[:160]}", flush=True)
         print(f"[{args.tag} {name} {si}/{sk}] FINISHED done={done} fail={fail} sec={time.time()-t0:.0f}", flush=True)
 
 

@@ -139,7 +139,6 @@ def main():
     ap.add_argument("--conds", default="v_null")
     ap.add_argument("--shard", default="0/1")
     ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--mt_clips", default="", help="folder of MultiTalk training mp4s if not WORK/mt_train/clips")
     args = ap.parse_args()
 
     Wd = Path(args.work)
@@ -158,6 +157,12 @@ def main():
         "bilingual_b1": (a3 / "manifests/test_bilingual_b1.csv", "test"),
     }
     mp_det = None
+    # MultiTalk training tracks: real video and audio paths (factorsync/build_manifests.py build_mt_train)
+    mt_paths = {}
+    mt_man = Wd / "factorsync/manifests/train_mt.csv"
+    if mt_man.exists():
+        for r in pd.read_csv(mt_man, dtype=str).fillna("").itertuples():
+            mt_paths[r.uid] = (Path(r.video_path), Path(r.wav_path) if r.wav_path else None)
     for name in args.sets.split(","):
         man, kind = sets[name]
         if not man.exists():
@@ -182,11 +187,11 @@ def main():
                 continue
             try:
                 if kind == "train":
-                    mp4 = Path(r.mp4_path)
-                    if name == "mt" and args.mt_clips:
-                        mp4 = Path(args.mt_clips) / f"{r.uid}.mp4"
+                    mp4, wav_p = Path(r.mp4_path), None
+                    if name == "mt":  # face tracks: the manifest's mp4_path (clips/<uid>.mp4) does not exist
+                        mp4, wav_p = mt_paths[r.uid]
                     fr = read_video_frames_224(mp4, max_t=10_000, face_crop_if_wide=False)
-                    wav = read_wav_float32(mp4, Wd)
+                    wav = read_wav_float32(wav_p or mp4, Wd)
                     T = min(len(fr), len(wav) // HOP)
                     st = train_starts(T)
                     if not st:

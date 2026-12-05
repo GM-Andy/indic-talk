@@ -3,6 +3,7 @@
 # MODE=extract SHARD=i/k [SETS=..] [LIMIT=n]: English speech features (GPU).
 # MODE=train ARM=<arm> SEED=<k>: one ArticSync-head seed (scripts/train.py, GPU).
 # MODE=sftrain ARM=<SF arm> SEED=<k> [LR=..] [TAG=..] [STEPS=..]: one Synchformer-head seed (GPU).
+# MODE=winext ENC=ml|sf_as|sf_lrs3 SHARD=i/k [SETS=..] [LIMIT=n]: leak-free window features (GPU).
 # MODE=sfext TAG=sf_lrs3|sf_as SHARD=i/k [LIMIT=n] [SETS=..]: Synchformer's own encoder features (GPU).
 # MODE=bilman: build test_bilingual_a.csv (CPU). MODE=feat FMODE=<extract_features mode> CONDS=..: lip + MMS features (GPU).
 # MODE=base DSET=<dataset> JUDGE=<judge> CONDS=..: a published judge on a dataset (scripts/eval_baselines.py, GPU).
@@ -45,6 +46,8 @@ case "$MODE" in
         --n_boot "${N_BOOT:-1000}" --workers "${WORKERS:-1}" ${CONDS:+--conds "$CONDS"} --datasets "$DS" --skip_extras --save_clip_scores --out "$RES" 2>&1 | grep --line-buffered -v -i warn
     fi
     rc=${PIPESTATUS[0]}; cp "$RES"/*.csv "$OUT/" 2>/dev/null ;;
+  winext)
+    "$PY" -u scripts/extract_window_feats.py --work "$WORK" --enc "$ENC" --shard "${SHARD:-0/1}" --limit "${LIMIT:-0}"       ${SETS:+--sets "$SETS"} 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/winext.log"; rc=${PIPESTATUS[0]} ;;
   sfext)
     "$PY" -u scripts/extract_synchformer_feats.py --work "$WORK" --tag "$TAG" --shard "$SHARD" --limit "${LIMIT:-0}" \
       ${SETS:+--sets "$SETS"} 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/sfext.log"; rc=${PIPESTATUS[0]} ;;
