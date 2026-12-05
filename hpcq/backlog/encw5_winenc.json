@@ -1,0 +1,1193 @@
+[
+ {
+  "id": "encw5-ext-smoke-ml",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "winext",
+   "ENC": "ml",
+   "SHARD": "0/1",
+   "LIMIT": "2",
+   "SETS": "vb2_train_a,mt,vb2_dev,vb2_b1,zeroshot_6lang"
+  },
+  "gpu": "any",
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 0.5,
+  "priority": 380,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: extractor smoke"
+ },
+ {
+  "id": "encw5-ext-ml-0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "winext",
+   "ENC": "ml",
+   "SHARD": "0/4",
+   "SETS": "vb2_train_a,mt,vb2_dev,talkvid,vb2_b1,zeroshot_6lang"
+  },
+  "gpu": "any",
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 8,
+  "priority": 375,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: window features",
+  "after": [
+   "encw5-ext-smoke-ml"
+  ]
+ },
+ {
+  "id": "encw5-ext-ml-1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "winext",
+   "ENC": "ml",
+   "SHARD": "1/4",
+   "SETS": "vb2_train_a,mt,vb2_dev,talkvid,vb2_b1,zeroshot_6lang"
+  },
+  "gpu": "any",
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 8,
+  "priority": 375,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: window features",
+  "after": [
+   "encw5-ext-smoke-ml"
+  ]
+ },
+ {
+  "id": "encw5-ext-ml-2",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "winext",
+   "ENC": "ml",
+   "SHARD": "2/4",
+   "SETS": "vb2_train_a,mt,vb2_dev,talkvid,vb2_b1,zeroshot_6lang"
+  },
+  "gpu": "any",
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 8,
+  "priority": 375,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: window features",
+  "after": [
+   "encw5-ext-smoke-ml"
+  ]
+ },
+ {
+  "id": "encw5-ext-ml-3",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "winext",
+   "ENC": "ml",
+   "SHARD": "3/4",
+   "SETS": "vb2_train_a,mt,vb2_dev,talkvid,vb2_b1,zeroshot_6lang"
+  },
+  "gpu": "any",
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 8,
+  "priority": 375,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: window features",
+  "after": [
+   "encw5-ext-smoke-ml"
+  ]
+ },
+ {
+  "id": "encw5-ext-smoke-sf_as",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "winext",
+   "ENC": "sf_as",
+   "SHARD": "0/1",
+   "LIMIT": "2",
+   "SETS": "vb2_train_a,mt,vb2_dev,vb2_b1,zeroshot_6lang"
+  },
+  "gpu": "any",
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 0.5,
+  "priority": 380,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: extractor smoke"
+ },
+ {
+  "id": "encw5-ext-sf_as-0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "winext",
+   "ENC": "sf_as",
+   "SHARD": "0/4",
+   "SETS": "vb2_train_a,mt,vb2_dev,talkvid,vb2_b1,zeroshot_6lang"
+  },
+  "gpu": "any",
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 8,
+  "priority": 375,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: window features",
+  "after": [
+   "encw5-ext-smoke-sf_as"
+  ]
+ },
+ {
+  "id": "encw5-ext-sf_as-1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "winext",
+   "ENC": "sf_as",
+   "SHARD": "1/4",
+   "SETS": "vb2_train_a,mt,vb2_dev,talkvid,vb2_b1,zeroshot_6lang"
+  },
+  "gpu": "any",
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 8,
+  "priority": 375,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: window features",
+  "after": [
+   "encw5-ext-smoke-sf_as"
+  ]
+ },
+ {
+  "id": "encw5-ext-sf_as-2",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "winext",
+   "ENC": "sf_as",
+   "SHARD": "2/4",
+   "SETS": "vb2_train_a,mt,vb2_dev,talkvid,vb2_b1,zeroshot_6lang"
+  },
+  "gpu": "any",
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 8,
+  "priority": 375,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: window features",
+  "after": [
+   "encw5-ext-smoke-sf_as"
+  ]
+ },
+ {
+  "id": "encw5-ext-sf_as-3",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "winext",
+   "ENC": "sf_as",
+   "SHARD": "3/4",
+   "SETS": "vb2_train_a,mt,vb2_dev,talkvid,vb2_b1,zeroshot_6lang"
+  },
+  "gpu": "any",
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 8,
+  "priority": 375,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: window features",
+  "after": [
+   "encw5-ext-smoke-sf_as"
+  ]
+ },
+ {
+  "id": "encw5-ext-smoke-sf_lrs3",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "winext",
+   "ENC": "sf_lrs3",
+   "SHARD": "0/1",
+   "LIMIT": "2",
+   "SETS": "vb2_train_a,mt,vb2_dev,vb2_b1,zeroshot_6lang"
+  },
+  "gpu": "any",
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 0.5,
+  "priority": 380,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: extractor smoke"
+ },
+ {
+  "id": "encw5-ext-sf_lrs3-0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "winext",
+   "ENC": "sf_lrs3",
+   "SHARD": "0/4",
+   "SETS": "vb2_train_a,mt,vb2_dev,talkvid,vb2_b1,zeroshot_6lang"
+  },
+  "gpu": "any",
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 8,
+  "priority": 375,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: window features",
+  "after": [
+   "encw5-ext-smoke-sf_lrs3"
+  ]
+ },
+ {
+  "id": "encw5-ext-sf_lrs3-1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "winext",
+   "ENC": "sf_lrs3",
+   "SHARD": "1/4",
+   "SETS": "vb2_train_a,mt,vb2_dev,talkvid,vb2_b1,zeroshot_6lang"
+  },
+  "gpu": "any",
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 8,
+  "priority": 375,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: window features",
+  "after": [
+   "encw5-ext-smoke-sf_lrs3"
+  ]
+ },
+ {
+  "id": "encw5-ext-sf_lrs3-2",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "winext",
+   "ENC": "sf_lrs3",
+   "SHARD": "2/4",
+   "SETS": "vb2_train_a,mt,vb2_dev,talkvid,vb2_b1,zeroshot_6lang"
+  },
+  "gpu": "any",
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 8,
+  "priority": 375,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: window features",
+  "after": [
+   "encw5-ext-smoke-sf_lrs3"
+  ]
+ },
+ {
+  "id": "encw5-ext-sf_lrs3-3",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "winext",
+   "ENC": "sf_lrs3",
+   "SHARD": "3/4",
+   "SETS": "vb2_train_a,mt,vb2_dev,talkvid,vb2_b1,zeroshot_6lang"
+  },
+  "gpu": "any",
+  "gpu_gb": 10,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 8,
+  "priority": 375,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: window features",
+  "after": [
+   "encw5-ext-smoke-sf_lrs3"
+  ]
+ },
+ {
+  "id": "encw5-tr-sf-ml-lr5e-5",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-Win",
+   "SEED": "0",
+   "LR": "5e-5",
+   "TAG": "-lr5e-5"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
+  "after": [
+   "encw5-ext-ml-0",
+   "encw5-ext-ml-1",
+   "encw5-ext-ml-2",
+   "encw5-ext-ml-3",
+   "encw5-ext-sf_as-0",
+   "encw5-ext-sf_as-1",
+   "encw5-ext-sf_as-2",
+   "encw5-ext-sf_as-3",
+   "encw5-ext-sf_lrs3-0",
+   "encw5-ext-sf_lrs3-1",
+   "encw5-ext-sf_lrs3-2",
+   "encw5-ext-sf_lrs3-3"
+  ]
+ },
+ {
+  "id": "encw5-tr-sf-ml-lr1.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-Win",
+   "SEED": "0",
+   "LR": "1.5e-4",
+   "TAG": "-lr1.5e-4"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
+  "after": [
+   "encw5-ext-ml-0",
+   "encw5-ext-ml-1",
+   "encw5-ext-ml-2",
+   "encw5-ext-ml-3",
+   "encw5-ext-sf_as-0",
+   "encw5-ext-sf_as-1",
+   "encw5-ext-sf_as-2",
+   "encw5-ext-sf_as-3",
+   "encw5-ext-sf_lrs3-0",
+   "encw5-ext-sf_lrs3-1",
+   "encw5-ext-sf_lrs3-2",
+   "encw5-ext-sf_lrs3-3"
+  ]
+ },
+ {
+  "id": "encw5-tr-sf-ml-lr4.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-Win",
+   "SEED": "0",
+   "LR": "4.5e-4",
+   "TAG": "-lr4.5e-4"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
+  "after": [
+   "encw5-ext-ml-0",
+   "encw5-ext-ml-1",
+   "encw5-ext-ml-2",
+   "encw5-ext-ml-3",
+   "encw5-ext-sf_as-0",
+   "encw5-ext-sf_as-1",
+   "encw5-ext-sf_as-2",
+   "encw5-ext-sf_as-3",
+   "encw5-ext-sf_lrs3-0",
+   "encw5-ext-sf_lrs3-1",
+   "encw5-ext-sf_lrs3-2",
+   "encw5-ext-sf_lrs3-3"
+  ]
+ },
+ {
+  "id": "encw5-sel-sf-ml",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sfsel",
+   "ARM": "SF-ML-Win",
+   "LRS": "5e-5,1.5e-4,4.5e-4",
+   "SEEDS": "1,2"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr by Split-A val loss, seeds 1-2",
+  "after": [
+   "encw5-tr-sf-ml-lr5e-5",
+   "encw5-tr-sf-ml-lr1.5e-4",
+   "encw5-tr-sf-ml-lr4.5e-4"
+  ]
+ },
+ {
+  "id": "encw5-tr-sf-ml-obj-lr5e-5",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-Obj-Win",
+   "SEED": "0",
+   "LR": "5e-5",
+   "TAG": "-lr5e-5"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
+  "after": [
+   "encw5-ext-ml-0",
+   "encw5-ext-ml-1",
+   "encw5-ext-ml-2",
+   "encw5-ext-ml-3",
+   "encw5-ext-sf_as-0",
+   "encw5-ext-sf_as-1",
+   "encw5-ext-sf_as-2",
+   "encw5-ext-sf_as-3",
+   "encw5-ext-sf_lrs3-0",
+   "encw5-ext-sf_lrs3-1",
+   "encw5-ext-sf_lrs3-2",
+   "encw5-ext-sf_lrs3-3"
+  ]
+ },
+ {
+  "id": "encw5-tr-sf-ml-obj-lr1.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-Obj-Win",
+   "SEED": "0",
+   "LR": "1.5e-4",
+   "TAG": "-lr1.5e-4"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
+  "after": [
+   "encw5-ext-ml-0",
+   "encw5-ext-ml-1",
+   "encw5-ext-ml-2",
+   "encw5-ext-ml-3",
+   "encw5-ext-sf_as-0",
+   "encw5-ext-sf_as-1",
+   "encw5-ext-sf_as-2",
+   "encw5-ext-sf_as-3",
+   "encw5-ext-sf_lrs3-0",
+   "encw5-ext-sf_lrs3-1",
+   "encw5-ext-sf_lrs3-2",
+   "encw5-ext-sf_lrs3-3"
+  ]
+ },
+ {
+  "id": "encw5-tr-sf-ml-obj-lr4.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-ML-Obj-Win",
+   "SEED": "0",
+   "LR": "4.5e-4",
+   "TAG": "-lr4.5e-4"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
+  "after": [
+   "encw5-ext-ml-0",
+   "encw5-ext-ml-1",
+   "encw5-ext-ml-2",
+   "encw5-ext-ml-3",
+   "encw5-ext-sf_as-0",
+   "encw5-ext-sf_as-1",
+   "encw5-ext-sf_as-2",
+   "encw5-ext-sf_as-3",
+   "encw5-ext-sf_lrs3-0",
+   "encw5-ext-sf_lrs3-1",
+   "encw5-ext-sf_lrs3-2",
+   "encw5-ext-sf_lrs3-3"
+  ]
+ },
+ {
+  "id": "encw5-sel-sf-ml-obj",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sfsel",
+   "ARM": "SF-ML-Obj-Win",
+   "LRS": "5e-5,1.5e-4,4.5e-4",
+   "SEEDS": "1,2"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr by Split-A val loss, seeds 1-2",
+  "after": [
+   "encw5-tr-sf-ml-obj-lr5e-5",
+   "encw5-tr-sf-ml-obj-lr1.5e-4",
+   "encw5-tr-sf-ml-obj-lr4.5e-4"
+  ]
+ },
+ {
+  "id": "encw5-tr-sfe-as-lr5e-5",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-SFEnc-AS-Win",
+   "SEED": "0",
+   "LR": "5e-5",
+   "TAG": "-lr5e-5"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
+  "after": [
+   "encw5-ext-ml-0",
+   "encw5-ext-ml-1",
+   "encw5-ext-ml-2",
+   "encw5-ext-ml-3",
+   "encw5-ext-sf_as-0",
+   "encw5-ext-sf_as-1",
+   "encw5-ext-sf_as-2",
+   "encw5-ext-sf_as-3",
+   "encw5-ext-sf_lrs3-0",
+   "encw5-ext-sf_lrs3-1",
+   "encw5-ext-sf_lrs3-2",
+   "encw5-ext-sf_lrs3-3"
+  ]
+ },
+ {
+  "id": "encw5-tr-sfe-as-lr1.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-SFEnc-AS-Win",
+   "SEED": "0",
+   "LR": "1.5e-4",
+   "TAG": "-lr1.5e-4"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
+  "after": [
+   "encw5-ext-ml-0",
+   "encw5-ext-ml-1",
+   "encw5-ext-ml-2",
+   "encw5-ext-ml-3",
+   "encw5-ext-sf_as-0",
+   "encw5-ext-sf_as-1",
+   "encw5-ext-sf_as-2",
+   "encw5-ext-sf_as-3",
+   "encw5-ext-sf_lrs3-0",
+   "encw5-ext-sf_lrs3-1",
+   "encw5-ext-sf_lrs3-2",
+   "encw5-ext-sf_lrs3-3"
+  ]
+ },
+ {
+  "id": "encw5-tr-sfe-as-lr4.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-SFEnc-AS-Win",
+   "SEED": "0",
+   "LR": "4.5e-4",
+   "TAG": "-lr4.5e-4"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
+  "after": [
+   "encw5-ext-ml-0",
+   "encw5-ext-ml-1",
+   "encw5-ext-ml-2",
+   "encw5-ext-ml-3",
+   "encw5-ext-sf_as-0",
+   "encw5-ext-sf_as-1",
+   "encw5-ext-sf_as-2",
+   "encw5-ext-sf_as-3",
+   "encw5-ext-sf_lrs3-0",
+   "encw5-ext-sf_lrs3-1",
+   "encw5-ext-sf_lrs3-2",
+   "encw5-ext-sf_lrs3-3"
+  ]
+ },
+ {
+  "id": "encw5-sel-sfe-as",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sfsel",
+   "ARM": "SF-SFEnc-AS-Win",
+   "LRS": "5e-5,1.5e-4,4.5e-4",
+   "SEEDS": "1,2"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr by Split-A val loss, seeds 1-2",
+  "after": [
+   "encw5-tr-sfe-as-lr5e-5",
+   "encw5-tr-sfe-as-lr1.5e-4",
+   "encw5-tr-sfe-as-lr4.5e-4"
+  ]
+ },
+ {
+  "id": "encw5-tr-sfe-as-obj-lr5e-5",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-SFEnc-AS-Obj-Win",
+   "SEED": "0",
+   "LR": "5e-5",
+   "TAG": "-lr5e-5"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
+  "after": [
+   "encw5-ext-ml-0",
+   "encw5-ext-ml-1",
+   "encw5-ext-ml-2",
+   "encw5-ext-ml-3",
+   "encw5-ext-sf_as-0",
+   "encw5-ext-sf_as-1",
+   "encw5-ext-sf_as-2",
+   "encw5-ext-sf_as-3",
+   "encw5-ext-sf_lrs3-0",
+   "encw5-ext-sf_lrs3-1",
+   "encw5-ext-sf_lrs3-2",
+   "encw5-ext-sf_lrs3-3"
+  ]
+ },
+ {
+  "id": "encw5-tr-sfe-as-obj-lr1.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-SFEnc-AS-Obj-Win",
+   "SEED": "0",
+   "LR": "1.5e-4",
+   "TAG": "-lr1.5e-4"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
+  "after": [
+   "encw5-ext-ml-0",
+   "encw5-ext-ml-1",
+   "encw5-ext-ml-2",
+   "encw5-ext-ml-3",
+   "encw5-ext-sf_as-0",
+   "encw5-ext-sf_as-1",
+   "encw5-ext-sf_as-2",
+   "encw5-ext-sf_as-3",
+   "encw5-ext-sf_lrs3-0",
+   "encw5-ext-sf_lrs3-1",
+   "encw5-ext-sf_lrs3-2",
+   "encw5-ext-sf_lrs3-3"
+  ]
+ },
+ {
+  "id": "encw5-tr-sfe-as-obj-lr4.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-SFEnc-AS-Obj-Win",
+   "SEED": "0",
+   "LR": "4.5e-4",
+   "TAG": "-lr4.5e-4"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
+  "after": [
+   "encw5-ext-ml-0",
+   "encw5-ext-ml-1",
+   "encw5-ext-ml-2",
+   "encw5-ext-ml-3",
+   "encw5-ext-sf_as-0",
+   "encw5-ext-sf_as-1",
+   "encw5-ext-sf_as-2",
+   "encw5-ext-sf_as-3",
+   "encw5-ext-sf_lrs3-0",
+   "encw5-ext-sf_lrs3-1",
+   "encw5-ext-sf_lrs3-2",
+   "encw5-ext-sf_lrs3-3"
+  ]
+ },
+ {
+  "id": "encw5-sel-sfe-as-obj",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sfsel",
+   "ARM": "SF-SFEnc-AS-Obj-Win",
+   "LRS": "5e-5,1.5e-4,4.5e-4",
+   "SEEDS": "1,2"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr by Split-A val loss, seeds 1-2",
+  "after": [
+   "encw5-tr-sfe-as-obj-lr5e-5",
+   "encw5-tr-sfe-as-obj-lr1.5e-4",
+   "encw5-tr-sfe-as-obj-lr4.5e-4"
+  ]
+ },
+ {
+  "id": "encw5-tr-sfe-lrs3-lr5e-5",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-SFEnc-LRS3-Win",
+   "SEED": "0",
+   "LR": "5e-5",
+   "TAG": "-lr5e-5"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
+  "after": [
+   "encw5-ext-ml-0",
+   "encw5-ext-ml-1",
+   "encw5-ext-ml-2",
+   "encw5-ext-ml-3",
+   "encw5-ext-sf_as-0",
+   "encw5-ext-sf_as-1",
+   "encw5-ext-sf_as-2",
+   "encw5-ext-sf_as-3",
+   "encw5-ext-sf_lrs3-0",
+   "encw5-ext-sf_lrs3-1",
+   "encw5-ext-sf_lrs3-2",
+   "encw5-ext-sf_lrs3-3"
+  ]
+ },
+ {
+  "id": "encw5-tr-sfe-lrs3-lr1.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-SFEnc-LRS3-Win",
+   "SEED": "0",
+   "LR": "1.5e-4",
+   "TAG": "-lr1.5e-4"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
+  "after": [
+   "encw5-ext-ml-0",
+   "encw5-ext-ml-1",
+   "encw5-ext-ml-2",
+   "encw5-ext-ml-3",
+   "encw5-ext-sf_as-0",
+   "encw5-ext-sf_as-1",
+   "encw5-ext-sf_as-2",
+   "encw5-ext-sf_as-3",
+   "encw5-ext-sf_lrs3-0",
+   "encw5-ext-sf_lrs3-1",
+   "encw5-ext-sf_lrs3-2",
+   "encw5-ext-sf_lrs3-3"
+  ]
+ },
+ {
+  "id": "encw5-tr-sfe-lrs3-lr4.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-SFEnc-LRS3-Win",
+   "SEED": "0",
+   "LR": "4.5e-4",
+   "TAG": "-lr4.5e-4"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
+  "after": [
+   "encw5-ext-ml-0",
+   "encw5-ext-ml-1",
+   "encw5-ext-ml-2",
+   "encw5-ext-ml-3",
+   "encw5-ext-sf_as-0",
+   "encw5-ext-sf_as-1",
+   "encw5-ext-sf_as-2",
+   "encw5-ext-sf_as-3",
+   "encw5-ext-sf_lrs3-0",
+   "encw5-ext-sf_lrs3-1",
+   "encw5-ext-sf_lrs3-2",
+   "encw5-ext-sf_lrs3-3"
+  ]
+ },
+ {
+  "id": "encw5-sel-sfe-lrs3",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sfsel",
+   "ARM": "SF-SFEnc-LRS3-Win",
+   "LRS": "5e-5,1.5e-4,4.5e-4",
+   "SEEDS": "1,2"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr by Split-A val loss, seeds 1-2",
+  "after": [
+   "encw5-tr-sfe-lrs3-lr5e-5",
+   "encw5-tr-sfe-lrs3-lr1.5e-4",
+   "encw5-tr-sfe-lrs3-lr4.5e-4"
+  ]
+ },
+ {
+  "id": "encw5-tr-sfe-lrs3-obj-lr5e-5",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-SFEnc-LRS3-Obj-Win",
+   "SEED": "0",
+   "LR": "5e-5",
+   "TAG": "-lr5e-5"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
+  "after": [
+   "encw5-ext-ml-0",
+   "encw5-ext-ml-1",
+   "encw5-ext-ml-2",
+   "encw5-ext-ml-3",
+   "encw5-ext-sf_as-0",
+   "encw5-ext-sf_as-1",
+   "encw5-ext-sf_as-2",
+   "encw5-ext-sf_as-3",
+   "encw5-ext-sf_lrs3-0",
+   "encw5-ext-sf_lrs3-1",
+   "encw5-ext-sf_lrs3-2",
+   "encw5-ext-sf_lrs3-3"
+  ]
+ },
+ {
+  "id": "encw5-tr-sfe-lrs3-obj-lr1.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-SFEnc-LRS3-Obj-Win",
+   "SEED": "0",
+   "LR": "1.5e-4",
+   "TAG": "-lr1.5e-4"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
+  "after": [
+   "encw5-ext-ml-0",
+   "encw5-ext-ml-1",
+   "encw5-ext-ml-2",
+   "encw5-ext-ml-3",
+   "encw5-ext-sf_as-0",
+   "encw5-ext-sf_as-1",
+   "encw5-ext-sf_as-2",
+   "encw5-ext-sf_as-3",
+   "encw5-ext-sf_lrs3-0",
+   "encw5-ext-sf_lrs3-1",
+   "encw5-ext-sf_lrs3-2",
+   "encw5-ext-sf_lrs3-3"
+  ]
+ },
+ {
+  "id": "encw5-tr-sfe-lrs3-obj-lr4.5e-4",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sftrain",
+   "ARM": "SF-SFEnc-LRS3-Obj-Win",
+   "SEED": "0",
+   "LR": "4.5e-4",
+   "TAG": "-lr4.5e-4"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 3,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
+  "after": [
+   "encw5-ext-ml-0",
+   "encw5-ext-ml-1",
+   "encw5-ext-ml-2",
+   "encw5-ext-ml-3",
+   "encw5-ext-sf_as-0",
+   "encw5-ext-sf_as-1",
+   "encw5-ext-sf_as-2",
+   "encw5-ext-sf_as-3",
+   "encw5-ext-sf_lrs3-0",
+   "encw5-ext-sf_lrs3-1",
+   "encw5-ext-sf_lrs3-2",
+   "encw5-ext-sf_lrs3-3"
+  ]
+ },
+ {
+  "id": "encw5-sel-sfe-lrs3-obj",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "sfsel",
+   "ARM": "SF-SFEnc-LRS3-Obj-Win",
+   "LRS": "5e-5,1.5e-4,4.5e-4",
+   "SEEDS": "1,2"
+  },
+  "gpu": "any",
+  "gpu_gb": 8,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr by Split-A val loss, seeds 1-2",
+  "after": [
+   "encw5-tr-sfe-lrs3-obj-lr5e-5",
+   "encw5-tr-sfe-lrs3-obj-lr1.5e-4",
+   "encw5-tr-sfe-lrs3-obj-lr4.5e-4"
+  ]
+ },
+ {
+  "id": "encw5-dev",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "eval",
+   "DS": "dev",
+   "ARMS": "SF-ML-Win,SF-ML-Obj-Win,SF-SFEnc-AS-Win,SF-SFEnc-AS-Obj-Win,SF-SFEnc-LRS3-Win,SF-SFEnc-LRS3-Obj-Win,SF-ML-Win+LO,SF-SFEnc-AS-Win+LO,SF-SFEnc-LRS3-Win+LO,BiEncoder-1D,BiEncoder-1D-SFEnc-AS,BiEncoder-1D-SFEnc-LRS3,SF-ML-Obj-WS",
+   "CONDS": "v_null",
+   "SWP_EN_ONLY": "1",
+   "EVAL_SEEDS": "0,1,2",
+   "RES": "encw5",
+   "WORKERS": "1"
+  },
+  "gpu": "any",
+  "gpu_gb": 18,
+  "cpus": 8,
+  "mem_gb": 64,
+  "hours": 4,
+  "priority": 370,
+  "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: dev scores (held-out sets untouched)",
+  "after": [
+   "encw5-sel-sf-ml",
+   "encw5-sel-sf-ml-obj",
+   "encw5-sel-sfe-as",
+   "encw5-sel-sfe-as-obj",
+   "encw5-sel-sfe-lrs3",
+   "encw5-sel-sfe-lrs3-obj"
+  ]
+ }
+]
