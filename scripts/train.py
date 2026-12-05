@@ -29,6 +29,7 @@ def load_training_pools(
     load_raw_vtp: bool = False,
     speech: str = "mms",
     feats: str = "native",
+    clips: str = "all",
 ):
     """Load Split-A MultiTalk + VoxBlink2 Wave-1/Wave-2 features into fp16 RAM.
 
@@ -43,7 +44,11 @@ def load_training_pools(
         "val": {"en": [], "ja": [], "hi": []},
     }
     missing_speech = 0
+    n_notwin = 0
     for r in df.itertuples():
+        if clips == "win" and not in_win_clips(feat_root.parent, r.cache_dir, r.uid):
+            n_notwin += 1
+            continue
         cdir = (feat_root.parent.parent / "factorsync/articsync_feats/mt") if r.cache_dir == "mt" else (feat_root / r.cache_dir)
         if feats != "native":  # Synchformer's own encoders (scripts/extract_synchformer_feats.py): keys vtp_*, mms
             cdir = feat_root.parent / "feats_sf" / feats / r.cache_dir
@@ -81,7 +86,21 @@ def load_training_pools(
         pools[sp][r.lang].append(item)
     if speech != "mms":
         print(f"[speech={speech}] clips without speech features: {missing_speech}", flush=True)
+    if clips == "win":
+        print(f"[clips=win] dropped {n_notwin} clips not in every window bank and Synchformer feature set", flush=True)
     return pools
+
+
+WIN_BANKS = ("ml", "sf_as", "sf_lrs3")
+
+
+def in_win_clips(a3: Path, cache_dir: str, uid: str) -> bool:
+    """True if the clip is in the leak-free window arms' training set (scripts/extract_window_feats.py keeps only
+    clips of 80+ frames, so every +-15 shift stays inside the real audio) and has Synchformer-encoder features.
+    Arms with clips="win" train on exactly these clips, whatever their encoder, so the ArticSync-head and
+    Synchformer-head comparisons are data-matched."""
+    return (all((a3 / "feats_win" / e / cache_dir / f"{uid}.npz").exists() for e in WIN_BANKS)
+            and all((a3 / "feats_sf" / t / cache_dir / f"{uid}.npz").exists() for t in ("sf_as", "sf_lrs3")))
 
 
 def sample_batch(
@@ -180,6 +199,8 @@ ARMS = {
     "BiEncoder-1D-SFEnc-AS": dict(arch="biencoder", langs=("en", "ja", "hi"), use_vtp=True, use_mvsr=False,
         use_deconv=False, use_peak_pool=False, use_null_head=False, finetune_mvsr=False, lora_r=0,
         use_aug=True, delta_in=1, delta_out=3, feats="sf_as", dim_vtp=768, dim_a=768),
+    # Data-matched controls: the same arms trained only on the clips the leak-free window arms use (in_win_clips).
+    **{f"{_a}-WinClips": None for _a in ("BiEncoder-1D", "BiEncoder-1D-SFEnc-LRS3", "BiEncoder-1D-SFEnc-AS")},
     # Which parts of ArticSync's training matter: one loss term off, or a weaker per-clip normalisation
     # (run with ARTICSYNC_NORM set to the arm's "norm" value, for training and evaluation).
     "BiEncoder-1D-NoFrameLoss": dict(arch="biencoder", langs=("en", "ja", "hi"), use_vtp=True, use_deconv=False,
@@ -256,6 +277,8 @@ ARMS = {
         use_aug=True, delta_in=2, delta_out=4,
     ),
 }
+for _a in ("BiEncoder-1D", "BiEncoder-1D-SFEnc-LRS3", "BiEncoder-1D-SFEnc-AS"):
+    ARMS[f"{_a}-WinClips"] = dict(ARMS[_a], clips="win")
 
 
 def build_model_from_cfg(cfg: dict, sw_root: str) -> ArticSyncACVModel:
@@ -308,7 +331,8 @@ def main():
     seeds = [int(s) for s in args.seeds.split(",")]
     speeches = {ARMS[a].get("speech", "mms") for a in sel_arms}
     featss = {ARMS[a].get("feats", "native") for a in sel_arms}
-    if len(speeches) > 1 or len(featss) > 1:
+    clipss = {ARMS[a].get("clips", "all") for a in sel_arms}
+    if len(speeches) > 1 or len(featss) > 1 or len(clipss) > 1:
         raise SystemExit(f"train arms with one feature source per call, got {sorted(speeches)} {sorted(featss)}")
 
     t0 = time.time()
@@ -319,6 +343,7 @@ def main():
         load_raw_vtp=need_raw_vtp,
         speech=speeches.pop(),
         feats=featss.pop(),
+        clips=clipss.pop(),
     )
     tr_cnt = {k: len(v) for k, v in pools["train"].items()}
     va_cnt = {k: len(v) for k, v in pools["val"].items()}

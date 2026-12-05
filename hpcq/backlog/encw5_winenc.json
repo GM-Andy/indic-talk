@@ -1167,7 +1167,7 @@
    "MKL_NUM_THREADS": "8",
    "MODE": "eval",
    "DS": "dev",
-   "ARMS": "SF-ML-Win,SF-ML-Obj-Win,SF-SFEnc-AS-Win,SF-SFEnc-AS-Obj-Win,SF-SFEnc-LRS3-Win,SF-SFEnc-LRS3-Obj-Win,SF-ML-Win+LO,SF-SFEnc-AS-Win+LO,SF-SFEnc-LRS3-Win+LO,BiEncoder-1D,BiEncoder-1D-SFEnc-AS,BiEncoder-1D-SFEnc-LRS3,SF-ML-Obj-WS",
+   "ARMS": "SF-ML-Win,SF-ML-Obj-Win,SF-SFEnc-AS-Win,SF-SFEnc-AS-Obj-Win,SF-SFEnc-LRS3-Win,SF-SFEnc-LRS3-Obj-Win,SF-ML-Win+LO,SF-SFEnc-AS-Win+LO,SF-SFEnc-LRS3-Win+LO,BiEncoder-1D,BiEncoder-1D-SFEnc-AS,BiEncoder-1D-SFEnc-LRS3,SF-ML-Obj-WS,BiEncoder-1D-WinClips,BiEncoder-1D-SFEnc-AS-WinClips,BiEncoder-1D-SFEnc-LRS3-WinClips",
    "CONDS": "v_null",
    "SWP_EN_ONLY": "1",
    "EVAL_SEEDS": "0,1,2",
@@ -1178,7 +1178,7 @@
   "gpu_gb": 18,
   "cpus": 8,
   "mem_gb": 64,
-  "hours": 4,
+  "hours": 5,
   "priority": 370,
   "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: dev scores (held-out sets untouched)",
   "after": [
@@ -1193,7 +1193,16 @@
    "encm-tr-sfenclrs3-s2",
    "encm-tr-sfencas-s0",
    "encm-tr-sfencas-s1",
-   "encm-tr-sfencas-s2"
+   "encm-tr-sfencas-s2",
+   "encm-tr-wc-ml-s0",
+   "encm-tr-wc-ml-s1",
+   "encm-tr-wc-ml-s2",
+   "encm-tr-wc-lrs3-s0",
+   "encm-tr-wc-lrs3-s1",
+   "encm-tr-wc-lrs3-s2",
+   "encm-tr-wc-as-s0",
+   "encm-tr-wc-as-s1",
+   "encm-tr-wc-as-s2"
   ]
  }
 ]
