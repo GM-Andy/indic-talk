@@ -3,9 +3,8 @@
 Builds a throwaway WORK with a tiny Split-A manifest and random window banks for the three encoder sets, then:
  1. load_pools_win keeps only clips present in every bank;
  2. both samplers and both objectives (Synchformer's and ours) run forward and backward;
- 3. a planted signal is learnable and needs both streams: audio window for offset k = the video window rolled
-    by k frames (plus noise), so k can only be read by comparing audio with video. After training, own video
-    must find k well above chance, another clip's video must fall to about chance (the leak test in miniature);
+ 3. the window sampler uses the same shift convention as the existing slicing sampler, and training crops
+    never leave the clip (learning itself is checked on real features by scripts/debug_sf_leak.py);
  4. eval_sfhead_win returns finite scores of the right shapes.
 argv: scratch dir (made fresh).
 """
@@ -68,7 +67,7 @@ for arm in ("SF-ML-Win", "SF-ML-Obj-Win", "SF-SFEnc-AS-Win"):
     ours = cfg.get("obj") == "ours"
     sampler = TS.sample_batch_ours_win if ours else TS.sample_batch_win
     r = np.random.default_rng(1)
-    steps = 400 if arm == "SF-ML-Win" else 30
+    steps = 20
     for st in range(steps):
         b = sampler(pl["train"], cfg["langs"], r, 32, "cpu")
         if ours:
@@ -79,24 +78,34 @@ for arm in ("SF-ML-Win", "SF-ML-Obj-Win", "SF-SFEnc-AS-Win"):
         opt.zero_grad(); loss.backward(); opt.step()
     print(f"2 ok: {arm} trains, last loss {loss.item():.3f}", flush=True)
     if arm == "SF-ML-Win":
-        head.eval()
-        items = [c for lg in pl["train"].values() for c in lg]
-        hit_own = hit_oth = tot = 0
-        with torch.no_grad():
-            for ci, c in enumerate(items[:60]):
-                d = items[(ci + 7) % len(items)]
-                for k in (x for x in c["a"] if x):
-                    a = torch.from_numpy(c["a"][k][:1]).float()
-                    for vv, acc in ((c["v_clean"][:1], "own"), (d["v_clean"][:1], "oth")):
-                        p = int(head(torch.from_numpy(vv).float(), a)[0, : 2 * M + 1].argmax()) - M
-                        ok = abs(p - k) <= 1
-                        hit_own += ok and acc == "own"; hit_oth += ok and acc == "oth"
-                    tot += 1
-        own, oth = hit_own / tot, hit_oth / tot
-        print(f"3 own video finds k (within 1): {own:.2f}; other clip's video: {oth:.2f}; chance ~{3 / (2 * M + 1):.2f}", flush=True)
-        assert own > 0.5 and oth < 0.25, "planted signal not learned or found without the right video"
-        print("3 ok", flush=True)
         trained = head
+
+
+
+# 3: label convention matches the existing slicing sampler (no training needed). One random sequence x; the
+# old sampler cuts video x[s:s+W] and audio x[s-k:s-k+W] with label k+M; a window bank built the way
+# extract_window_feats.py builds it (video crop at s, audio crop at s-k) must give the same (video, audio, label).
+x = rng.normal(size=(200, 4)).astype(np.float32)
+old_item = dict(T=200, v_clean=x, v_aug=x, a=x, sh={})
+rng_o = np.random.default_rng(5)
+vo, ao, yo = TS.sample_batch({"en": [old_item]}, ("en",), rng_o, 64, "cpu", aug=False)
+for i in range(len(yo)):
+    k = int(yo[i]) - M
+    s0 = int(np.where((x[:, None, :] == vo[i, 0].numpy()[None, None, :]).all(-1))[0][0])
+    assert np.allclose(ao[i].numpy(), x[s0 - k:s0 - k + W]), "old sampler convention"
+import extract_window_feats as EX
+st = EX.train_starts(200)
+ks = [0] + EX.clip_offsets("c0")
+crop = lambda s0: x[s0:s0 + W]
+win_item = dict(n=len(st), v_clean=np.stack([crop(s0) for s0 in st]), v_aug=np.stack([crop(s0) for s0 in st]),
+                a={k: np.stack([crop(s0 - k) for s0 in st]) for k in ks})
+vw, aw, yw = TS.sample_batch_win({"en": [win_item]}, ("en",), np.random.default_rng(6), 64, "cpu", aug=False)
+for i in range(len(yw)):
+    k = int(yw[i]) - M
+    s0 = int(np.where((x[:, None, :] == vw[i, 0].numpy()[None, None, :]).all(-1))[0][0])
+    assert np.allclose(aw[i].numpy(), x[s0 - k:s0 - k + W]), "window sampler convention differs"
+assert all(0 <= s0 - k and s0 - k + W <= 200 for s0 in st for k in range(-M, M + 1)), "a training crop leaves the clip"
+print(f"3 ok: same shift convention as the slicing sampler; training crops never leave the clip (starts {st})", flush=True)
 
 # 4: evaluation on window banks
 import evaluate as EV
