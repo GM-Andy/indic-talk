@@ -121,6 +121,8 @@ def eval_articsync_feature_dir(
     cache: dict | None = None,
 ) -> dict:
     """Evaluate one trained ArticSync-ACV checkpoint over cached or on-disk features."""
+    if cfg.get("winenc"):
+        return eval_sfhead_win(model, cfg, conds, dev, cache)
     if cfg.get("arch") in ("sfhead", "snhead"):
         return eval_sfhead(model, cfg, conds, dev, cache)
     is_ft = cfg.get("finetune_mvsr", False)
@@ -212,6 +214,64 @@ def eval_articsync_feature_dir(
                 pos_off=pos_off, sh3_off=sh3_off, sh5_off=sh5_off,
                 sub_df=sub,
             )
+    return out
+
+
+_WIN = {"root": None, "ds": None}  # window banks (scripts/extract_window_feats.py): set per dataset in main()
+_WIN_AUD0: dict = {}  # (enc, ds, uid) -> unshifted audio windows, reused as wrong-speaker donors
+
+
+def eval_sfhead_win(head: SyncTransformerHead, cfg: dict, conds: tuple[str, ...], dev: str, cache: dict) -> dict:
+    """Score a head trained on independently encoded windows ("-Win" arms) on the same kind of windows: video window
+    j and audio window j (own audio at offsets 0, -5, -3, 3, 5, each cut from the raw signal and encoded alone),
+    class probabilities averaged over the clip's windows, as clip_probs does over windows of whole-clip features.
+    Wrong-speaker candidates: each donor's unshifted window j (its last window if it has fewer). Clips without a
+    bank are left NaN (reported by the leaderboard as missing)."""
+    enc, ds = cfg["winenc"], _WIN["ds"]
+    root = _WIN["root"] / enc / ds
+    sub = cache["sub_df"]
+
+    def aud0(uid):
+        key = (enc, ds, uid)
+        if key not in _WIN_AUD0:
+            p = root / f"{uid}.npz"
+            _WIN_AUD0[key] = np.load(p)["a_0"] if p.exists() else None
+        return _WIN_AUD0[key]
+
+    to = lambda x: torch.from_numpy(np.asarray(x, dtype=np.float32)).to(dev)
+    out, n_miss = {}, 0
+    for cond in conds:
+        N = len(sub)
+        pos, swp = np.full(N, np.nan, np.float32), np.full((N, 20), np.nan, np.float32)
+        sh3, sh5 = np.full((N, 2), np.nan, np.float32), np.full((N, 2), np.nan, np.float32)
+        pos_off, sh3_off, sh5_off = np.full(N, np.nan, np.float32), np.full((N, 2), np.nan, np.float32), np.full((N, 2), np.nan, np.float32)
+        for i, r in enumerate(sub.itertuples()):
+            p = root / f"{r.uid}.npz"
+            if not p.exists():
+                n_miss += 1
+                continue
+            z = np.load(p)
+            if f"v_{cond}" not in z.files:
+                continue
+            v = z[f"v_{cond}"]                                       # [n, W, dv]
+            own = [z[f"a_{k}"] for k in (0, -5, -3, 3, 5)]
+            dons = [d for d in str(getattr(r, "donors", "")).split(";") if d and aud0(d) is not None][:20]
+            if os.environ.get("SWP_EN_ONLY") == "1" and r.lang != "en":
+                dons = []
+            n = len(v)
+            auds = own + [aud0(d)[np.minimum(np.arange(n), len(aud0(d)) - 1)] for d in dons]
+            with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16, enabled=(dev == "cuda")):
+                lg = head(to(v).repeat(len(auds), 1, 1), to(np.concatenate(auds))).float()
+            raw = torch.softmax(lg, -1).view(len(auds), n, -1).mean(1)
+            res = sf_score_from_probs(raw, head.max_lag, head.n_null, "lo" if cfg.get("score") == "lo" else "near")
+            sc, off = res["sync_logodds"], res["pred_offset"]
+            pos[i], sh5[i], sh3[i] = sc[0], [sc[1], sc[4]], [sc[2], sc[3]]
+            if dons:
+                swp[i, : len(dons)] = sc[5:]
+            pos_off[i], sh5_off[i], sh3_off[i] = off[0], [off[1], off[4]], [off[2], off[3]]
+        out[cond] = dict(pos=pos, swp=swp, sh3=sh3, sh5=sh5, pos_off=pos_off, sh3_off=sh3_off, sh5_off=sh5_off, sub_df=sub)
+    if n_miss:
+        print(f"[win {enc} {ds}] {n_miss} clip-conditions without a window bank (scored NaN)", flush=True)
     return out
 
 
@@ -694,6 +754,7 @@ def main():
             if ds_name == "vb2_dev":
                 assert_no_split_b2(df["speaker_id"].unique(), "dev_vb2")
             t_load = time.time()
+            _WIN.update(root=wdir / "articsync_v3/feats_win", ds=ds_name)
             cache, arm_runs = eval_grouped(arm_names, arm_cfgs, ckpt_dir, df, fdir, conds, dev, sw_root, workers,
                                            dict(need_raw_vtp=has_ft_ckpts, alt_speech=alt_for(ds_name), need_raw=need_raw), sf_dir_for(ds_name))
             print(f"[PRELOAD {ds_name}] {len(cache['sub_df'])} clips loaded in {time.time()-t_load:.1f}s (workers={workers}, dev={dev})", flush=True)
@@ -769,6 +830,7 @@ def main():
         if ds_name in ("vb2_b1", "bilingual_b1", "bilingual_a"):
             assert_no_split_b2(df["speaker_id"].unique(), f"holdout_{ds_name}")
         t_load = time.time()
+        _WIN.update(root=wdir / "articsync_v3/feats_win", ds=ds_name)
         cache, arm_runs = eval_grouped(arm_names, arm_cfgs, ckpt_dir, df, fdir, conds, dev, sw_root, workers,
                                        dict(need_raw_vtp=has_ft_ckpts, alt_speech=alt_for(ds_name), need_raw=need_raw), sf_dir_for(ds_name))
         print(f"[PRELOAD {ds_name}] {len(cache['sub_df'])} clips loaded in {time.time()-t_load:.1f}s", flush=True)

@@ -40,6 +40,11 @@ def windows(cfg, pool, rng):
         lg = langs[rng.integers(len(langs))]
         i, j = rng.choice(len(pool[lg]), size=2, replace=False)
         c, d = pool[lg][i], pool[lg][j]
+        if "n" in c:  # window bank (independently encoded windows): any window of the other clip
+            k = int(rng.choice([x for x in c["a"] if x != 0]))
+            w, w2 = int(rng.integers(c["n"])), int(rng.integers(d["n"]))
+            out.append((c["v_clean"][w], d["v_clean"][w2], c["a"][k][w], c["a"][0][w], k))
+            continue
         T = min(c["T"], d["T"])
         if c["sh"]:
             ks = [x for x in c["sh"]]
@@ -75,7 +80,8 @@ for ckp in map(Path, sys.argv[2:]):
     head = TS.build_head(cfg)
     head.load_state_dict(ck["state"])
     head.eval()
-    pools = TS.load_pools(W, cfg["lips"], cfg["speech"], cfg.get("feats", "native"), cfg.get("wshift", False))
+    pools = (TS.load_pools_win(W, cfg["winenc"]) if cfg.get("winenc")
+             else TS.load_pools(W, cfg["lips"], cfg["speech"], cfg.get("feats", "native"), cfg.get("wshift", False)))
     ws = windows(cfg, pools["val"], np.random.default_rng(0))
     vo, vx, ak, a0, k = (list(x) for x in zip(*ws))
     k = np.array(k)

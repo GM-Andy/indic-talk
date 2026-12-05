@@ -61,6 +61,16 @@ for _b in ("SF-ML", "SF-ML-Obj", "SN-ML"):
 # (scripts/debug_sf_scores.py). Training windows also stay clear of the clip edges, where the zero padding
 # of a shifted waveform gives the offset away from the audio alone.
 SF_ARMS["SF-ML-WS2"] = dict(SF_ARMS["SF-ML"], wshift=True, stage1=2000, edge=MAX_LAG)
+# Leak-free windows (scripts/extract_window_feats.py, results/encoder_design/leak_test_5dec.md): every video window
+# and every audio window is encoded on its own from raw signals, audio always cut from the real signal, as
+# Synchformer does. Neither padding nor position in the clip can give the offset away. Training clips are the
+# ones present for every encoder set in WIN_COMMON, so all "-Win" arms see the same clips (data-matched).
+WIN_COMMON = ("ml", "sf_as", "sf_lrs3")
+SF_ARMS["SF-ML-Win"] = dict(SF_ARMS["SF-ML"], winenc="ml")
+SF_ARMS["SF-ML-Obj-Win"] = dict(SF_ARMS["SF-ML-Obj"], winenc="ml")
+for _t, _n in (("sf_as", "AS"), ("sf_lrs3", "LRS3")):
+    SF_ARMS[f"SF-SFEnc-{_n}-Win"] = dict(SF_ARMS[f"SF-SFEnc-{_n}"], winenc=_t)
+    SF_ARMS[f"SF-SFEnc-{_n}-Obj-Win"] = dict(SF_ARMS[f"SF-SFEnc-{_n}"], winenc=_t, obj="ours", n_null=1, score="lo")
 KS_SHIFT = np.array([-12, -10, -8, -7, -6, -5, -4, -3, 3, 4, 5, 6, 7, 8, 10, 12])  # as scripts/train.py
 SN_SHIFT_MAX = 50  # SyncNet negatives: audio shifted at random by up to 2 s
 for _name, _c in SF_ARMS.items():
@@ -125,6 +135,75 @@ def load_pools(wdir: Path, lips: str, speech: str, feats: str = "native", wshift
     print(f"[pools lips={lips} speech={speech}] train={ {k: len(v) for k, v in pools['train'].items()} } "
           f"val={ {k: len(v) for k, v in pools['val'].items()} } missing speech={miss}", flush=True)
     return pools
+
+
+def load_pools_win(wdir: Path, enc: str, common=WIN_COMMON) -> dict:
+    """Window banks of scripts/extract_window_feats.py for Split-A clips; only clips every encoder in `common` has."""
+    a3 = wdir / "articsync_v3"
+    df = pd.read_csv(a3 / "manifests/train_split_a.csv", dtype=str)
+    assert_split_a_only(df["speaker_id"].unique(), "train_split_a")
+    pools = {"train": {"en": [], "ja": [], "hi": []}, "val": {"en": [], "ja": [], "hi": []}}
+    miss = 0
+    for r in df.itertuples():
+        if r.lang not in pools["train"]:
+            continue
+        ps = {e: a3 / "feats_win" / e / r.cache_dir / f"{r.uid}.npz" for e in set(common) | {enc}}
+        if not all(p.exists() for p in ps.values()):
+            miss += 1
+            continue
+        z = np.load(ps[enc])
+        a = {int(k[2:]): z[k].astype(np.float16) for k in z.files if k.startswith("a_")}
+        pools["val" if r.split == "val" else "train"][r.lang].append(
+            dict(n=len(z["starts"]), v_clean=z["v_clean"].astype(np.float16), v_aug=z["v_aug"].astype(np.float16), a=a))
+    print(f"[win pools enc={enc} common={common}] train={ {k: len(v) for k, v in pools['train'].items()} } "
+          f"val={ {k: len(v) for k, v in pools['val'].items()} } skipped (not in every bank)={miss}", flush=True)
+    return pools
+
+
+def sample_batch_win(pool: dict, langs, rng: np.random.Generator, bs: int, dev: str, aug: bool = True):
+    """Synchformer's objective on independently encoded windows: one stored window, one offset from {0} + the
+    clip's stored offsets (0 is sampled as often as each other offset), label = offset class."""
+    per = [bs // len(langs)] * len(langs)
+    for i in range(bs - sum(per)):
+        per[i] += 1
+    vs, as_, ys = [], [], []
+    for lg, n in zip(langs, per):
+        for idx in rng.integers(0, len(pool[lg]), size=n):
+            c = pool[lg][idx]
+            j = int(rng.integers(c["n"]))
+            k = int(rng.choice(list(c["a"])))
+            vs.append((c["v_aug"] if (aug and rng.random() < 0.5) else c["v_clean"])[j])
+            as_.append(c["a"][k][j])
+            ys.append(k + MAX_LAG)
+    to = lambda x: torch.from_numpy(np.stack(x)).to(dev).float()
+    return to(vs), to(as_), torch.tensor(ys, device=dev)
+
+
+def sample_batch_ours_win(pool: dict, langs, rng: np.random.Generator, bs: int, dev: str, aug: bool = True):
+    """ArticSync's clip-level pairs on independently encoded windows: in-sync audio, audio shifted by a stored
+    |k| >= 3, and two wrong-speaker audios (unshifted windows of other clips of the same language)."""
+    per = [bs // len(langs)] * len(langs)
+    for i in range(bs - sum(per)):
+        per[i] += 1
+    vs, a0, ash, ks, sw1, sw2 = [], [], [], [], [], []
+    for lg, n in zip(langs, per):
+        items = pool[lg]
+        for idx in rng.integers(0, len(items), size=n):
+            c = items[idx]
+            j = int(rng.integers(c["n"]))
+            k = int(rng.choice([x for x in c["a"] if abs(x) >= 3] or [x for x in c["a"] if x != 0]))
+            vs.append((c["v_aug"] if (aug and rng.random() < 0.5) else c["v_clean"])[j])
+            a0.append(c["a"][0][j])
+            ash.append(c["a"][k][j])
+            ks.append(k)
+            for dst in (sw1, sw2):
+                d = items[int(rng.integers(len(items)))]
+                while d is c and len(items) > 1:
+                    d = items[int(rng.integers(len(items)))]
+                dst.append(d["a"][0][int(rng.integers(d["n"]))])
+    to = lambda x: torch.from_numpy(np.stack(x)).to(dev).float()
+    p1 = torch.arange(len(vs), device=dev)  # unused when sw1/sw2 are given
+    return to(vs), to(a0), to(ash), torch.tensor(ks, device=dev), p1, to(sw1), to(sw2)
 
 
 def sample_batch(pool: dict, langs, rng: np.random.Generator, bs: int, dev: str, aug: bool = True):
@@ -337,7 +416,10 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     cfg = dict(SF_ARMS[args.arm], lr=args.lr, steps=args.steps, bs=args.bs)
-    pools = load_pools(wdir, cfg["lips"], cfg["speech"], cfg.get("feats", "native"), cfg.get("wshift", False))
+    if cfg.get("winenc"):
+        pools = load_pools_win(wdir, cfg["winenc"])
+    else:
+        pools = load_pools(wdir, cfg["lips"], cfg["speech"], cfg.get("feats", "native"), cfg.get("wshift", False))
     name = args.arm + args.tag
 
     for seed in (int(s) for s in args.seeds.split(",")):
@@ -361,7 +443,10 @@ def main():
             opt = torch.optim.AdamW(head.parameters(), lr=args.lr, weight_decay=0.01)
             sched = torch.optim.lr_scheduler.LambdaLR(
                 opt, lambda st: min(1.0, (st + 1) / args.warmup) * 0.5 * (1 + np.cos(np.pi * min(st, args.steps) / args.steps)))
-            sampler = sample_batch_ours if ours else sample_batch
+            if cfg.get("winenc"):
+                sampler = sample_batch_ours_win if ours else sample_batch_win
+            else:
+                sampler = sample_batch_ours if ours else sample_batch
 
         def step_loss(batch):
             if sn:
