@@ -1,0 +1,368 @@
+[
+ {
+  "id": "encm-sfext-smoke",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "sfext",
+   "TAG": "sf_lrs3",
+   "SHARD": "0/1",
+   "LIMIT": "2",
+   "SETS": "mt"
+  },
+  "gpu": "any",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 40,
+  "hours": 0.75,
+  "priority": 385,
+  "note": "MultiTalk Synchformer-encoder features (all failed 3 Dec, wrong paths): 2-clip smoke"
+ },
+ {
+  "id": "encm-sfext-lrs3-0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "sfext",
+   "TAG": "sf_lrs3",
+   "SHARD": "0/4",
+   "SETS": "mt"
+  },
+  "gpu": "any",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 365,
+  "note": "encm-sfext-lrs3-0",
+  "after": [
+   "encm-sfext-smoke"
+  ]
+ },
+ {
+  "id": "encm-sfext-lrs3-1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "sfext",
+   "TAG": "sf_lrs3",
+   "SHARD": "1/4",
+   "SETS": "mt"
+  },
+  "gpu": "any",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 365,
+  "note": "encm-sfext-lrs3-1",
+  "after": [
+   "encm-sfext-smoke"
+  ]
+ },
+ {
+  "id": "encm-sfext-lrs3-2",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "sfext",
+   "TAG": "sf_lrs3",
+   "SHARD": "2/4",
+   "SETS": "mt"
+  },
+  "gpu": "any",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 365,
+  "note": "encm-sfext-lrs3-2",
+  "after": [
+   "encm-sfext-smoke"
+  ]
+ },
+ {
+  "id": "encm-sfext-lrs3-3",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "sfext",
+   "TAG": "sf_lrs3",
+   "SHARD": "3/4",
+   "SETS": "mt"
+  },
+  "gpu": "any",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 365,
+  "note": "encm-sfext-lrs3-3",
+  "after": [
+   "encm-sfext-smoke"
+  ]
+ },
+ {
+  "id": "encm-sfext-as-0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "sfext",
+   "TAG": "sf_as",
+   "SHARD": "0/4",
+   "SETS": "mt"
+  },
+  "gpu": "any",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 365,
+  "note": "encm-sfext-as-0",
+  "after": [
+   "encm-sfext-smoke"
+  ]
+ },
+ {
+  "id": "encm-sfext-as-1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "sfext",
+   "TAG": "sf_as",
+   "SHARD": "1/4",
+   "SETS": "mt"
+  },
+  "gpu": "any",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 365,
+  "note": "encm-sfext-as-1",
+  "after": [
+   "encm-sfext-smoke"
+  ]
+ },
+ {
+  "id": "encm-sfext-as-2",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "sfext",
+   "TAG": "sf_as",
+   "SHARD": "2/4",
+   "SETS": "mt"
+  },
+  "gpu": "any",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 365,
+  "note": "encm-sfext-as-2",
+  "after": [
+   "encm-sfext-smoke"
+  ]
+ },
+ {
+  "id": "encm-sfext-as-3",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "sfext",
+   "TAG": "sf_as",
+   "SHARD": "3/4",
+   "SETS": "mt"
+  },
+  "gpu": "any",
+  "gpu_gb": 16,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 6,
+  "priority": 365,
+  "note": "encm-sfext-as-3",
+  "after": [
+   "encm-sfext-smoke"
+  ]
+ },
+ {
+  "id": "encm-aside",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "MODE": "rmws",
+   "PAT": "BiEncoder-1D-SFEnc-*",
+   "OLD": "old_nomt"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 2,
+  "mem_gb": 4,
+  "hours": 0.25,
+  "priority": 365,
+  "note": "set aside BiEncoder-1D-SFEnc checkpoints trained without MultiTalk",
+  "after": [
+   "encm-sfext-lrs3-0",
+   "encm-sfext-lrs3-1",
+   "encm-sfext-lrs3-2",
+   "encm-sfext-lrs3-3",
+   "encm-sfext-as-0",
+   "encm-sfext-as-1",
+   "encm-sfext-as-2",
+   "encm-sfext-as-3"
+  ]
+ },
+ {
+  "id": "encm-tr-sfenclrs3-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-SFEnc-LRS3",
+   "SEED": "0"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 365,
+  "note": "BiEncoder-1D-SFEnc-LRS3 seed 0, retrained with MultiTalk (data-matched to BiEncoder-1D)",
+  "after": [
+   "encm-aside"
+  ]
+ },
+ {
+  "id": "encm-tr-sfenclrs3-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-SFEnc-LRS3",
+   "SEED": "1"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 365,
+  "note": "BiEncoder-1D-SFEnc-LRS3 seed 1, retrained with MultiTalk (data-matched to BiEncoder-1D)",
+  "after": [
+   "encm-aside"
+  ]
+ },
+ {
+  "id": "encm-tr-sfenclrs3-s2",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-SFEnc-LRS3",
+   "SEED": "2"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 365,
+  "note": "BiEncoder-1D-SFEnc-LRS3 seed 2, retrained with MultiTalk (data-matched to BiEncoder-1D)",
+  "after": [
+   "encm-aside"
+  ]
+ },
+ {
+  "id": "encm-tr-sfencas-s0",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-SFEnc-AS",
+   "SEED": "0"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 365,
+  "note": "BiEncoder-1D-SFEnc-AS seed 0, retrained with MultiTalk (data-matched to BiEncoder-1D)",
+  "after": [
+   "encm-aside"
+  ]
+ },
+ {
+  "id": "encm-tr-sfencas-s1",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-SFEnc-AS",
+   "SEED": "1"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 365,
+  "note": "BiEncoder-1D-SFEnc-AS seed 1, retrained with MultiTalk (data-matched to BiEncoder-1D)",
+  "after": [
+   "encm-aside"
+  ]
+ },
+ {
+  "id": "encm-tr-sfencas-s2",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "4",
+   "MODE": "train",
+   "ARM": "BiEncoder-1D-SFEnc-AS",
+   "SEED": "2"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 4,
+  "mem_gb": 48,
+  "hours": 1.5,
+  "priority": 365,
+  "note": "BiEncoder-1D-SFEnc-AS seed 2, retrained with MultiTalk (data-matched to BiEncoder-1D)",
+  "after": [
+   "encm-aside"
+  ]
+ }
+]

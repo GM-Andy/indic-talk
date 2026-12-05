@@ -1187,7 +1187,13 @@
    "encw5-sel-sfe-as",
    "encw5-sel-sfe-as-obj",
    "encw5-sel-sfe-lrs3",
-   "encw5-sel-sfe-lrs3-obj"
+   "encw5-sel-sfe-lrs3-obj",
+   "encm-tr-sfenclrs3-s0",
+   "encm-tr-sfenclrs3-s1",
+   "encm-tr-sfenclrs3-s2",
+   "encm-tr-sfencas-s0",
+   "encm-tr-sfencas-s1",
+   "encm-tr-sfencas-s2"
   ]
  }
 ]

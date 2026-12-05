@@ -31,10 +31,10 @@ case "$MODE" in
       --steps "${STEPS:-6000}" 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/train.log"; rc=${PIPESTATUS[0]} ;;
   shiftext)
     "$PY" -u scripts/extract_shifted_train.py --work "$WORK" --shard "$SHARD" --limit "${LIMIT:-0}" 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/shiftext.log"; rc=${PIPESTATUS[0]} ;;
-  rmws)  # set aside shift-then-encode checkpoints before retraining them (OLD=<subfolder>; empty: delete)
-    C=$WORK/articsync_v3/checkpoints
-    ls "$C"/*-WS* 2>/dev/null | tee "$OUT/removed.txt"
-    if [ -n "${OLD:-}" ]; then mkdir -p "$C/$OLD" && mv "$C"/*-WS* "$C/$OLD/" 2>/dev/null; else rm -f "$C"/*-WS*; fi; rc=0 ;;
+  rmws)  # set aside checkpoints before retraining them (PAT=<glob>, default *-WS*; OLD=<subfolder>; empty: delete)
+    C=$WORK/articsync_v3/checkpoints; PAT=${PAT:-*-WS*}
+    ls "$C"/$PAT 2>/dev/null | tee "$OUT/removed.txt"
+    if [ -n "${OLD:-}" ]; then mkdir -p "$C/$OLD" && mv "$C"/$PAT "$C/$OLD/" 2>/dev/null; else rm -f "$C"/$PAT; fi; rc=0 ;;
   sfsel)
     "$PY" -u scripts/select_lr.py --work "$WORK" --arm "$ARM" --lrs "$LRS" --seeds "${SEEDS:-}" --steps "${STEPS:-6000}" ${REDO:+--redo} 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/sfsel.log"; rc=${PIPESTATUS[0]} ;;
   eval)
