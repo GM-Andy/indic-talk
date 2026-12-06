@@ -52,7 +52,7 @@ pushes to GitHub are blocked from cloud and need his laptop.
 ## Repositories
 | Repo | Role | Branches that matter |
 |---|---|---|
-| GM-Andy/indic-talk (private) | Experiment scratch repo | `main` (= Dec 2 submission), `claude/project-thread-msbdji` (encoder 2x2, hpcq tool, backlog), `claude/project-thread-edne3d` (PhaseSync, LRS3), `handoff` (this branch). 43 old branches are `archive/<branch>` tags. Default branch is still the stale `claude/indic-talk-research-p1r2gp` until GM-Andy switches it to main |
+| GM-Andy/indic-talk (private) | Experiment scratch repo | `main` (= Dec 2 submission), `claude/project-thread-msbdji` (encoder 2x2, hpcq tool, backlog), `claude/project-thread-edne3d` (PhaseSync, LRS3), `claude/encd-sfenc-eval` (data-matched scoring), `handoff` (this branch). 43 old branches are `archive/<branch>` tags. Default branch is still the stale `claude/indic-talk-research-p1r2gp` until GM-Andy switches it to main |
 | tanmayBeginsJourney/ArticSync | Public paper repo | `main`, always shareable |
 | tanmayBeginsJourney/hpc-queue (private) | HPC job queue | `queue`, `code/*`; ratemix code on `claude/project-thread-z0mt9a` |
 | tanmayBeginsJourney/autoresearch-lab | Research protocol to follow (CLAUDE.md, docs/standards.md, skills) | `main`. Its researchctl/hooks do not apply from cloud; hpcq replaces them |

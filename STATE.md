@@ -1,6 +1,6 @@
 # Project state
 
-Last refreshed: 4 Dec 2026, 23:50 IST (18:20 UTC). Refreshed daily by a scheduled task; see README.md.
+Last refreshed: 7 Dec 2026, 04:35 IST (6 Dec 23:05 UTC). Refreshed daily by a scheduled task; see README.md.
 
 ## Goal
 An Interspeech 2027 paper on lip-sync judges (the models used to filter talking-head data and score
@@ -62,8 +62,8 @@ Hard rules from Tanmay (2 Dec):
 ## Open work and ETAs
 | Thread | Status | Next / ETA |
 |---|---|---|
-| Test whether encoders or design remove bias | no update since 3 Dec 20:15 IST | Data-matched test (heads on Synchformer's own encoders) was due night of 3 Dec; no result posted by 4 Dec 23:50 IST. Check the encd-sfext-* / encd-tr-sfenc* tasks in the backlog. Then seed 2, degraded video, ArticSync-WS, English-encoder cells, external benchmarks |
-| Design a new bias-free sync judge architecture (PhaseSync) | review ready (last update 4 Dec 02:00 IST) | LRS3 protocol done (above). Waiting on the Synchformer-encoder extraction for its SFEnc arms on dev and LRS3, then one joint held-out eval with the 2x2 thread |
+| Test whether encoders or design remove bias | blocked on Tanmay (decision card, 6 Dec) | Data-matched test: features and training on Synchformer's own encoders finished 3 Dec; scoring (encs-* tasks) now queued but no GPU worker is running. Needs Tanmay's OK on the card to start an H200 worker; results ~90 min after it starts. Then update the prof doc, seed 2, degraded video, external benchmarks |
+| Design a new bias-free sync judge architecture (PhaseSync) | review ready (no update since 4 Dec 02:00 IST) | LRS3 protocol done (above). Waiting on the Synchformer-encoder extraction for its SFEnc arms on dev and LRS3, then one joint held-out eval with the 2x2 thread |
 | Separate video and audio speed effects | done, waiting on Tanmay | Offers an ArticSync stream-level arm |
 | Ideas ledger | standing ask | Keep >= 10 lit-checked ideas in project files `ideas/LEDGER.md` |
 
