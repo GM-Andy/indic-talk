@@ -372,7 +372,7 @@
   "cpus": 8,
   "mem_gb": 48,
   "hours": 3,
-  "priority": 370,
+  "priority": 385,
   "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
   "after": [
    "encw5-ext-ml-0",
@@ -386,7 +386,8 @@
    "encw5-ext-sf_lrs3-0",
    "encw5-ext-sf_lrs3-1",
    "encw5-ext-sf_lrs3-2",
-   "encw5-ext-sf_lrs3-3"
+   "encw5-ext-sf_lrs3-3",
+   "encw5b-aside-sf-ml"
   ]
  },
  {
@@ -408,7 +409,7 @@
   "cpus": 8,
   "mem_gb": 48,
   "hours": 3,
-  "priority": 370,
+  "priority": 385,
   "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
   "after": [
    "encw5-ext-ml-0",
@@ -422,7 +423,8 @@
    "encw5-ext-sf_lrs3-0",
    "encw5-ext-sf_lrs3-1",
    "encw5-ext-sf_lrs3-2",
-   "encw5-ext-sf_lrs3-3"
+   "encw5-ext-sf_lrs3-3",
+   "encw5b-aside-sf-ml"
   ]
  },
  {
@@ -444,7 +446,7 @@
   "cpus": 8,
   "mem_gb": 48,
   "hours": 3,
-  "priority": 370,
+  "priority": 385,
   "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
   "after": [
    "encw5-ext-ml-0",
@@ -458,7 +460,8 @@
    "encw5-ext-sf_lrs3-0",
    "encw5-ext-sf_lrs3-1",
    "encw5-ext-sf_lrs3-2",
-   "encw5-ext-sf_lrs3-3"
+   "encw5-ext-sf_lrs3-3",
+   "encw5b-aside-sf-ml"
   ]
  },
  {
@@ -479,12 +482,13 @@
   "cpus": 8,
   "mem_gb": 48,
   "hours": 6,
-  "priority": 370,
+  "priority": 385,
   "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr by Split-A val loss, seeds 1-2",
   "after": [
    "encw5-tr-sf-ml-lr5e-5",
    "encw5-tr-sf-ml-lr1.5e-4",
-   "encw5-tr-sf-ml-lr4.5e-4"
+   "encw5-tr-sf-ml-lr4.5e-4",
+   "encw5b-aside-sf-ml"
   ]
  },
  {
@@ -640,7 +644,7 @@
   "cpus": 8,
   "mem_gb": 48,
   "hours": 3,
-  "priority": 370,
+  "priority": 385,
   "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
   "after": [
    "encw5-ext-ml-0",
@@ -654,7 +658,8 @@
    "encw5-ext-sf_lrs3-0",
    "encw5-ext-sf_lrs3-1",
    "encw5-ext-sf_lrs3-2",
-   "encw5-ext-sf_lrs3-3"
+   "encw5-ext-sf_lrs3-3",
+   "encw5b-aside-sfe-as"
   ]
  },
  {
@@ -676,7 +681,7 @@
   "cpus": 8,
   "mem_gb": 48,
   "hours": 3,
-  "priority": 370,
+  "priority": 385,
   "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
   "after": [
    "encw5-ext-ml-0",
@@ -690,7 +695,8 @@
    "encw5-ext-sf_lrs3-0",
    "encw5-ext-sf_lrs3-1",
    "encw5-ext-sf_lrs3-2",
-   "encw5-ext-sf_lrs3-3"
+   "encw5-ext-sf_lrs3-3",
+   "encw5b-aside-sfe-as"
   ]
  },
  {
@@ -712,7 +718,7 @@
   "cpus": 8,
   "mem_gb": 48,
   "hours": 3,
-  "priority": 370,
+  "priority": 385,
   "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
   "after": [
    "encw5-ext-ml-0",
@@ -726,7 +732,8 @@
    "encw5-ext-sf_lrs3-0",
    "encw5-ext-sf_lrs3-1",
    "encw5-ext-sf_lrs3-2",
-   "encw5-ext-sf_lrs3-3"
+   "encw5-ext-sf_lrs3-3",
+   "encw5b-aside-sfe-as"
   ]
  },
  {
@@ -747,12 +754,13 @@
   "cpus": 8,
   "mem_gb": 48,
   "hours": 6,
-  "priority": 370,
+  "priority": 385,
   "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr by Split-A val loss, seeds 1-2",
   "after": [
    "encw5-tr-sfe-as-lr5e-5",
    "encw5-tr-sfe-as-lr1.5e-4",
-   "encw5-tr-sfe-as-lr4.5e-4"
+   "encw5-tr-sfe-as-lr4.5e-4",
+   "encw5b-aside-sfe-as"
   ]
  },
  {
@@ -908,7 +916,7 @@
   "cpus": 8,
   "mem_gb": 48,
   "hours": 3,
-  "priority": 370,
+  "priority": 385,
   "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
   "after": [
    "encw5-ext-ml-0",
@@ -922,7 +930,8 @@
    "encw5-ext-sf_lrs3-0",
    "encw5-ext-sf_lrs3-1",
    "encw5-ext-sf_lrs3-2",
-   "encw5-ext-sf_lrs3-3"
+   "encw5-ext-sf_lrs3-3",
+   "encw5b-aside-sfe-lrs3"
   ]
  },
  {
@@ -944,7 +953,7 @@
   "cpus": 8,
   "mem_gb": 48,
   "hours": 3,
-  "priority": 370,
+  "priority": 385,
   "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
   "after": [
    "encw5-ext-ml-0",
@@ -958,7 +967,8 @@
    "encw5-ext-sf_lrs3-0",
    "encw5-ext-sf_lrs3-1",
    "encw5-ext-sf_lrs3-2",
-   "encw5-ext-sf_lrs3-3"
+   "encw5-ext-sf_lrs3-3",
+   "encw5b-aside-sfe-lrs3"
   ]
  },
  {
@@ -980,7 +990,7 @@
   "cpus": 8,
   "mem_gb": 48,
   "hours": 3,
-  "priority": 370,
+  "priority": 385,
   "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr search, seed 0",
   "after": [
    "encw5-ext-ml-0",
@@ -994,7 +1004,8 @@
    "encw5-ext-sf_lrs3-0",
    "encw5-ext-sf_lrs3-1",
    "encw5-ext-sf_lrs3-2",
-   "encw5-ext-sf_lrs3-3"
+   "encw5-ext-sf_lrs3-3",
+   "encw5b-aside-sfe-lrs3"
   ]
  },
  {
@@ -1015,12 +1026,13 @@
   "cpus": 8,
   "mem_gb": 48,
   "hours": 6,
-  "priority": 370,
+  "priority": 385,
   "note": "Leak-free Synchformer recipe (independently encoded windows), results/encoder_design/leak_test_5dec.md: lr by Split-A val loss, seeds 1-2",
   "after": [
    "encw5-tr-sfe-lrs3-lr5e-5",
    "encw5-tr-sfe-lrs3-lr1.5e-4",
-   "encw5-tr-sfe-lrs3-lr4.5e-4"
+   "encw5-tr-sfe-lrs3-lr4.5e-4",
+   "encw5b-aside-sfe-lrs3"
   ]
  },
  {
@@ -1204,5 +1216,62 @@
    "encm-tr-wc-as-s1",
    "encm-tr-wc-as-s2"
   ]
+ },
+ {
+  "id": "encw5b-aside-sf-ml",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "MODE": "rmws",
+   "PREFIX": "SF-ML-Win",
+   "OLD": "old_imbal"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 2,
+  "mem_gb": 4,
+  "hours": 0.25,
+  "priority": 390,
+  "note": "set aside SF-ML-Win checkpoints trained with offset 0 over-sampled (collapsed to predicting 0)"
+ },
+ {
+  "id": "encw5b-aside-sfe-as",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "MODE": "rmws",
+   "PREFIX": "SF-SFEnc-AS-Win",
+   "OLD": "old_imbal"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 2,
+  "mem_gb": 4,
+  "hours": 0.25,
+  "priority": 390,
+  "note": "set aside SF-SFEnc-AS-Win checkpoints trained with offset 0 over-sampled (collapsed to predicting 0)"
+ },
+ {
+  "id": "encw5b-aside-sfe-lrs3",
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "MODE": "rmws",
+   "PREFIX": "SF-SFEnc-LRS3-Win",
+   "OLD": "old_imbal"
+  },
+  "gpu": "any",
+  "gpu_gb": 6,
+  "cpus": 2,
+  "mem_gb": 4,
+  "hours": 0.25,
+  "priority": 390,
+  "note": "set aside SF-SFEnc-LRS3-Win checkpoints trained with offset 0 over-sampled (collapsed to predicting 0)"
  }
 ]

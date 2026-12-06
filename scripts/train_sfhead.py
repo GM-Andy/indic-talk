@@ -161,8 +161,10 @@ def load_pools_win(wdir: Path, enc: str, common=WIN_COMMON) -> dict:
 
 
 def sample_batch_win(pool: dict, langs, rng: np.random.Generator, bs: int, dev: str, aug: bool = True):
-    """Synchformer's objective on independently encoded windows: one stored window, one offset from {0} + the
-    clip's stored offsets (0 is sampled as often as each other offset), label = offset class."""
+    """Synchformer's objective on independently encoded windows: one stored window and one offset, label = offset
+    class. Offset 0 is drawn with probability 1/(2*MAX_LAG+1), otherwise one of the clip's stored nonzero offsets
+    (random per clip), so all 31 classes are about equally frequent, as in the slicing sampler. (Drawing 0 as one
+    of the 7 stored offsets made it 5x more frequent than any other class; heads collapsed to predicting 0.)"""
     per = [bs // len(langs)] * len(langs)
     for i in range(bs - sum(per)):
         per[i] += 1
@@ -171,7 +173,8 @@ def sample_batch_win(pool: dict, langs, rng: np.random.Generator, bs: int, dev: 
         for idx in rng.integers(0, len(pool[lg]), size=n):
             c = pool[lg][idx]
             j = int(rng.integers(c["n"]))
-            k = int(rng.choice(list(c["a"])))
+            nz = [x for x in c["a"] if x != 0]
+            k = 0 if (not nz or rng.random() < 1 / (2 * MAX_LAG + 1)) else int(rng.choice(nz))
             vs.append((c["v_aug"] if (aug and rng.random() < 0.5) else c["v_clean"])[j])
             as_.append(c["a"][k][j])
             ys.append(k + MAX_LAG)
