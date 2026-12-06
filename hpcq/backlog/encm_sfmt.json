@@ -212,8 +212,9 @@
    "OUT": "{out}",
    "OMP_NUM_THREADS": "2",
    "MODE": "rmws",
-   "PAT": "BiEncoder-1D-SFEnc-*",
-   "OLD": "old_nomt"
+   "OLD": "old_nomt",
+   "PREFIX": "BiEncoder-1D-SFEnc-",
+   "EXCLUDE": "WinClips"
   },
   "gpu": "any",
   "gpu_gb": 6,

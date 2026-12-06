@@ -31,10 +31,16 @@ case "$MODE" in
       --steps "${STEPS:-6000}" 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/train.log"; rc=${PIPESTATUS[0]} ;;
   shiftext)
     "$PY" -u scripts/extract_shifted_train.py --work "$WORK" --shard "$SHARD" --limit "${LIMIT:-0}" 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/shiftext.log"; rc=${PIPESTATUS[0]} ;;
-  rmws)  # set aside checkpoints before retraining them (PAT=<glob>, default *-WS*; OLD=<subfolder>; empty: delete)
-    C=$WORK/articsync_v3/checkpoints; PAT=${PAT:-*-WS*}
-    ls "$C"/$PAT 2>/dev/null | tee "$OUT/removed.txt"
-    if [ -n "${OLD:-}" ]; then mkdir -p "$C/$OLD" && mv "$C"/$PAT "$C/$OLD/" 2>/dev/null; else rm -f "$C"/$PAT; fi; rc=0 ;;
+  rmws)  # set aside checkpoints before retraining them (PREFIX=<name start>, default *-WS*; EXCLUDE=<substring kept>;
+         # OLD=<subfolder>; empty: delete). PREFIX and EXCLUDE carry no glob chars (worker env rule).
+    C=$WORK/articsync_v3/checkpoints; PAT=${PREFIX:+${PREFIX}*}; PAT=${PAT:-*-WS*}
+    [ -n "${OLD:-}" ] && mkdir -p "$C/$OLD"
+    for f in "$C"/$PAT; do
+      [ -f "$f" ] || continue
+      [ -n "${EXCLUDE:-}" ] && case $(basename "$f") in *"$EXCLUDE"*) continue ;; esac
+      echo "$f" | tee -a "$OUT/removed.txt"
+      if [ -n "${OLD:-}" ]; then mv "$f" "$C/$OLD/"; else rm -f "$f"; fi
+    done; rc=0 ;;
   sfsel)
     "$PY" -u scripts/select_lr.py --work "$WORK" --arm "$ARM" --lrs "$LRS" --seeds "${SEEDS:-}" --steps "${STEPS:-6000}" ${REDO:+--redo} 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/sfsel.log"; rc=${PIPESTATUS[0]} ;;
   eval)
