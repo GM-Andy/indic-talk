@@ -1,0 +1,131 @@
+[
+ {
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "gpu": "any",
+  "priority": 360,
+  "id": "encs-sel-lrs3",
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "MODE": "sfsel",
+   "ARM": "SF-SFEnc-LRS3",
+   "LRS": "5e-5,1.5e-4,4.5e-4",
+   "SEEDS": ""
+  },
+  "gpu_gb": 2,
+  "cpus": 2,
+  "mem_gb": 16,
+  "hours": 0.3,
+  "after": [],
+  "note": "lr choice by Split-A val loss"
+ },
+ {
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "gpu": "any",
+  "priority": 360,
+  "id": "encs-sel-as",
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "2",
+   "MODE": "sfsel",
+   "ARM": "SF-SFEnc-AS",
+   "LRS": "5e-5,1.5e-4,4.5e-4",
+   "SEEDS": ""
+  },
+  "gpu_gb": 2,
+  "cpus": 2,
+  "mem_gb": 16,
+  "hours": 0.3,
+  "after": [],
+  "note": "lr choice by Split-A val loss"
+ },
+ {
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "gpu": "any",
+  "priority": 360,
+  "id": "encs-dev",
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "eval",
+   "DS": "dev",
+   "ARMS": "BiEncoder-1D,BiEncoder-1D-SFEnc-LRS3,BiEncoder-1D-SFEnc-AS,SF-SFEnc-LRS3,SF-SFEnc-AS",
+   "CONDS": "v_null",
+   "SWP_EN_ONLY": "1",
+   "EVAL_SEEDS": "0,1",
+   "RES": "prof_sfenc",
+   "WORKERS": "1"
+  },
+  "gpu_gb": 30,
+  "cpus": 8,
+  "mem_gb": 96,
+  "hours": 2,
+  "after": [
+   "encs-sel-lrs3",
+   "encs-sel-as"
+  ],
+  "note": "data-matched test: heads on Synchformer's own encoders"
+ },
+ {
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "gpu": "any",
+  "priority": 360,
+  "id": "encs-vb2_b1",
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "eval",
+   "DS": "vb2_b1",
+   "ARMS": "BiEncoder-1D,BiEncoder-1D-SFEnc-LRS3,BiEncoder-1D-SFEnc-AS,SF-SFEnc-LRS3,SF-SFEnc-AS",
+   "CONDS": "v_null",
+   "SWP_EN_ONLY": "1",
+   "EVAL_SEEDS": "0,1",
+   "RES": "prof_sfenc",
+   "WORKERS": "1"
+  },
+  "gpu_gb": 30,
+  "cpus": 8,
+  "mem_gb": 96,
+  "hours": 2,
+  "after": [
+   "encs-sel-lrs3",
+   "encs-sel-as"
+  ],
+  "note": "data-matched test: heads on Synchformer's own encoders"
+ },
+ {
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "gpu": "any",
+  "priority": 360,
+  "id": "encs-zeroshot_6lang",
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "eval",
+   "DS": "zeroshot_6lang",
+   "ARMS": "BiEncoder-1D,BiEncoder-1D-SFEnc-LRS3,BiEncoder-1D-SFEnc-AS,SF-SFEnc-LRS3,SF-SFEnc-AS",
+   "CONDS": "v_null",
+   "SWP_EN_ONLY": "1",
+   "EVAL_SEEDS": "0,1",
+   "RES": "prof_sfenc",
+   "WORKERS": "1"
+  },
+  "gpu_gb": 30,
+  "cpus": 8,
+  "mem_gb": 96,
+  "hours": 2,
+  "after": [
+   "encs-sel-lrs3",
+   "encs-sel-as"
+  ],
+  "note": "data-matched test: heads on Synchformer's own encoders"
+ }
+]
