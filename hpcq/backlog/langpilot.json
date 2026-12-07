@@ -1,0 +1,239 @@
+[
+ {
+  "id": "lp-prep-0",
+  "script": "hpc_next/99_langpilot.sbatch",
+  "args": [],
+  "gpu": "none",
+  "on": "hpc",
+  "priority": 300,
+  "env": {
+   "MODE": "prep",
+   "SHARD": "0/8",
+   "NPROC": "14",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "1"
+  },
+  "cpus": 16,
+  "mem_gb": 24,
+  "hours": 4,
+  "after": [],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/langpilot/raw/DL_DONE"
+  ],
+  "note": "langpilot: crop faces + mel"
+ },
+ {
+  "id": "lp-prep-1",
+  "script": "hpc_next/99_langpilot.sbatch",
+  "args": [],
+  "gpu": "none",
+  "on": "hpc",
+  "priority": 300,
+  "env": {
+   "MODE": "prep",
+   "SHARD": "1/8",
+   "NPROC": "14",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "1"
+  },
+  "cpus": 16,
+  "mem_gb": 24,
+  "hours": 4,
+  "after": [],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/langpilot/raw/DL_DONE"
+  ],
+  "note": "langpilot: crop faces + mel"
+ },
+ {
+  "id": "lp-prep-2",
+  "script": "hpc_next/99_langpilot.sbatch",
+  "args": [],
+  "gpu": "none",
+  "on": "hpc",
+  "priority": 300,
+  "env": {
+   "MODE": "prep",
+   "SHARD": "2/8",
+   "NPROC": "14",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "1"
+  },
+  "cpus": 16,
+  "mem_gb": 24,
+  "hours": 4,
+  "after": [],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/langpilot/raw/DL_DONE"
+  ],
+  "note": "langpilot: crop faces + mel"
+ },
+ {
+  "id": "lp-prep-3",
+  "script": "hpc_next/99_langpilot.sbatch",
+  "args": [],
+  "gpu": "none",
+  "on": "hpc",
+  "priority": 300,
+  "env": {
+   "MODE": "prep",
+   "SHARD": "3/8",
+   "NPROC": "14",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "1"
+  },
+  "cpus": 16,
+  "mem_gb": 24,
+  "hours": 4,
+  "after": [],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/langpilot/raw/DL_DONE"
+  ],
+  "note": "langpilot: crop faces + mel"
+ },
+ {
+  "id": "lp-prep-4",
+  "script": "hpc_next/99_langpilot.sbatch",
+  "args": [],
+  "gpu": "none",
+  "on": "hpc",
+  "priority": 300,
+  "env": {
+   "MODE": "prep",
+   "SHARD": "4/8",
+   "NPROC": "14",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "1"
+  },
+  "cpus": 16,
+  "mem_gb": 24,
+  "hours": 4,
+  "after": [],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/langpilot/raw/DL_DONE"
+  ],
+  "note": "langpilot: crop faces + mel"
+ },
+ {
+  "id": "lp-prep-5",
+  "script": "hpc_next/99_langpilot.sbatch",
+  "args": [],
+  "gpu": "none",
+  "on": "hpc",
+  "priority": 300,
+  "env": {
+   "MODE": "prep",
+   "SHARD": "5/8",
+   "NPROC": "14",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "1"
+  },
+  "cpus": 16,
+  "mem_gb": 24,
+  "hours": 4,
+  "after": [],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/langpilot/raw/DL_DONE"
+  ],
+  "note": "langpilot: crop faces + mel"
+ },
+ {
+  "id": "lp-prep-6",
+  "script": "hpc_next/99_langpilot.sbatch",
+  "args": [],
+  "gpu": "none",
+  "on": "hpc",
+  "priority": 300,
+  "env": {
+   "MODE": "prep",
+   "SHARD": "6/8",
+   "NPROC": "14",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "1"
+  },
+  "cpus": 16,
+  "mem_gb": 24,
+  "hours": 4,
+  "after": [],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/langpilot/raw/DL_DONE"
+  ],
+  "note": "langpilot: crop faces + mel"
+ },
+ {
+  "id": "lp-prep-7",
+  "script": "hpc_next/99_langpilot.sbatch",
+  "args": [],
+  "gpu": "none",
+  "on": "hpc",
+  "priority": 300,
+  "env": {
+   "MODE": "prep",
+   "SHARD": "7/8",
+   "NPROC": "14",
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "1"
+  },
+  "cpus": 16,
+  "mem_gb": 24,
+  "hours": 4,
+  "after": [],
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/langpilot/raw/DL_DONE"
+  ],
+  "note": "langpilot: crop faces + mel"
+ },
+ {
+  "id": "lp-arms",
+  "script": "hpc_next/99_langpilot.sbatch",
+  "args": [],
+  "gpu": "none",
+  "on": "hpc",
+  "priority": 300,
+  "env": {
+   "MODE": "arms",
+   "OUT": "{out}"
+  },
+  "cpus": 2,
+  "mem_gb": 8,
+  "hours": 0.5,
+  "after": [
+   "lp-prep-0",
+   "lp-prep-1",
+   "lp-prep-2",
+   "lp-prep-3",
+   "lp-prep-4",
+   "lp-prep-5",
+   "lp-prep-6",
+   "lp-prep-7"
+  ],
+  "needs": [],
+  "note": "langpilot: matched arms"
+ },
+ {
+  "id": "lp-smoke",
+  "script": "hpc_next/99_langpilot.sbatch",
+  "args": [],
+  "gpu": "h200",
+  "on": "hpc",
+  "priority": 300,
+  "env": {
+   "MODE": "train",
+   "ARM": "MIXa",
+   "SEED": "99",
+   "TAG": "smoke_MIXa_s99",
+   "STEPS": "60000",
+   "VAL": "1",
+   "OUT": "{out}"
+  },
+  "gpu_gb": 40,
+  "cpus": 8,
+  "mem_gb": 64,
+  "hours": 6,
+  "after": [
+   "lp-arms"
+  ],
+  "needs": [],
+  "note": "langpilot smoke: speed, memory, step budget (ko+zh val only)"
+ }
+]

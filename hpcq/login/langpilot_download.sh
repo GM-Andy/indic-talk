@@ -2,7 +2,7 @@
 # Login node: download the training-language pilot's VoxBlink2 utterances (research/langpilot/PREREG.md).
 # First run copies the private selection (langpilot/data/utts.csv, tracks.npz; present only on the
 # hpc-queue code branch, never on GitHub) to $WORK/langpilot/sel. Raw clips stay in $WORK/langpilot/raw.
-# Env: SHARD (i/k, default 0/1), N_PAR (2), YTDLP_SLEEP_MIN/MAX (4/10), STOP_AFTER (5), LIMIT_VIDEOS (0 = all).
+# Env: MARK_DONE=1 (only write raw/DL_DONE, which releases the crop tasks), SHARD (i/k, default 0/1), N_PAR (2), YTDLP_SLEEP_MIN/MAX (4/10), STOP_AFTER (5), LIMIT_VIDEOS (0 = all).
 set -uo pipefail
 WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
 CODE=${HPCQ_CODE:-$(cd "$(dirname "$0")/../.." && pwd)}
@@ -29,7 +29,8 @@ w.writerows(r for r in rows if r["youtube_id"] in keep)
 PY
   U=$LP/sel/utts_smoke.csv
 fi
-python3 "$CODE/langpilot/download.py" "$U" "$LP/raw" "${SHARD:-0/1}" "${N_PAR:-2}"; rc=$?
+if [ "${MARK_DONE:-0}" = 1 ]; then rc=0; touch "$LP/raw/DL_DONE"; echo "marked downloads done"
+else python3 "$CODE/langpilot/download.py" "$U" "$LP/raw" "${SHARD:-0/1}" "${N_PAR:-2}"; rc=$?; fi
 python3 - "$LP/sel/utts.csv" "$LP/raw" <<'PY' | tee "$OUT/download_summary.txt"
 import csv, glob, collections, sys
 rows = {r["uid"]: r for r in csv.DictReader(open(sys.argv[1]))}
