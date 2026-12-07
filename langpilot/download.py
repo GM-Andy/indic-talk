@@ -27,6 +27,7 @@ PERMANENT = ("private", "no longer available", "removed", "terminated", "unavail
 EXTRA = ["--extractor-args", "youtube:player_client=" + os.environ.get("YT_CLIENTS", "android")] if os.environ.get("YT_ANDROID") == "1" else []
 FMT = "b[height<=720]/bv*[height<=720]+ba/b/bv*+ba"
 STOP, lock, streak = threading.Event(), threading.Lock(), [0]
+DEADLINE = time.time() + 60 * float(os.environ.get("MAX_MIN", "220"))   # stop cleanly before the login cap
 
 rows = list(csv.DictReader(open(utts_csv)))
 done = {}
@@ -53,6 +54,8 @@ def probe(p):
 
 
 def one_video(v):
+    if time.time() > DEADLINE:
+        return []
     if STOP.is_set():
         return []
     rs = vids[v]
