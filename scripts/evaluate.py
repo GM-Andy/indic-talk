@@ -123,7 +123,8 @@ def wrong_audio(r, own0: np.ndarray, lookup) -> list[np.ndarray]:
     if don == "@self":
         n = len(own0)
         ks = [int(round(f * n)) for f in (1 / 3, 1 / 2, 2 / 3)]
-        return [np.roll(own0, k, axis=0) for k in ks if min(k, n - k) >= SELF_MIN_LAG]
+        roll = (lambda k: torch.roll(own0, k, dims=0)) if torch.is_tensor(own0) else (lambda k: np.roll(own0, k, axis=0))
+        return [roll(k) for k in ks if min(k, n - k) >= SELF_MIN_LAG]
     arrs = [lookup(d) for d in don.split(";") if d]
     return [a for a in arrs if a is not None][:20]
 
