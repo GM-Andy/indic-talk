@@ -17,7 +17,7 @@ import collections, csv, glob, hashlib, os, random, sys
 utts_csv, crop, out = sys.argv[1:4]
 os.makedirs(out, exist_ok=True)
 ok = {}
-for f in glob.glob(os.path.join(crop, "_prep_*.csv")):
+for f in glob.glob(os.path.join(crop, os.environ.get("PREP_GLOB", "_prep_*of8.csv"))):  # smoke shards excluded
     for r in csv.DictReader(open(f)):
         if r["ok"] == "1":
             ok[r["uid"]] = int(r["n_frames"]) / 25

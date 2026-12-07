@@ -1,6 +1,7 @@
 #!/bin/bash
 # Training-language pilot (research/langpilot/PREREG.md), run by backlog workers.
 # MODE=prep SHARD=i/k [NPROC=n]: crop faces + mel for downloaded clips (CPU).
+# MODE=sheet [N=48]: PNG contact sheet of random crops (visual check).
 # MODE=arms: build the matched arms from prepared clips (CPU).
 # MODE=train ARM=EN|JA|MIXa|MIXb SEED=k [STEPS=n] [BS=n] [LR=x] [VAL=1] [TAG=name] [LIMIT=n]: one judge (GPU).
 # MODE=eval RUNS=name,name,..: score the evaluation clips with trained judges (GPU).
@@ -18,6 +19,8 @@ case "$MODE" in
   prep)
     "$PY" -u langpilot/prep.py "$LP/sel/utts.csv" "$LP/sel/tracks.npz" "$LP/raw" "$LP/crops" "$SHARD" "${NPROC:-8}" 2>&1 | tee "$OUT/prep.log"
     rc=${PIPESTATUS[0]}; cp "$LP"/crops/_prep_*.csv "$OUT/" ;;
+  sheet)
+    "$PY" -u langpilot/contact.py "$LP/crops" "$OUT/contact_sheet.png" "${N:-48}"; rc=$? ;;
   arms)
     "$PY" -u langpilot/build_arms.py "$LP/sel/utts.csv" "$LP/crops" "$LP/arms" 2>&1 | tee "$OUT/arms.log"
     rc=${PIPESTATUS[0]}; cp "$LP/arms/arms_summary.csv" "$OUT/" ;;

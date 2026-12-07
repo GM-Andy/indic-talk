@@ -7,6 +7,10 @@ VoxBlink2's face boxes from its <=720p frame to ours (box_scale = our height / 7
 track does not fit our frame as is, as in the wave 2 downloader); smooth each box coordinate
 over 5 frames; square crop on the box centre, side = max(w, h); resize to 96x96 (BGR, as in
 Wav2Lip); keep the lower half (48x96). Audio: 16 kHz mono, Wav2Lip's mel (80 x 80 fps).
+When the track fits our frame both unscaled and scaled (a <720p source), OpenCV's Haar face detector on
+the middle frame picks the scale whose box overlaps a detected face (IoU >= 0.3, else the clip is
+dropped). face_iou (best IoU with a detected face, middle frame) is recorded for every clip as a check
+on VoxBlink2's timing; it is reported per language, never used to drop single-scale clips.
 Writes CROP_DIR/<uid>.npz (frames uint8 [n, 48, 96, 3], mel float16 [80, m]) and
 CROP_DIR/_prep_<i>of<k>.csv (uid, ok, error, n_frames, box_scale, oob_frac, src_h).
 A clip fails if more than 10% of its tracked boxes fall outside our frame after scaling.
@@ -52,23 +56,46 @@ def smooth(x, k=5):
     return np.stack([np.convolve(pad[:, j], np.ones(k) / k, mode="valid") for j in range(x.shape[1])], 1)
 
 
+def iou(b, d):
+    ax0, ay0, ax1, ay1 = b[0], b[1], b[0] + b[2], b[1] + b[3]
+    bx0, by0, bx1, by1 = d[0], d[1], d[0] + d[2], d[1] + d[3]
+    iw, ih = max(0, min(ax1, bx1) - max(ax0, bx0)), max(0, min(ay1, by1) - max(ay0, by0))
+    u = b[2] * b[3] + d[2] * d[3] - iw * ih
+    return float(iw * ih / u) if u > 0 else 0.0
+
+
+HAAR = None
+
+
 def one(args):
+    global HAAR
     import cv2
+    if HAAR is None:
+        HAAR = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
     uid, track = args
     dst = crop / f"{uid}.npz"
     try:
         fr, au, w, h = decode(raw / f"{uid}.mp4")
         tr = track.astype(np.float32)                          # x, y, w, h in VoxBlink2's frame
         fits = (tr[:, 0] + tr[:, 2]).max() <= w * 1.02 and (tr[:, 1] + tr[:, 3]).max() <= h * 1.02
-        sc = 1.0 if (h >= 720 or fits) else h / 720
+        cands = [1.0] if h >= 720 else ([1.0, h / 720] if fits else [h / 720])
+        # face check on the middle frame: OpenCV's Haar detector must find a face that overlaps the
+        # scaled track box (IoU); it picks the scale when both fit and catches wrong start times
+        m = min(len(fr), len(tr)) // 2
+        g = cv2.cvtColor(fr[m], cv2.COLOR_BGR2GRAY)
+        dets = HAAR.detectMultiScale(g, 1.1, 4, minSize=(24, 24))
+        ious = [max([iou(tr[m] * c, d) for d in dets], default=0.0) for c in cands]
+        sc = cands[int(np.argmax(ious))]; fiou = max(ious)
+        if len(cands) > 1 and fiou < 0.3:
+            return uid, 0, "ambiguous box scale", len(fr), "", "", h, round(fiou, 3)
         tr = smooth(tr * sc)
         n = min(len(fr), len(tr))
         if n < 40 or len(au) < 16000:
-            return uid, 0, "too short", n, sc, "", h
+            return uid, 0, "too short", n, sc, "", h, fiou
         x0, y0, bw, bh = tr[:n, 0], tr[:n, 1], tr[:n, 2], tr[:n, 3]
         oob = ((x0 < -0.02 * w) | (y0 < -0.02 * h) | (x0 + bw > 1.02 * w) | (y0 + bh > 1.02 * h)).mean()
         if oob > 0.1:
-            return uid, 0, "box outside frame", n, sc, round(float(oob), 3), h
+            return uid, 0, "box outside frame", n, sc, round(float(oob), 3), h, fiou
         side = np.maximum(bw, bh); cx, cy = x0 + bw / 2, y0 + bh / 2
         out = np.empty((n, 48, 96, 3), np.uint8)
         for i in range(n):
@@ -80,9 +107,9 @@ def one(args):
             out[i] = cv2.resize(face, (96, 96), interpolation=cv2.INTER_AREA)[48:]
         mel = w2l_mel(au[: int(round(n / 25 * 16000))])
         np.savez(dst, frames=out, mel=mel.astype(np.float16))
-        return uid, 1, "", n, round(sc, 3), round(float(oob), 3), h
+        return uid, 1, "", n, round(sc, 3), round(float(oob), 3), h, round(fiou, 3)
     except Exception as e:
-        return uid, 0, f"{type(e).__name__}: {e}"[:160], "", "", "", ""
+        return uid, 0, f"{type(e).__name__}: {e}"[:160], "", "", "", "", ""
 
 
 rows = [r for r in csv.DictReader(open(utts_csv)) if (raw / f"{r['uid']}.mp4").exists()]
@@ -95,7 +122,7 @@ print(f"shard {si}/{sk}: {len(rows)} raw clips, {len(todo)} to prepare", flush=T
 with open(st, "a", newline="") as f, ProcessPoolExecutor(nproc) as ex:
     wr = csv.writer(f)
     if not seen:
-        wr.writerow(["uid", "ok", "error", "n_frames", "box_scale", "oob_frac", "src_h"])
+        wr.writerow(["uid", "ok", "error", "n_frames", "box_scale", "oob_frac", "src_h", "face_iou"])
     for i, res in enumerate(ex.map(one, todo, chunksize=8), 1):
         wr.writerow(res)
         if i % 500 == 0:
