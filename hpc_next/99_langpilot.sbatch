@@ -20,7 +20,7 @@ case "$MODE" in
     "$PY" -u langpilot/prep.py "$LP/sel/utts.csv" "$LP/sel/tracks.npz" "$LP/raw" "$LP/crops" "$SHARD" "${NPROC:-8}" 2>&1 | tee "$OUT/prep.log"
     rc=${PIPESTATUS[0]}; cp "$LP"/crops/_prep_*.csv "$OUT/" ;;
   sheet)
-    "$PY" -u langpilot/contact.py "$LP/crops" "$OUT/contact_sheet.png" "${N:-48}"; rc=$? ;;
+    "$PY" -u langpilot/contact.py "$LP/crops" "$OUT/contact_sheet.png" "${N:-48}" ${SGLOB:+"$SGLOB"}; rc=$? ;;
   arms)
     "$PY" -u langpilot/build_arms.py "$LP/sel/utts.csv" "$LP/crops" "$LP/arms" 2>&1 | tee "$OUT/arms.log"
     rc=${PIPESTATUS[0]}; cp "$LP/arms/arms_summary.csv" "$OUT/" ;;

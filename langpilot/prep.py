@@ -7,10 +7,11 @@ VoxBlink2's face boxes from its <=720p frame to ours (box_scale = our height / 7
 track does not fit our frame as is, as in the wave 2 downloader); smooth each box coordinate
 over 5 frames; square crop on the box centre, side = max(w, h); resize to 96x96 (BGR, as in
 Wav2Lip); keep the lower half (48x96). Audio: 16 kHz mono, Wav2Lip's mel (80 x 80 fps).
-When the track fits our frame both unscaled and scaled (a <720p source), OpenCV's Haar face detector on
-the middle frame picks the scale whose box overlaps a detected face (IoU >= 0.3, else the clip is
-dropped). face_iou (best IoU with a detected face, middle frame) is recorded for every clip as a check
-on VoxBlink2's timing; it is reported per language, never used to drop single-scale clips.
+Face check (rule added 7 Dec after a contact sheet of the first crops, before any training): OpenCV's Haar
+detector on 5 evenly spaced frames must find a face overlapping the scaled track box (IoU >= 0.3) in >= 3
+of them; when the track fits both unscaled and scaled (a <720p source) the better scale is kept. Drops
+cuts, overlays, animated characters and wrong start times. face_iou column = share of the 5 frames that
+pass; pass rates are reported per language.
 Writes CROP_DIR/<uid>.npz (frames uint8 [n, 48, 96, 3], mel float16 [80, m]) and
 CROP_DIR/_prep_<i>of<k>.csv (uid, ok, error, n_frames, box_scale, oob_frac, src_h).
 A clip fails if more than 10% of its tracked boxes fall outside our frame after scaling.
@@ -79,15 +80,15 @@ def one(args):
         tr = track.astype(np.float32)                          # x, y, w, h in VoxBlink2's frame
         fits = (tr[:, 0] + tr[:, 2]).max() <= w * 1.02 and (tr[:, 1] + tr[:, 3]).max() <= h * 1.02
         cands = [1.0] if h >= 720 else ([1.0, h / 720] if fits else [h / 720])
-        # face check on the middle frame: OpenCV's Haar detector must find a face that overlaps the
-        # scaled track box (IoU); it picks the scale when both fit and catches wrong start times
-        m = min(len(fr), len(tr)) // 2
-        g = cv2.cvtColor(fr[m], cv2.COLOR_BGR2GRAY)
-        dets = HAAR.detectMultiScale(g, 1.1, 4, minSize=(24, 24))
-        ious = [max([iou(tr[m] * c, d) for d in dets], default=0.0) for c in cands]
-        sc = cands[int(np.argmax(ious))]; fiou = max(ious)
-        if len(cands) > 1 and fiou < 0.3:
-            return uid, 0, "ambiguous box scale", len(fr), "", "", h, round(fiou, 3)
+        # face check on 5 evenly spaced frames: OpenCV's Haar detector must find a face overlapping the
+        # scaled track box (IoU >= 0.3) in >= 3 of them. It picks the scale when both fit, and drops clips
+        # whose track does not hold a real face (cuts, overlays, animated characters, wrong start times).
+        nn_ = min(len(fr), len(tr)); ks = np.linspace(0, nn_ - 1, 5).astype(int)
+        dets = [HAAR.detectMultiScale(cv2.cvtColor(fr[k], cv2.COLOR_BGR2GRAY), 1.1, 4, minSize=(20, 20)) for k in ks]
+        hits = [np.mean([max([iou(tr[k] * c, d) for d in dk], default=0.0) >= 0.3 for k, dk in zip(ks, dets)]) for c in cands]
+        sc = cands[int(np.argmax(hits))]; fiou = float(max(hits))
+        if fiou < 0.6:
+            return uid, 0, "no face in track", len(fr), round(sc, 3), "", h, round(fiou, 2)
         tr = smooth(tr * sc)
         n = min(len(fr), len(tr))
         if n < 40 or len(au) < 16000:
@@ -122,7 +123,7 @@ print(f"shard {si}/{sk}: {len(rows)} raw clips, {len(todo)} to prepare", flush=T
 with open(st, "a", newline="") as f, ProcessPoolExecutor(nproc) as ex:
     wr = csv.writer(f)
     if not seen:
-        wr.writerow(["uid", "ok", "error", "n_frames", "box_scale", "oob_frac", "src_h", "face_iou"])
+        wr.writerow(["uid", "ok", "error", "n_frames", "box_scale", "oob_frac", "src_h", "face_frac"])
     for i, res in enumerate(ex.map(one, todo, chunksize=8), 1):
         wr.writerow(res)
         if i % 500 == 0:
