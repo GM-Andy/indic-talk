@@ -30,10 +30,11 @@ Counted 7 Dec from VoxBlink2's Whisper labels (asr_res): Japanese 159,846 uttera
 all of VoxBlink2; English 4.35 M utterances, 7,286 h. Most Japanese speakers are already committed to
 held-out sets (wave 1 split B, wave 2, dev). Training may only use speakers with sha1(spk) even, outside
 wave 1 split B, wave 2, the dev set and every bilingual sample, with >= 90% of their labels in the
-language. That leaves 152 Japanese speakers with 8,378 usable utterances, 15.2 h (2,258 videos): Japanese
-caps the design. Usable means >= 1.6 s and a start time that no other utterance of the same video shares
-(VoxBlink2 gives several utterances of a video the same start, often 0.000, in about a third of videos;
-the download smoke showed these, so they are dropped). The 152 English partners are listed with 19.3 h.
+language. That leaves 152 Japanese speakers with 10,054 utterances >= 1.6 s, 19.0 h: Japanese caps the
+design. The 152 English partners are listed with 21.6 h. VoxBlink2 gives several utterances of a video the
+same start time (often 0.000) in about a third of videos; those starts cannot all be right. Partners were
+chosen with these utterances excluded; they were then added back, because the face check below drops any
+clip whose start time does not match the face track.
 - Pairs: each Japanese speaker gets one English partner (seeded order) with enough English. After
   download and cropping, pair i gets budget H_i = min(usable ja hours of speaker i, usable en hours of
   partner i); each side contributes H_i.
