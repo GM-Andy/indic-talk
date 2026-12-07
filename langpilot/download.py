@@ -58,10 +58,15 @@ def one_video(v):
     rs = vids[v]
     time.sleep(random.uniform(SMIN, SMAX))
     with tempfile.TemporaryDirectory() as td:
-        secs = []
+        # one section per distinct start time (VoxBlink2 sometimes gives several utterances one start);
+        # it runs to the longest of them, and every uid that shares it gets its own copy
+        ends, exact = collections.defaultdict(float), {}
         for r in rs:
-            s = float(r["start"]); e = s + float(r["dur"])
-            secs += ["--download-sections", f"*{s:.3f}-{e + 0.2:.3f}"]
+            s = round(float(r["start"]), 1)
+            ends[s] = max(ends[s], float(r["start"]) + float(r["dur"])); exact[s] = float(r["start"])
+        secs = []
+        for s, e in sorted(ends.items()):
+            secs += ["--download-sections", f"*{exact[s]:.3f}-{e + 0.2:.3f}"]
         p = subprocess.run([*YTDLP, *EXTRA, "-q", "--no-warnings", "-f", FMT, "--merge-output-format", "mp4",
                             *secs, "--force-keyframes-at-cuts", "-o", f"{td}/%(section_start)s.%(ext)s",
                             f"https://www.youtube.com/watch?v={v}"], capture_output=True, text=True, timeout=1800)
@@ -79,7 +84,7 @@ def one_video(v):
                 res.append((r["uid"], 0, err, "", ""))
                 continue
             w, h = probe(f)
-            shutil.move(str(f), str(raw / f"{r['uid']}.mp4"))
+            shutil.copyfile(str(f), str(raw / f"{r['uid']}.mp4"))
             res.append((r["uid"], 1, "", w, h))
         return res
 
