@@ -44,9 +44,9 @@ python "$CODE/research/audit/audit_judges.py" --table "$TABLE" --out "$OUT/$OUT_
 rc=$?
 python - "$OUT/$OUT_NAME.csv" <<'PY'
 import sys, pandas as pd
-d = pd.read_csv(sys.argv[1])
+d = pd.read_csv(sys.argv[1], dtype={"error": str})
 print("clips", d[d.judge == "timing"].uid.nunique(), "| rows", len(d))
-print(d.groupby("judge").apply(lambda g: f"{g.score.notna().mean():.3f} ok, err: {g.error.dropna().str[:60].value_counts().head(2).to_dict()}").to_string())
+print(d.groupby("judge").apply(lambda g: f"{g.score.notna().mean():.3f} ok, err: {g.error.dropna().astype(str).str[:60].value_counts().head(2).to_dict()}").to_string())
 t = d[d.judge == "timing"].score
 print("sec/clip median", t.median())
 PY

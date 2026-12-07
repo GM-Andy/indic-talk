@@ -3,9 +3,140 @@
   "id": "audit-smoke",
   "script": "hpc_next/40_audit_judges.sbatch",
   "args": [],
-  "env": {"OUT": "{out}", "LIMIT": "1", "OUT_NAME": "audit_smoke"},
-  "gpu_gb": 12, "cpus": 6, "mem_gb": 32, "hours": 1, "priority": 300, "gpu": "any",
-  "needs": ["/scratch/tanmay.mohan.ug24/indicsync_v2/vb2/clips_flat/.READY"],
+  "env": {
+   "OUT": "{out}",
+   "LIMIT": "1",
+   "OUT_NAME": "audit_smoke"
+  },
+  "gpu_gb": 12,
+  "cpus": 6,
+  "mem_gb": 32,
+  "hours": 1,
+  "priority": 300,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/vb2/clips_flat/.READY"
+  ],
   "note": "exp 3 audit smoke: 1 clip per dataset x language, all judges, all conditions"
+ },
+ {
+  "id": "audit-hpc-s0",
+  "script": "hpc_next/40_audit_judges.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "SHARD": "0/6",
+   "OUT_NAME": "audit_hpc_0of6"
+  },
+  "gpu_gb": 14,
+  "cpus": 6,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 300,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/vb2/clips_flat/.READY"
+  ],
+  "note": "exp 3 audit, TalkVid + VoxBlink2 Split A, shard of 6 (~14 s/clip on H200)"
+ },
+ {
+  "id": "audit-hpc-s1",
+  "script": "hpc_next/40_audit_judges.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "SHARD": "1/6",
+   "OUT_NAME": "audit_hpc_1of6"
+  },
+  "gpu_gb": 14,
+  "cpus": 6,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 300,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/vb2/clips_flat/.READY"
+  ],
+  "note": "exp 3 audit, TalkVid + VoxBlink2 Split A, shard of 6 (~14 s/clip on H200)"
+ },
+ {
+  "id": "audit-hpc-s2",
+  "script": "hpc_next/40_audit_judges.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "SHARD": "2/6",
+   "OUT_NAME": "audit_hpc_2of6"
+  },
+  "gpu_gb": 14,
+  "cpus": 6,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 300,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/vb2/clips_flat/.READY"
+  ],
+  "note": "exp 3 audit, TalkVid + VoxBlink2 Split A, shard of 6 (~14 s/clip on H200)"
+ },
+ {
+  "id": "audit-hpc-s3",
+  "script": "hpc_next/40_audit_judges.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "SHARD": "3/6",
+   "OUT_NAME": "audit_hpc_3of6"
+  },
+  "gpu_gb": 14,
+  "cpus": 6,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 300,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/vb2/clips_flat/.READY"
+  ],
+  "note": "exp 3 audit, TalkVid + VoxBlink2 Split A, shard of 6 (~14 s/clip on H200)"
+ },
+ {
+  "id": "audit-hpc-s4",
+  "script": "hpc_next/40_audit_judges.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "SHARD": "4/6",
+   "OUT_NAME": "audit_hpc_4of6"
+  },
+  "gpu_gb": 14,
+  "cpus": 6,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 300,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/vb2/clips_flat/.READY"
+  ],
+  "note": "exp 3 audit, TalkVid + VoxBlink2 Split A, shard of 6 (~14 s/clip on H200)"
+ },
+ {
+  "id": "audit-hpc-s5",
+  "script": "hpc_next/40_audit_judges.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "SHARD": "5/6",
+   "OUT_NAME": "audit_hpc_5of6"
+  },
+  "gpu_gb": 14,
+  "cpus": 6,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 300,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/vb2/clips_flat/.READY"
+  ],
+  "note": "exp 3 audit, TalkVid + VoxBlink2 Split A, shard of 6 (~14 s/clip on H200)"
  }
 ]
