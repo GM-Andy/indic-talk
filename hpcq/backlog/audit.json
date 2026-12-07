@@ -138,5 +138,43 @@
    "/scratch/tanmay.mohan.ug24/indicsync_v2/vb2/clips_flat/.READY"
   ],
   "note": "exp 3 audit, TalkVid + VoxBlink2 Split A, shard of 6 (~14 s/clip on H200)"
+ },
+ {
+  "id": "audit-mthpc-s0",
+  "script": "hpc_next/40_audit_judges.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "SHARD": "0/2",
+   "OUT_NAME": "audit_mthpc_0of2",
+   "TABLE": "{code}/research/audit/tables/audit_mt_hpc.csv"
+  },
+  "gpu_gb": 14,
+  "cpus": 6,
+  "mem_gb": 32,
+  "hours": 2,
+  "priority": 300,
+  "gpu": "any",
+  "needs": [],
+  "note": "exp 3 audit, MultiTalk 4-language HPC sample (508 clips, rep-judges-mt clips), shard of 2"
+ },
+ {
+  "id": "audit-mthpc-s1",
+  "script": "hpc_next/40_audit_judges.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "SHARD": "1/2",
+   "OUT_NAME": "audit_mthpc_1of2",
+   "TABLE": "{code}/research/audit/tables/audit_mt_hpc.csv"
+  },
+  "gpu_gb": 14,
+  "cpus": 6,
+  "mem_gb": 32,
+  "hours": 2,
+  "priority": 300,
+  "gpu": "any",
+  "needs": [],
+  "note": "exp 3 audit, MultiTalk 4-language HPC sample (508 clips, rep-judges-mt clips), shard of 2"
  }
 ]
