@@ -29,6 +29,7 @@ def load_training_pools(
     load_raw_vtp: bool = False,
     speech: str = "mms",
     feats: str = "native",
+    wshift: bool = False,
 ):
     """Load Split-A MultiTalk + VoxBlink2 Wave-1/Wave-2 features into fp16 RAM.
 
@@ -59,6 +60,15 @@ def load_training_pools(
                 missing_speech += 1
                 continue
             z["mms"] = np.load(sp_p)["sp"]
+        sh = None
+        if wshift:  # shift-then-encode (scripts/extract_shifted_train.py): every audio window from one encoding pass
+            sp_p = feat_root.parent / "feats_shift/mms" / r.cache_dir / f"{r.uid}.npz"
+            zs = np.load(sp_p) if sp_p.exists() else None
+            if zs is None or "mms_0" not in zs.files:
+                missing_speech += 1
+                continue
+            z["mms"] = zs["mms_0"]
+            sh = {int(k[4:]): zs[k] for k in zs.files if k != "mms_0"}
         T = min(len(z["mvsr_clean"]), len(z["vtp_clean"]), len(z["mms"]))
         if T < WIN_L + 4:
             continue
@@ -72,6 +82,8 @@ def load_training_pools(
             "vtp_clean": delta_rms_fp16(z["vtp_clean"][:T]),
             "vtp_aug": delta_rms_fp16(z["vtp_aug"][:T]),
         }
+        if sh is not None:  # normalised per sequence, as evaluation normalises each shifted candidate
+            item["sh"] = {k: delta_rms_fp16(v[:T]) for k, v in sh.items() if len(v) >= T}
         if load_mvsr:
             item["mvsr_clean"] = delta_rms_fp16(z["mvsr_clean"][:T])
             item["mvsr_aug"] = delta_rms_fp16(z["mvsr_aug"][:T])
@@ -79,8 +91,8 @@ def load_training_pools(
             item["raw_vtp_clean"] = z["vtp_clean"][:T].astype(np.float16)
             item["raw_vtp_aug"] = z["vtp_aug"][:T].astype(np.float16)
         pools[sp][r.lang].append(item)
-    if speech != "mms":
-        print(f"[speech={speech}] clips without speech features: {missing_speech}", flush=True)
+    if speech != "mms" or wshift:
+        print(f"[speech={speech} wshift={wshift}] clips without speech features: {missing_speech}", flush=True)
     return pools
 
 
@@ -104,21 +116,29 @@ def sample_batch(
     for lg, n in zip(langs, per):
         items = lang_pool[lg]
         idxs = rng.integers(0, len(items), size=n)
+        ws = "sh" in items[0]
+        if ws:  # one window position per language group, so wrong-speaker windows sit where the video window does
+            s_g = int(rng.integers(0, min(items[i]["T"] for i in idxs) - WIN_L + 1))
         for idx in idxs:
             c = items[idx]
             T = c["T"]
-            max_k = T - WIN_L
-            cands = KS_SHIFT[np.abs(KS_SHIFT) <= max_k]
-            k = int(rng.choice(cands))
-            lo = max(0, k)
-            hi = T - WIN_L + min(0, k)
-            s = int(rng.integers(lo, hi + 1))
+            if ws:
+                ks_ok = [k for k in c["sh"] if abs(k) >= 3] or list(c["sh"])
+                k = int(rng.choice(ks_ok))
+                s = s_g
+            else:
+                max_k = T - WIN_L
+                cands = KS_SHIFT[np.abs(KS_SHIFT) <= max_k]
+                k = int(rng.choice(cands))
+                lo = max(0, k)
+                hi = T - WIN_L + min(0, k)
+                s = int(rng.integers(lo, hi + 1))
             use_aug = aug_pix and (rng.random() < 0.5)
 
             vt_src = c["vtp_aug"] if use_aug else c["vtp_clean"]
             vt_l.append(vt_src[s : s + WIN_L])
             mm_l.append(c["mms"][s : s + WIN_L])
-            mm_sh_l.append(c["mms"][s - k : s - k + WIN_L])
+            mm_sh_l.append(c["sh"][k][s : s + WIN_L] if ws else c["mms"][s - k : s - k + WIN_L])
             ks_l.append(k)
             if need_mvsr:
                 mv_src = c["mvsr_aug"] if use_aug else c["mvsr_clean"]
@@ -258,6 +278,11 @@ ARMS = {
 }
 
 
+# ArticSync trained like the shift-then-encode baselines (scripts/train_sfhead.py *-WS arms): shifted audio
+# is encoded after the shift, and all windows of a clip come from one encoding pass.
+ARMS["BiEncoder-1D-WS"] = dict(ARMS["BiEncoder-1D"], wshift=True)
+
+
 def build_model_from_cfg(cfg: dict, sw_root: str) -> ArticSyncACVModel:
     return ArticSyncACVModel(
         arch=cfg["arch"],
@@ -308,6 +333,9 @@ def main():
     seeds = [int(s) for s in args.seeds.split(",")]
     speeches = {ARMS[a].get("speech", "mms") for a in sel_arms}
     featss = {ARMS[a].get("feats", "native") for a in sel_arms}
+    wshifts = {bool(ARMS[a].get("wshift")) for a in sel_arms}
+    if len(wshifts) > 1:
+        raise SystemExit("train shift-then-encode arms in their own call")
     if len(speeches) > 1 or len(featss) > 1:
         raise SystemExit(f"train arms with one feature source per call, got {sorted(speeches)} {sorted(featss)}")
 
@@ -319,6 +347,7 @@ def main():
         load_raw_vtp=need_raw_vtp,
         speech=speeches.pop(),
         feats=featss.pop(),
+        wshift=wshifts.pop(),
     )
     tr_cnt = {k: len(v) for k, v in pools["train"].items()}
     va_cnt = {k: len(v) for k, v in pools["val"].items()}

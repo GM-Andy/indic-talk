@@ -30,6 +30,10 @@ LADDER = [  # (step name, from arm, to arm): positive = the step lowers false re
     ("objective (Synchformer two-stage recipe)", "SF-ML-WS2", "SF-ML-Obj-WS"),
     ("all of ArticSync vs Synchformer two-stage recipe", "SF-ML-WS2", "BiEncoder-1D"),
     ("stage-1 alignment (Synchformer head)", "SF-ML-WS", "SF-ML-WS2"),
+    ("architecture, both shift-then-encode", "SF-ML-Obj-WS", "BiEncoder-1D-WS"),
+    ("all of ArticSync vs Synchformer head, both shift-then-encode", "SF-ML-WS", "BiEncoder-1D-WS"),
+    ("all of ArticSync vs SyncNet head, both shift-then-encode", "SN-ML-WS", "BiEncoder-1D-WS"),
+    ("ArticSync: shift-then-encode vs slicing", "BiEncoder-1D", "BiEncoder-1D-WS"),
     ("ArticSync head vs released Synchformer, Synchformer LRS3 encoders", "synchformer_lrs3_p0", "BiEncoder-1D-SFEnc-LRS3"),
     ("ArticSync head vs released Synchformer, Synchformer AudioSet encoders", "synchformer_as_p0", "BiEncoder-1D-SFEnc-AS"),
     ("Synchformer head vs ArticSync head, Synchformer LRS3 encoders", "SF-SFEnc-LRS3", "BiEncoder-1D-SFEnc-LRS3"),
@@ -87,7 +91,7 @@ def main():
     ap.add_argument("--dir", required=True, help="folder with clip_scores_*.csv")
     ap.add_argument("--ds", required=True)
     ap.add_argument("--cond", default="v_null")
-    ap.add_argument("--arms", default="BiEncoder-1D,SF-ML,SF-ML+LO,SF-ML-Obj,SN-ML,SN-ML+LO,SF-ML-WS,SF-ML-WS+LO,SF-ML-Obj-WS,SN-ML-WS,SN-ML-WS+LO,SF-ML-WS2,SF-ML-WS2+LO,BiEncoder-1D-SFEnc-LRS3,BiEncoder-1D-SFEnc-AS,SF-SFEnc-LRS3,SF-SFEnc-AS,synchformer_lrs3_p0,synchformer_as_p0,stock_syncnet")
+    ap.add_argument("--arms", default="BiEncoder-1D,BiEncoder-1D-WS,BiEncoder-1D-SFEnc-LRS3,BiEncoder-1D-SFEnc-AS,SF-SFEnc-LRS3,SF-SFEnc-AS,SF-ML,SF-ML+LO,SF-ML-Obj,SN-ML,SN-ML+LO,SF-ML-WS,SF-ML-WS+LO,SF-ML-Obj-WS,SN-ML-WS,SN-ML-WS+LO,SF-ML-WS2,SF-ML-WS2+LO,BiEncoder-1D-SFEnc-LRS3,BiEncoder-1D-SFEnc-AS,SF-SFEnc-LRS3,SF-SFEnc-AS,synchformer_lrs3_p0,synchformer_as_p0,stock_syncnet")
     ap.add_argument("--n_boot", type=int, default=1000)
     ap.add_argument("--out", default="")
     args = ap.parse_args()

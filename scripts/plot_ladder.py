@@ -27,6 +27,11 @@ ORDER = [  # (arm, label, family)
     ("SF-ML-WS2", "Synchformer head, two-stage recipe", "synchformer"),
     ("SF-ML-Obj-WS", "Synchformer head + our objective, shift-then-encode", "synchformer"),
     ("BiEncoder-1D", "ArticSync", "ours"),
+    ("BiEncoder-1D-WS", "ArticSync, shift-then-encode", "ours"),
+    ("BiEncoder-1D-SFEnc-LRS3", "ArticSync head, Synchformer LRS3 encoders", "ours"),
+    ("BiEncoder-1D-SFEnc-AS", "ArticSync head, Synchformer AudioSet encoders", "ours"),
+    ("SF-SFEnc-LRS3", "Synchformer head, Synchformer LRS3 encoders", "synchformer"),
+    ("SF-SFEnc-AS", "Synchformer head, Synchformer AudioSet encoders", "synchformer"),
 ]
 COLOR = {"ours": "#257de0", "synchformer": "#f47230", "syncnet": "#00b894", "released": "#8c8c8c"}
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
