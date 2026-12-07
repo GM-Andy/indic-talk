@@ -755,6 +755,7 @@ def main():
         # Split-B1 with same-speaker donors: wrong audio from the speaker's own other clips (identity-shortcut control)
         ("vb2_b1_ss", man_dir / "test_vb2_split_b1.csv", feat_root / "vb2_b1", ("v_null",)),
         ("zeroshot_6lang", man_dir / "test_zeroshot_6lang.csv", feat_root / "zeroshot_6lang", ("v_null", "v_fps8", "v_occ75")),
+        ("zeroshot_6lang_ss", man_dir / "test_zeroshot_6lang.csv", feat_root / "zeroshot_6lang", ("v_null",)),
         # same speaker in two languages; thresholds come from Split-B1 at analysis time (clip_scores)
         ("bilingual_b1", man_dir / "test_bilingual_b1.csv", feat_root / "bilingual_b1", ("v_null", "v_occ75")),
         ("bilingual_a", man_dir / "test_bilingual_a.csv", feat_root / "bilingual_a", ("v_null", "v_occ75")),

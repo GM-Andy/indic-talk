@@ -42,6 +42,14 @@ LADDER = [  # (step name, from arm, to arm): positive = the step lowers false re
     ("shift-then-encode vs slicing (SyncNet head)", "SN-ML", "SN-ML-WS"),
     ("retrained vs released Synchformer (LRS3)", "synchformer_lrs3_p0", "SF-ML"),
     ("retrained vs released SyncNet", "stock_syncnet", "SN-ML"),
+    # Encoder swap (ArticSync head): one encoder at a time from multilingual to English-only
+    ("speech encoder to English-only (lips: VTP + MultiVSR)", "BiEncoder-1D", "BiEncoder-1D-SpEN"),
+    ("lip encoder to English-only VTP (speech: MMS)", "BiEncoder-1D", "BiEncoder-1D-VTPOnly"),
+    ("speech encoder to English-only (lips: VTP only)", "BiEncoder-1D-VTPOnly", "BiEncoder-1D-AllEN"),
+    ("lip encoder to English-only VTP (speech: English-only)", "BiEncoder-1D-SpEN", "BiEncoder-1D-AllEN"),
+    ("both encoders to English-only", "BiEncoder-1D", "BiEncoder-1D-AllEN"),
+    ("English speech encoder: wav2vec 2.0 vs HuBERT", "BiEncoder-1D-AllEN", "BiEncoder-1D-AllEN-HuBERT"),
+    ("lip encoder: drop English-only VTP (speech: MMS)", "BiEncoder-1D", "BiEncoder-1D-NoVTP"),
 ]
 
 
@@ -91,7 +99,7 @@ def main():
     ap.add_argument("--dir", required=True, help="folder with clip_scores_*.csv")
     ap.add_argument("--ds", required=True)
     ap.add_argument("--cond", default="v_null")
-    ap.add_argument("--arms", default="BiEncoder-1D,BiEncoder-1D-WS,BiEncoder-1D-SFEnc-LRS3,BiEncoder-1D-SFEnc-AS,SF-SFEnc-LRS3,SF-SFEnc-AS,SF-ML,SF-ML+LO,SF-ML-Obj,SN-ML,SN-ML+LO,SF-ML-WS,SF-ML-WS+LO,SF-ML-Obj-WS,SN-ML-WS,SN-ML-WS+LO,SF-ML-WS2,SF-ML-WS2+LO,BiEncoder-1D-SFEnc-LRS3,BiEncoder-1D-SFEnc-AS,SF-SFEnc-LRS3,SF-SFEnc-AS,synchformer_lrs3_p0,synchformer_as_p0,stock_syncnet")
+    ap.add_argument("--arms", default="BiEncoder-1D,BiEncoder-1D-WS,BiEncoder-1D-SFEnc-LRS3,BiEncoder-1D-SFEnc-AS,SF-SFEnc-LRS3,SF-SFEnc-AS,SF-ML,SF-ML+LO,SF-ML-Obj,SN-ML,SN-ML+LO,SF-ML-WS,SF-ML-WS+LO,SF-ML-Obj-WS,SN-ML-WS,SN-ML-WS+LO,SF-ML-WS2,SF-ML-WS2+LO,BiEncoder-1D-SFEnc-LRS3,BiEncoder-1D-SFEnc-AS,SF-SFEnc-LRS3,SF-SFEnc-AS,synchformer_lrs3_p0,synchformer_as_p0,stock_syncnet,BiEncoder-1D-SpEN,BiEncoder-1D-VTPOnly,BiEncoder-1D-AllEN,BiEncoder-1D-AllEN-HuBERT,BiEncoder-1D-NoVTP")
     ap.add_argument("--n_boot", type=int, default=1000)
     ap.add_argument("--out", default="")
     args = ap.parse_args()

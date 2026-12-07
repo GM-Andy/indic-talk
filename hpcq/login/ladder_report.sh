@@ -1,12 +1,13 @@
 #!/bin/bash
 # Login node: head/objective/scoring ladder report from saved clip scores (scripts/analyze_ladder.py and
 # scripts/plot_ladder.py). Env RES=<results_encdesign prefix> (default prof_prelim). Ships the leaderboards,
-# ladder CSVs and figures (small text and PNG files only).
+# ladder CSVs and figures (small text and PNG files only). SPECS=<RES suffix>:<dataset>,.. overrides the sets.
 set -uo pipefail
 W=/scratch/$USER/indicsync_v2; PY=$W/envs/indicsync2/bin/python
 export MPLCONFIGDIR=$W/cache/mpl
 R=$W/articsync_v3/results_encdesign/${RES:-prof_prelim}
-for spec in dev:talkvid dev:vb2_dev vb2_b1:vb2_b1 zeroshot_6lang:zeroshot_6lang; do
+SPECS=${SPECS:-dev:talkvid,dev:vb2_dev,vb2_b1:vb2_b1,zeroshot_6lang:zeroshot_6lang}
+for spec in ${SPECS//,/ }; do
   d=${spec%%:*}; ds=${spec##*:}; dir=${R}_$d
   [ -d "$dir" ] || { echo "missing $dir"; continue; }
   if [ -n "${BASE:-}" ]; then  # arms not re-scored in this run: take their clip scores from the BASE run
