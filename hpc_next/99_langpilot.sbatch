@@ -6,7 +6,7 @@
 # MODE=eval RUNS=name,name,..: score the evaluation clips with trained judges (GPU).
 set -u
 export WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
-CODE=$(cd "$(dirname "$0")/.." && pwd)
+CODE=${HPCQ_CODE:-$(cd "$(dirname "$0")/.." && pwd)}
 export TORCH_HOME=$WORK/cache/torch XDG_CACHE_HOME=$WORK/cache/xdg MPLCONFIGDIR=$WORK/cache/mpl
 export TRITON_CACHE_DIR=$WORK/cache/triton TORCHINDUCTOR_CACHE_DIR=$WORK/cache/inductor
 export OMP_NUM_THREADS=${OMP_NUM_THREADS:-4} MKL_NUM_THREADS=${OMP_NUM_THREADS:-4} PATH=$WORK/bin:$PATH
