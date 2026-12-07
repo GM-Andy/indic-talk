@@ -13,9 +13,11 @@ for f in utts.csv tracks.npz; do
   [ -s "$CODE/langpilot/data/$f" ] && ! cmp -s "$CODE/langpilot/data/$f" "$LP/sel/$f" && cp "$CODE/langpilot/data/$f" "$LP/sel/$f" && echo "copied $f"
 done
 [ -s "$LP/sel/utts.csv" ] || { echo "no selection at $LP/sel" >&2; exit 4; }
-command -v yt-dlp >/dev/null || { curl -sSL -o "$WORK/bin/yt-dlp" https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux && chmod +x "$WORK/bin/yt-dlp"; }
-[ "${YTDLP_UPDATE:-0}" = 1 ] && yt-dlp -U 2>&1 | tail -1
-yt-dlp --version; ffmpeg -version | head -1
+# standalone yt-dlp release of our own (the venv's pip copy is old and cannot self-update)
+mkdir -p "$LP/bin"; export YTDLP=$LP/bin/yt-dlp
+[ -x "$YTDLP" ] || { curl -sSL -o "$YTDLP" https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux && chmod +x "$YTDLP"; }
+[ "${YTDLP_UPDATE:-0}" = 1 ] && "$YTDLP" -U 2>&1 | tail -1
+"$YTDLP" --version; ffmpeg -version | head -1
 U=$LP/sel/utts.csv
 if [ "${LIMIT_VIDEOS:-0}" != 0 ]; then   # smoke: first N videos of the download order only
   python3 - "$U" "$LIMIT_VIDEOS" "$LP/sel/utts_smoke.csv" <<'PY'
