@@ -1,0 +1,11 @@
+arm,n_clips,n_seeds,frr_pooled,frr_pooled_lo,frr_pooled_hi,frr_en,frr_en_lo,frr_en_hi,frr_nonen,frr_nonen_lo,frr_nonen_hi,G,G_lo,G_hi,frr_ar,frr_ar_lo,frr_ar_hi,frr_es,frr_es_lo,frr_es_hi,frr_fr,frr_fr_lo,frr_fr_hi,frr_pt,frr_pt_lo,frr_pt_hi,frr_ru,frr_ru_lo,frr_ru_hi
+BiEncoder-1D,200,3,,,,,,,,,,,,,,,,,,,,,,,,,,,
+BiEncoder-1D-WS,200,3,,,,,,,,,,,,,,,,,,,,,,,,,,,
+SF-ML-WS,200,3,,,,,,,,,,,,,,,,,,,,,,,,,,,
+SF-ML-Obj-WS,200,3,,,,,,,,,,,,,,,,,,,,,,,,,,,
+SN-ML-WS,200,3,,,,,,,,,,,,,,,,,,,,,,,,,,,
+BiEncoder-1D-SpEN,200,3,,,,,,,,,,,,,,,,,,,,,,,,,,,
+BiEncoder-1D-VTPOnly,200,3,,,,,,,,,,,,,,,,,,,,,,,,,,,
+BiEncoder-1D-AllEN,200,3,,,,,,,,,,,,,,,,,,,,,,,,,,,
+BiEncoder-1D-AllEN-HuBERT,200,3,,,,,,,,,,,,,,,,,,,,,,,,,,,
+BiEncoder-1D-NoVTP,200,3,,,,,,,,,,,,,,,,,,,,,,,,,,,
