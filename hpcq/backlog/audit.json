@@ -1,0 +1,11 @@
+[
+ {
+  "id": "audit-smoke",
+  "script": "hpc_next/40_audit_judges.sbatch",
+  "args": [],
+  "env": {"OUT": "{out}", "LIMIT": "1", "OUT_NAME": "audit_smoke"},
+  "gpu_gb": 12, "cpus": 6, "mem_gb": 32, "hours": 1, "priority": 300, "gpu": "any",
+  "needs": ["/scratch/tanmay.mohan.ug24/indicsync_v2/vb2/clips_flat/.READY"],
+  "note": "exp 3 audit smoke: 1 clip per dataset x language, all judges, all conditions"
+ }
+]
