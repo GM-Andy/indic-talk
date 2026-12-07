@@ -52,9 +52,9 @@ def main():
 
     plt.rcParams.update({"font.size": 9, "text.color": TEXT, "axes.labelcolor": TEXT2,
                          "xtick.color": TEXT2, "ytick.color": TEXT})
-    fig, axes = plt.subplots(1, 2, figsize=(9, 0.42 * len(rows) + 1.3), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 0.42 * len(rows) + 1.3), sharey=True)
     for ax, (k, name) in zip(axes, [("frr_pooled", "False rejection, all languages (%)"),
-                                     ("G", "Language gap G: non-English minus English (points)")]):
+                                     ("G", "Language gap G, non-English minus English (pts)")]):
         for y, (a, _, fam) in enumerate(rows):
             r = df.loc[a]
             ax.plot([r[f"{k}_lo"], r[f"{k}_hi"]], [y, y], color=COLOR[fam], lw=2, solid_capstyle="round")
