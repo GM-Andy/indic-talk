@@ -47,6 +47,10 @@ the download smoke showed these, so they are dropped). The 152 English partners 
   training speakers and videos. Wave 2 and Split B are not touched.
 - All clips go through one pipeline: android client (360p on the HPC login node), 25 fps, VoxBlink2's
   per-frame face track scaled to our frame and smoothed over 5 frames, square crop, 96x96, lower half.
+  Face check (added 7 Dec after a contact sheet of the first crops, before any training): OpenCV's Haar
+  detector must find a face overlapping the track box in >= 3 of 5 evenly spaced frames. The first crops
+  held cuts, captions, scenery and animated characters (VTubers) where the track had no real face.
+  Pass rates are reported per language and arm, since the rule could remove more of one language.
 
 ## Model and training (identical for every arm and seed)
 Wav2Lip's colour SyncNet (5 frames of the lower half face vs 16 mel frames, 14.1 M parameters), from
