@@ -1,7 +1,7 @@
 #!/bin/bash
 # Login node: move backlog tasks stuck in running/ with no live worker lane to failed/, then requeue them
 # with this commit's code. A task is orphaned when its worker file has exited or no longer lists it
-# (e.g. the worker job was requeued by Slurm and restarted with empty lanes).
+# or its Slurm job is not RUNNING (e.g. preempted and requeued: the restarted worker starts with empty lanes).
 # Usage: reclaim_orphans.sh TASK_ID [TASK_ID ...]   (only the named ids are touched)
 set -u
 B=${BACKLOG:-/scratch/$USER/hpcq/backlog}
@@ -15,8 +15,10 @@ B, i = sys.argv[1:]
 t = json.load(open(f"{B}/running/{i}.json")); w = str(t.get("worker", ""))
 try: s = json.load(open(f"{B}/workers/{w}.json"))
 except Exception: s = {}
-live = "exited" not in s and i in s.get("running", [])
-print(("live" if live else "orphan"), "worker", w, "started", t.get("started"), "worker_updated", s.get("updated"), "exited", s.get("exited"))
+import subprocess
+st = subprocess.run(["squeue", "-h", "-j", w, "-o", "%T"], capture_output=True, text=True).stdout.strip() if w else ""
+live = "exited" not in s and i in s.get("running", []) and st == "RUNNING"
+print(("live" if live else "orphan"), "worker", w, "started", t.get("started"), "worker_updated", s.get("updated"), "exited", s.get("exited"), "slurm", st or "gone")
 PY
 )
   echo "$id: $verdict"
