@@ -9,7 +9,8 @@ public repo). Writes OUT_DIR/utts.csv (one row per utterance to download) and OU
 Rules, fixed before any download:
 - Training speakers: sha1(spk) even (Split-A side, so Split-B and the B2 lockbox are never touched),
   not in wave 1 split B, wave 2, the dev set or any bilingual sample, >= 90% of their VoxBlink2
-  Whisper labels in the language. Only utterances labelled with that language, >= 1.6 s long.
+  Whisper labels in the language. Only utterances labelled with that language, >= 1.6 s long, whose
+  start time is not shared with another utterance of the same video (VoxBlink2 timing errors).
 - Japanese: every eligible speaker, every eligible utterance.
 - English: one partner per Japanese speaker, in a seeded order, with at least 1.3x the partner's
   hours (if none has, the first with >= 0.8x); utterances drawn in a seeded order until 1.3x the
@@ -91,8 +92,15 @@ for uid, v in meta.items():
     by_spk[spk].append((uid, v))
 
 
+# VoxBlink2 gives several utterances of one video the same start time (often 0.000) in about a third of
+# videos; those starts cannot all be right, so every utterance that shares its start with another
+# utterance of the same video is dropped.
+nstart = collections.Counter((uid.rsplit("-", 1)[0], round(v[0], 2)) for uid, v in meta.items())
+
+
 def utts(spk, L, min_dur):
-    return sorted((u, v) for u, v in by_spk[spk] if utt_lang.get(u) == L and v[1] >= min_dur and len(v[3]) >= int(v[1] * 25) - 2)
+    return sorted((u, v) for u, v in by_spk[spk] if utt_lang.get(u) == L and v[1] >= min_dur
+                  and len(v[3]) >= int(v[1] * 25) - 2 and nstart[(u.rsplit("-", 1)[0], round(v[0], 2))] == 1)
 
 
 rows = []

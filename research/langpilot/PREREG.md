@@ -30,18 +30,20 @@ Counted 7 Dec from VoxBlink2's Whisper labels (asr_res): Japanese 159,846 uttera
 all of VoxBlink2; English 4.35 M utterances, 7,286 h. Most Japanese speakers are already committed to
 held-out sets (wave 1 split B, wave 2, dev). Training may only use speakers with sha1(spk) even, outside
 wave 1 split B, wave 2, the dev set and every bilingual sample, with >= 90% of their labels in the
-language. That leaves 152 Japanese speakers with 10,054 utterances >= 1.6 s, 19.0 h (2,424 videos):
-Japanese caps the design. Their 152 English partners are listed with 24.0 h (10,093 utterances, 3,000 videos).
+language. That leaves 152 Japanese speakers with 8,378 usable utterances, 15.2 h (2,258 videos): Japanese
+caps the design. Usable means >= 1.6 s and a start time that no other utterance of the same video shares
+(VoxBlink2 gives several utterances of a video the same start, often 0.000, in about a third of videos;
+the download smoke showed these, so they are dropped). The 152 English partners are listed with 19.3 h.
 - Pairs: each Japanese speaker gets one English partner (seeded order) with enough English. After
   download and cropping, pair i gets budget H_i = min(usable ja hours of speaker i, usable en hours of
   partner i); each side contributes H_i.
 - Arms (same number of speakers, same hours): EN = all partners; JA = all Japanese speakers; MIXa =
   Japanese speaker for half the pairs (sha1(pair) even), English partner for the rest; MIXb = the
   complement of MIXa. MIXb vs MIXa is the null control: same language mix, other speakers.
-- Expected size [estimate]: about 14 h per arm after losses (wave 2 kept 76% of clips). Wav2Lip's
-  sync expert, this architecture, was trained on LRS2 train-val, 29 h.
+- Expected size [estimate]: about 11 h per arm after losses (wave 2 kept 76% of clips). Wav2Lip's
+  sync expert, this architecture, was trained on LRS2 train-val, 29 h, so ours sees about 40% of that.
 - Evaluation: the 300 dev speakers (75 each of en, ja, ko, zh; eval_vb2_dev.csv), up to 8 utterances
-  each, >= 3 s, labelled in the speaker's language, round-robin over videos: 2,384 clips. Disjoint from all
+  each, >= 3 s, labelled in the speaker's language, round-robin over videos: 2,315 clips. Disjoint from all
   training speakers and videos. Wave 2 and Split B are not touched.
 - All clips go through one pipeline: android client (360p on the HPC login node), 25 fps, VoxBlink2's
   per-frame face track scaled to our frame and smoothed over 5 frames, square crop, 96x96, lower half.

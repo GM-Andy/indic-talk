@@ -10,7 +10,7 @@ LP=$WORK/langpilot; OUT=${HPCQ_OUT:-$LP/out}; mkdir -p "$LP/sel" "$LP/raw" "$OUT
 export PATH=$WORK/bin:$WORK/envs/indicsync2/bin:$PATH XDG_CACHE_HOME=$WORK/cache/xdg
 export YT_ANDROID=1 YTDLP_SLEEP_MIN=${YTDLP_SLEEP_MIN:-4} YTDLP_SLEEP_MAX=${YTDLP_SLEEP_MAX:-10} STOP_AFTER=${STOP_AFTER:-5}
 for f in utts.csv tracks.npz; do
-  [ -s "$CODE/langpilot/data/$f" ] && [ ! -s "$LP/sel/$f" ] && cp "$CODE/langpilot/data/$f" "$LP/sel/$f" && echo "copied $f"
+  [ -s "$CODE/langpilot/data/$f" ] && ! cmp -s "$CODE/langpilot/data/$f" "$LP/sel/$f" && cp "$CODE/langpilot/data/$f" "$LP/sel/$f" && echo "copied $f"
 done
 [ -s "$LP/sel/utts.csv" ] || { echo "no selection at $LP/sel" >&2; exit 4; }
 command -v yt-dlp >/dev/null || { curl -sSL -o "$WORK/bin/yt-dlp" https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux && chmod +x "$WORK/bin/yt-dlp"; }

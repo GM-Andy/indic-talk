@@ -9,9 +9,9 @@ their audio; cropping happens later on a CPU node (prep.py). Status per utteranc
 RAW_DIR/_status_<i>of<k>.csv (uid, ok, error, w, h). Resumable; stops with exit 3 after
 STOP_AFTER consecutive rate-limit errors. Videos are visited in a seeded order, Japanese and
 evaluation videos first, so a stop leaves the scarce language complete.
-Env: YTDLP (binary), YT_ANDROID=1, YTDLP_SLEEP_MIN/MAX (s, default 4/10), STOP_AFTER (5).
+Env: YTDLP (binary), YT_ANDROID=1, YT_CLIENTS (comma list, default android), YTDLP_SLEEP_MIN/MAX (s, default 4/10), STOP_AFTER (5).
 """
-import collections, csv, glob, os, random, shlex, subprocess, sys, tempfile, threading, time
+import collections, csv, glob, os, random, shlex, shutil, subprocess, sys, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -24,8 +24,8 @@ SMIN, SMAX = float(os.environ.get("YTDLP_SLEEP_MIN", "4")), float(os.environ.get
 STOP_AFTER = int(os.environ.get("STOP_AFTER", "5"))
 RATE = ("sign in to confirm", "429", "too many requests", "rate-limit", "rate limit")
 PERMANENT = ("private", "no longer available", "removed", "terminated", "unavailable", "copyright")
-EXTRA = ["--extractor-args", "youtube:player_client=android"] if os.environ.get("YT_ANDROID") == "1" else []
-FMT = "b[height<=720]/b" if EXTRA else "bv*[height<=720]+ba/b"
+EXTRA = ["--extractor-args", "youtube:player_client=" + os.environ.get("YT_CLIENTS", "android")] if os.environ.get("YT_ANDROID") == "1" else []
+FMT = "b[height<=720]/bv*[height<=720]+ba/b/bv*+ba"
 STOP, lock, streak = threading.Event(), threading.Lock(), [0]
 
 rows = list(csv.DictReader(open(utts_csv)))
@@ -79,7 +79,7 @@ def one_video(v):
                 res.append((r["uid"], 0, err, "", ""))
                 continue
             w, h = probe(f)
-            os.replace(f, raw / f"{r['uid']}.mp4")
+            shutil.move(str(f), str(raw / f"{r['uid']}.mp4"))
             res.append((r["uid"], 1, "", w, h))
         return res
 
