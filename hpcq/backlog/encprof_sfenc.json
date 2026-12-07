@@ -56,7 +56,7 @@
    "ARMS": "BiEncoder-1D,BiEncoder-1D-SFEnc-LRS3,BiEncoder-1D-SFEnc-AS,SF-SFEnc-LRS3,SF-SFEnc-AS",
    "CONDS": "v_null",
    "SWP_EN_ONLY": "1",
-   "EVAL_SEEDS": "0,1",
+   "EVAL_SEEDS": "0,1,2",
    "RES": "prof_sfenc",
    "WORKERS": "1"
   },
@@ -85,7 +85,7 @@
    "ARMS": "BiEncoder-1D,BiEncoder-1D-SFEnc-LRS3,BiEncoder-1D-SFEnc-AS,SF-SFEnc-LRS3,SF-SFEnc-AS",
    "CONDS": "v_null",
    "SWP_EN_ONLY": "1",
-   "EVAL_SEEDS": "0,1",
+   "EVAL_SEEDS": "0,1,2",
    "RES": "prof_sfenc",
    "WORKERS": "1"
   },
@@ -114,7 +114,7 @@
    "ARMS": "BiEncoder-1D,BiEncoder-1D-SFEnc-LRS3,BiEncoder-1D-SFEnc-AS,SF-SFEnc-LRS3,SF-SFEnc-AS",
    "CONDS": "v_null",
    "SWP_EN_ONLY": "1",
-   "EVAL_SEEDS": "0,1",
+   "EVAL_SEEDS": "0,1,2",
    "RES": "prof_sfenc",
    "WORKERS": "1"
   },

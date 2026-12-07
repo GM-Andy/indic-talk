@@ -1,0 +1,155 @@
+[
+ {
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "gpu": "any",
+  "priority": 355,
+  "id": "encs2-sf-ml-obj-ws-s2",
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "sfsel",
+   "ARM": "SF-ML-Obj-WS",
+   "LRS": "5e-5,1.5e-4,4.5e-4",
+   "SEEDS": "2"
+  },
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1,
+  "after": [],
+  "note": "seed 2 at the chosen lr"
+ },
+ {
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "gpu": "any",
+  "priority": 355,
+  "id": "encs2-sn-ml-ws-s2",
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "sfsel",
+   "ARM": "SN-ML-WS",
+   "LRS": "1e-2,1e-1,3e-1,1",
+   "SEEDS": "2"
+  },
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1,
+  "after": [],
+  "note": "seed 2 at the chosen lr"
+ },
+ {
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "gpu": "any",
+  "priority": 355,
+  "id": "encs2-sf-ml-ws-s2",
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MODE": "sfsel",
+   "ARM": "SF-ML-WS",
+   "LRS": "5e-5,1.5e-4,4.5e-4",
+   "SEEDS": "2"
+  },
+  "gpu_gb": 12,
+  "cpus": 8,
+  "mem_gb": 48,
+  "hours": 1,
+  "after": [],
+  "note": "seed 2 at the chosen lr"
+ },
+ {
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "gpu": "any",
+  "priority": 355,
+  "id": "encs2-dev",
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "eval",
+   "DS": "dev",
+   "ARMS": "BiEncoder-1D,SF-ML-WS,SF-ML-Obj-WS,SN-ML-WS",
+   "CONDS": "v_null",
+   "SWP_EN_ONLY": "1",
+   "EVAL_SEEDS": "0,1,2",
+   "RES": "prof_seed3",
+   "WORKERS": "1"
+  },
+  "gpu_gb": 30,
+  "cpus": 8,
+  "mem_gb": 96,
+  "hours": 2,
+  "after": [
+   "encs2-sf-ml-obj-ws-s2",
+   "encs2-sn-ml-ws-s2",
+   "encs2-sf-ml-ws-s2"
+  ],
+  "note": "matched-encoder ladder with 3 seeds"
+ },
+ {
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "gpu": "any",
+  "priority": 355,
+  "id": "encs2-vb2_b1",
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "eval",
+   "DS": "vb2_b1",
+   "ARMS": "BiEncoder-1D,SF-ML-WS,SF-ML-Obj-WS,SN-ML-WS",
+   "CONDS": "v_null",
+   "SWP_EN_ONLY": "1",
+   "EVAL_SEEDS": "0,1,2",
+   "RES": "prof_seed3",
+   "WORKERS": "1"
+  },
+  "gpu_gb": 30,
+  "cpus": 8,
+  "mem_gb": 96,
+  "hours": 2,
+  "after": [
+   "encs2-sf-ml-obj-ws-s2",
+   "encs2-sn-ml-ws-s2",
+   "encs2-sf-ml-ws-s2"
+  ],
+  "note": "matched-encoder ladder with 3 seeds"
+ },
+ {
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "gpu": "any",
+  "priority": 355,
+  "id": "encs2-zeroshot_6lang",
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "eval",
+   "DS": "zeroshot_6lang",
+   "ARMS": "BiEncoder-1D,SF-ML-WS,SF-ML-Obj-WS,SN-ML-WS",
+   "CONDS": "v_null",
+   "SWP_EN_ONLY": "1",
+   "EVAL_SEEDS": "0,1,2",
+   "RES": "prof_seed3",
+   "WORKERS": "1"
+  },
+  "gpu_gb": 30,
+  "cpus": 8,
+  "mem_gb": 96,
+  "hours": 2,
+  "after": [
+   "encs2-sf-ml-obj-ws-s2",
+   "encs2-sn-ml-ws-s2",
+   "encs2-sf-ml-ws-s2"
+  ],
+  "note": "matched-encoder ladder with 3 seeds"
+ }
+]
