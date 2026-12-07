@@ -12,7 +12,7 @@ Judges (normal readout; higher = more in sync for every score):
   synchformer      Synchformer LRS3 ckpt 23-12-23T18-33-57 on the crops; score = p(offset 0)
   synchformer_full same ckpt on the full frame resized to 256 (its example.py input)
   synchformer_as   Synchformer AudioSet ckpt 24-01-04T16-39-21 (MMAudio DeSync); p(offset 0)
-  wav2lip_expert   Wav2Lip SyncNet_color, LSE-C construction
+  wav2lip_expert   Wav2Lip SyncNet_color on the tight face box inside the crop, LSE-C construction
   avh_*            AV-HuBERT unimodal passes (AVS_u), LSE-C construction: en (LRS3 base),
                    vox (VoxCeleb2 base), ja (ReazonSpeech base), large_vsr (large, Vox 433h)
 pred_offset: the judge's own offset estimate in frames (Synchformer: argmax class x 25).
@@ -283,8 +283,21 @@ NEED_LM = any(n.startswith("avh_") for n in NAMES)
 
 
 # ------------------------------------------------------------------ data
+def read_frames_25(path):
+    """Frames at 25 fps. Clips already at 25 fps are decoded with OpenCV (as rep_judges.py); others
+    (TalkVid raw clips keep their native rate) are resampled by ffmpeg's fps filter first."""
+    cap = cv2.VideoCapture(str(path)); fps = cap.get(cv2.CAP_PROP_FPS); cap.release()
+    if abs(fps - FPS) < 0.01:
+        return read_frames(path)
+    with tempfile.TemporaryDirectory() as td:
+        p = os.path.join(td, "v25.mp4")
+        subprocess.run(["ffmpeg", "-v", "quiet", "-y", "-i", str(path), "-an", "-vf", f"fps={FPS}",
+                        "-c:v", "libx264", "-crf", "12", "-preset", "veryfast", p], check=True)
+        return read_frames(p)
+
+
 def load_clip(path):
-    fr = read_frames(path)
+    fr = read_frames_25(path)
     raw = subprocess.run(["ffmpeg", "-v", "quiet", "-i", str(path), "-ac", "1", "-ar", str(SR), "-f", "s16le", "-"],
                          capture_output=True).stdout
     au = np.frombuffer(raw, dtype=np.int16).copy()
@@ -378,6 +391,10 @@ for k, r in enumerate(T.itertuples(), 1):
                     st[n] = stable_prep(M[n], crops)
                 elif n == "synchformer_full":
                     st[n] = M["synchformer"].prep_video([cv2.resize(f, (256, 256), interpolation=cv2.INTER_AREA) for f in fr])
+                elif n == "wav2lip_expert":
+                    # Wav2Lip's expert was trained on tight S3FD face boxes (bottom padded 10 px). In our
+                    # 224 crop (crop_scale 0.4) the face box spans rows 0-160 and columns 32-192.
+                    st[n] = M[n].prep_video([c[0:170, 32:192] for c in crops], lm)
                 else:
                     st[n] = M[n].prep_video(crops, lm)
             except Exception as e:                                           # noqa: BLE001

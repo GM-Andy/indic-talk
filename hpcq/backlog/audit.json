@@ -176,5 +176,121 @@
   "gpu": "any",
   "needs": [],
   "note": "exp 3 audit, MultiTalk 4-language HPC sample (508 clips, rep-judges-mt clips), shard of 2"
+ },
+ {
+  "script": "hpc_next/40_audit_judges.sbatch",
+  "args": [],
+  "gpu_gb": 14,
+  "cpus": 6,
+  "mem_gb": 32,
+  "priority": 310,
+  "gpu": "any",
+  "needs": [],
+  "id": "audit-tv-s0",
+  "hours": 2,
+  "env": {
+   "OUT": "{out}",
+   "SHARD": "0/3",
+   "OUT_NAME": "audit_tv_0of3",
+   "TABLE": "{code}/research/audit/tables/audit_tv.csv"
+  },
+  "note": "exp 3 audit TalkVid rerun: raw clips resampled to 25 fps (first run read native fps)"
+ },
+ {
+  "script": "hpc_next/40_audit_judges.sbatch",
+  "args": [],
+  "gpu_gb": 14,
+  "cpus": 6,
+  "mem_gb": 32,
+  "priority": 310,
+  "gpu": "any",
+  "needs": [],
+  "id": "audit-tv-s1",
+  "hours": 2,
+  "env": {
+   "OUT": "{out}",
+   "SHARD": "1/3",
+   "OUT_NAME": "audit_tv_1of3",
+   "TABLE": "{code}/research/audit/tables/audit_tv.csv"
+  },
+  "note": "exp 3 audit TalkVid rerun: raw clips resampled to 25 fps (first run read native fps)"
+ },
+ {
+  "script": "hpc_next/40_audit_judges.sbatch",
+  "args": [],
+  "gpu_gb": 14,
+  "cpus": 6,
+  "mem_gb": 32,
+  "priority": 310,
+  "gpu": "any",
+  "needs": [],
+  "id": "audit-tv-s2",
+  "hours": 2,
+  "env": {
+   "OUT": "{out}",
+   "SHARD": "2/3",
+   "OUT_NAME": "audit_tv_2of3",
+   "TABLE": "{code}/research/audit/tables/audit_tv.csv"
+  },
+  "note": "exp 3 audit TalkVid rerun: raw clips resampled to 25 fps (first run read native fps)"
+ },
+ {
+  "script": "hpc_next/40_audit_judges.sbatch",
+  "args": [],
+  "gpu_gb": 6,
+  "cpus": 6,
+  "mem_gb": 32,
+  "priority": 310,
+  "gpu": "any",
+  "needs": [],
+  "id": "audit-w2l-vb-s0",
+  "hours": 1,
+  "env": {
+   "OUT": "{out}",
+   "SHARD": "0/2",
+   "OUT_NAME": "audit_w2l_vb_0of2",
+   "TABLE": "{code}/research/audit/tables/audit_vb.csv",
+   "JUDGES": "wav2lip_expert"
+  },
+  "note": "exp 3: Wav2Lip expert rerun on its tight face box (VoxBlink2)"
+ },
+ {
+  "script": "hpc_next/40_audit_judges.sbatch",
+  "args": [],
+  "gpu_gb": 6,
+  "cpus": 6,
+  "mem_gb": 32,
+  "priority": 310,
+  "gpu": "any",
+  "needs": [],
+  "id": "audit-w2l-vb-s1",
+  "hours": 1,
+  "env": {
+   "OUT": "{out}",
+   "SHARD": "1/2",
+   "OUT_NAME": "audit_w2l_vb_1of2",
+   "TABLE": "{code}/research/audit/tables/audit_vb.csv",
+   "JUDGES": "wav2lip_expert"
+  },
+  "note": "exp 3: Wav2Lip expert rerun on its tight face box (VoxBlink2)"
+ },
+ {
+  "script": "hpc_next/40_audit_judges.sbatch",
+  "args": [],
+  "gpu_gb": 6,
+  "cpus": 6,
+  "mem_gb": 32,
+  "priority": 310,
+  "gpu": "any",
+  "needs": [],
+  "id": "audit-w2l-mt",
+  "hours": 1,
+  "env": {
+   "OUT": "{out}",
+   "OUT_NAME": "audit_w2l_mt",
+   "TABLE": "{code}/research/audit/tables/audit_mt_hpc.csv",
+   "JUDGES": "wav2lip_expert"
+  },
+  "note": "exp 3: Wav2Lip expert rerun on its tight face box (MultiTalk HPC)"
  }
 ]
