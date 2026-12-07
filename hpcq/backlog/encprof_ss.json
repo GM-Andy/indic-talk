@@ -1,0 +1,29 @@
+[
+ {
+  "script": "hpc_next/95_encdesign_part.sbatch",
+  "args": [],
+  "gpu": "any",
+  "priority": 400,
+  "id": "encss-vb2_b1_ss",
+  "env": {
+   "OUT": "{out}",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "MODE": "eval",
+   "DS": "vb2_b1_ss",
+   "ARMS": "BiEncoder-1D,BiEncoder-1D-WS,SF-ML-Obj-WS,SN-ML-WS,BiEncoder-1D-SFEnc-LRS3,BiEncoder-1D-SFEnc-AS",
+   "CONDS": "v_null",
+   "SWP_EN_ONLY": "1",
+   "EVAL_SEEDS": "0,1,2",
+   "RES": "prof_ss",
+   "WORKERS": "1",
+   "REFS": "BiEncoder-1D-SFEnc-LRS3,BiEncoder-1D-SFEnc-AS,SF-ML-Obj-WS"
+  },
+  "gpu_gb": 30,
+  "cpus": 8,
+  "mem_gb": 96,
+  "hours": 2,
+  "after": [],
+  "note": "identity-shortcut control: Split-B1 with same-speaker donors"
+ }
+]

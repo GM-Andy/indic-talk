@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from articsync.data import assert_no_split_b2
+from articsync.data import assert_no_split_b2, same_speaker_donors
 from articsync.features import SHIFTS, delta_rms_f32
 from articsync.model import ArticSyncACVModel
 from articsync.scoring import clip_metrics, fast_auc, score_pair_curves
@@ -752,6 +752,8 @@ def main():
 
     holdout_sets = [
         ("vb2_b1", man_dir / "test_vb2_split_b1.csv", feat_root / "vb2_b1", ("v_null", "v_fps8", "v_crf34", "v_occ75")),
+        # Split-B1 with same-speaker donors: wrong audio from the speaker's own other clips (identity-shortcut control)
+        ("vb2_b1_ss", man_dir / "test_vb2_split_b1.csv", feat_root / "vb2_b1", ("v_null",)),
         ("zeroshot_6lang", man_dir / "test_zeroshot_6lang.csv", feat_root / "zeroshot_6lang", ("v_null", "v_fps8", "v_occ75")),
         # same speaker in two languages; thresholds come from Split-B1 at analysis time (clip_scores)
         ("bilingual_b1", man_dir / "test_bilingual_b1.csv", feat_root / "bilingual_b1", ("v_null", "v_occ75")),
@@ -766,11 +768,18 @@ def main():
     for ds_name, man_p, fdir, conds in holdout_sets:
         conds = keep_conds(conds)
         df = pd.read_csv(man_p, dtype=str)
-        if ds_name in ("vb2_b1", "bilingual_b1", "bilingual_a"):
+        feat_ds = ds_name.removesuffix("_ss")
+        if ds_name.endswith("_ss"):
+            df["donors"] = same_speaker_donors(df)
+            n0 = len(df)
+            df = df[df["donors"] != ""].reset_index(drop=True)
+            print(f"[SAME-SPEAKER DONORS {ds_name}] kept {len(df)}/{n0} clips, {df['speaker_id'].nunique()} speakers, "
+                  f"{(df['lang'] == 'en').sum()} English", flush=True)
+        if ds_name in ("vb2_b1", "vb2_b1_ss", "bilingual_b1", "bilingual_a"):
             assert_no_split_b2(df["speaker_id"].unique(), f"holdout_{ds_name}")
         t_load = time.time()
         cache, arm_runs = eval_grouped(arm_names, arm_cfgs, ckpt_dir, df, fdir, conds, dev, sw_root, workers,
-                                       dict(need_raw_vtp=has_ft_ckpts, alt_speech=alt_for(ds_name), need_raw=need_raw), sf_dir_for(ds_name))
+                                       dict(need_raw_vtp=has_ft_ckpts, alt_speech=alt_for(feat_ds), need_raw=need_raw), sf_dir_for(feat_ds))
         print(f"[PRELOAD {ds_name}] {len(cache['sub_df'])} clips loaded in {time.time()-t_load:.1f}s", flush=True)
         cca_p = ckpt_dir / "ArticSync-CCA.npz"
         if cca_p.exists():

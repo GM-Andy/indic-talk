@@ -66,6 +66,27 @@ def deterministic_donors(df: pd.DataFrame, uid_col: str = "uid", spk_col: str = 
     return donors_col
 
 
+def same_speaker_donors(df: pd.DataFrame, uid_col: str = "uid", spk_col: str = "speaker_id", lang_col: str = "lang", n_donors: int = 20) -> list[str]:
+    """Donors from the same speaker's other clips in the same language (voice always matches the face).
+
+    Used to test whether a judge rejects wrong audio by checking sync or by matching identity.
+    Clips whose speaker has no other clip get an empty string.
+    """
+    by_sl: dict[tuple, list[str]] = {}
+    for r in df.itertuples():
+        by_sl.setdefault((getattr(r, spk_col), getattr(r, lang_col)), []).append(getattr(r, uid_col))
+    out = []
+    for r in df.itertuples():
+        u = getattr(r, uid_col)
+        pool = sorted(x for x in by_sl[(getattr(r, spk_col), getattr(r, lang_col))] if x != u)
+        if not pool:
+            out.append("")
+            continue
+        rng = np.random.default_rng(int(hashlib.md5(f"{u}:ssdonors".encode()).hexdigest()[:8], 16))
+        out.append(";".join(str(x) for x in rng.choice(pool, size=n_donors, replace=(len(pool) < n_donors))))
+    return out
+
+
 def build_all_manifests(work_dir: Path, out_dir: Path) -> dict[str, Path]:
     """Create pinned manifests for Split-A training, Split-B1 holdout, Bilingual-B1, and ZeroShot-6Lang."""
     out_dir.mkdir(parents=True, exist_ok=True)
