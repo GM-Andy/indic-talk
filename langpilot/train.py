@@ -1,0 +1,86 @@
+"""Train one SyncNet-style judge from scratch on one arm (research/langpilot/PREREG.md).
+
+usage: python train.py --crops DIR --arm_list ARM.txt --out DIR --seed K [--steps N] [--bs 256] [--lr 1e-4]
+       [--val_list uids.txt --val_every 2000]
+Every clip of the arm sits on the GPU (uint8 frames), so a step costs one gather. bf16 autocast.
+Fixed step budget, the same for every arm and seed; the last checkpoint is the one evaluated.
+"""
+import argparse, json, os, sys, time
+import numpy as np
+import torch
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sync import SyncNet, GPUData, sync_loss, clip_curve
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--crops", required=True); ap.add_argument("--arm_list", required=True)
+ap.add_argument("--out", required=True); ap.add_argument("--seed", type=int, default=0)
+ap.add_argument("--steps", type=int, default=40000); ap.add_argument("--bs", type=int, default=256)
+ap.add_argument("--lr", type=float, default=1e-4); ap.add_argument("--val_list", default="")
+ap.add_argument("--val_every", type=int, default=2000); ap.add_argument("--compile", type=int, default=1)
+ap.add_argument("--limit", type=int, default=0)
+a = ap.parse_args()
+os.makedirs(a.out, exist_ok=True)
+dev = "cuda"
+torch.manual_seed(a.seed); np.random.seed(a.seed)
+torch.backends.cudnn.benchmark = True
+torch.backends.cuda.matmul.allow_tf32 = True; torch.backends.cudnn.allow_tf32 = True
+
+
+def load(lst):
+    us = [u for u in open(lst).read().split() if u]
+    if a.limit:
+        us = us[: a.limit]
+    cl = []
+    for u in us:
+        z = np.load(os.path.join(a.crops, f"{u}.npz"))
+        cl.append(dict(uid=u, frames=z["frames"], mel=z["mel"]))
+    return cl
+
+
+t0 = time.time()
+clips = load(a.arm_list)
+data = GPUData(clips, dev)
+print(f"arm {a.arm_list}: {len(clips)} clips, {int(data.nf.sum())} frames, "
+      f"{data.frames.numel() / 1e9:.1f} GB frames on GPU, load {time.time() - t0:.0f} s", flush=True)
+val = load(a.val_list) if a.val_list else []
+del clips
+
+model = SyncNet().to(dev).to(memory_format=torch.channels_last)
+opt = torch.optim.Adam(model.parameters(), lr=a.lr)
+step_model = torch.compile(model) if a.compile else model
+g = torch.Generator(device=dev); g.manual_seed(1000 + a.seed)
+log = open(os.path.join(a.out, "train_log.jsonl"), "a")
+
+
+def val_metrics():
+    model.eval(); acc, conf = [], []
+    for c in val:
+        d, n = clip_curve(model, c["frames"], c["mel"], dev)
+        if d is not None:
+            acc.append(abs(int(np.argmin(d)) - 15) <= 1); conf.append(float(np.median(d) - d.min()))
+    model.train()
+    return dict(val_acc1=float(np.mean(acc)) if acc else None, val_conf=float(np.mean(conf)) if conf else None)
+
+
+model.train(); t1 = time.time(); run = 0.0; racc = 0.0
+for step in range(1, a.steps + 1):
+    v, au, y = data.batch(a.bs, g)
+    v = v.contiguous(memory_format=torch.channels_last)
+    with torch.autocast("cuda", dtype=torch.bfloat16):
+        cos = step_model(v, au)
+    loss = sync_loss(cos, y)
+    opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
+    if step % 200 == 0:          # host sync only every 200 steps
+        run = float(loss); racc = float(((cos.float() > 0.5).float() == y).float().mean())
+        rec = dict(step=step, loss=round(run, 4), acc=round(racc, 4), s_per_step=round((time.time() - t1) / step, 4))
+        if step == 200:
+            rec["peak_mem_gb"] = round(torch.cuda.max_memory_allocated() / 1e9, 1)
+        if val and step % a.val_every == 0:
+            rec.update(val_metrics())
+        log.write(json.dumps(rec) + "\n"); log.flush()
+        if step % 2000 == 0 or step == 200:
+            print(rec, flush=True)
+torch.save(dict(model=model.state_dict(), args=vars(a), steps=a.steps), os.path.join(a.out, "model.pt"))
+json.dump(dict(done=True, steps=a.steps, minutes=round((time.time() - t0) / 60, 1)), open(os.path.join(a.out, "done.json"), "w"))
+print("saved", a.out, flush=True)

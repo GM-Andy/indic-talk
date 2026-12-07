@@ -1,0 +1,86 @@
+# Preregistration: does a sync judge's language bias follow its training language? (pilot)
+
+Written 7 Dec 2026, before any pilot clip is downloaded or any judge is trained. Plan doc: experiment 5
+(Interspeech 2027 plan, 7 Dec). Code: `langpilot/`, `hpc_next/99_langpilot.sbatch`,
+`hpcq/login/langpilot_download.sh`, tasks `hpcq/backlog/langpilot.json`. Status: exploratory pilot that
+decides the 23 Dec gate (Long vs regular track). A confirmatory version, if run, gets its own
+preregistration and is read on wave 2.
+
+## Question
+SyncNet rejects in-sync Japanese far more often than English (finding 1). AV-HuBERT checkpoints trained
+on English score Japanese 1.9 to 2.3 SD lower, and one trained on Japanese scores it 1.0 SD higher
+(finding 4: four checkpoints, one run each, no control). Is the training language the cause? We train
+the same judge from scratch on English-only, Japanese-only and mixed data, matched in speakers and hours,
+and measure each judge's Japanese-minus-English gap on the same held-out speakers.
+
+## Hypotheses
+- H1 (primary): the Japanese gap follows the training language. D = gap_ja(JA) - gap_ja(EN) > 0.
+- H2: full crossover: gap_ja(EN) < 0 and gap_ja(JA) > 0.
+- H3: the mixed arms fall between: gap_ja(EN) < gap_ja(MIXa), gap_ja(MIXb) < gap_ja(JA).
+- E1 (exploratory): on Korean and Chinese, unseen by every arm, D_ko and D_zh are smaller than D.
+gap_L = (mean conf_L - mean conf_en) / SD(conf_en), within one judge. conf is SyncNet's confidence
+(median minus minimum of the distance curve over audio offsets -15..+15 frames), the LSE-C quantity.
+
+Why a crossover design: if Japanese clips were simply harder (video quality, framing, speaking style),
+every arm would score them lower and D would be near 0. Only a familiarity effect flips with the
+training language. This rules out clip difficulty without having to measure it.
+
+## Data (VoxBlink2, annotations CC BY-NC-SA 4.0; clips never committed)
+Counted 7 Dec from VoxBlink2's Whisper labels (asr_res): Japanese 159,846 utterances, 256 h of speech in
+all of VoxBlink2; English 4.35 M utterances, 7,286 h. Most Japanese speakers are already committed to
+held-out sets (wave 1 split B, wave 2, dev). Training may only use speakers with sha1(spk) even, outside
+wave 1 split B, wave 2, the dev set and every bilingual sample, with >= 90% of their labels in the
+language. That leaves 152 Japanese speakers with 10,054 utterances >= 1.6 s, 19.0 h (2,424 videos):
+Japanese caps the design. Their 152 English partners are listed with 24.0 h (10,093 utterances, 3,000 videos).
+- Pairs: each Japanese speaker gets one English partner (seeded order) with enough English. After
+  download and cropping, pair i gets budget H_i = min(usable ja hours of speaker i, usable en hours of
+  partner i); each side contributes H_i.
+- Arms (same number of speakers, same hours): EN = all partners; JA = all Japanese speakers; MIXa =
+  Japanese speaker for half the pairs (sha1(pair) even), English partner for the rest; MIXb = the
+  complement of MIXa. MIXb vs MIXa is the null control: same language mix, other speakers.
+- Expected size [estimate]: about 14 h per arm after losses (wave 2 kept 76% of clips). Wav2Lip's
+  sync expert, this architecture, was trained on LRS2 train-val, 29 h.
+- Evaluation: the 300 dev speakers (75 each of en, ja, ko, zh; eval_vb2_dev.csv), up to 8 utterances
+  each, >= 3 s, labelled in the speaker's language, round-robin over videos: 2,384 clips. Disjoint from all
+  training speakers and videos. Wave 2 and Split B are not touched.
+- All clips go through one pipeline: android client (360p on the HPC login node), 25 fps, VoxBlink2's
+  per-frame face track scaled to our frame and smoothed over 5 frames, square crop, 96x96, lower half.
+
+## Model and training (identical for every arm and seed)
+Wav2Lip's colour SyncNet (5 frames of the lower half face vs 16 mel frames, 14.1 M parameters), from
+scratch, BCE on cosine similarity. Positives: aligned windows; negatives: the video window moved by 2 to 15
+frames within the clip. Adam, lr 1e-4, batch 256, bf16, fixed step budget, last checkpoint evaluated.
+Seeds 0, 1, 2 in every arm (init and batch order; the data are identical across seeds).
+Smoke (before the 12 runs, on MIXa with seed 99, not part of any result): checks loading, speed and
+memory, and fixes the step budget (STEPS) as the point where offset accuracy on the Korean and Chinese
+dev clips stops improving, capped at 60k. Korean and Chinese are unseen by every arm, so the choice cannot
+favour one arm. The Japanese and English scores of the smoke run are not looked at.
+
+## Validity (checked before reading any gap)
+A run is valid if its offset accuracy (within 1 frame) on Korean plus Chinese dev clips is >= 40%
+(chance is about 10%). Invalid runs are reported. If any arm has fewer than 2 valid seeds, the pilot is
+not read: training is fixed on the smoke arm and every arm is rerun.
+
+## Analysis (langpilot/analyze.py, run once on permuted language labels first)
+Per run: gap_L, FRR_L (share of L clips below the 10th percentile of English conf), offset accuracy.
+Arm values are seed means. 95% CIs by cluster bootstrap over evaluation speakers (4,000 draws, the same
+draw for every run, so arms are paired). Reported: D, D_null, D_frr, D_ko, D_zh, the three seed-pair
+values of D, and every per-run number. No test-split read: the dev speakers are the pilot's test.
+
+## Decision rule for the 23 Dec gate
+"Bias follows training language" if all hold: D >= 0.3 SD; its 95% CI excludes 0; all three seed pairs
+give D > 0; |D| > 2 |D_null|. Then: scale to 5 seeds, add a second architecture, and confirm on wave 2
+under a new preregistration; the paper goes for the Long track. Otherwise: report the null with its CI
+(the minimum detectable D is about 0.5 SD [estimate: speaker-bootstrap SE about 0.15 to 0.2 per run]),
+drop the causal claim, and submit a regular paper. If H1 holds but H2 fails (both arms penalise Japanese),
+the claim is "training language shifts the bias", not "causes" it.
+
+## Budget
+GPU: 1 smoke (about 2 H200-h) + 12 runs (about 1.5 H200-h each, 4 packed per H200) + eval (1 H200-h):
+about 25 H200-h. CPU: cropping about 30k clips. Login node: about 7k video requests. Calendar: downloads
+8 to 11 Dec, runs 12 to 16 Dec, readout by 18 Dec, well before 22 Dec. Over 2x the GPU budget means stop
+and reassess.
+
+## Known limits
+One architecture in the pilot. 360p sources. Whisper language labels are VoxBlink2's own. Japanese speaker
+count (about 150) limits the arm size; we cannot grow it without touching held-out speakers.

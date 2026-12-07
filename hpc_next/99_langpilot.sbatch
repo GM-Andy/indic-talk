@@ -1,0 +1,41 @@
+#!/bin/bash
+# Training-language pilot (research/langpilot/PREREG.md), run by backlog workers.
+# MODE=prep SHARD=i/k [NPROC=n]: crop faces + mel for downloaded clips (CPU).
+# MODE=arms: build the matched arms from prepared clips (CPU).
+# MODE=train ARM=EN|JA|MIXa|MIXb SEED=k [STEPS=n] [BS=n] [LR=x] [VAL=1] [TAG=name] [LIMIT=n]: one judge (GPU).
+# MODE=eval RUNS=name,name,..: score the evaluation clips with trained judges (GPU).
+set -u
+export WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
+CODE=$(cd "$(dirname "$0")/.." && pwd)
+export TORCH_HOME=$WORK/cache/torch XDG_CACHE_HOME=$WORK/cache/xdg MPLCONFIGDIR=$WORK/cache/mpl
+export TRITON_CACHE_DIR=$WORK/cache/triton TORCHINDUCTOR_CACHE_DIR=$WORK/cache/inductor
+export OMP_NUM_THREADS=${OMP_NUM_THREADS:-4} MKL_NUM_THREADS=${OMP_NUM_THREADS:-4} PATH=$WORK/bin:$PATH
+cd "$CODE"
+PY="$WORK/envs/indicsync2/bin/python"
+LP=$WORK/langpilot; OUT=${OUT:-/tmp}; mkdir -p "$OUT" "$LP/crops" "$LP/arms" "$LP/runs" "$LP/scores"
+t0=$(date +%s)
+case "$MODE" in
+  prep)
+    "$PY" -u langpilot/prep.py "$LP/sel/utts.csv" "$LP/sel/tracks.npz" "$LP/raw" "$LP/crops" "$SHARD" "${NPROC:-8}" 2>&1 | tee "$OUT/prep.log"
+    rc=${PIPESTATUS[0]}; cp "$LP"/crops/_prep_*.csv "$OUT/" ;;
+  arms)
+    "$PY" -u langpilot/build_arms.py "$LP/sel/utts.csv" "$LP/crops" "$LP/arms" 2>&1 | tee "$OUT/arms.log"
+    rc=${PIPESTATUS[0]}; cp "$LP/arms/arms_summary.csv" "$OUT/" ;;
+  train)
+    NAME=${TAG:-${ARM}_s${SEED}}; R=$LP/runs/$NAME; mkdir -p "$R"
+    V=""; if [ "${VAL:-0}" = 1 ]; then
+      "$PY" -c "import csv;print('\n'.join(r['uid'] for r in csv.DictReader(open('$LP/sel/utts.csv')) if r['role']=='eval' and r['lang'] in ('ko','zh')))" > "$R/val.txt"
+      V="--val_list $R/val.txt"; fi
+    "$PY" -u langpilot/train.py --crops "$LP/crops" --arm_list "$LP/arms/$ARM.txt" --out "$R" --seed "$SEED" \
+      --steps "${STEPS:-40000}" --bs "${BS:-256}" --lr "${LR:-1e-4}" --compile "${COMPILE:-1}" --limit "${LIMIT:-0}" $V 2>&1 \
+      | grep --line-buffered -v -i warn | tee "$OUT/train.log"
+    rc=${PIPESTATUS[0]}; cp "$R/train_log.jsonl" "$OUT/" ;;
+  eval)
+    RS=""; for r in ${RUNS//,/ }; do RS="$RS,$LP/runs/$r"; done
+    "$PY" -u langpilot/evaluate.py --crops "$LP/crops" --utts "$LP/sel/utts.csv" --runs "${RS#,}" \
+      --out "$LP/scores/${OUTNAME:-scores}.csv" 2>&1 | tee "$OUT/eval.log"
+    rc=${PIPESTATUS[0]}; cp "$LP/scores/${OUTNAME:-scores}.csv" "$OUT/" ;;
+  *) echo "unknown MODE=$MODE"; rc=2 ;;
+esac
+echo "elapsed $(( $(date +%s) - t0 )) s, rc=$rc"
+exit $rc

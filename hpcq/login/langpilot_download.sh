@@ -1,0 +1,55 @@
+#!/bin/bash
+# Login node: download the training-language pilot's VoxBlink2 utterances (research/langpilot/PREREG.md).
+# First run copies the private selection (langpilot/data/utts.csv, tracks.npz; present only on the
+# hpc-queue code branch, never on GitHub) to $WORK/langpilot/sel. Raw clips stay in $WORK/langpilot/raw.
+# Env: SHARD (i/k, default 0/1), N_PAR (2), YTDLP_SLEEP_MIN/MAX (4/10), STOP_AFTER (5), LIMIT_VIDEOS (0 = all).
+set -uo pipefail
+WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
+CODE=${HPCQ_CODE:-$(cd "$(dirname "$0")/../.." && pwd)}
+LP=$WORK/langpilot; OUT=${HPCQ_OUT:-$LP/out}; mkdir -p "$LP/sel" "$LP/raw" "$OUT" "$WORK/bin"
+export PATH=$WORK/bin:$WORK/envs/indicsync2/bin:$PATH XDG_CACHE_HOME=$WORK/cache/xdg
+export YT_ANDROID=1 YTDLP_SLEEP_MIN=${YTDLP_SLEEP_MIN:-4} YTDLP_SLEEP_MAX=${YTDLP_SLEEP_MAX:-10} STOP_AFTER=${STOP_AFTER:-5}
+for f in utts.csv tracks.npz; do
+  [ -s "$CODE/langpilot/data/$f" ] && [ ! -s "$LP/sel/$f" ] && cp "$CODE/langpilot/data/$f" "$LP/sel/$f" && echo "copied $f"
+done
+[ -s "$LP/sel/utts.csv" ] || { echo "no selection at $LP/sel" >&2; exit 4; }
+command -v yt-dlp >/dev/null || { curl -sSL -o "$WORK/bin/yt-dlp" https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux && chmod +x "$WORK/bin/yt-dlp"; }
+[ "${YTDLP_UPDATE:-0}" = 1 ] && yt-dlp -U 2>&1 | tail -1
+yt-dlp --version; ffmpeg -version | head -1
+U=$LP/sel/utts.csv
+if [ "${LIMIT_VIDEOS:-0}" != 0 ]; then   # smoke: first N videos of the download order only
+  python3 - "$U" "$LIMIT_VIDEOS" "$LP/sel/utts_smoke.csv" <<'PY'
+import csv, random, sys
+rows = list(csv.DictReader(open(sys.argv[1]))); n = int(sys.argv[2])
+v = sorted({r["youtube_id"] for r in rows if r["lang"] == "ja"}); random.Random(0).shuffle(v)
+ve = sorted({r["youtube_id"] for r in rows if r["lang"] == "en" and r["role"] == "train"}); random.Random(0).shuffle(ve)
+keep = set(v[:n]) | set(ve[:n])
+w = csv.DictWriter(open(sys.argv[3], "w", newline=""), fieldnames=list(rows[0])); w.writeheader()
+w.writerows(r for r in rows if r["youtube_id"] in keep)
+PY
+  U=$LP/sel/utts_smoke.csv
+fi
+python3 "$CODE/langpilot/download.py" "$U" "$LP/raw" "${SHARD:-0/1}" "${N_PAR:-2}"; rc=$?
+python3 - "$LP/sel/utts.csv" "$LP/raw" <<'PY' | tee "$OUT/download_summary.txt"
+import csv, glob, collections, sys
+rows = {r["uid"]: r for r in csv.DictReader(open(sys.argv[1]))}
+st = {}
+for f in glob.glob(sys.argv[2] + "/_status_*.csv"):
+    for r in csv.DictReader(open(f)):
+        if r["uid"] not in st or r["ok"] == "1":
+            st[r["uid"]] = r
+c = collections.Counter(); hrs = collections.Counter(); err = collections.Counter()
+for u, r in rows.items():
+    k = (r["role"], r["lang"]); c[k, "listed"] += 1
+    if u in st:
+        c[k, "tried"] += 1
+        if st[u]["ok"] == "1":
+            c[k, "ok"] += 1; hrs[k] += float(r["dur"]) / 3600
+        else:
+            err[st[u]["error"][:60]] += 1
+for k in sorted({k for k, _ in c}):
+    print(k, {m: c[k, m] for m in ("listed", "tried", "ok")}, f"hours ok {hrs[k]:.2f}")
+print("top errors:", err.most_common(6))
+PY
+cp "$LP"/raw/_status_*.csv "$OUT/" 2>/dev/null
+exit $rc
