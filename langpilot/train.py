@@ -33,7 +33,10 @@ def load(lst):
         us = us[: a.limit]
     cl = []
     for u in us:
-        z = np.load(os.path.join(a.crops, f"{u}.npz"))
+        p = os.path.join(a.crops, f"{u}.npz")
+        if not os.path.exists(p):          # val lists hold every eval clip; some failed the crop
+            continue
+        z = np.load(p)
         cl.append(dict(uid=u, frames=z["frames"], mel=z["mel"]))
     return cl
 
