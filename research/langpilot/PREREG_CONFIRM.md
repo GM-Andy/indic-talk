@@ -52,6 +52,15 @@ language), FRR_L at the 10% English threshold, offset accuracy. Arm values are s
 two-sided p-values by cluster bootstrap over wave 2 speakers (4,000 draws, the same draws for every run).
 Holm correction within each family: H1 = {D_sn, D_tf}; H3 = {S_ja, S_zh} x {sn, tf}.
 
+## Secondary analysis: visible articulation (added 8 Dec, before any wave 2 clip is scored)
+Per clip, a lip-evidence score from full frames: SD of the MediaPipe inner-lip gap over eye-corner
+distance (lip_sd) and mean lip velocity (lip_vel), as in the paper repo's `scout/lip_evidence.py`. A
+correction (judge confidence regressed on log lip_sd and log lip_vel) is fit on English dev clips only,
+per run, and applied to wave 2. Reported: D, S_ja and S_zh before and after correction, per architecture,
+with the same bootstrap. Question: does the correction remove the part of the gap that all arms share
+(less visible articulation) while leaving D (training language) in place? Descriptive; no decision
+depends on it.
+
 ## Decision rules
 - H1 holds for an architecture if D >= 0.3 SD, Holm p < 0.05, at least 4 of 5 seed pairs give D > 0,
   and |D| > 2 |D_null|. The paper's causal claim needs H1 in both architectures; with one, the claim
