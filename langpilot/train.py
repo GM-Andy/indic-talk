@@ -18,7 +18,7 @@ ap.add_argument("--out", required=True); ap.add_argument("--seed", type=int, def
 ap.add_argument("--steps", type=int, default=40000); ap.add_argument("--bs", type=int, default=256)
 ap.add_argument("--lr", type=float, default=1e-4); ap.add_argument("--val_list", default="")
 ap.add_argument("--val_every", type=int, default=2000); ap.add_argument("--compile", type=int, default=1)
-ap.add_argument("--limit", type=int, default=0)
+ap.add_argument("--limit", type=int, default=0); ap.add_argument("--head", default="w2l", choices=["w2l", "logit"])
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
 dev = "cuda"
@@ -49,7 +49,7 @@ print(f"arm {a.arm_list}: {len(clips)} clips, {int(data.nf.sum())} frames, "
 val = load(a.val_list) if a.val_list else []
 del clips
 
-model = SyncNet().to(dev).to(memory_format=torch.channels_last)
+model = SyncNet(a.head).to(dev).to(memory_format=torch.channels_last)
 opt = torch.optim.Adam(model.parameters(), lr=a.lr)
 step_model = torch.compile(model) if a.compile else model
 g = torch.Generator(device=dev); g.manual_seed(1000 + a.seed)
@@ -72,10 +72,11 @@ for step in range(1, a.steps + 1):
     v = v.contiguous(memory_format=torch.channels_last)
     with torch.autocast("cuda", dtype=torch.bfloat16):
         cos = step_model(v, au)
-    loss = sync_loss(cos, y)
+    loss = sync_loss(cos, y, model)
     opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
     if step % 200 == 0:          # host sync only every 200 steps
-        run = float(loss); racc = float(((cos.float() > 0.5).float() == y).float().mean())
+        run = float(loss); thr = (-model.b / model.log_s.exp()).detach() if a.head == "logit" else 0.5
+        racc = float(((cos.float() > thr).float() == y).float().mean())
         rec = dict(step=step, loss=round(run, 4), acc=round(racc, 4), s_per_step=round((time.time() - t1) / step, 4))
         if step == 200:
             rec["peak_mem_gb"] = round(torch.cuda.max_memory_allocated() / 1e9, 1)

@@ -31,8 +31,13 @@ def _res(c, n):
 
 
 class SyncNet(nn.Module):
-    def __init__(self):
+    def __init__(self, head="w2l"):
         super().__init__()
+        # head "w2l": Wav2Lip's BCE on the cosine itself. head "logit": BCE on s * cos + b with a learnable
+        # scale s (init 10) and bias b (init -5), as in contrastive sync judges; fixes the chance plateau.
+        self.head = head
+        self.log_s = nn.Parameter(torch.tensor(math.log(10.0)))
+        self.b = nn.Parameter(torch.tensor(-5.0))
         self.face = nn.Sequential(
             Conv(15, 32, (7, 7), 1, 3),
             Conv(32, 64, 5, (1, 2), 1), *_res(64, 2),
@@ -59,7 +64,9 @@ class SyncNet(nn.Module):
         return (self.embed_v(v) * self.embed_a(a)).sum(1)
 
 
-def sync_loss(cos, y):
+def sync_loss(cos, y, model=None):
+    if model is not None and model.head == "logit":
+        return F.binary_cross_entropy_with_logits(model.log_s.exp() * cos.float() + model.b, y)
     return F.binary_cross_entropy(cos.float().clamp(1e-6, 1 - 1e-6), y)
 
 

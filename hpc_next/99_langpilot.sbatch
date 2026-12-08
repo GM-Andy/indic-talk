@@ -30,13 +30,13 @@ case "$MODE" in
       "$PY" -c "import csv;print('\n'.join(r['uid'] for r in csv.DictReader(open('$LP/sel/utts.csv')) if r['role']=='eval' and r['lang'] in ('ko','zh')))" > "$R/val.txt"
       V="--val_list $R/val.txt"; fi
     "$PY" -u langpilot/train.py --crops "$LP/crops" --arm_list "$LP/arms/$ARM.txt" --out "$R" --seed "$SEED" \
-      --steps "${STEPS:-40000}" --bs "${BS:-256}" --lr "${LR:-1e-4}" --compile "${COMPILE:-1}" --limit "${LIMIT:-0}" $V 2>&1 \
+      --steps "${STEPS:-40000}" --bs "${BS:-256}" --lr "${LR:-1e-4}" --compile "${COMPILE:-1}" --head "${HEAD:-w2l}" --limit "${LIMIT:-0}" $V 2>&1 \
       | grep --line-buffered -v -i warn | tee "$OUT/train.log"
     rc=${PIPESTATUS[0]}; cp "$R/train_log.jsonl" "$OUT/" ;;
   eval)
     RS=""; for r in ${RUNS//,/ }; do RS="$RS,$LP/runs/$r"; done
     "$PY" -u langpilot/evaluate.py --crops "$LP/crops" --utts "$LP/sel/utts.csv" --runs "${RS#,}" \
-      --out "$LP/scores/${OUTNAME:-scores}.csv" 2>&1 | tee "$OUT/eval.log"
+      --out "$LP/scores/${OUTNAME:-scores}.csv" --role "${ROLE:-eval}" --sample "${SAMPLE:-0}" 2>&1 | tee "$OUT/eval.log"
     rc=${PIPESTATUS[0]}; cp "$LP/scores/${OUTNAME:-scores}.csv" "$OUT/" ;;
   *) echo "unknown MODE=$MODE"; rc=2 ;;
 esac

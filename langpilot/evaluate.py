@@ -18,9 +18,17 @@ from sync import SyncNet, clip_curve
 ap = argparse.ArgumentParser()
 ap.add_argument("--crops", required=True); ap.add_argument("--utts", required=True)
 ap.add_argument("--runs", required=True); ap.add_argument("--out", required=True)
+ap.add_argument("--role", default="eval"); ap.add_argument("--sample", type=int, default=0)   # data QA: score a seeded sample of train clips
 a = ap.parse_args()
 dev = "cuda" if torch.cuda.is_available() else "cpu"
-rows = [r for r in csv.DictReader(open(a.utts)) if r["role"] == "eval"]
+rows = [r for r in csv.DictReader(open(a.utts)) if r["role"] == a.role]
+if a.sample:
+    import random
+    rows = [r for r in rows if os.path.exists(os.path.join(a.crops, f"{r['uid']}.npz"))]
+    by = {}
+    for r in rows:
+        by.setdefault(r["lang"], []).append(r)
+    rows = [r for L in sorted(by) for r in random.Random(f"qa-{L}").sample(by[L], min(a.sample, len(by[L])))]
 clips = {}
 for r in rows:
     p = os.path.join(a.crops, f"{r['uid']}.npz")
@@ -32,7 +40,9 @@ with open(a.out, "w", newline="") as f:
     w.writerow(["run", "uid", "spk", "lang", "ok", "n_windows", "conf", "offset", "dist0", "dmin", "dmed"])
     for rd in a.runs.split(","):
         ck = torch.load(os.path.join(rd, "model.pt"), map_location=dev)
-        m = SyncNet().to(dev); m.load_state_dict(ck["model"]); m.eval()
+        m = SyncNet(ck["args"].get("head", "w2l")).to(dev)
+        sd = ck["model"]; sd.setdefault("log_s", m.log_s.data); sd.setdefault("b", m.b.data)
+        m.load_state_dict(sd); m.eval()
         name = os.path.basename(rd.rstrip("/"))
         for r in rows:
             if r["uid"] not in clips:
