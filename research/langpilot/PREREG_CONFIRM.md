@@ -42,6 +42,20 @@ Korean and Chinese gaps moved almost as much as the Japanese one (D_ko 0.63, D_z
   training.
 - Seeds 0 to 4 in every arm and architecture: 2 x 5 x 5 = 50 runs. The last checkpoint is scored.
 
+## Amendment 1 (8 Dec, before any confirmation judge is trained or any wave 2 clip is scored)
+- Transformer judge settings, chosen on the pilot's MIXa arm (seed 99) with dev Korean plus Chinese
+  validation only. lr 3e-4 without warm-up stayed at chance for 30,000 steps (loss 1.609, offset
+  accuracy 0.05). lr 1e-4 with a 1,000-step linear warm-up learned: offset accuracy 0.53 at 4k steps,
+  0.54 to 0.56 from 12k on. A variant that keeps the whole 3x6 frame map (`tf2`) was no better (0.52
+  to 0.55), so the preregistered `tf` stays. Confirmation settings: `--arch tf --lr 1e-4 --warmup 1000`,
+  30,000 steps, batch 128, multi-way head. The SyncNet judge keeps its pilot settings.
+- Chinese partners. The first download round got only about 40% of the clips (most failures were
+  "requested format is not available"), which would leave the Chinese arm with about 3 to 4 usable
+  hours against 9. Partners are re-picked by the same rule with a larger buffer (>= 3.5 H_i of listed
+  speech, utterances until 3.5 H_i; fall-back >= 0.8 H_i): 59 of the 80 partners are unchanged and 21
+  are new. Still one Chinese speaker per pair. If usable Chinese hours still fall short, H_i shrinks for
+  all five arms, as the three-way matching rule says. The evaluation selection is unchanged.
+
 ## Validity (checked before reading any contrast)
 A run is valid if its offset accuracy within 1 frame on wave 2 Korean clips is >= 0.40. If an arm of
 an architecture has fewer than 4 valid seeds, that architecture is not read and is reported as failed.
