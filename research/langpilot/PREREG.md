@@ -53,6 +53,11 @@ clip whose start time does not match the face track.
   held cuts, captions, scenery and animated characters (VTubers) where the track had no real face.
   Pass rates are reported per language and arm, since the rule could remove more of one language.
 
+- As built (8 Dec, before any training): downloads kept 13.9 h ja and 17.5 h en; the face check passed
+  73% of ja and 76% of en training clips and 62 to 71% of evaluation clips per language. Pairs with a
+  matched budget under 60 s are dropped (build_arms.py rule): 80 pairs, so each arm has 80 speakers and
+  9.1 h (EN 3,636 clips, JA 4,350, MIXa 4,070, MIXb 3,916). Evaluation: about 400 clips per language.
+
 ## Model and training (identical for every arm and seed)
 Wav2Lip's colour SyncNet (5 frames of the lower half face vs 16 mel frames, 14.1 M parameters), from
 scratch, BCE on cosine similarity. Positives: aligned windows; negatives: the video window moved by 2 to 15
