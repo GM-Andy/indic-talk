@@ -10,6 +10,8 @@ export WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
 CODE=${HPCQ_CODE:-$(cd "$(dirname "$0")/.." && pwd)}
 export TORCH_HOME=$WORK/cache/torch XDG_CACHE_HOME=$WORK/cache/xdg MPLCONFIGDIR=$WORK/cache/mpl
 export TRITON_CACHE_DIR=$WORK/cache/triton TORCHINDUCTOR_CACHE_DIR=$WORK/cache/inductor
+# one inductor cache per Slurm job: parallel jobs sharing one cache corrupted an autotune entry (8 Dec)
+export TORCHINDUCTOR_CACHE_DIR=$WORK/cache/inductor_job/${SLURM_JOB_ID:-$$}
 export OMP_NUM_THREADS=${OMP_NUM_THREADS:-4} MKL_NUM_THREADS=${OMP_NUM_THREADS:-4} PATH=$WORK/bin:$PATH
 cd "$CODE"
 PY="$WORK/envs/indicsync2/bin/python"
