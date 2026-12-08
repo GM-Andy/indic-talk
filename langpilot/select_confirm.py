@@ -12,7 +12,7 @@ Rules, fixed before any download:
   labelled LANG, >= 1.6 s, start time not shared within the video.
 - Each of the pilot's matched pairs i (Japanese speaker, budget H_i seconds in arms_summary.csv) gets one
   LANG partner, in a seeded order, with >= 1.3 H_i of eligible speech (if none, the first with
-  >= 0.8 H_i); utterances in a seeded order until 1.3 H_i. The LANG arm is cut to H_i per pair after
+  >= 0.8 H_i); utterances in a seeded order until 1.3 H_i (env BUF; 3.5 under amendment 1). The LANG arm is cut to H_i per pair after
   download, as the other arms were.
 - Evaluation: every wave 2 speaker of en, ja, ko, zh (vb2_wave2_sample.csv), every listed clip (two per
   speaker), dropping clips whose start time is shared within the video.
@@ -23,7 +23,9 @@ import numpy as np
 asr, meta_tgz, w1, w2, dev, pilot_utts, arms_sum, out = sys.argv[1:9]
 L3 = sys.argv[9] if len(sys.argv) > 9 else "zh"
 os.makedirs(out, exist_ok=True)
-MIN_TRAIN, BUF, N_EVAL_SPK = 1.6, 1.3, 10 ** 6
+MIN_TRAIN, N_EVAL_SPK = 1.6, 10 ** 6
+# BUF: listed-speech buffer per partner. 1.3 at first; 3.5 from amendment 1 (download yield fell to about 40%).
+BUF = float(os.environ.get("BUF", "1.3"))
 
 
 def even(s):
