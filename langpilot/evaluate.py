@@ -8,7 +8,7 @@ against audio window t+k, averaged over t), then
   dist0  = curve at offset 0
 Only role == eval rows are scored; clips that failed cropping are listed with ok = 0.
 """
-import argparse, csv, os, sys
+import argparse, csv, os, sys, time
 import numpy as np
 import torch
 
@@ -35,21 +35,31 @@ for r in rows:
     if os.path.exists(p):
         z = np.load(p); clips[r["uid"]] = (z["frames"], z["mel"])
 print(f"{len(clips)} of {len(rows)} eval clips available", flush=True)
-with open(a.out, "w", newline="") as f:
-    w = csv.writer(f)
-    w.writerow(["run", "uid", "spk", "lang", "ok", "n_windows", "conf", "offset", "dist0", "dmin", "dmed"])
-    for rd in a.runs.split(","):
-        ck = torch.load(os.path.join(rd, "model.pt"), map_location=dev)
-        m = SyncNet(ck["args"].get("head", "w2l")).to(dev)
-        sd = ck["model"]; sd.setdefault("log_s", m.log_s.data); sd.setdefault("b", m.b.data)
-        m.load_state_dict(sd); m.eval()
-        name = os.path.basename(rd.rstrip("/"))
-        for r in rows:
-            if r["uid"] not in clips:
-                w.writerow([name, r["uid"], r["spk"], r["lang"], 0, 0, "", "", "", "", ""]); continue
-            d, n = clip_curve(m, *clips[r["uid"]], dev)
-            if d is None:
-                w.writerow([name, r["uid"], r["spk"], r["lang"], 0, n, "", "", "", "", ""]); continue
-            w.writerow([name, r["uid"], r["spk"], r["lang"], 1, n, f"{np.median(d) - d.min():.5f}",
-                        int(np.argmin(d)) - 15, f"{d[15]:.5f}", f"{d.min():.5f}", f"{np.median(d):.5f}"])
-        print("scored", name, flush=True)
+out_rows = [["run", "uid", "spk", "lang", "ok", "n_windows", "conf", "offset", "dist0", "dmin", "dmed"]]
+for rd in a.runs.split(","):
+    ck = torch.load(os.path.join(rd, "model.pt"), map_location=dev)
+    m = SyncNet(ck["args"].get("head", "w2l")).to(dev)
+    sd = ck["model"]; sd.setdefault("log_s", m.log_s.data); sd.setdefault("b", m.b.data)
+    m.load_state_dict(sd); m.eval()
+    name = os.path.basename(rd.rstrip("/"))
+    for r in rows:
+        if r["uid"] not in clips:
+            out_rows.append([name, r["uid"], r["spk"], r["lang"], 0, 0, "", "", "", "", ""]); continue
+        d, n = clip_curve(m, *clips[r["uid"]], dev)
+        if d is None:
+            out_rows.append([name, r["uid"], r["spk"], r["lang"], 0, n, "", "", "", "", ""]); continue
+        out_rows.append([name, r["uid"], r["spk"], r["lang"], 1, n, f"{np.median(d) - d.min():.5f}",
+                    int(np.argmin(d)) - 15, f"{d[15]:.5f}", f"{d.min():.5f}", f"{np.median(d):.5f}"])
+    print("scored", name, flush=True)
+
+# write once at the end, with retries: a scratch write failed once with EFAULT after 12 minutes of scoring (8 Dec)
+for attempt in range(5):
+    try:
+        with open(a.out, "w", newline="") as f:
+            csv.writer(f).writerows(out_rows)
+        break
+    except OSError as e:
+        print(f"write failed ({e}), retry {attempt + 1}", flush=True); time.sleep(30)
+else:
+    sys.exit(1)
+print("wrote", a.out, len(out_rows) - 1, "rows", flush=True)
