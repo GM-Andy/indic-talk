@@ -9,8 +9,15 @@ import glob, os, shutil, subprocess as sp, sys, tarfile
 LIMIT = os.environ.get("LIMIT", "{LIMIT}")
 JUDGES = os.environ.get("JUDGES", "{JUDGES}")
 sh = lambda c: sp.run(c, shell=True, check=False)
-sh("pip install -q python_speech_features 'diffusers==0.32.2' 'transformers==4.53.3' 'tokenizers==0.21.4' "
-   "'huggingface-hub==0.34.4' 'safetensors==0.5.3' omegaconf einops 'mediapipe==0.10.14' 2>&1 | tail -2")
+# One install per package so a missing wheel cannot take the others down (Kaggle moved to Python 3.13,
+# which has no mediapipe 0.10.14 wheel; newer mediapipe has only the Tasks API, used via MP_TASK).
+for pkg in ("python_speech_features", "'diffusers==0.32.2'", "'transformers==4.53.3'", "'tokenizers==0.21.4'",
+            "'huggingface-hub==0.34.4'", "'safetensors==0.5.3'", "omegaconf", "einops", "'mediapipe>=0.10.30'"):
+    sh(f"pip install -q {pkg} 2>&1 | tail -1")
+os.environ["MP_TASK"] = "/kaggle/tmp/face_landmarker.task"
+sh("mkdir -p /kaggle/tmp && wget -q -O /kaggle/tmp/face_landmarker.task https://storage.googleapis.com/mediapipe-models/"
+   "face_landmarker/face_landmarker/float16/1/face_landmarker.task")
+sh("python -c 'import python_speech_features, mediapipe, transformers, diffusers; print(\"imports ok\", mediapipe.__version__)'")
 sh("nvidia-smi -L")
 
 
