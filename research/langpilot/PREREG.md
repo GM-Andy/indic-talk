@@ -79,15 +79,29 @@ A run is valid if its offset accuracy (within 1 frame) on Korean plus Chinese de
 not read: training is fixed on the smoke arm and every arm is rerun.
 
 ## Amendment 1 (8 Dec, before any evaluation clip was scored)
-With Wav2Lip's loss (BCE on the cosine itself), 11 of the 12 runs never left chance (training loss 0.693
+With Wav2Lip's loss (BCE on the cosine itself), 8 of the 12 runs never left chance (training loss 0.693
 for all 30,000 steps): every JA, MIXa and MIXb run except MIXb seed 2, which began to learn near 28k.
 All three EN runs learned (loss 0.39 to 0.45). The smoke run (MIXa, seed 99) had learned by 2k steps,
 so escaping the plateau depends on the seed and, it seems, on the data. Per the validity rule the
 pilot is not read. Fix, chosen on MIXa seeds 0 to 2 with Korean and Chinese validation only: BCE on
 s * cos + b with a learnable scale s (init 10) and bias b (init -5), as contrastive sync judges use.
 All 12 runs are then redone with it. Exploratory note, not a result: from scratch, English-only data
-escaped the plateau in 3 of 3 seeds, the other arms in 1 of 9; Japanese clips may carry less or noisier
-sync signal (data QA on training clips is queued).
+escaped the plateau in 3 of 3 seeds, the other arms in 1 of 9.
+
+## Amendment 2 (8 Dec, before any evaluation clip was scored)
+The logit head learned on MIXa seeds 0 and 1 (final loss 0.49 and 0.43; Korean plus Chinese offset
+accuracy 0.64 and 0.62) but not on seed 2 (loss 0.694, accuracy 0.07). Two seeds of three is not enough:
+a run stuck at chance would decide its arm's gap. Data check (training clips, 300 per language): the
+smoke judge, which learned, finds the offset within 1 frame on 74% of Japanese and 77% of English
+clips, so Japanese clips carry sync signal and the plateau is an optimisation problem. (The EN seed 0
+judge gets 57% on Japanese and 89% on English training clips; exploratory, not a result.)
+Fix 2, chosen on JA and MIXa seeds 0 to 2 with Korean and Chinese validation only: multi-way matching
+(`--head mw`; Chung et al., "Perfect match", ICASSP 2019). Each audio window is scored against the
+in-sync video window and 4 video windows shifted by 2 to 15 frames in the same clip; softmax
+cross-entropy over s * cos with a learnable scale s (init 10). Batch 128 audio windows (640 video
+windows), 30,000 steps. The architecture and the confidence readout are unchanged. If it learns on all
+six runs, all 12 runs are redone with it; if not, the pilot reports that training from scratch on
+9 hours does not reliably converge, and no gap is read.
 
 ## Analysis (langpilot/analyze.py, run once on permuted language labels first)
 Per run: gap_L, FRR_L (share of L clips below the 10th percentile of English conf), offset accuracy.
