@@ -214,6 +214,8 @@ def eval_articsync_feature_dir(
             sh3 = np.full((N, 2), np.nan, np.float32)
             sh5 = np.full((N, 2), np.nan, np.float32)
             pos_off = np.full(N, np.nan, np.float32)
+            lag_mean = np.full(N, np.nan, np.float32)
+            lag_peak = np.full(N, np.nan, np.float32)
             sh3_off = np.full((N, 2), np.nan, np.float32)
             sh5_off = np.full((N, 2), np.nan, np.float32)
 
@@ -255,6 +257,9 @@ def eval_articsync_feature_dir(
                     r_ = score_pair_curves(model, zv, A)
                     return r_["sync_logodds"], r_["pred_offset"]
                 sc, off = readout(_fn, a_list, cfg.get("readout", "raw"))
+                # split the in-sync clip's lag logits into a level (mean over lags) and a contrast (peak minus mean)
+                ll = score_pair_curves(model, zv, [a_list[0]])["logits_lag"][0]
+                lag_mean[i], lag_peak[i] = float(ll.mean()), float(ll.max() - ll.mean())
                 pos[i] = sc[0]
                 sh5[i] = [sc[1], sc[4]]
                 sh3[i] = [sc[2], sc[3]]
@@ -267,6 +272,7 @@ def eval_articsync_feature_dir(
             out[cond] = dict(
                 pos=pos, swp=swp, sh3=sh3, sh5=sh5,
                 pos_off=pos_off, sh3_off=sh3_off, sh5_off=sh5_off,
+                lag_mean=lag_mean, lag_peak=lag_peak,
                 sub_df=sub,
             )
     return out
@@ -695,6 +701,9 @@ def save_clip_scores(arm_runs: dict, ds_name: str, out_dir: Path):
                     rows.append(dict(
                         uid=r.uid, speaker_id=r.speaker_id, lang=r.lang, calib=getattr(r, "calib", ""), cond=cond, seed=seed,
                         pos=d["pos"][i], sh5m=d["sh5"][i, 0], sh5p=d["sh5"][i, 1], sh3m=d["sh3"][i, 0], sh3p=d["sh3"][i, 1],
+                        pos_off=d["pos_off"][i],
+                        lag_mean=d["lag_mean"][i] if "lag_mean" in d else np.nan,
+                        lag_peak=d["lag_peak"][i] if "lag_peak" in d else np.nan,
                         swp=";".join(f"{x:.4f}" for x in d["swp"][i] if np.isfinite(x)) if en[i] else "",
                     ))
         if rows:
