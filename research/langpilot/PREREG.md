@@ -102,6 +102,13 @@ cross-entropy over s * cos with a learnable scale s (init 10). Batch 128 audio w
 windows), 30,000 steps. The architecture and the confidence readout are unchanged. If it learns on all
 six runs, all 12 runs are redone with it; if not, the pilot reports that training from scratch on
 9 hours does not reliably converge, and no gap is read.
+Outcome (8 Dec, still before any evaluation clip was scored): `mw` learned on JA seeds 0 to 2 (training
+loss 1.61 at the start, 0.46 to 0.61 at 30,000 steps; Korean plus Chinese offset accuracy 0.57 to 0.59).
+The three MIXa runs crashed at start-up on a corrupted shared compiler cache, not in training; each job
+now gets its own cache. Since the six-run check is half done, the remaining nine runs (EN, MIXa, MIXb,
+seeds 0 to 2) start now with the same settings and validation logging, and the MIXa runs complete the
+check. The three JA check runs are the JA arm: they used the exact rerun settings. If any run fails
+the validity gate, the rule above applies.
 
 ## Analysis (langpilot/analyze.py, run once on permuted language labels first)
 Per run: gap_L, FRR_L (share of L clips below the 10th percentile of English conf), offset accuracy.
