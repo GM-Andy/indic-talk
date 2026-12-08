@@ -129,6 +129,44 @@ def wrong_audio(r, own0: np.ndarray, lookup) -> list[np.ndarray]:
     return [a for a in arrs if a is not None][:20]
 
 
+READOUT_K = int(os.environ.get("READOUT_K", "16"))
+
+
+def _roll(a, k):
+    return torch.roll(a, k, dims=0) if torch.is_tensor(a) else np.roll(a, k, axis=0)
+
+
+def readout(score_fn, auds: list, mode: str, k: int = READOUT_K):
+    """Score each audio against the video, then re-express the score against a cohort made from the same audio.
+
+    The cohort for an audio track is k circular rotations of that track by at least SELF_MIN_LAG frames: same voice,
+    same recording, same video, but no alignment. Under the null (audio not aligned to this video) the unrotated score
+    is exchangeable with the cohort, so a threshold on the normalised score has the same false-accept rate whatever the
+    language or speaker; only power can differ. Known ideas applied: cohort score normalisation from speaker
+    verification (Z-norm / AS-norm) and the circular-shift permutation test.
+      raw     the judge's own score
+      center  score minus the cohort mean
+      z       (score - cohort mean) / cohort sd
+      rank    share of the cohort below the score, z breaking ties
+    score_fn(list of audio arrays) -> (scores [N], offsets [N]). Offsets always come from the unrotated audio."""
+    sc, off = score_fn(auds)
+    if mode in ("", "raw"):
+        return sc, off
+    out = np.full(len(auds), np.nan, np.float32)
+    for i, a in enumerate(auds):
+        n = len(a)
+        lo, hi = SELF_MIN_LAG, n - SELF_MIN_LAG
+        if hi - lo < k:
+            continue
+        # the track and its cohort go through one call, so both see the same clip length
+        allv = np.asarray(score_fn([a] + [_roll(a, int(x)) for x in np.linspace(lo, hi, k).round()])[0], np.float32)
+        s, c = allv[0], allv[1:]
+        mu, sd = c.mean(), c.std() + 1e-3
+        z = (s - mu) / sd
+        out[i] = {"center": s - mu, "z": z, "rank": (c < s).mean() + 1e-3 * np.tanh(z)}[mode]
+    return out, off
+
+
 def eval_articsync_feature_dir(
     model: ArticSyncACVModel,
     cfg: dict,
@@ -213,9 +251,10 @@ def eval_articsync_feature_dir(
                 a_list = [
                     za_map[r.uid][0], za_map[r.uid][-5], za_map[r.uid][-3], za_map[r.uid][3], za_map[r.uid][5],
                 ] + dons
-                res = score_pair_curves(model, zv, a_list)
-                sc = res["sync_logodds"]
-                off = res["pred_offset"]
+                def _fn(A, zv=zv):
+                    r_ = score_pair_curves(model, zv, A)
+                    return r_["sync_logodds"], r_["pred_offset"]
+                sc, off = readout(_fn, a_list, cfg.get("readout", "raw"))
                 pos[i] = sc[0]
                 sh5[i] = [sc[1], sc[4]]
                 sh3[i] = [sc[2], sc[3]]
@@ -262,19 +301,21 @@ def eval_sfhead(head: SyncTransformerHead, cfg: dict, conds: tuple[str, ...], de
             if os.environ.get("SWP_EN_ONLY") == "1" and r.lang != "en":
                 dons = []
             auds = [own[0], own[-5], own[-3], own[3], own[5]] + dons
-            # "+LO" arms share weights with their base arm: probabilities are computed once per weights and clip
-            mkey = (head_key, r.uid, cond, len(auds))
-            raw = _HEAD_MEMO.get(mkey)
-            if raw is None:
-                with torch.autocast("cuda", dtype=torch.bfloat16, enabled=(dev == "cuda")):
-                    raw = (sn_clip_curves(head, to(v), [to(a) for a in auds]) if sn
-                           else sf_clip_probs(head, to(v), [to(a) for a in auds])).float()
-                _HEAD_MEMO[mkey] = raw
-            if sn:
-                res = sn_score_from_curves(raw, score="lo" if cfg.get("score") == "lo" else "conf")
-            else:
-                res = sf_score_from_probs(raw, head.max_lag, head.n_null, "lo" if cfg.get("score") == "lo" else "near")
-            sc, off = res["sync_logodds"], res["pred_offset"]
+            def _fn(A, v=v, uid=r.uid):
+                # "+LO" arms share weights with their base arm: probabilities are computed once per weights and clip
+                mkey = (head_key, uid, cond, len(A), round(float(np.asarray(A[0]).sum()), 3))
+                raw = _HEAD_MEMO.get(mkey)
+                if raw is None:
+                    with torch.autocast("cuda", dtype=torch.bfloat16, enabled=(dev == "cuda")):
+                        raw = (sn_clip_curves(head, to(v), [to(a) for a in A]) if sn
+                               else sf_clip_probs(head, to(v), [to(a) for a in A])).float()
+                    _HEAD_MEMO[mkey] = raw
+                if sn:
+                    res = sn_score_from_curves(raw, score="lo" if cfg.get("score") == "lo" else "conf")
+                else:
+                    res = sf_score_from_probs(raw, head.max_lag, head.n_null, "lo" if cfg.get("score") == "lo" else "near")
+                return res["sync_logodds"], res["pred_offset"]
+            sc, off = readout(_fn, auds, cfg.get("readout", "raw"))
             pos[i], sh5[i], sh3[i] = sc[0], [sc[1], sc[4]], [sc[2], sc[3]]
             if dons:
                 swp[i, : len(dons)] = sc[5:]
@@ -309,6 +350,7 @@ def _eval_worker_ckpt(task: tuple[str, int, str]):
     ctx = _FORK_CTX
     torch.set_num_threads(ctx["threads"])
     m, cfg = load_ckpt_model(Path(cp_str), ctx["dev"], ctx["sw_root"])
+    cfg = dict(cfg, readout=aname.partition("@")[2] or "raw")
     res = eval_articsync_feature_dir(m, cfg, ctx["df"], ctx["fdir"], ctx["conds"], ctx["dev"], cache=ctx["cache"])
     return aname, seed, res
 
@@ -327,7 +369,7 @@ def eval_checkpoints_dict(
     tasks = []
     for aname in arm_names:
         for s in EVAL_SEEDS:
-            cp = ckpt_dir / f"{aname}_s{s}.pt"
+            cp = ckpt_dir / f"{aname.partition('@')[0]}_s{s}.pt"
             if cp.exists():
                 tasks.append((aname, s, str(cp)))
 
@@ -344,6 +386,7 @@ def eval_checkpoints_dict(
     else:
         for aname, s, cp_str in tasks:
             m, cfg = load_ckpt_model(Path(cp_str), dev, sw_root)
+            cfg = dict(cfg, readout=aname.partition("@")[2] or "raw")
             res = eval_articsync_feature_dir(m, cfg, df, fdir, conds, dev, cache=cache)
             arm_runs.setdefault(aname, []).append((s, res))
             del m
@@ -689,7 +732,8 @@ def main():
     # Arms may use an English speech encoder or the Synchformer-style head: read each arm's config from its checkpoint.
     arm_cfgs = {}
     for a in arm_names:
-        cps = [ckpt_dir / f"{a}_s{s}.pt" for s in (0, 1, 2) if (ckpt_dir / f"{a}_s{s}.pt").exists()]
+        b = a.partition("@")[0]  # NAME@MODE = checkpoint NAME scored with readout MODE
+        cps = [ckpt_dir / f"{b}_s{s}.pt" for s in (0, 1, 2) if (ckpt_dir / f"{b}_s{s}.pt").exists()]
         if cps:
             arm_cfgs[a] = torch.load(cps[0], map_location="cpu")["cfg"]
     alt_keys = sorted({c.get("speech", "mms") for c in arm_cfgs.values()} - {"mms"})
@@ -704,16 +748,28 @@ def main():
              ("v_null", "v_fps8", "v_crf34", "v_crf40", "v_occ75")),
             ("vb2_dev", wdir / "factorsync/manifests/eval_vb2_dev.csv", wdir / "factorsync/articsync_feats/vb2_dev",
              ("v_null", "v_fps8", "v_crf34", "v_occ75")),
+            # dev with wrong audio from the same speaker's other clips, and from the clip's own distant moments
+            ("vb2_dev_ss", wdir / "factorsync/manifests/eval_vb2_dev.csv", wdir / "factorsync/articsync_feats/vb2_dev", ("v_null",)),
+            ("vb2_dev_self", wdir / "factorsync/manifests/eval_vb2_dev.csv", wdir / "factorsync/articsync_feats/vb2_dev", ("v_null",)),
         ]
+        if os.environ.get("DEV_SETS"):
+            datasets = [d for d in datasets if d[0] in os.environ["DEV_SETS"].split(",")]
         all_lbs, all_seeds = [], []
         for ds_name, man_p, fdir, conds in datasets:
             conds = keep_conds(conds)
             df = pd.read_csv(man_p, dtype=str)
-            if ds_name == "vb2_dev":
+            feat_ds = ds_name.removesuffix("_ss").removesuffix("_self")
+            if ds_name.endswith("_self"):
+                df["donors"] = "@self"
+            if ds_name.endswith("_ss"):
+                df["donors"] = same_speaker_donors(df)
+                df = df[df["donors"] != ""].reset_index(drop=True)
+                print(f"[SAME-SPEAKER DONORS {ds_name}] {len(df)} clips, {(df['lang'] == 'en').sum()} English", flush=True)
+            if feat_ds == "vb2_dev":
                 assert_no_split_b2(df["speaker_id"].unique(), "dev_vb2")
             t_load = time.time()
             cache, arm_runs = eval_grouped(arm_names, arm_cfgs, ckpt_dir, df, fdir, conds, dev, sw_root, workers,
-                                           dict(need_raw_vtp=has_ft_ckpts, alt_speech=alt_for(ds_name), need_raw=need_raw), sf_dir_for(ds_name))
+                                           dict(need_raw_vtp=has_ft_ckpts, alt_speech=alt_for(feat_ds), need_raw=need_raw), sf_dir_for(feat_ds))
             print(f"[PRELOAD {ds_name}] {len(cache['sub_df'])} clips loaded in {time.time()-t_load:.1f}s (workers={workers}, dev={dev})", flush=True)
             t_ev = time.time()
             print(f"[EVAL {ds_name}] evaluated {sum(len(v) for v in arm_runs.values())} checkpoints in {time.time()-t_ev:.1f}s", flush=True)
