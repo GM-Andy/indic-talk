@@ -5,6 +5,8 @@
 # MODE=arms: build the matched arms from prepared clips (CPU).
 # MODE=train ARM=EN|JA|MIXa|MIXb SEED=k [STEPS=n] [BS=n] [LR=x] [VAL=1] [TAG=name] [LIMIT=n] [NET=syncnet|tf]: one judge (GPU).
 # MODE=eval RUNS=name,name,..: score the evaluation clips with trained judges (GPU).
+# MODE=arms_c: the confirmation's five arms (build_arms_confirm.py) into $LP/arms_c.
+# Confirmation (PREREG_CONFIRM.md): SEL=sel_c (selection dir), ARMS_DIR=arms_c, VAL_LANGS=ko.
 set -u
 export WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
 CODE=${HPCQ_CODE:-$(cd "$(dirname "$0")/.." && pwd)}
@@ -15,29 +17,32 @@ export TORCHINDUCTOR_CACHE_DIR=$WORK/cache/inductor_job/${SLURM_JOB_ID:-$$}
 export OMP_NUM_THREADS=${OMP_NUM_THREADS:-4} MKL_NUM_THREADS=${OMP_NUM_THREADS:-4} PATH=$WORK/bin:$PATH
 cd "$CODE"
 PY="$WORK/envs/indicsync2/bin/python"
-LP=$WORK/langpilot; OUT=${OUT:-/tmp}; mkdir -p "$OUT" "$LP/crops" "$LP/arms" "$LP/runs" "$LP/scores"
+LP=$WORK/langpilot; OUT=${OUT:-/tmp}; SELD=$LP/${SEL:-sel}; ARMD=$LP/${ARMS_DIR:-arms}; mkdir -p "$OUT" "$LP/crops" "$LP/arms" "$LP/runs" "$LP/scores"
 t0=$(date +%s)
 case "$MODE" in
   prep)
-    "$PY" -u langpilot/prep.py "$LP/sel/utts.csv" "$LP/sel/tracks.npz" "$LP/raw" "$LP/crops" "$SHARD" "${NPROC:-8}" 2>&1 | tee "$OUT/prep.log"
+    "$PY" -u langpilot/prep.py "$SELD/utts.csv" "$SELD/tracks.npz" "$LP/raw" "$LP/crops" "$SHARD" "${NPROC:-8}" 2>&1 | tee "$OUT/prep.log"
     rc=${PIPESTATUS[0]}; cp "$LP"/crops/_prep_*.csv "$OUT/" ;;
   sheet)
     "$PY" -u langpilot/contact.py "$LP/crops" "$OUT/contact_sheet.png" "${N:-48}" ${SGLOB:+"$SGLOB"}; rc=$? ;;
   arms)
     "$PY" -u langpilot/build_arms.py "$LP/sel/utts.csv" "$LP/crops" "$LP/arms" 2>&1 | tee "$OUT/arms.log"
     rc=${PIPESTATUS[0]}; cp "$LP/arms/arms_summary.csv" "$OUT/" ;;
+  arms_c)
+    "$PY" -u langpilot/build_arms_confirm.py "$LP/sel/utts.csv" "$LP/sel_c/utts.csv" "$LP/crops" "$LP/arms_c" 2>&1 | tee "$OUT/arms.log"
+    rc=${PIPESTATUS[0]}; cp "$LP/arms_c/arms_summary.csv" "$OUT/" ;;
   train)
     NAME=${TAG:-${ARM}_s${SEED}}; R=$LP/runs/$NAME; mkdir -p "$R"
     V=""; if [ "${VAL:-0}" = 1 ]; then
-      "$PY" -c "import csv;print('\n'.join(r['uid'] for r in csv.DictReader(open('$LP/sel/utts.csv')) if r['role']=='eval' and r['lang'] in ('ko','zh')))" > "$R/val.txt"
+      "$PY" -c "import csv;print('\n'.join(r['uid'] for r in csv.DictReader(open('$LP/sel/utts.csv')) if r['role']=='eval' and r['lang'] in '${VAL_LANGS:-ko,zh}'.split(',')))" > "$R/val.txt"
       V="--val_list $R/val.txt"; fi
-    "$PY" -u langpilot/train.py --crops "$LP/crops" --arm_list "$LP/arms/$ARM.txt" --out "$R" --seed "$SEED" \
+    "$PY" -u langpilot/train.py --crops "$LP/crops" --arm_list "$ARMD/$ARM.txt" --out "$R" --seed "$SEED" \
       --steps "${STEPS:-40000}" --bs "${BS:-256}" --lr "${LR:-1e-4}" --compile "${COMPILE:-1}" --head "${HEAD:-w2l}" --arch "${NET:-syncnet}" --limit "${LIMIT:-0}" $V 2>&1 \
       | grep --line-buffered -v -i warn | tee "$OUT/train.log"
     rc=${PIPESTATUS[0]}; cp "$R/train_log.jsonl" "$OUT/" ;;
   eval)
     RS=""; for r in ${RUNS//,/ }; do RS="$RS,$LP/runs/$r"; done
-    "$PY" -u langpilot/evaluate.py --crops "$LP/crops" --utts "$LP/sel/utts.csv" --runs "${RS#,}" \
+    "$PY" -u langpilot/evaluate.py --crops "$LP/crops" --utts "$SELD/utts.csv" --runs "${RS#,}" \
       --out "$LP/scores/${OUTNAME:-scores}.csv" --role "${ROLE:-eval}" --sample "${SAMPLE:-0}" 2>&1 | tee "$OUT/eval.log"
     rc=${PIPESTATUS[0]}; cp "$LP/scores/${OUTNAME:-scores}.csv" "$OUT/" ;;
   *) echo "unknown MODE=$MODE"; rc=2 ;;

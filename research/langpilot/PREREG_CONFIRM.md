@@ -1,0 +1,73 @@
+# Preregistration: confirming that a sync judge's language penalty follows its training language
+
+Written 8 Dec 2026, after the pilot was read (PREREG.md, REPORT in the paper repo) and before any
+confirmation clip is downloaded or any confirmation judge is trained. Code: `langpilot/select_confirm.py`,
+`build_arms_confirm.py`, `tfjudge.py`, `analyze_confirm.py`. Status: confirmatory. Amendments made before
+any wave 2 clip is scored are dated and marked; nothing is changed after.
+
+## What the pilot showed and left open
+Pilot (one architecture, 3 seeds, dev speakers): D = gap_ja(JA) - gap_ja(EN) = 0.79 SD [0.67, 0.93].
+Open: (1) does it hold on new speakers and (2) a second architecture; (3) is it "the judge favours its
+own training language" or only "English confidence falls when English is absent"? In the pilot, the
+Korean and Chinese gaps moved almost as much as the Japanese one (D_ko 0.63, D_zh 0.65).
+
+## Hypotheses
+- H1 (primary, per architecture): D = gap_ja(JA) - gap_ja(EN) > 0.
+- H3 (own language): with a Chinese-only arm ZH, S_ja = gap_ja(JA) - gap_ja(ZH) > 0 and
+  S_zh = gap_zh(ZH) - gap_zh(JA) > 0. If D > 0 but S_ja and S_zh are near 0, the effect is
+  "English versus the rest", not "own language".
+- Descriptive: the dose ordering EN < MIX < JA on gap_ja; offset accuracy per arm (the pilot found the
+  effect in confidence only).
+
+## Data
+- Training arms: the pilot's 80 matched pairs (Japanese speaker i, English partner i) plus, for each
+  pair, a Chinese partner chosen by the pilot's rule (sha1 even, not held out, >= 90% Chinese, in a
+  seeded order, >= 1.3 H_i of speech). Korean was the first choice but only 64 of 80 pairs found a free
+  Korean speaker (7.0 h listed), too few. Per pair, H_i = min(usable ja, en, zh hours); every arm takes
+  H_i from pair i; pairs under 60 s are dropped. Arms: EN, JA, ZH, MIXa, MIXb (pilot definitions).
+  All five arms are rebuilt with this three-way match, so the pilot's judges are not reused.
+- Evaluation: wave 2 (vb2_wave2_sample.csv), never used by any training or tuning so far: every wave 2
+  speaker of en, ja, ko, zh, both listed clips, minus clips with a shared start time. Same download,
+  face check and crop pipeline as the pilot. No arm trains on Korean, so Korean is the validity language.
+- Tuning and validation use the pilot's dev clips (Korean only, from here on). Wave 2 is scored once,
+  with all judges, at the end.
+
+## Judges
+- sn: the pilot's SyncNet (Wav2Lip colour SyncNet, 5 frames), multi-way matching head, batch 128,
+  30,000 steps, lr 1e-4 (pilot amendment 2).
+- tf: a transformer judge with a 16-frame (0.64 s) window (`tfjudge.py`): per-frame CNN and 1-D mel CNN,
+  4 transformer layers per stream, width 256, 7.1M parameters, the same multi-way matching loss and
+  readout. Its learning rate (1e-4 or 3e-4) and step budget are chosen on a smoke run on the pilot's
+  MIXa arm, seed 99, with dev validation only, and written here as amendment 1 before confirmation
+  training.
+- Seeds 0 to 4 in every arm and architecture: 2 x 5 x 5 = 50 runs. The last checkpoint is scored.
+
+## Validity (checked before reading any contrast)
+A run is valid if its offset accuracy within 1 frame on wave 2 Korean clips is >= 0.40. If an arm of
+an architecture has fewer than 4 valid seeds, that architecture is not read and is reported as failed.
+
+## Analysis (`analyze_confirm.py`, run once on permuted labels first)
+Per run: gap_L, pr_L (mean percentile rank of L clips among all the run's clips, no reference
+language), FRR_L at the 10% English threshold, offset accuracy. Arm values are seed means. 95% CIs and
+two-sided p-values by cluster bootstrap over wave 2 speakers (4,000 draws, the same draws for every run).
+Holm correction within each family: H1 = {D_sn, D_tf}; H3 = {S_ja, S_zh} x {sn, tf}.
+
+## Decision rules
+- H1 holds for an architecture if D >= 0.3 SD, Holm p < 0.05, at least 4 of 5 seed pairs give D > 0,
+  and |D| > 2 |D_null|. The paper's causal claim needs H1 in both architectures; with one, the claim
+  is limited to that architecture.
+- H3 holds for an architecture if S_ja and S_zh both have Holm p < 0.05 and are positive. Then the
+  claim is "a judge favours its own training language". If not, the claim is "judges trained without
+  English lose confidence on English", and the paper says that the Japanese penalty of English-trained
+  judges is an English-familiarity effect.
+- Any outcome is reported, with every per-run number.
+
+## Budget
+GPU: sn about 70 min per run on a 24 GB slice; tf measured in the smoke run. About 50 runs packed 4 to 6
+per H200, under 100 H200-hours in all. Login node: about 5,600 evaluation and 4,500 Chinese training
+utterances. Calendar: selection 8 Dec, downloads and crops 9 to 11 Dec, training 11 to 14 Dec, read by
+16 Dec. Over 2x the GPU budget means stop and reassess.
+
+## Known limits
+Two small architectures trained from scratch on about 9 hours per arm; 360p sources; Whisper language
+labels from VoxBlink2. Wave 2 speakers come from the same platform and pipeline as the training data.

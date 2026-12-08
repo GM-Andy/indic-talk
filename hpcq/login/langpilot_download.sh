@@ -6,21 +6,22 @@
 set -uo pipefail
 WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
 CODE=${HPCQ_CODE:-$(cd "$(dirname "$0")/../.." && pwd)}
-LP=$WORK/langpilot; OUT=${HPCQ_OUT:-$LP/out}; mkdir -p "$LP/sel" "$LP/raw" "$OUT" "$WORK/bin"
+LP=$WORK/langpilot; OUT=${HPCQ_OUT:-$LP/out}; SELD=$LP/${SEL:-sel}; DATA=${DATA:-data}
+mkdir -p "$SELD" "$LP/raw" "$OUT" "$WORK/bin"   # confirmation: SEL=sel_c DATA=data_c
 export PATH=$WORK/bin:$WORK/envs/indicsync2/bin:$PATH XDG_CACHE_HOME=$WORK/cache/xdg
 export YT_ANDROID=1 YTDLP_SLEEP_MIN=${YTDLP_SLEEP_MIN:-4} YTDLP_SLEEP_MAX=${YTDLP_SLEEP_MAX:-10} STOP_AFTER=${STOP_AFTER:-5}
 for f in utts.csv tracks.npz; do
-  [ -s "$CODE/langpilot/data/$f" ] && ! cmp -s "$CODE/langpilot/data/$f" "$LP/sel/$f" && cp "$CODE/langpilot/data/$f" "$LP/sel/$f" && echo "copied $f"
+  [ -s "$CODE/langpilot/$DATA/$f" ] && ! cmp -s "$CODE/langpilot/$DATA/$f" "$SELD/$f" && cp "$CODE/langpilot/$DATA/$f" "$SELD/$f" && echo "copied $f"
 done
-[ -s "$LP/sel/utts.csv" ] || { echo "no selection at $LP/sel" >&2; exit 4; }
+[ -s "$SELD/utts.csv" ] || { echo "no selection at $SELD" >&2; exit 4; }
 # standalone yt-dlp release of our own (the venv's pip copy is old and cannot self-update)
 mkdir -p "$LP/bin"; export YTDLP=$LP/bin/yt-dlp
 [ -x "$YTDLP" ] || { curl -sSL -o "$YTDLP" https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux && chmod +x "$YTDLP"; }
 [ "${YTDLP_UPDATE:-0}" = 1 ] && "$YTDLP" -U 2>&1 | tail -1
 "$YTDLP" --version; ffmpeg -version | head -1
-U=$LP/sel/utts.csv
+U=$SELD/utts.csv
 if [ "${LIMIT_VIDEOS:-0}" != 0 ]; then   # smoke: first N videos of the download order only
-  python3 - "$U" "$LIMIT_VIDEOS" "$LP/sel/utts_smoke.csv" <<'PY'
+  python3 - "$U" "$LIMIT_VIDEOS" "$SELD/utts_smoke.csv" <<'PY'
 import csv, random, sys
 rows = list(csv.DictReader(open(sys.argv[1]))); n = int(sys.argv[2])
 v = sorted({r["youtube_id"] for r in rows if r["lang"] == "ja"}); random.Random(0).shuffle(v)
@@ -29,11 +30,11 @@ keep = set(v[:n]) | set(ve[:n])
 w = csv.DictWriter(open(sys.argv[3], "w", newline=""), fieldnames=list(rows[0])); w.writeheader()
 w.writerows(r for r in rows if r["youtube_id"] in keep)
 PY
-  U=$LP/sel/utts_smoke.csv
+  U=$SELD/utts_smoke.csv
 fi
 if [ "${MARK_DONE:-0}" = 1 ]; then rc=0; touch "$LP/raw/DL_DONE"; echo "marked downloads done"
 else python3 "$CODE/langpilot/download.py" "$U" "$LP/raw" "${SHARD:-0/1}" "${N_PAR:-2}"; rc=$?; fi
-python3 - "$LP/sel/utts.csv" "$LP/raw" <<'PY' | tee "$OUT/download_summary.txt"
+python3 - "$SELD/utts.csv" "$LP/raw" <<'PY' | tee "$OUT/download_summary.txt"
 import csv, glob, collections, sys
 rows = {r["uid"]: r for r in csv.DictReader(open(sys.argv[1]))}
 st = {}
