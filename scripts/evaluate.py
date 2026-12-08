@@ -309,7 +309,7 @@ def eval_sfhead(head: SyncTransformerHead, cfg: dict, conds: tuple[str, ...], de
             auds = [own[0], own[-5], own[-3], own[3], own[5]] + dons
             def _fn(A, v=v, uid=r.uid):
                 # "+LO" arms share weights with their base arm: probabilities are computed once per weights and clip
-                mkey = (head_key, uid, cond, len(A), round(float(np.asarray(A[0]).sum()), 3))
+                mkey = (head_key, uid, cond, len(A), hash(np.ascontiguousarray(A[0]).tobytes()), hash(np.ascontiguousarray(A[-1]).tobytes()))
                 raw = _HEAD_MEMO.get(mkey)
                 if raw is None:
                     with torch.autocast("cuda", dtype=torch.bfloat16, enabled=(dev == "cuda")):
