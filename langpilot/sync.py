@@ -34,7 +34,9 @@ class SyncNet(nn.Module):
     def __init__(self, head="w2l"):
         super().__init__()
         # head "w2l": Wav2Lip's BCE on the cosine itself. head "logit": BCE on s * cos + b with a learnable
-        # scale s (init 10) and bias b (init -5), as in contrastive sync judges; fixes the chance plateau.
+        # scale s (init 10) and bias b (init -5), as in contrastive sync judges.
+        # head "mw": multi-way matching (Chung et al., "Perfect match", ICASSP 2019): one audio window
+        # against the in-sync video window and N_NEG shifted windows of the same clip, softmax over s * cos.
         self.head = head
         self.log_s = nn.Parameter(torch.tensor(math.log(10.0)))
         self.b = nn.Parameter(torch.tensor(-5.0))
@@ -61,10 +63,18 @@ class SyncNet(nn.Module):
         return F.normalize(self.audio(a).flatten(1), dim=1)
 
     def forward(self, v, a):
-        return (self.embed_v(v) * self.embed_a(a)).sum(1)
+        ev, ea = self.embed_v(v), self.embed_a(a)
+        if len(ev) != len(ea):         # multi-way batch: [B * K] video windows against [B] audio windows
+            return (ev.view(len(ea), -1, ev.shape[1]) * ea[:, None]).sum(2)
+        return (ev * ea).sum(1)
+
+
+N_NEG = 4
 
 
 def sync_loss(cos, y, model=None):
+    if model is not None and model.head == "mw":          # cos: [B, 1 + N_NEG], column 0 is in sync
+        return F.cross_entropy(model.log_s.exp() * cos.float(), y.long())
     if model is not None and model.head == "logit":
         return F.binary_cross_entropy_with_logits(model.log_s.exp() * cos.float() + model.b, y)
     return F.binary_cross_entropy(cos.float().clamp(1e-6, 1 - 1e-6), y)
@@ -99,20 +109,34 @@ class GPUData:
         idx = self.m_off[c, None] + ms[:, None] + torch.arange(T_A, device=self.dev)
         return self.mel[idx].float().transpose(1, 2).unsqueeze(1)  # [B, 1, 80, 16]
 
-    def batch(self, B, g):
-        c = torch.multinomial(self.w, B, replacement=True, generator=g)
-        L = self.last[c]
-        t = (torch.rand(B, device=self.dev, generator=g) * (L + 1).float()).long().clamp(max=L)
-        y = (torch.rand(B, device=self.dev, generator=g) < 0.5).float()
-        # negatives: the video window moves by 2..15 frames (either side) and stays inside the clip
+    def shifted(self, t, L, g):
+        """A video start 2..15 frames away from t (either side) that stays inside the clip."""
+        B = len(t)
         k = torch.randint(2, 16, (B,), device=self.dev, generator=g)
         sgn = torch.where(torch.rand(B, device=self.dev, generator=g) < 0.5, -1, 1)
         tv = t + sgn * k
         tv = torch.where((tv < 0) | (tv > L), t - sgn * k, tv)
         bad = (tv < 0) | (tv > L)
-        tv = torch.where(bad, (t + L // 2) % (L + 1), tv)       # very short clip: any other window
-        tv = torch.where(y > 0, t, tv)
+        return torch.where(bad, (t + L // 2) % (L + 1), tv)     # very short clip: any other window
+
+    def starts(self, B, g):
+        c = torch.multinomial(self.w, B, replacement=True, generator=g)
+        L = self.last[c]
+        t = (torch.rand(B, device=self.dev, generator=g) * (L + 1).float()).long().clamp(max=L)
+        return c, L, t
+
+    def batch(self, B, g):
+        c, L, t = self.starts(B, g)
+        y = (torch.rand(B, device=self.dev, generator=g) < 0.5).float()
+        tv = torch.where(y > 0, t, self.shifted(t, L, g))
         return self.video(c, tv), self.audio(c, t), y
+
+    def batch_mw(self, B, g):
+        """Video [B * (1 + N_NEG)] grouped per sample (in-sync window first), audio [B], target 0."""
+        c, L, t = self.starts(B, g)
+        tv = torch.stack([t] + [self.shifted(t, L, g) for _ in range(N_NEG)], 1)    # [B, 1 + N_NEG]
+        cc = c[:, None].expand_as(tv)
+        return self.video(cc.flatten(), tv.flatten()), self.audio(c, t), torch.zeros(B, device=self.dev)
 
 
 @torch.no_grad()

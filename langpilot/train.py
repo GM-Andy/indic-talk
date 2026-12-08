@@ -18,7 +18,7 @@ ap.add_argument("--out", required=True); ap.add_argument("--seed", type=int, def
 ap.add_argument("--steps", type=int, default=40000); ap.add_argument("--bs", type=int, default=256)
 ap.add_argument("--lr", type=float, default=1e-4); ap.add_argument("--val_list", default="")
 ap.add_argument("--val_every", type=int, default=2000); ap.add_argument("--compile", type=int, default=1)
-ap.add_argument("--limit", type=int, default=0); ap.add_argument("--head", default="w2l", choices=["w2l", "logit"])
+ap.add_argument("--limit", type=int, default=0); ap.add_argument("--head", default="w2l", choices=["w2l", "logit", "mw"])
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
 dev = "cuda"
@@ -68,15 +68,19 @@ def val_metrics():
 
 model.train(); t1 = time.time(); run = 0.0; racc = 0.0
 for step in range(1, a.steps + 1):
-    v, au, y = data.batch(a.bs, g)
+    mw = a.head == "mw"
+    v, au, y = data.batch_mw(a.bs, g) if mw else data.batch(a.bs, g)
     v = v.contiguous(memory_format=torch.channels_last)
     with torch.autocast("cuda", dtype=torch.bfloat16):
-        cos = step_model(v, au)
+        cos = step_model(v, au)                   # [B] or, for "mw", [B, 1 + N_NEG]
     loss = sync_loss(cos, y, model)
     opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
     if step % 200 == 0:          # host sync only every 200 steps
         run = float(loss); thr = (-model.b / model.log_s.exp()).detach() if a.head == "logit" else 0.5
-        racc = float(((cos.float() > thr).float() == y).float().mean())
+        if mw:     # share of samples whose in-sync window scores highest
+            racc = float((cos.float().argmax(1) == 0).float().mean())
+        else:
+            racc = float(((cos.float() > thr).float() == y).float().mean())
         rec = dict(step=step, loss=round(run, 4), acc=round(racc, 4), s_per_step=round((time.time() - t1) / step, 4))
         if step == 200:
             rec["peak_mem_gb"] = round(torch.cuda.max_memory_allocated() / 1e9, 1)
