@@ -24,6 +24,8 @@ a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
 df = pd.concat([pd.read_csv(s) for s in a.scores])
 df = df[df.ok == 1].copy()
+# run directories may carry a variant tag (mw_JA_s0, EN_s0_mw); keep only <ARM>_s<seed>
+df["run"] = df.run.str.extract(r"(EN|JA|MIXa|MIXb)_s(\d+)").agg("_s".join, axis=1)
 df["arm"] = df.run.str.rsplit("_s", n=1).str[0]
 if a.permute_lang:
     rng = np.random.default_rng(12345)
