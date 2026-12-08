@@ -38,6 +38,7 @@ class SyncNet(nn.Module):
         # head "mw": multi-way matching (Chung et al., "Perfect match", ICASSP 2019): one audio window
         # against the in-sync video window and N_NEG shifted windows of the same clip, softmax over s * cos.
         self.head = head
+        self.t_v, self.t_a = T_V, T_A
         self.log_s = nn.Parameter(torch.tensor(math.log(10.0)))
         self.b = nn.Parameter(torch.tensor(-5.0))
         self.face = nn.Sequential(
@@ -77,13 +78,16 @@ def sync_loss(cos, y, model=None):
         return F.cross_entropy(model.log_s.exp() * cos.float(), y.long())
     if model is not None and model.head == "logit":
         return F.binary_cross_entropy_with_logits(model.log_s.exp() * cos.float() + model.b, y)
+    if model is not None and model.head != "w2l":
+        raise ValueError(model.head)
     return F.binary_cross_entropy(cos.float().clamp(1e-6, 1 - 1e-6), y)
 
 
 class GPUData:
     """All clips of one arm on the GPU: frames uint8 [Nf, 48, 96, 3], mel f16 [Nm, 80]."""
 
-    def __init__(self, clips, dev):
+    def __init__(self, clips, dev, t_v=T_V, t_a=T_A):
+        self.t_v, self.t_a = t_v, t_a
         fr = [c["frames"] for c in clips]; me = [c["mel"].T for c in clips]
         self.nf = torch.tensor([len(f) for f in fr], device=dev)
         self.nm = torch.tensor([len(m) for m in me], device=dev)
@@ -92,21 +96,21 @@ class GPUData:
         self.frames = torch.from_numpy(np.concatenate(fr)).to(dev)
         self.mel = torch.from_numpy(np.concatenate(me).astype(np.float16)).to(dev)
         # last usable start frame per clip: 5 video frames and 16 mel frames must fit
-        last_v = self.nf - T_V
-        last_a = torch.floor((self.nm - T_A).float() / MEL_PER_FRAME).long()
+        last_v = self.nf - t_v
+        last_a = torch.floor((self.nm - t_a).float() / MEL_PER_FRAME).long()
         self.last = torch.minimum(last_v, last_a)
         ok = self.last >= 20
         self.w = (self.last.clamp(min=0) * ok).float()
         self.dev = dev
 
     def video(self, c, t):
-        idx = self.f_off[c, None] + t[:, None] + torch.arange(T_V, device=self.dev)
+        idx = self.f_off[c, None] + t[:, None] + torch.arange(self.t_v, device=self.dev)
         x = self.frames[idx]                                   # [B, 5, 48, 96, 3]
         return x.permute(0, 1, 4, 2, 3).flatten(1, 2).float().div_(255)
 
     def audio(self, c, t):
         ms = torch.floor(t.float() * MEL_PER_FRAME).long()
-        idx = self.m_off[c, None] + ms[:, None] + torch.arange(T_A, device=self.dev)
+        idx = self.m_off[c, None] + ms[:, None] + torch.arange(self.t_a, device=self.dev)
         return self.mel[idx].float().transpose(1, 2).unsqueeze(1)  # [B, 1, 80, 16]
 
     def shifted(self, t, L, g):
@@ -147,6 +151,7 @@ def clip_curve(model, frames, mel, dev, max_off=15):
     """
     v = torch.from_numpy(frames).to(dev)
     a = torch.from_numpy(mel.T.astype(np.float32)).to(dev)
+    T_V, T_A = model.t_v, model.t_a
     nf = len(v); last = min(nf - T_V, int(math.floor((len(a) - T_A) / MEL_PER_FRAME)))
     ts = torch.arange(max_off, last - max_off + 1, device=dev)
     if len(ts) < 5:

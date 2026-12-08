@@ -13,7 +13,8 @@ import numpy as np
 import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sync import SyncNet, clip_curve
+from sync import clip_curve
+from tfjudge import build
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--crops", required=True); ap.add_argument("--utts", required=True)
@@ -38,7 +39,7 @@ print(f"{len(clips)} of {len(rows)} eval clips available", flush=True)
 out_rows = [["run", "uid", "spk", "lang", "ok", "n_windows", "conf", "offset", "dist0", "dmin", "dmed"]]
 for rd in a.runs.split(","):
     ck = torch.load(os.path.join(rd, "model.pt"), map_location=dev)
-    m = SyncNet(ck["args"].get("head", "w2l")).to(dev)
+    m = build(ck["args"].get("arch", "syncnet"), ck["args"].get("head", "w2l")).to(dev)
     sd = ck["model"]; sd.setdefault("log_s", m.log_s.data); sd.setdefault("b", m.b.data)
     m.load_state_dict(sd); m.eval()
     name = os.path.basename(rd.rstrip("/"))

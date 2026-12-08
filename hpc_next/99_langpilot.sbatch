@@ -3,7 +3,7 @@
 # MODE=prep SHARD=i/k [NPROC=n]: crop faces + mel for downloaded clips (CPU).
 # MODE=sheet [N=48]: PNG contact sheet of random crops (visual check).
 # MODE=arms: build the matched arms from prepared clips (CPU).
-# MODE=train ARM=EN|JA|MIXa|MIXb SEED=k [STEPS=n] [BS=n] [LR=x] [VAL=1] [TAG=name] [LIMIT=n]: one judge (GPU).
+# MODE=train ARM=EN|JA|MIXa|MIXb SEED=k [STEPS=n] [BS=n] [LR=x] [VAL=1] [TAG=name] [LIMIT=n] [NET=syncnet|tf]: one judge (GPU).
 # MODE=eval RUNS=name,name,..: score the evaluation clips with trained judges (GPU).
 set -u
 export WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
@@ -32,7 +32,7 @@ case "$MODE" in
       "$PY" -c "import csv;print('\n'.join(r['uid'] for r in csv.DictReader(open('$LP/sel/utts.csv')) if r['role']=='eval' and r['lang'] in ('ko','zh')))" > "$R/val.txt"
       V="--val_list $R/val.txt"; fi
     "$PY" -u langpilot/train.py --crops "$LP/crops" --arm_list "$LP/arms/$ARM.txt" --out "$R" --seed "$SEED" \
-      --steps "${STEPS:-40000}" --bs "${BS:-256}" --lr "${LR:-1e-4}" --compile "${COMPILE:-1}" --head "${HEAD:-w2l}" --limit "${LIMIT:-0}" $V 2>&1 \
+      --steps "${STEPS:-40000}" --bs "${BS:-256}" --lr "${LR:-1e-4}" --compile "${COMPILE:-1}" --head "${HEAD:-w2l}" --arch "${NET:-syncnet}" --limit "${LIMIT:-0}" $V 2>&1 \
       | grep --line-buffered -v -i warn | tee "$OUT/train.log"
     rc=${PIPESTATUS[0]}; cp "$R/train_log.jsonl" "$OUT/" ;;
   eval)

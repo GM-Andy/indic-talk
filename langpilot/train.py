@@ -10,7 +10,8 @@ import numpy as np
 import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sync import SyncNet, GPUData, sync_loss, clip_curve
+from sync import GPUData, sync_loss, clip_curve
+from tfjudge import build
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--crops", required=True); ap.add_argument("--arm_list", required=True)
@@ -18,6 +19,7 @@ ap.add_argument("--out", required=True); ap.add_argument("--seed", type=int, def
 ap.add_argument("--steps", type=int, default=40000); ap.add_argument("--bs", type=int, default=256)
 ap.add_argument("--lr", type=float, default=1e-4); ap.add_argument("--val_list", default="")
 ap.add_argument("--val_every", type=int, default=2000); ap.add_argument("--compile", type=int, default=1)
+ap.add_argument("--arch", default="syncnet", choices=["syncnet", "tf"])
 ap.add_argument("--limit", type=int, default=0); ap.add_argument("--head", default="w2l", choices=["w2l", "logit", "mw"])
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
@@ -41,15 +43,15 @@ def load(lst):
     return cl
 
 
+model = build(a.arch, a.head).to(dev).to(memory_format=torch.channels_last)
 t0 = time.time()
 clips = load(a.arm_list)
-data = GPUData(clips, dev)
+data = GPUData(clips, dev, model.t_v, model.t_a)
 print(f"arm {a.arm_list}: {len(clips)} clips, {int(data.nf.sum())} frames, "
       f"{data.frames.numel() / 1e9:.1f} GB frames on GPU, load {time.time() - t0:.0f} s", flush=True)
 val = load(a.val_list) if a.val_list else []
 del clips
 
-model = SyncNet(a.head).to(dev).to(memory_format=torch.channels_last)
 opt = torch.optim.Adam(model.parameters(), lr=a.lr)
 step_model = torch.compile(model) if a.compile else model
 g = torch.Generator(device=dev); g.manual_seed(1000 + a.seed)
