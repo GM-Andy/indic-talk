@@ -36,14 +36,16 @@ class _Tower(nn.Module):
 
 
 class TfJudge(nn.Module):
-    def __init__(self, head="mw"):
+    def __init__(self, head="mw", full_map=False):
         super().__init__()
         self.head, self.t_v, self.t_a = head, T_V, T_A
         self.log_s = nn.Parameter(torch.tensor(math.log(10.0)))
         self.b = nn.Parameter(torch.tensor(-5.0))
         # per-frame CNN: 48x96 -> 24x48 -> 12x24 -> 6x12 -> 3x6, then pool and project to D
+        # full_map ("tf2"): keep the whole 3x6 map (mouth position detail) instead of pooling to 1x2
+        pool, n_in = ((3, 6), 192 * 18) if full_map else ((1, 2), 384)
         self.frame = nn.Sequential(_conv(3, 32, 2), _conv(32, 64, 2), _conv(64, 128, 2), _conv(128, 192, 2),
-                                   nn.AdaptiveAvgPool2d((1, 2)), nn.Flatten(), nn.Linear(384, D))
+                                   nn.AdaptiveAvgPool2d(pool), nn.Flatten(), nn.Linear(n_in, D))
         # mel CNN over time: [80, 51] -> [D, 51] -> 16 tokens
         self.mel = nn.Sequential(nn.Conv1d(80, D, 3, 1, 1), nn.GroupNorm(8, D), nn.GELU(),
                                  nn.Conv1d(D, D, 3, 1, 1), nn.GroupNorm(8, D), nn.GELU(),
@@ -66,7 +68,7 @@ class TfJudge(nn.Module):
 
 
 def build(arch, head):
-    if arch == "tf":
-        return TfJudge(head)
+    if arch in ("tf", "tf2"):
+        return TfJudge(head, full_map=arch == "tf2")
     from sync import SyncNet
     return SyncNet(head)

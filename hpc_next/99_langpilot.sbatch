@@ -37,7 +37,7 @@ case "$MODE" in
       "$PY" -c "import csv;print('\n'.join(r['uid'] for r in csv.DictReader(open('$LP/sel/utts.csv')) if r['role']=='eval' and r['lang'] in '${VAL_LANGS:-ko,zh}'.split(',')))" > "$R/val.txt"
       V="--val_list $R/val.txt"; fi
     "$PY" -u langpilot/train.py --crops "$LP/crops" --arm_list "$ARMD/$ARM.txt" --out "$R" --seed "$SEED" \
-      --steps "${STEPS:-40000}" --bs "${BS:-256}" --lr "${LR:-1e-4}" --compile "${COMPILE:-1}" --head "${HEAD:-w2l}" --arch "${NET:-syncnet}" --limit "${LIMIT:-0}" $V 2>&1 \
+      --steps "${STEPS:-40000}" --bs "${BS:-256}" --lr "${LR:-1e-4}" --compile "${COMPILE:-1}" --head "${HEAD:-w2l}" --arch "${NET:-syncnet}" --warmup "${WARMUP:-0}" --limit "${LIMIT:-0}" $V 2>&1 \
       | grep --line-buffered -v -i warn | tee "$OUT/train.log"
     rc=${PIPESTATUS[0]}; cp "$R/train_log.jsonl" "$OUT/" ;;
   eval)

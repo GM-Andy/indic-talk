@@ -19,7 +19,8 @@ ap.add_argument("--out", required=True); ap.add_argument("--seed", type=int, def
 ap.add_argument("--steps", type=int, default=40000); ap.add_argument("--bs", type=int, default=256)
 ap.add_argument("--lr", type=float, default=1e-4); ap.add_argument("--val_list", default="")
 ap.add_argument("--val_every", type=int, default=2000); ap.add_argument("--compile", type=int, default=1)
-ap.add_argument("--arch", default="syncnet", choices=["syncnet", "tf"])
+ap.add_argument("--arch", default="syncnet", choices=["syncnet", "tf", "tf2"])
+ap.add_argument("--warmup", type=int, default=0)
 ap.add_argument("--limit", type=int, default=0); ap.add_argument("--head", default="w2l", choices=["w2l", "logit", "mw"])
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
@@ -53,6 +54,7 @@ val = load(a.val_list) if a.val_list else []
 del clips
 
 opt = torch.optim.Adam(model.parameters(), lr=a.lr)
+sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / a.warmup) if a.warmup else 1.0)
 step_model = torch.compile(model) if a.compile else model
 g = torch.Generator(device=dev); g.manual_seed(1000 + a.seed)
 log = open(os.path.join(a.out, "train_log.jsonl"), "a")
@@ -76,7 +78,7 @@ for step in range(1, a.steps + 1):
     with torch.autocast("cuda", dtype=torch.bfloat16):
         cos = step_model(v, au)                   # [B] or, for "mw", [B, 1 + N_NEG]
     loss = sync_loss(cos, y, model)
-    opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
+    opt.zero_grad(set_to_none=True); loss.backward(); opt.step(); sched.step()
     if step % 200 == 0:          # host sync only every 200 steps
         run = float(loss); thr = (-model.b / model.log_s.exp()).detach() if a.head == "logit" else 0.5
         if mw:     # share of samples whose in-sync window scores highest
