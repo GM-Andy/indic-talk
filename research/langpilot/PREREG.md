@@ -78,6 +78,17 @@ A run is valid if its offset accuracy (within 1 frame) on Korean plus Chinese de
 (chance is about 10%). Invalid runs are reported. If any arm has fewer than 2 valid seeds, the pilot is
 not read: training is fixed on the smoke arm and every arm is rerun.
 
+## Amendment 1 (8 Dec, before any evaluation clip was scored)
+With Wav2Lip's loss (BCE on the cosine itself), 11 of the 12 runs never left chance (training loss 0.693
+for all 30,000 steps): every JA, MIXa and MIXb run except MIXb seed 2, which began to learn near 28k.
+All three EN runs learned (loss 0.39 to 0.45). The smoke run (MIXa, seed 99) had learned by 2k steps,
+so escaping the plateau depends on the seed and, it seems, on the data. Per the validity rule the
+pilot is not read. Fix, chosen on MIXa seeds 0 to 2 with Korean and Chinese validation only: BCE on
+s * cos + b with a learnable scale s (init 10) and bias b (init -5), as contrastive sync judges use.
+All 12 runs are then redone with it. Exploratory note, not a result: from scratch, English-only data
+escaped the plateau in 3 of 3 seeds, the other arms in 1 of 9; Japanese clips may carry less or noisier
+sync signal (data QA on training clips is queued).
+
 ## Analysis (langpilot/analyze.py, run once on permuted language labels first)
 Per run: gap_L, FRR_L (share of L clips below the 10th percentile of English conf), offset accuracy.
 Arm values are seed means. 95% CIs by cluster bootstrap over evaluation speakers (4,000 draws, the same
