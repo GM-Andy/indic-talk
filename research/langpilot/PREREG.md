@@ -68,6 +68,11 @@ memory, and fixes the step budget (STEPS) as the point where offset accuracy on 
 dev clips stops improving, capped at 60k. Korean and Chinese are unseen by every arm, so the choice cannot
 favour one arm. The Japanese and English scores of the smoke run are not looked at.
 
+Smoke result (8 Dec, MIXa seed 99, 60k steps on a 24 GB rtx slice, 0.07 s/step, 14 GB peak): Korean +
+Chinese offset accuracy (within 1 frame) rose to 0.62 by 12k steps, peaked at 0.65 at 32k (3-point mean
+0.63 at 30k to 32k) and drifted down to 0.60 by 60k while training loss kept falling. STEPS = 30,000.
+Compute: rtx slices under the faculty association instead of the H200 (same code, the data fit in 24 GB).
+
 ## Validity (checked before reading any gap)
 A run is valid if its offset accuracy (within 1 frame) on Korean plus Chinese dev clips is >= 40%
 (chance is about 10%). Invalid runs are reported. If any arm has fewer than 2 valid seeds, the pilot is
