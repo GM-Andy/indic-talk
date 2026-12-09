@@ -96,6 +96,11 @@ with the same bootstrap. Question: does the correction remove the part of the ga
 (less visible articulation) while leaving D (training language) in place? Descriptive; no decision
 depends on it.
 
+## Secondary analysis: recording quality (added 9 Dec, before any wave 2 clip is scored)
+Language is entangled with channel properties. Per run, confidence is regressed on log bitrate (kbps),
+log median face width (from the VoxBlink2 track) and source height, fit on English wave 2 clips only;
+gaps, D, S_ja and S_zh are recomputed on the residuals, with the same bootstrap. Descriptive.
+
 ## Decision rules
 - H1 holds for an architecture if D >= 0.3 SD, Holm p < 0.05, at least 4 of 5 seed pairs give D > 0,
   and |D| > 2 |D_null|. The paper's causal claim needs H1 in both architectures; with one, the claim
