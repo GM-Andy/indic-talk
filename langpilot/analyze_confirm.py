@@ -25,6 +25,8 @@ import pandas as pd
 ap = argparse.ArgumentParser()
 ap.add_argument("scores", nargs="+"); ap.add_argument("--out", required=True)
 ap.add_argument("--reps", type=int, default=4000); ap.add_argument("--permute_lang", action="store_true")
+ap.add_argument("--adjust", help="quality_features.py CSV: regress conf on log kbps, log face width and "
+                "source height, fit per run on English clips, and analyse the residuals")
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
 df = pd.concat([pd.read_csv(s) for s in a.scores])
@@ -37,6 +39,17 @@ if a.permute_lang:   # dry run: shuffle speaker labels within en+ja+zh, the lang
     sp = df[df.lang.isin(["en", "ja", "zh"])].groupby("spk").lang.first()
     perm = dict(zip(sp.index, rng.permutation(sp.values)))
     df["lang"] = [perm.get(s, l) for s, l in zip(df.spk, df.lang)]
+r2 = {}
+if a.adjust:
+    q = pd.read_csv(a.adjust)
+    df = df.merge(q, on="uid", how="inner")
+    X = np.column_stack([np.log(df.kbps), np.log(df.face_w), df.src_h / 360.0])
+    for r in df.run.unique():
+        k = (df.run == r).values; e = k & (df.lang == "en").values
+        Xe = np.column_stack([np.ones(e.sum()), X[e]]); b, *_ = np.linalg.lstsq(Xe, df.conf.values[e], rcond=None)
+        fit = Xe @ b; y = df.conf.values[e]
+        r2[r] = float(1 - ((y - fit) ** 2).sum() / ((y - y.mean()) ** 2).sum())
+        df.loc[k, "conf"] = df.conf.values[k] - (X[k] - X[e].mean(0)) @ b[1:]
 langs = ["en", "ja", "ko", "zh"]
 runs = sorted(df.run.unique())
 spk_by_lang = {L: np.array(sorted(df[df.lang == L].spk.unique())) for L in langs}
@@ -139,6 +152,7 @@ res = dict(
     runs={r: {m_: float(v) for m_, v in s.items()} for r, s in per_run.items()},
     n_clips={L: int((piv[runs[0]]["lang"] == L).sum()) for L in langs},
     n_speakers={L: int(len(spk_by_lang[L])) for L in langs}, permuted=a.permute_lang, reps=a.reps)
+res["adjust_r2_en"] = r2
 json.dump(res, open(os.path.join(a.out, "confirm_analysis.json"), "w"), indent=1)
 pd.DataFrame([dict(run=r, **s) for r, s in per_run.items()]).to_csv(os.path.join(a.out, "per_run.csv"), index=False)
 for k, v in res["contrasts"].items():
