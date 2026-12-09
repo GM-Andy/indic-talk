@@ -396,7 +396,8 @@
   "hours": 4,
   "priority": 310,
   "gpu": "none",
-  "note": "audit control 3: per-clip covariates (resolution, bitrate, SNR, face size, pose)"
+  "note": "audit control 3: per-clip covariates (resolution, bitrate, SNR, face size, pose)",
+  "gpu_gb": 0
  },
  {
   "id": "cov-vb-s0",
@@ -413,7 +414,8 @@
   "hours": 4,
   "priority": 310,
   "gpu": "none",
-  "note": "audit control 3: per-clip covariates (resolution, bitrate, SNR, face size, pose)"
+  "note": "audit control 3: per-clip covariates (resolution, bitrate, SNR, face size, pose)",
+  "gpu_gb": 0
  },
  {
   "id": "cov-vb-s1",
@@ -430,7 +432,8 @@
   "hours": 4,
   "priority": 310,
   "gpu": "none",
-  "note": "audit control 3: per-clip covariates (resolution, bitrate, SNR, face size, pose)"
+  "note": "audit control 3: per-clip covariates (resolution, bitrate, SNR, face size, pose)",
+  "gpu_gb": 0
  },
  {
   "id": "cov-bil",
@@ -447,6 +450,7 @@
   "hours": 4,
   "priority": 310,
   "gpu": "none",
-  "note": "audit control 3: per-clip covariates (resolution, bitrate, SNR, face size, pose)"
+  "note": "audit control 3: per-clip covariates (resolution, bitrate, SNR, face size, pose)",
+  "gpu_gb": 0
  }
 ]
