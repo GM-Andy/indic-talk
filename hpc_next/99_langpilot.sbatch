@@ -5,6 +5,8 @@
 # MODE=arms: build the matched arms from prepared clips (CPU).
 # MODE=train ARM=EN|JA|MIXa|MIXb SEED=k [STEPS=n] [BS=n] [LR=x] [VAL=1] [TAG=name] [LIMIT=n] [NET=syncnet|tf]: one judge (GPU).
 # MODE=eval RUNS=name,name,..: score the evaluation clips with trained judges (GPU).
+# MODE=ls_prep SHARD=i/k | ls_train ARM SEED | ls_eval RUNS: StableSyncNet arm of amendment 2 (langpilot/ls_judge.py).
+# MODE=fetch FILE=name: gzip a scores CSV into the job output.
 # MODE=arms_c: the confirmation's five arms (build_arms_confirm.py) into $LP/arms_c.
 # Confirmation (PREREG_CONFIRM.md): SEL=sel_c (selection dir), ARMS_DIR=arms_c, VAL_LANGS=ko.
 # Fine-tunes (amendment 2): INIT_RUN=<run tag> or INIT_W2L=1 (Wav2Lip's released expert), TRAIN_PART=all|audio|video.
@@ -21,6 +23,22 @@ PY="$WORK/envs/indicsync2/bin/python"
 LP=$WORK/langpilot; OUT=${OUT:-/tmp}; SELD=$LP/${SEL:-sel}; ARMD=$LP/${ARMS_DIR:-arms}; mkdir -p "$OUT" "$LP/crops" "$LP/arms" "$LP/runs" "$LP/scores"
 t0=$(date +%s)
 case "$MODE" in
+  ls_prep)  # StableSyncNet arm (amendment 2): LatentSync-aligned 256 px clips for EN, JA arms + wave 2 eval
+    export LD_PRELOAD=$WORK/mfa_env/lib/libstdc++.so.6 PATH=$WORK/envs/indicsync2/bin:$PATH TMPDIR=$WORK/tmp_lsprep_${SLURM_JOB_ID:-$$}
+    mkdir -p "$TMPDIR"
+    "$PY" -u langpilot/ls_judge.py prep --utts "$SELD/utts.csv" --tracks "$SELD/tracks.npz" --raw "$LP/raw" \
+      --crops "$LP/ls_crops" --uids "$ARMD/EN.txt,$ARMD/JA.txt,eval" --shard "$SHARD" --ls "$WORK/software/LatentSync" 2>&1 | tee "$OUT/lsprep.log"
+    rc=${PIPESTATUS[0]}; cp "$LP"/ls_crops/_lsprep_*.csv "$OUT/" ;;
+  ls_train)  # ARM=EN|JA SEED=k: LatentSync's own trainer from stable_syncnet.pt (hpc_next/15_ft_syncnet.sbatch)
+    "$PY" -u langpilot/ls_judge.py lists --crops "$LP/ls_crops" --arms_dir "$ARMD" --out "$LP/ls_lists" | tee "$OUT/lists.log"
+    export PATH=$WORK/envs/indicsync2/bin:$PATH FT_LANG=$ARM FT_SEED=$SEED FT_LISTS=$LP/ls_lists FT_OUT=$LP/runs/ls_${ARM}_s$SEED
+    export FT_STEPS=${STEPS:-3000} FT_BS=${BS:-64} NEW_LIBSTDCXX=$WORK/mfa_env/lib/libstdc++.so.6
+    bash hpc_next/15_ft_syncnet.sbatch 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/train.log"; rc=${PIPESTATUS[0]} ;;
+  ls_eval)  # RUNS=name=ckpt,... (ckpt base = released): wave 2 scores
+    RS=""; for r in ${RUNS//,/ }; do n=${r%%=*}; c=${r#*=}; [ "$c" = base ] || c=$LP/runs/$c/final.pt; RS="$RS,$n=$c"; done
+    "$PY" -u langpilot/ls_judge.py eval --utts "$SELD/utts.csv" --crops "$LP/ls_crops" --runs "${RS#,}" \
+      --out "$LP/scores/${OUTNAME:-scores_ls}.csv" --ls "$WORK/software/LatentSync" 2>&1 | tail -50 | tee "$OUT/eval.log"
+    rc=${PIPESTATUS[0]}; gzip -9c "$LP/scores/${OUTNAME:-scores_ls}.csv" > "$OUT/${OUTNAME:-scores_ls}.csv.gz" ;;
   fetch)  # gzip a scores CSV into OUT so it fits under the queue's per-file limit (FILE=name in scores/)
     gzip -9c "$LP/scores/$FILE" > "$OUT/$FILE.gz"; rc=$?; ls -la "$OUT" ;;
   prep)
