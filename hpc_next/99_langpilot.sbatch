@@ -7,6 +7,7 @@
 # MODE=eval RUNS=name,name,..: score the evaluation clips with trained judges (GPU).
 # MODE=arms_c: the confirmation's five arms (build_arms_confirm.py) into $LP/arms_c.
 # Confirmation (PREREG_CONFIRM.md): SEL=sel_c (selection dir), ARMS_DIR=arms_c, VAL_LANGS=ko.
+# Fine-tunes (amendment 2): INIT_RUN=<run tag> or INIT_W2L=1 (Wav2Lip's released expert), TRAIN_PART=all|audio|video.
 set -u
 export WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
 CODE=${HPCQ_CODE:-$(cd "$(dirname "$0")/.." && pwd)}
@@ -36,8 +37,10 @@ case "$MODE" in
     V=""; if [ "${VAL:-0}" = 1 ]; then
       "$PY" -c "import csv;print('\n'.join(r['uid'] for r in csv.DictReader(open('$LP/sel/utts.csv')) if r['role']=='eval' and r['lang'] in '${VAL_LANGS:-ko,zh}'.split(',')))" > "$R/val.txt"
       V="--val_list $R/val.txt"; fi
+    INIT=""; [ -n "${INIT_RUN:-}" ] && INIT="--init $LP/runs/$INIT_RUN/model.pt"
+    [ "${INIT_W2L:-0}" = 1 ] && INIT="--init $WORK/software/judges/lipsync_expert.pth"
     "$PY" -u langpilot/train.py --crops "$LP/crops" --arm_list "$ARMD/$ARM.txt" --out "$R" --seed "$SEED" \
-      --steps "${STEPS:-40000}" --bs "${BS:-256}" --lr "${LR:-1e-4}" --compile "${COMPILE:-1}" --head "${HEAD:-w2l}" --arch "${NET:-syncnet}" --warmup "${WARMUP:-0}" --limit "${LIMIT:-0}" $V 2>&1 \
+      --steps "${STEPS:-40000}" --bs "${BS:-256}" --lr "${LR:-1e-4}" --compile "${COMPILE:-1}" --head "${HEAD:-w2l}" --arch "${NET:-syncnet}" --warmup "${WARMUP:-0}" --train_part "${TRAIN_PART:-all}" $INIT --limit "${LIMIT:-0}" $V 2>&1 \
       | grep --line-buffered -v -i warn | tee "$OUT/train.log"
     rc=${PIPESTATUS[0]}; cp "$R/train_log.jsonl" "$OUT/" ;;
   eval)

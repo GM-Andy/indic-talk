@@ -60,6 +60,23 @@ Korean and Chinese gaps moved almost as much as the Japanese one (D_ko 0.63, D_z
   pilot's 9.1 h, because usable Chinese speech per partner was the binding limit. Wave 2 clips
   downloaded: 774 en, 772 ja, 482 ko, 696 zh (before the face check).
 
+## Amendment 2 (9 Dec, before any wave 2 clip is scored): released judges and towers
+Added as further controls. Scored on wave 2 with the same
+pipeline, after the main read, and analysed with the same bootstrap; reported as their own family
+(Holm within it), not folded into H1 or H3.
+- R1, released judges fine-tuned (does the cause reach the judges we audit?). Start from Wav2Lip's
+  released SyncNet expert (`lipsync_expert.pth`; the same network as our sn judge) and fine-tune it with
+  its own loss (BCE on the cosine) on the EN arm or the JA arm: 10,000 steps, lr 1e-5, batch 128, seeds 0
+  to 2. Contrast D_R1 = gap_ja(JA-tuned) - gap_ja(EN-tuned); the untuned expert is also scored. The same
+  design for LatentSync's StableSyncNet (released checkpoint, its own training code, 3,000 steps, batch 64)
+  once its crops are rebuilt from the raw clips in its own format; it is reported as soon as it runs.
+- R2, which tower carries the familiarity. Start from sn_EN_s0..2 and fine-tune on the JA arm (a) both
+  towers, (b) the audio tower only, (c) the video tower only, and (d) on the EN arm, both towers (control
+  for extra training): 10,000 steps, lr 3e-5, batch 128, multi-way loss. Contrasts against (d):
+  gap_ja(a) - gap_ja(d), gap_ja(b) - gap_ja(d), gap_ja(c) - gap_ja(d), paired by seed.
+- Reported in any case: EN, MIXb, MIXa, JA as a dose-response on gap_ja (share of Japanese hours 0, 0.5,
+  0.5, 1), per architecture.
+
 ## Validity (checked before reading any contrast)
 A run is valid if its offset accuracy within 1 frame on wave 2 Korean clips is >= 0.40. If an arm of
 an architecture has fewer than 4 valid seeds, that architecture is not read and is reported as failed.
