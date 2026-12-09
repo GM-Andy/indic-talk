@@ -42,7 +42,8 @@ if a.cmd == "prep":
     from latentsync.utils.util import write_video
     vp = VideoProcessor(256, "cuda")
     si, sk = (int(x) for x in a.shard.split("/"))
-    tracks = np.load(a.tracks)
+    tz = [np.load(t) for t in a.tracks.split(",")]
+    tracks = {k: z for z in tz for k in z.files}
     todo = [u for j, u in enumerate(uid_list()) if j % sk == si]
     os.makedirs(a.crops, exist_ok=True)
     st = os.path.join(a.crops, f"_lsprep_{si}of{sk}.csv")
@@ -57,14 +58,14 @@ if a.cmd == "prep":
             continue
         src, dst = os.path.join(a.raw, f"{u}.mp4"), os.path.join(a.crops, f"{u}.mp4")
         try:
-            if not os.path.exists(src) or u not in tracks.files:
-                raise FileNotFoundError("no raw clip or track")
+            if not os.path.exists(src) or u not in tracks:
+                raise FileNotFoundError("no raw clip" if not os.path.exists(src) else "no track")
             h, wd = (int(v) for v in subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
                      "stream=height,width", "-of", "csv=p=0:s=x", src], capture_output=True, text=True).stdout.strip().split("x")[::-1])
             v = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", src, "-vf", "fps=25", "-f", "rawvideo", "-pix_fmt",
                                 "bgr24", "-"], capture_output=True).stdout
             fr = np.frombuffer(v, np.uint8).reshape(-1, h, wd, 3)
-            tr = tracks[u].astype(np.float32)
+            tr = tracks[u][u].astype(np.float32)
             sc = 1.0 if ((tr[:, 0] + tr[:, 2]).max() <= wd * 1.02 and (tr[:, 1] + tr[:, 3]).max() <= h * 1.02) else h / 720
             tr = tr * sc
             k = 5; pad_ = np.pad(tr, ((k // 2, k // 2), (0, 0)), mode="edge")

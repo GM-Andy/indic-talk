@@ -26,7 +26,7 @@ case "$MODE" in
   ls_prep)  # StableSyncNet arm (amendment 2): LatentSync-aligned 256 px clips for EN, JA arms + wave 2 eval
     export LD_PRELOAD=$WORK/mfa_env/lib/libstdc++.so.6 PATH=$WORK/envs/indicsync2/bin:$PATH TMPDIR=$WORK/tmp_lsprep_${SLURM_JOB_ID:-$$}
     mkdir -p "$TMPDIR"
-    "$PY" -u langpilot/ls_judge.py prep --utts "$SELD/utts.csv" --tracks "$SELD/tracks.npz" --raw "$LP/raw" \
+    "$PY" -u langpilot/ls_judge.py prep --utts "$SELD/utts.csv" --tracks "$LP/sel/tracks.npz,$SELD/tracks.npz" --raw "$LP/raw" \
       --crops "$LP/ls_crops" --uids "$ARMD/EN.txt,$ARMD/JA.txt,eval" --shard "$SHARD" --ls "$WORK/software/LatentSync" 2>&1 | tee "$OUT/lsprep.log"
     rc=${PIPESTATUS[0]}; cp "$LP"/ls_crops/_lsprep_*.csv "$OUT/" ;;
   ls_train)  # ARM=EN|JA SEED=k: LatentSync's own trainer from stable_syncnet.pt (hpc_next/15_ft_syncnet.sbatch)
@@ -38,9 +38,10 @@ case "$MODE" in
     RS=""; for r in ${RUNS//,/ }; do n=${r%%=*}; c=${r#*=}; [ "$c" = base ] || c=$LP/runs/$c/final.pt; RS="$RS,$n=$c"; done
     "$PY" -u langpilot/ls_judge.py eval --utts "$SELD/utts.csv" --crops "$LP/ls_crops" --runs "${RS#,}" \
       --out "$LP/scores/${OUTNAME:-scores_ls}.csv" --ls "$WORK/software/LatentSync" 2>&1 | tail -50 | tee "$OUT/eval.log"
-    rc=${PIPESTATUS[0]}; gzip -9c "$LP/scores/${OUTNAME:-scores_ls}.csv" > "$OUT/${OUTNAME:-scores_ls}.csv.gz" ;;
-  fetch)  # gzip a scores CSV into OUT so it fits under the queue's per-file limit (FILE=name in scores/)
-    gzip -9c "$LP/scores/$FILE" > "$OUT/$FILE.gz"; rc=$?; ls -la "$OUT" ;;
+    rc=${PIPESTATUS[0]}; cp "$LP/scores/${OUTNAME:-scores_ls}.csv" "$OUT/" ;;
+  fetch)  # split a scores CSV into parts under the queue's 5 MB file limit (FILE=name in scores/)
+    f=$LP/scores/$FILE; h=$(head -1 "$f"); tail -n +2 "$f" | split -l 40000 -d - "$OUT/${FILE%.csv}.part"
+    for p in "$OUT"/*.part*; do { echo "$h"; cat "$p"; } > "$p.csv"; rm "$p"; done; rc=0; ls -la "$OUT" ;;
   prep)
     "$PY" -u langpilot/prep.py "$SELD/utts.csv" "$SELD/tracks.npz" "$LP/raw" "$LP/crops" "$SHARD" "${NPROC:-8}" 2>&1 | tee "$OUT/prep.log"
     rc=${PIPESTATUS[0]}; cp "$LP"/crops/_prep_*.csv "$OUT/" ;;
