@@ -189,5 +189,68 @@
   "needs": [
    "/scratch/tanmay.mohan.ug24/indicsync_v2/software/agegender/model.safetensors"
   ]
+ },
+ {
+  "id": "dem-asb1",
+  "script": "hpc_next/42_demographics.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OUT_NAME": "dem_asb1",
+   "TABLE": "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/manifests/test_vb2_split_b1.csv",
+   "DATASET": "articsync_test_vb2_split_b1",
+   "PER_SPK": "0"
+  },
+  "cpus": 8,
+  "mem_gb": 16,
+  "hours": 6,
+  "priority": 300,
+  "gpu": "none",
+  "note": "data check: inferred gender/age/F0 ArticSync manifest test_vb2_split_b1",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/agegender/model.safetensors"
+  ]
+ },
+ {
+  "id": "dem-a6",
+  "script": "hpc_next/42_demographics.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OUT_NAME": "dem_a6",
+   "TABLE": "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/manifests/test_zeroshot_6lang.csv",
+   "DATASET": "articsync_test_zeroshot_6lang",
+   "PER_SPK": "0"
+  },
+  "cpus": 8,
+  "mem_gb": 16,
+  "hours": 4,
+  "priority": 300,
+  "gpu": "none",
+  "note": "data check: inferred gender/age/F0 ArticSync manifest test_zeroshot_6lang",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/agegender/model.safetensors"
+  ]
+ },
+ {
+  "id": "dem-atrain",
+  "script": "hpc_next/42_demographics.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OUT_NAME": "dem_atrain",
+   "TABLE": "/scratch/tanmay.mohan.ug24/indicsync_v2/articsync_v3/manifests/train_split_a.csv",
+   "DATASET": "articsync_train_split_a",
+   "PER_SPK": "2"
+  },
+  "cpus": 8,
+  "mem_gb": 16,
+  "hours": 6,
+  "priority": 300,
+  "gpu": "none",
+  "note": "data check: inferred gender/age/F0 ArticSync manifest train_split_a",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/agegender/model.safetensors"
+  ]
  }
 ]
