@@ -292,5 +292,93 @@
    "JUDGES": "wav2lip_expert"
   },
   "note": "exp 3: Wav2Lip expert rerun on its tight face box (MultiTalk HPC)"
+ },
+ {
+  "id": "audit-bil-s0",
+  "script": "hpc_next/40_audit_judges.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "SHARD": "0/4",
+   "OUT_NAME": "audit_bil_0of4",
+   "TABLE": "{code}/research/audit/tables/audit_bil.csv"
+  },
+  "gpu_gb": 14,
+  "cpus": 6,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 320,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/bil1_clips",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/bil2_clips"
+  ],
+  "note": "audit control 1: bilingual VB2 speakers (Split-A buckets 0/2), same person in en and another language"
+ },
+ {
+  "id": "audit-bil-s1",
+  "script": "hpc_next/40_audit_judges.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "SHARD": "1/4",
+   "OUT_NAME": "audit_bil_1of4",
+   "TABLE": "{code}/research/audit/tables/audit_bil.csv"
+  },
+  "gpu_gb": 14,
+  "cpus": 6,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 320,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/bil1_clips",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/bil2_clips"
+  ],
+  "note": "audit control 1: bilingual VB2 speakers (Split-A buckets 0/2), same person in en and another language"
+ },
+ {
+  "id": "audit-bil-s2",
+  "script": "hpc_next/40_audit_judges.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "SHARD": "2/4",
+   "OUT_NAME": "audit_bil_2of4",
+   "TABLE": "{code}/research/audit/tables/audit_bil.csv"
+  },
+  "gpu_gb": 14,
+  "cpus": 6,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 320,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/bil1_clips",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/bil2_clips"
+  ],
+  "note": "audit control 1: bilingual VB2 speakers (Split-A buckets 0/2), same person in en and another language"
+ },
+ {
+  "id": "audit-bil-s3",
+  "script": "hpc_next/40_audit_judges.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "SHARD": "3/4",
+   "OUT_NAME": "audit_bil_3of4",
+   "TABLE": "{code}/research/audit/tables/audit_bil.csv"
+  },
+  "gpu_gb": 14,
+  "cpus": 6,
+  "mem_gb": 32,
+  "hours": 3,
+  "priority": 320,
+  "gpu": "any",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/bil1_clips",
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/bil2_clips"
+  ],
+  "note": "audit control 1: bilingual VB2 speakers (Split-A buckets 0/2), same person in en and another language"
  }
 ]

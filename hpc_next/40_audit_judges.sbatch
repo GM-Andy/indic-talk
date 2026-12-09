@@ -3,7 +3,7 @@
 # offsets (0, +-1, +-3, +-5, +-10 frames), other-speaker and same-speaker audio.
 # Runs as a backlog task (hpcq worker, any GPU incl. H200) or as an sbatch job.
 # Env: TABLE (default research/audit/tables/audit_hpc.csv), SHARD i/k, LIMIT (clips per dataset x lang),
-#      JUDGES (comma list, default all), OUT_NAME. Resumable. ~20 s per clip [estimate].
+#      JUDGES (comma list, default all), SHIFTS (comma list), OUT_NAME. Resumable. ~20 s per clip [estimate].
 #SBATCH --job-name=audit_judges
 #SBATCH --account=general
 #SBATCH --qos=general
@@ -40,7 +40,7 @@ for f in syncnet_v2.model sfd_face.pth stable_syncnet.pt; do [ -s "$W/$f" ] || {
 OUT_NAME=${OUT_NAME:-audit_$(echo "${SHARD:-0/1}" | tr / of)}
 python "$CODE/research/audit/audit_judges.py" --table "$TABLE" --out "$OUT/$OUT_NAME.csv" \
     --sw "$SOFT" --w "$W" --jw "$JW" --hpcnext "$CODE/hpc_next" --shard "${SHARD:-0/1}" \
-    --limit "${LIMIT:-0}" ${JUDGES:+--judges "$JUDGES"}
+    --limit "${LIMIT:-0}" ${JUDGES:+--judges "$JUDGES"} ${SHIFTS:+--shifts "$SHIFTS"}
 rc=$?
 python - "$OUT/$OUT_NAME.csv" <<'PY'
 import sys, pandas as pd
