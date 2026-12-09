@@ -55,6 +55,10 @@ Korean and Chinese gaps moved almost as much as the Japanese one (D_ko 0.63, D_z
   speech, utterances until 3.5 H_i; fall-back >= 0.8 H_i): 59 of the 80 partners are unchanged and 21
   are new. Still one Chinese speaker per pair. If usable Chinese hours still fall short, H_i shrinks for
   all five arms, as the three-way matching rule says. The evaluation selection is unchanged.
+- As built (9 Dec, before training): 62 of 80 pairs keep H_i >= 60 s under three-way matching; every
+  arm holds 5.2 h (EN 2,125 clips, JA 2,580, ZH 2,159, MIXa 2,418, MIXb 2,287). That is less than the
+  pilot's 9.1 h, because usable Chinese speech per partner was the binding limit. Wave 2 clips
+  downloaded: 774 en, 772 ja, 482 ko, 696 zh (before the face check).
 
 ## Validity (checked before reading any contrast)
 A run is valid if its offset accuracy within 1 frame on wave 2 Korean clips is >= 0.40. If an arm of
