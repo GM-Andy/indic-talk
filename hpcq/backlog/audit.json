@@ -380,5 +380,73 @@
    "/scratch/tanmay.mohan.ug24/indicsync_v2/bil2_clips"
   ],
   "note": "audit control 1: bilingual VB2 speakers (Split-A buckets 0/2), same person in en and another language"
+ },
+ {
+  "id": "cov-tv",
+  "script": "hpc_next/41_clip_covariates.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "SHARD": "0/1",
+   "OUT_NAME": "cov_tv",
+   "TABLE": "{code}/research/audit/tables/audit_tv.csv"
+  },
+  "cpus": 4,
+  "mem_gb": 8,
+  "hours": 4,
+  "priority": 310,
+  "gpu": "none",
+  "note": "audit control 3: per-clip covariates (resolution, bitrate, SNR, face size, pose)"
+ },
+ {
+  "id": "cov-vb-s0",
+  "script": "hpc_next/41_clip_covariates.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "SHARD": "0/2",
+   "OUT_NAME": "cov_vb_s0",
+   "TABLE": "{code}/research/audit/tables/audit_vb.csv"
+  },
+  "cpus": 4,
+  "mem_gb": 8,
+  "hours": 4,
+  "priority": 310,
+  "gpu": "none",
+  "note": "audit control 3: per-clip covariates (resolution, bitrate, SNR, face size, pose)"
+ },
+ {
+  "id": "cov-vb-s1",
+  "script": "hpc_next/41_clip_covariates.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "SHARD": "1/2",
+   "OUT_NAME": "cov_vb_s1",
+   "TABLE": "{code}/research/audit/tables/audit_vb.csv"
+  },
+  "cpus": 4,
+  "mem_gb": 8,
+  "hours": 4,
+  "priority": 310,
+  "gpu": "none",
+  "note": "audit control 3: per-clip covariates (resolution, bitrate, SNR, face size, pose)"
+ },
+ {
+  "id": "cov-bil",
+  "script": "hpc_next/41_clip_covariates.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "SHARD": "0/1",
+   "OUT_NAME": "cov_bil",
+   "TABLE": "{code}/research/audit/tables/audit_bil.csv"
+  },
+  "cpus": 4,
+  "mem_gb": 8,
+  "hours": 4,
+  "priority": 310,
+  "gpu": "none",
+  "note": "audit control 3: per-clip covariates (resolution, bitrate, SNR, face size, pose)"
  }
 ]
