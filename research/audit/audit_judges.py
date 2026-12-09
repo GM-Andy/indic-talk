@@ -271,10 +271,59 @@ REG = {
     "avh_base_ja": lambda: J.AVHubertJudge("avh_base_ja", HF / "japanese-avhubert-base", "reazon", DEV),
     "avh_large_vsr": lambda: J.AVHubertJudge("avh_large_vsr", HF / "large_vox_433h", "meta", DEV),
 }
+# Pilot judges trained from scratch on one language (experiment 5, langpilot/): lp_<run name>, run dir
+# under $LP_RUNS. Crops follow langpilot/prep.py (square box crop, side max(w, h), 96 px, lower half),
+# here on the S3FD track instead of VoxBlink2's boxes.
+LP_RUNS = Path(os.environ.get("LP_RUNS", "/scratch/tanmay.mohan.ug24/indicsync_v2/langpilot/runs"))
+
+
+def load_lp(name):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "langpilot"))
+    from tfjudge import build
+    ck = torch.load(LP_RUNS / name[3:] / "model.pt", map_location=DEV)
+    m = build(ck["args"].get("arch", "syncnet"), ck["args"].get("head", "w2l")).to(DEV)
+    sd = ck["model"]; sd.setdefault("log_s", m.log_s.data); sd.setdefault("b", m.b.data)
+    m.load_state_dict(sd); m.eval()
+    return m
+
+
+def lp_crops(frames_bgr, fi, bi):
+    k = np.ones(5) / 5
+    sm = [np.convolve(np.pad(bi[:, j], 2, mode="edge"), k, "valid") for j in range(4)]
+    out = np.empty((len(fi), 48, 96, 3), np.uint8)
+    for i, f in enumerate(fi):
+        x0, y0, x1, y1 = (v[i] for v in sm)
+        s = max(int(round(max(x1 - x0, y1 - y0))), 8)
+        l, t = int(round((x0 + x1) / 2 - s / 2)), int(round((y0 + y1) / 2 - s / 2))
+        img = cv2.copyMakeBorder(frames_bgr[f], s, s, s, s, cv2.BORDER_CONSTANT)
+        out[i] = cv2.resize(img[t + s:t + 2 * s, l + s:l + 2 * s], (96, 96), interpolation=cv2.INTER_AREA)[48:]
+    return out
+
+
+_LPMEL = None
+
+
+def lp_score(m, frames, audio_i16):
+    global _LPMEL
+    import librosa
+    from sync import clip_curve
+    if _LPMEL is None:
+        _LPMEL = librosa.filters.mel(sr=16000, n_fft=800, n_mels=80, fmin=55, fmax=7600)
+    x = audio_i16.astype(np.float32) / 32768
+    D_ = librosa.stft(y=signal.lfilter([1, -0.97], [1], x), n_fft=800, hop_length=200, win_length=800)
+    S = 20 * np.log10(np.maximum(1e-5, _LPMEL @ np.abs(D_))) - 20
+    mel = np.clip(8 * ((S + 100) / 100) - 4, -4, 4).astype(np.float32)
+    with torch.no_grad():
+        d, _ = clip_curve(m, frames, mel, DEV)
+    if d is None:
+        return np.nan, np.nan, np.nan
+    return float(np.median(d) - d.min()), int(np.argmin(d)) - 15, float(d[15])
+
+
 NAMES = [j for j in (A.judges.split(",") if A.judges else REG)]
 M = {}
 for n in NAMES:
-    f = REG[n]
+    f = (lambda n=n: load_lp(n)) if n.startswith("lp_") else REG[n]
     if callable(f):
         t = time.time(); M[n] = f(); print(f"loaded {n} in {time.time() - t:.0f}s", flush=True)
 if "synchformer_full" in NAMES and "synchformer" not in M:
@@ -391,6 +440,8 @@ for k, r in enumerate(T.itertuples(), 1):
                     st[n] = stable_prep(M[n], crops)
                 elif n == "synchformer_full":
                     st[n] = M["synchformer"].prep_video([cv2.resize(f, (256, 256), interpolation=cv2.INTER_AREA) for f in fr])
+                elif n.startswith("lp_"):
+                    st[n] = st.get("_lp") if "_lp" in st else st.setdefault("_lp", lp_crops(fr, fi, bi))
                 elif n == "wav2lip_expert":
                     # Wav2Lip's expert was trained on tight S3FD face boxes (bottom padded 10 px). In our
                     # 224 crop (crop_scale 0.4) the face box spans rows 0-160 and columns 32-192.
@@ -409,6 +460,8 @@ for k, r in enumerate(T.itertuples(), 1):
                         sc, po, d0 = syncnet_score(S, wav); res = (sc, po, np.nan, np.nan, d0)
                     elif n == "stable_syncnet":
                         sc, po, d0 = stable_score(M[n], S, wav); res = (sc, po, np.nan, np.nan, d0)
+                    elif n.startswith("lp_"):
+                        sc, po, d0 = lp_score(M[n], S, wav); res = (sc, po, np.nan, np.nan, d0)
                     elif n.startswith("synchformer"):
                         jd = M["synchformer" if n == "synchformer_full" else n]
                         x = full_aud[(cond, s)] if n == "synchformer_full" else wav
