@@ -78,6 +78,11 @@ pipeline, after the main read, and analysed with the same bootstrap; reported as
 - Reported in any case: EN, MIXb, MIXa, JA as a dose-response on gap_ja (share of Japanese hours 0, 0.5,
   0.5, 1), per architecture.
 
+## Amendment 3 (9 Dec, after the amendment 2 controls were scored): stronger R1
+The preregistered R1 fine-tune (lr 1e-5) left Wav2Lip's expert unchanged: the EN-tuned and untuned
+experts have the same Japanese gap. R1 is rerun at lr 1e-4 (Wav2Lip's own training rate), all else
+equal, as runs r1c_{EN,JA}_s0..2. This rerun was chosen after seeing R1, so it is exploratory.
+
 ## Validity (checked before reading any contrast)
 A run is valid if its offset accuracy within 1 frame on wave 2 Korean clips is >= 0.40. If an arm of
 an architecture has fewer than 4 valid seeds, that architecture is not read and is reported as failed.
