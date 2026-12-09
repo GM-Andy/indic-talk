@@ -38,7 +38,8 @@ step() {  # step ARM
   case $1 in
     inputs|w2l|w2lgan) PY=$WORK/envs/indicsync2/bin/python ;;
     muse) PY=$WORK/envs/musetalk/bin/python ;;
-    ls) PY=$WORK/envs/latentsync_gen/bin/python ;;
+    ls) PY=$WORK/envs/latentsync_gen/bin/python
+        [ -s "$GEN_LS/LIBSTDCXX" ] && export LD_LIBRARY_PATH=$(cat "$GEN_LS/LIBSTDCXX")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH} ;;
   esac
   echo "== $1 $(date -u +%H:%M:%S)"
   "$PY" -u "$CODE/research/genrank/gen.py" "$1" "$DES" "$GR" "${SHARD:-0/1}" 2>&1 | grep --line-buffered -v -i -E "warn|it/s\]|s/it\]" | tail -n 40

@@ -66,7 +66,7 @@ pipi "numpy==1.23.5" diffusers==0.30.2 accelerate==0.28.0 transformers==4.39.2 h
   opencv-python-headless==4.9.0.80 pandas scipy tqdm requests || exit 1
 pipi mmengine==0.10.4 "mmcv==2.0.1" -f https://download.openmmlab.com/mmcv/dist/cu118/torch2.0/index.html || exit 1
 pipi --no-deps mmdet==3.1.0 mmpose==1.1.0 || exit 1
-pipi json_tricks munkres xtcocotools matplotlib pycocotools shapely terminaltables rich termcolor addict yapf || exit 1
+pipi "setuptools<70" json_tricks munkres xtcocotools matplotlib pycocotools shapely terminaltables rich termcolor addict yapf || exit 1
 "$MENV/bin/python" -c "import importlib.metadata as m; m.version('opencv-python')" >/dev/null 2>&1 && \
   uv pip uninstall -q --python "$MENV/bin/python" opencv-python
 # something above pulls numpy 2; pin it last (mmcv 2.0.1 and opencv 4.9 are built against numpy 1)
@@ -90,6 +90,18 @@ if [ ! -f "$G/READY" ]; then
   uv pip install -q --python "$GENV/bin/python" --reinstall-package numpy --reinstall-package scikit-image \
     "numpy==1.26.4" "scikit-image==0.22.0"
   "$GENV/bin/python" -c "import numpy, skimage; print('numpy', numpy.__version__, 'skimage', skimage.__version__)"
+  # insightface's cython extension in this venv needs GLIBCXX_3.4.32 (newer than the system libstdc++):
+  # find a conda-built libstdc++ on scratch that has it and record its directory for the jobs
+  if ! strings /lib64/libstdc++.so.6 | grep -q GLIBCXX_3.4.32; then
+    for L in $(find $WORK/envs $WORK/software $WORK/mfa_env /scratch/$USER/micromamba* -maxdepth 4 -name 'libstdc++.so.6' 2>/dev/null); do
+      strings "$L" | grep -q GLIBCXX_3.4.32 && { dirname "$L" > "$G/LIBSTDCXX"; break; }
+    done
+    if [ ! -s "$G/LIBSTDCXX" ]; then
+      echo "no libstdc++ with GLIBCXX_3.4.32 found; rebuilding insightface with the system compiler"
+      uv pip install -q --python "$GENV/bin/python" --no-cache --reinstall-package insightface --no-binary insightface insightface==0.7.3
+    fi
+  fi
+  [ -s "$G/LIBSTDCXX" ] && export LD_LIBRARY_PATH=$(cat "$G/LIBSTDCXX")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH} && echo "libstdc++ from $(cat "$G/LIBSTDCXX")"
   (cd "$G" && "$GENV/bin/python" -c "
 from insightface.app import FaceAnalysis
 app = FaceAnalysis(allowed_modules=['detection', 'landmark_2d_106'], root='checkpoints/auxiliary', providers=['CPUExecutionProvider'])
