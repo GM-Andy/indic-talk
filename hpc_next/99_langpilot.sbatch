@@ -21,6 +21,8 @@ PY="$WORK/envs/indicsync2/bin/python"
 LP=$WORK/langpilot; OUT=${OUT:-/tmp}; SELD=$LP/${SEL:-sel}; ARMD=$LP/${ARMS_DIR:-arms}; mkdir -p "$OUT" "$LP/crops" "$LP/arms" "$LP/runs" "$LP/scores"
 t0=$(date +%s)
 case "$MODE" in
+  fetch)  # gzip a scores CSV into OUT so it fits under the queue's per-file limit (FILE=name in scores/)
+    gzip -9c "$LP/scores/$FILE" > "$OUT/$FILE.gz"; rc=$?; ls -la "$OUT" ;;
   prep)
     "$PY" -u langpilot/prep.py "$SELD/utts.csv" "$SELD/tracks.npz" "$LP/raw" "$LP/crops" "$SHARD" "${NPROC:-8}" 2>&1 | tee "$OUT/prep.log"
     rc=${PIPESTATUS[0]}; cp "$LP"/crops/_prep_*.csv "$OUT/" ;;
