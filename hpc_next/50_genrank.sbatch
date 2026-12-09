@@ -19,6 +19,7 @@
 #SBATCH --output=slurm-%x-%j.log
 set -uo pipefail
 CODE=${HPCQ_CODE:-$(cd "$(dirname "$0")/.." && pwd)}
+export HPCQ_CODE=$CODE
 export WORK=${WORK:-/scratch/$USER/indicsync_v2}
 export PATH=$WORK/bin:$PATH CLIPS_ROOT=$WORK
 export HF_HOME=$WORK/cache/huggingface XDG_CACHE_HOME=$WORK/cache/xdg MPLCONFIGDIR=$WORK/cache/mpl TORCH_HOME=$WORK/cache/torch
@@ -45,7 +46,12 @@ step() {  # step ARM
   "$PY" -u "$CODE/research/genrank/gen.py" "$1" "$DES" "$GR" "${SHARD:-0/1}" 2>&1 | grep --line-buffered -v -i -E "warn|it/s\]|s/it\]" | tail -n 40
   cat "$GR"/logs/"$1"_*.csv > "$OUT/genlog_$1_$(echo ${SHARD:-0/1} | tr / of).csv" 2>/dev/null
 }
-case ${MODE:?} in
+# MODE=a,b,c runs each mode in order in this job (e.g. gens,table,judges,articsync)
+if [[ ${MODE:?} == *,* ]]; then
+  for m in ${MODE//,/ }; do MODE=$m bash "$0" || echo "mode $m failed"; done
+  exit 0
+fi
+case $MODE in
   gens) A_=${ARMS:-w2l,w2lgan,muse,ls}; for a in ${A_//,/ }; do step $a; done ;;
   table)
     "$WORK/envs/indicsync2/bin/python" - "$DES" "$GR" <<'PY'
