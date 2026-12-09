@@ -31,7 +31,7 @@ def _res(c, n):
 
 
 class SyncNet(nn.Module):
-    def __init__(self, head="w2l"):
+    def __init__(self, head="w2l", exact=False):
         super().__init__()
         # head "w2l": Wav2Lip's BCE on the cosine itself. head "logit": BCE on s * cos + b with a learnable
         # scale s (init 10) and bias b (init -5), as in contrastive sync judges.
@@ -46,8 +46,12 @@ class SyncNet(nn.Module):
             Conv(32, 64, 5, (1, 2), 1), *_res(64, 2),
             Conv(64, 128, 3, 2, 1), *_res(128, 3),
             Conv(128, 256, 3, 2, 1), *_res(256, 2),
-            Conv(256, 512, 3, 2, 1), *_res(512, 1),
-            Conv(512, 512, 3, 2, 1), Conv(512, 512, 3, 1, 1), Conv(512, 512, 1, 1, 0),
+            # exact=False (the pilot's "sn" judge) differs from Wav2Lip's SyncNet_color in two places, found on
+            # 9 Dec when loading the released expert: one 512-channel residual block instead of two, and
+            # padding 1 instead of 0 in the second-last 3x3 conv (adaptive pooling then gives 1x1).
+            # exact=True ("w2l" arch) is Wav2Lip's network layer for layer, so its released weights load.
+            Conv(256, 512, 3, 2, 1), *_res(512, 2 if exact else 1),
+            Conv(512, 512, 3, 2, 1), Conv(512, 512, 3, 1, 0 if exact else 1), Conv(512, 512, 1, 1, 0),
             nn.AdaptiveAvgPool2d(1))
         self.audio = nn.Sequential(
             Conv(1, 32, 3, 1, 1), *_res(32, 2),

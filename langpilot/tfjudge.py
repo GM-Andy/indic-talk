@@ -71,4 +71,4 @@ def build(arch, head):
     if arch in ("tf", "tf2"):
         return TfJudge(head, full_map=arch == "tf2")
     from sync import SyncNet
-    return SyncNet(head)
+    return SyncNet(head, exact=arch == "w2l")

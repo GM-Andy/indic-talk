@@ -19,7 +19,7 @@ ap.add_argument("--out", required=True); ap.add_argument("--seed", type=int, def
 ap.add_argument("--steps", type=int, default=40000); ap.add_argument("--bs", type=int, default=256)
 ap.add_argument("--lr", type=float, default=1e-4); ap.add_argument("--val_list", default="")
 ap.add_argument("--val_every", type=int, default=2000); ap.add_argument("--compile", type=int, default=1)
-ap.add_argument("--arch", default="syncnet", choices=["syncnet", "tf", "tf2"])
+ap.add_argument("--arch", default="syncnet", choices=["syncnet", "w2l", "tf", "tf2"])
 ap.add_argument("--warmup", type=int, default=0)
 ap.add_argument("--init", default="", help="checkpoint to start from: our model.pt, or Wav2Lip's lipsync_expert.pth")
 ap.add_argument("--train_part", default="all", choices=["all", "audio", "video"], help="fine-tune one tower only")
