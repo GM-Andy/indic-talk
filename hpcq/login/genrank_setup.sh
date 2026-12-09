@@ -17,11 +17,11 @@ get() {  # get URL DEST
   curl -sSfL --retry 3 -o "$2.tmp" "$1" && mv "$2.tmp" "$2" || { echo "FAIL download $1"; return 1; }
 }
 
-echo "== probe"
+if [ -n "${SKIP_PROBE:-}" ]; then :; else echo "== probe"
 df -h /scratch | tail -1
 ls -d $WORK/vb2/clips_flat && ls $WORK/vb2/clips_flat | wc -l
 ls $WORK/articsync_v3/checkpoints 2>/dev/null | grep -E "^BiEncoder-1D_s[0-9].pt" ; ls $WORK/langpilot/runs 2>/dev/null | head -30
-ls $WORK/software/judges 2>/dev/null | head; ls $WORK/software/LatentSync_gen/READY 2>/dev/null
+ls $WORK/software/judges 2>/dev/null | head; fi
 
 echo "== Wav2Lip"
 W=$S/Wav2Lip
@@ -67,9 +67,11 @@ pipi "numpy==1.23.5" diffusers==0.30.2 accelerate==0.28.0 transformers==4.39.2 h
 pipi mmengine==0.10.4 "mmcv==2.0.1" -f https://download.openmmlab.com/mmcv/dist/cu118/torch2.0/index.html || exit 1
 pipi --no-deps mmdet==3.1.0 mmpose==1.1.0 || exit 1
 pipi json_tricks munkres xtcocotools matplotlib pycocotools shapely terminaltables rich termcolor addict yapf || exit 1
-pipi "numpy==1.23.5" opencv-python-headless==4.9.0.80
 "$MENV/bin/python" -c "import importlib.metadata as m; m.version('opencv-python')" >/dev/null 2>&1 && \
-  uv pip uninstall -q --python "$MENV/bin/python" opencv-python && pipi --reinstall opencv-python-headless==4.9.0.80
+  uv pip uninstall -q --python "$MENV/bin/python" opencv-python
+# something above pulls numpy 2; pin it last (mmcv 2.0.1 and opencv 4.9 are built against numpy 1)
+pipi --reinstall-package numpy --reinstall-package opencv-python-headless "numpy==1.23.5" opencv-python-headless==4.9.0.80
+"$MENV/bin/python" -c "import numpy, cv2; print('numpy', numpy.__version__, 'cv2', cv2.__version__)"
 (cd "$M" && CUDA_VISIBLE_DEVICES="" "$MENV/bin/python" -c "
 import torch, mmcv, mmpose, mmdet, diffusers, transformers
 print('torch', torch.__version__, 'cuda build', torch.version.cuda, 'mmcv', mmcv.__version__, 'mmpose', mmpose.__version__)
@@ -81,6 +83,19 @@ print('imports ok')
 ") && date > "$M/READY" && echo "MuseTalk READY"
 
 echo "== LatentSync 1.6"
-if [ -f "$WORK/software/LatentSync_gen/READY" ]; then echo "LatentSync READY (existing)"
-else bash "$(dirname "$0")/crossdub_setup.sh"; fi
+GENV=$WORK/envs/latentsync_gen G=$WORK/software/LatentSync_gen
+if [ ! -f "$G/READY" ]; then
+  [ -x "$GENV/bin/python" ] || bash "$(dirname "$0")/crossdub_setup.sh"
+  # skimage in that venv was built against numpy 2 while LatentSync pins numpy 1.26.4: reinstall both from wheels
+  uv pip install -q --python "$GENV/bin/python" --reinstall-package numpy --reinstall-package scikit-image \
+    "numpy==1.26.4" "scikit-image==0.22.0"
+  "$GENV/bin/python" -c "import numpy, skimage; print('numpy', numpy.__version__, 'skimage', skimage.__version__)"
+  (cd "$G" && "$GENV/bin/python" -c "
+from insightface.app import FaceAnalysis
+app = FaceAnalysis(allowed_modules=['detection', 'landmark_2d_106'], root='checkpoints/auxiliary', providers=['CPUExecutionProvider'])
+app.prepare(ctx_id=-1, det_size=(512, 512))
+import diffusers, DeepCache, decord, mediapipe, torch
+print('LatentSync imports ok; torch', torch.__version__)
+") && date > "$G/READY" && echo "LatentSync READY"
+else echo "LatentSync READY (existing)"; fi
 ls -la $S/*/READY $WORK/software/LatentSync_gen/READY 2>&1
