@@ -59,7 +59,7 @@ clip whose start time does not match the face track.
   9.1 h (EN 3,636 clips, JA 4,350, MIXa 4,070, MIXb 3,916). Evaluation: about 400 clips per language.
 
 ## Model and training (identical for every arm and seed)
-Wav2Lip's colour SyncNet (5 frames of the lower half face vs 16 mel frames, 14.1 M parameters), from
+A network adapted from Wav2Lip's colour SyncNet (5 frames of the lower half face vs 16 mel frames, 14.1 M parameters; see the correction at the end), from
 scratch, BCE on cosine similarity. Positives: aligned windows; negatives: the video window moved by 2 to 15
 frames within the clip. Adam, lr 1e-4, batch 256, bf16, fixed step budget, last checkpoint evaluated.
 Seeds 0, 1, 2 in every arm (init and batch order; the data are identical across seeds).
@@ -133,3 +133,8 @@ and reassess.
 ## Known limits
 One architecture in the pilot. 360p sources. Whisper language labels are VoxBlink2's own. Japanese speaker
 count (about 150) limits the arm size; we cannot grow it without touching held-out speakers.
+
+## Correction (9 Dec)
+The network is adapted from Wav2Lip's colour SyncNet, not identical to it: one 512-channel residual block
+instead of two in the face tower, and padding 1 in the second-last 3x3 convolution, with adaptive pooling
+at the end. Found when loading Wav2Lip's released expert. Results are unaffected; the description is fixed.

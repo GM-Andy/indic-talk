@@ -33,7 +33,7 @@ Korean and Chinese gaps moved almost as much as the Japanese one (D_ko 0.63, D_z
   with all judges, at the end.
 
 ## Judges
-- sn: the pilot's SyncNet (Wav2Lip colour SyncNet, 5 frames), multi-way matching head, batch 128,
+- sn: the pilot's SyncNet (adapted from Wav2Lip's colour SyncNet, 5 frames; see PREREG.md, correction), multi-way matching head, batch 128,
   30,000 steps, lr 1e-4 (pilot amendment 2).
 - tf: a transformer judge with a 16-frame (0.64 s) window (`tfjudge.py`): per-frame CNN and 1-D mel CNN,
   4 transformer layers per stream, width 256, 7.1M parameters, the same multi-way matching loss and
@@ -65,7 +65,8 @@ Added as further controls. Scored on wave 2 with the same
 pipeline, after the main read, and analysed with the same bootstrap; reported as their own family
 (Holm within it), not folded into H1 or H3.
 - R1, released judges fine-tuned (does the cause reach the judges we audit?). Start from Wav2Lip's
-  released SyncNet expert (`lipsync_expert.pth`; the same network as our sn judge) and fine-tune it with
+  released SyncNet expert (`lipsync_expert.pth`; loaded into the exact network, `--arch w2l`, which has one
+  more residual block than our sn judge) and fine-tune it with
   its own loss (BCE on the cosine) on the EN arm or the JA arm: 10,000 steps, lr 1e-5, batch 128, seeds 0
   to 2. Contrast D_R1 = gap_ja(JA-tuned) - gap_ja(EN-tuned); the untuned expert is also scored. The same
   design for LatentSync's StableSyncNet (released checkpoint, its own training code, 3,000 steps, batch 64)
