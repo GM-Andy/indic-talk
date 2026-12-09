@@ -45,7 +45,7 @@ step() {  # step ARM
   cat "$GR"/logs/"$1"_*.csv > "$OUT/genlog_$1_$(echo ${SHARD:-0/1} | tr / of).csv" 2>/dev/null
 }
 case ${MODE:?} in
-  gens) for a in ${ARMS:-w2l w2lgan muse ls}; do step $a; done ;;
+  gens) A_=${ARMS:-w2l,w2lgan,muse,ls}; for a in ${A_//,/ }; do step $a; done ;;
   table)
     "$WORK/envs/indicsync2/bin/python" - "$DES" "$GR" <<'PY'
 import sys, pandas as pd
