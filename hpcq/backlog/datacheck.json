@@ -1,0 +1,193 @@
+[
+ {
+  "id": "dem-vb",
+  "script": "hpc_next/42_demographics.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OUT_NAME": "dem_vb",
+   "TABLE": "{code}/research/audit/tables/audit_vb.csv"
+  },
+  "cpus": 8,
+  "mem_gb": 16,
+  "hours": 6,
+  "priority": 300,
+  "gpu": "none",
+  "note": "data check: inferred gender/age/F0 VB2 Split A audit clips",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/agegender/model.safetensors"
+  ]
+ },
+ {
+  "id": "dem-tv",
+  "script": "hpc_next/42_demographics.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OUT_NAME": "dem_tv",
+   "TABLE": "{code}/research/audit/tables/audit_tv.csv"
+  },
+  "cpus": 8,
+  "mem_gb": 16,
+  "hours": 6,
+  "priority": 300,
+  "gpu": "none",
+  "note": "data check: inferred gender/age/F0 TalkVid audit clips",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/agegender/model.safetensors"
+  ]
+ },
+ {
+  "id": "dem-bil",
+  "script": "hpc_next/42_demographics.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OUT_NAME": "dem_bil",
+   "TABLE": "{code}/research/audit/tables/audit_bil.csv"
+  },
+  "cpus": 8,
+  "mem_gb": 16,
+  "hours": 6,
+  "priority": 300,
+  "gpu": "none",
+  "note": "data check: inferred gender/age/F0 bilingual clips",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/agegender/model.safetensors"
+  ]
+ },
+ {
+  "id": "dem-mt",
+  "script": "hpc_next/42_demographics.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OUT_NAME": "dem_mt",
+   "TABLE": "{code}/research/audit/tables/audit_mt_hpc.csv"
+  },
+  "cpus": 8,
+  "mem_gb": 16,
+  "hours": 6,
+  "priority": 300,
+  "gpu": "none",
+  "note": "data check: inferred gender/age/F0 MultiTalk HPC sample",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/agegender/model.safetensors"
+  ]
+ },
+ {
+  "id": "dem-lp-train",
+  "script": "hpc_next/42_demographics.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OUT_NAME": "dem_lp_train",
+   "LP_UTTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/langpilot/sel/utts.csv",
+   "LP_RAW": "/scratch/tanmay.mohan.ug24/indicsync_v2/langpilot/raw",
+   "LP_ROLE": "train",
+   "PER_SPK": "3",
+   "DATASET": "lp_pilot"
+  },
+  "cpus": 8,
+  "mem_gb": 16,
+  "hours": 6,
+  "priority": 300,
+  "gpu": "none",
+  "note": "data check: inferred gender/age/F0 trainlang en/ja training speakers",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/agegender/model.safetensors"
+  ]
+ },
+ {
+  "id": "dem-lp-dev",
+  "script": "hpc_next/42_demographics.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OUT_NAME": "dem_lp_dev",
+   "LP_UTTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/langpilot/sel/utts.csv",
+   "LP_RAW": "/scratch/tanmay.mohan.ug24/indicsync_v2/langpilot/raw",
+   "LP_ROLE": "eval",
+   "PER_SPK": "2",
+   "DATASET": "lp_pilot"
+  },
+  "cpus": 8,
+  "mem_gb": 16,
+  "hours": 6,
+  "priority": 300,
+  "gpu": "none",
+  "note": "data check: inferred gender/age/F0 trainlang dev speakers",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/agegender/model.safetensors"
+  ]
+ },
+ {
+  "id": "dem-lp-zh",
+  "script": "hpc_next/42_demographics.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OUT_NAME": "dem_lp_zh",
+   "LP_UTTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/langpilot/sel_c/utts.csv",
+   "LP_RAW": "/scratch/tanmay.mohan.ug24/indicsync_v2/langpilot/raw",
+   "LP_ROLE": "train",
+   "PER_SPK": "3",
+   "DATASET": "lp_confirm"
+  },
+  "cpus": 8,
+  "mem_gb": 16,
+  "hours": 6,
+  "priority": 300,
+  "gpu": "none",
+  "note": "data check: inferred gender/age/F0 trainlang zh training speakers",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/agegender/model.safetensors"
+  ]
+ },
+ {
+  "id": "dem-lp-w2-0",
+  "script": "hpc_next/42_demographics.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OUT_NAME": "dem_lp_w2_0",
+   "LP_UTTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/langpilot/sel_c/utts.csv",
+   "LP_RAW": "/scratch/tanmay.mohan.ug24/indicsync_v2/langpilot/raw",
+   "LP_ROLE": "eval",
+   "SHARD": "0/2",
+   "DATASET": "lp_confirm"
+  },
+  "cpus": 8,
+  "mem_gb": 16,
+  "hours": 8,
+  "priority": 300,
+  "gpu": "none",
+  "note": "data check: inferred gender/age/F0 wave 2 eval",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/agegender/model.safetensors"
+  ]
+ },
+ {
+  "id": "dem-lp-w2-1",
+  "script": "hpc_next/42_demographics.sbatch",
+  "args": [],
+  "env": {
+   "OUT": "{out}",
+   "OUT_NAME": "dem_lp_w2_1",
+   "LP_UTTS": "/scratch/tanmay.mohan.ug24/indicsync_v2/langpilot/sel_c/utts.csv",
+   "LP_RAW": "/scratch/tanmay.mohan.ug24/indicsync_v2/langpilot/raw",
+   "LP_ROLE": "eval",
+   "SHARD": "1/2",
+   "DATASET": "lp_confirm"
+  },
+  "cpus": 8,
+  "mem_gb": 16,
+  "hours": 8,
+  "priority": 300,
+  "gpu": "none",
+  "note": "data check: inferred gender/age/F0 wave 2 eval",
+  "needs": [
+   "/scratch/tanmay.mohan.ug24/indicsync_v2/software/agegender/model.safetensors"
+  ]
+ }
+]
