@@ -84,6 +84,7 @@ print('imports ok')
 
 echo "== LatentSync 1.6"
 GENV=$WORK/envs/latentsync_gen G=$WORK/software/LatentSync_gen
+"$GENV/bin/python" -c "import pandas" 2>/dev/null || uv pip install -q --python "$GENV/bin/python" "pandas<2.3" && echo "pandas in LatentSync venv"
 if [ ! -f "$G/READY" ]; then
   [ -x "$GENV/bin/python" ] || bash "$(dirname "$0")/crossdub_setup.sh"
   # skimage in that venv was built against numpy 2 while LatentSync pins numpy 1.26.4: reinstall both from wheels
