@@ -45,6 +45,9 @@ def all_stats(w):
         g[group(r)].append(s)
     gm = {k: {m: float(np.mean([s[m] for s in v])) for m in v[0]} for k, v in g.items()}
     G = lambda k: gm[k]["gap_ja"]
+    if "r1c_EN" in gm:   # amendment 3 (exploratory): R1 rerun at lr 1e-4
+        return per, gm, {"R1c:D": G("r1c_JA") - G("r1c_EN"), "R1c:EN_vs_base": G("r1c_EN") - G("r1_base"),
+                         "R1c:JA_vs_base": G("r1c_JA") - G("r1_base")}
     con = {"R1:D": G("r1_JA") - G("r1_EN"), "R2:full": G("r2_full") - G("r2_ctrl"),
            "R2:audio": G("r2_audio") - G("r2_ctrl"), "R2:video": G("r2_video") - G("r2_ctrl"),
            "R1:EN_vs_base": G("r1_EN") - G("r1_base"), "R2:ctrl_vs_start": G("r2_ctrl") - G("sn_EN")}
@@ -67,13 +70,14 @@ for _ in range(a.reps):
             bgm[(k, m)].append(v)
 ci = lambda xs: [float(np.percentile(xs, 2.5)), float(np.percentile(xs, 97.5))]
 pval = lambda xs: float(min(1.0, 2 * min(np.mean(np.array(xs) <= 0), np.mean(np.array(xs) >= 0))))
-fam = ["R1:D", "R2:full", "R2:audio", "R2:video"]
+fam = [k for k in ["R1:D", "R2:full", "R2:audio", "R2:video", "R1c:D"] if k in con]
 ps = sorted((pval(bcon[k]), k) for k in fam); padj, mx = {}, 0.0
 for i, (p, k) in enumerate(ps):
     mx = max(mx, min(1.0, (len(ps) - i) * p)); padj[k] = mx
-pairs = {"R1:D": ("r1_JA", "r1_EN"), "R2:full": ("r2_full", "r2_ctrl"), "R2:audio": ("r2_audio", "r2_ctrl"),
+pairs = {"R1c:D": ("r1c_JA", "r1c_EN"), "R1:D": ("r1_JA", "r1_EN"), "R2:full": ("r2_full", "r2_ctrl"), "R2:audio": ("r2_audio", "r2_ctrl"),
          "R2:video": ("r2_video", "r2_ctrl")}
-seed = {k: [per[f"{x}_s{s}"]["gap_ja"] - per[f"{y}_s{s}"]["gap_ja"] for s in range(3)] for k, (x, y) in pairs.items()}
+seed = {k: [per[f"{x}_s{s}"]["gap_ja"] - per[f"{y}_s{s}"]["gap_ja"] for s in range(3)] for k, (x, y) in pairs.items()
+        if k in con}
 res = dict(contrasts={k: dict(est=float(v), ci95=ci(bcon[k]), p_boot=pval(bcon[k]), p_holm=padj.get(k),
                               seed_pairs=seed.get(k)) for k, v in con.items()},
            groups={k: {m: dict(est=v, ci95=ci(bgm[(k, m)])) for m, v in ms.items()} for k, ms in gm.items()},
