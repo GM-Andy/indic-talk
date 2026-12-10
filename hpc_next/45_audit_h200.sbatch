@@ -22,7 +22,7 @@ if [ -n "${CUT_SEL:-}" ]; then
   mkdir -p "$WORK/datacheck/clips_$NAME"
   "$WORK/envs/indicsync2/bin/python" -u "$CODE/research/datacheck/cut_vb2.py" "$WORK/langpilot/$CUT_SEL/utts.csv" \
     "$WORK/langpilot/$CUT_SEL/tracks.npz" "${CUT_RAW:-$WORK/langpilot/raw}" "$WORK/datacheck/clips_$NAME" "$TABLE" \
-    "${DATASET:?}" --role "${CUT_ROLE:-eval}" --shard 0/1 --nproc 30 --ref_h "${CUT_REF_H:-0}" | tail -5
+    "${DATASET:?}" --role "${CUT_ROLE:-eval}" --shard 0/1 --nproc ${NPROC:-14} --ref_h "${CUT_REF_H:-0}" | tail -5
   cp "$WORK/datacheck/clips_$NAME/_cut_0of1.csv" "$HO/cut_$NAME.csv"
 elif [ -n "${UTTS:-}" ]; then
   export TABLE=$WORK/datacheck/table_$NAME.csv
