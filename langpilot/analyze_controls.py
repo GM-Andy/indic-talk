@@ -12,6 +12,7 @@ a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
 df = pd.read_csv(a.scores)
 df = df[df.ok == 1].copy()
+df = df[df.uid.map(df.groupby("uid").run.nunique()) == df.run.nunique()]   # clips scored by every run
 langs = ["en", "ja", "ko", "zh"]
 runs = sorted(df.run.unique())
 spk_by_lang = {L: np.array(sorted(df[df.lang == L].spk.unique())) for L in langs}
@@ -45,6 +46,9 @@ def all_stats(w):
         g[group(r)].append(s)
     gm = {k: {m: float(np.mean([s[m] for s in v])) for m in v[0]} for k, v in g.items()}
     G = lambda k: gm[k]["gap_ja"]
+    if "ls_EN" in gm:    # amendment 2, R1 for LatentSync's StableSyncNet
+        return per, gm, {"LS:D": G("ls_JA") - G("ls_EN"), "LS:EN_vs_base": G("ls_EN") - G("ls_base"),
+                         "LS:JA_vs_base": G("ls_JA") - G("ls_base")}
     if "r1c_EN" in gm:   # amendment 3 (exploratory): R1 rerun at lr 1e-4
         return per, gm, {"R1c:D": G("r1c_JA") - G("r1c_EN"), "R1c:EN_vs_base": G("r1c_EN") - G("r1_base"),
                          "R1c:JA_vs_base": G("r1c_JA") - G("r1_base")}
@@ -70,11 +74,11 @@ for _ in range(a.reps):
             bgm[(k, m)].append(v)
 ci = lambda xs: [float(np.percentile(xs, 2.5)), float(np.percentile(xs, 97.5))]
 pval = lambda xs: float(min(1.0, 2 * min(np.mean(np.array(xs) <= 0), np.mean(np.array(xs) >= 0))))
-fam = [k for k in ["R1:D", "R2:full", "R2:audio", "R2:video", "R1c:D"] if k in con]
+fam = [k for k in ["R1:D", "R2:full", "R2:audio", "R2:video", "R1c:D", "LS:D"] if k in con]
 ps = sorted((pval(bcon[k]), k) for k in fam); padj, mx = {}, 0.0
 for i, (p, k) in enumerate(ps):
     mx = max(mx, min(1.0, (len(ps) - i) * p)); padj[k] = mx
-pairs = {"R1c:D": ("r1c_JA", "r1c_EN"), "R1:D": ("r1_JA", "r1_EN"), "R2:full": ("r2_full", "r2_ctrl"), "R2:audio": ("r2_audio", "r2_ctrl"),
+pairs = {"LS:D": ("ls_JA", "ls_EN"), "R1c:D": ("r1c_JA", "r1c_EN"), "R1:D": ("r1_JA", "r1_EN"), "R2:full": ("r2_full", "r2_ctrl"), "R2:audio": ("r2_audio", "r2_ctrl"),
          "R2:video": ("r2_video", "r2_ctrl")}
 seed = {k: [per[f"{x}_s{s}"]["gap_ja"] - per[f"{y}_s{s}"]["gap_ja"] for s in range(3)] for k, (x, y) in pairs.items()
         if k in con}
