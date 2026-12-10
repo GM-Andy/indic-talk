@@ -57,6 +57,8 @@ def one(r):
     x1, y1 = (fr[:, 0] + fr[:, 2]).max(), (fr[:, 1] + fr[:, 3]).max()
     q = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
                         "-of", "csv=p=0", src], capture_output=True, text=True).stdout.strip().split(",")
+    if len(q) != 2 or not q[0].isdigit():
+        return dict(uid=uid, ok=0, error="unreadable raw clip")
     w, h = int(q[0]), int(q[1])
     sc = h / A.ref_h if A.ref_h else 1.0 if (h >= 720 or (x1 <= w * 1.02 and y1 <= h * 1.02)) else h / 720
     x0, y0, x1, y1 = x0 * sc, y0 * sc, x1 * sc, y1 * sc
