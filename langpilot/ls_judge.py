@@ -144,18 +144,22 @@ else:  # eval
                 raise ValueError("too short")
             vin = [torch.stack([rearrange(pix[i:i + NF], "f c h w -> (f c) h w") for i in range(c, min(c + 16, i1))]).half().cuda()
                    for c in range(i0, i1, 16)]
-            ain = [torch.from_numpy(np.stack([mel[:, max(0, min(int(MEL * (i + d) / FPS), Tm - MELW)):][:, :MELW]
-                   for i in range(i0, i1)])).unsqueeze(1).half().cuda() for d in range(-VS, VS + 1)]
+            # one audio window per distinct start frame (i + d), encoded once and reused for every shift
+            st = np.arange(i0 - VS, i1 + VS)
+            idx = np.array([max(0, min(int(MEL * q / FPS), Tm - MELW)) for q in st])
+            aw = torch.from_numpy(np.stack([mel[:, j:j + MELW] for j in idx])).unsqueeze(1).half().cuda()
             for name, net in nets.items():
                 with torch.no_grad():
                     ve = torch.cat([emb(net.visual_encoder, v) for v in vin])
-                    ds = np.array([(1 - (ve * emb(net.audio_encoder, aw)).sum(1)).mean().item() for aw in ain])
+                    ae = torch.cat([emb(net.audio_encoder, aw[b:b + 512]) for b in range(0, len(aw), 512)])
+                    n = ve.shape[0]
+                    ds = np.array([(1 - (ve * ae[d:d + n]).sum(1)).mean().item() for d in range(2 * VS + 1)])
                 kk = int(ds.argmin())
                 rows.append([name, u, m["spk"], m["lang"], 1, i1 - i0, f"{np.median(ds) - ds.min():.6g}", VS - kk])
         except Exception as e:
             rows += [[name, u, m["spk"], m["lang"], 0, 0, "", ""] for name in nets]
             print(u, type(e).__name__, str(e)[:100], flush=True)
-        if (j + 1) % 200 == 0:
+        if (j + 1) % 100 == 0:
             print(j + 1, "clips scored", flush=True)
     with open(a.out, "w", newline="") as f:
         w = csv.writer(f); w.writerow(["run", "uid", "spk", "lang", "ok", "n_windows", "conf", "offset"]); w.writerows(rows)

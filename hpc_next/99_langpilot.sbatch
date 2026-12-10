@@ -37,7 +37,7 @@ case "$MODE" in
   ls_eval)  # RUNS=name=ckpt,... (ckpt base = released): wave 2 scores
     RS=""; for r in ${RUNS//,/ }; do n=${r%%=*}; c=${r#*=}; [ "$c" = base ] || c=$LP/runs/$c/final.pt; RS="$RS,$n=$c"; done
     "$PY" -u langpilot/ls_judge.py eval --utts "$SELD/utts.csv" --crops "$LP/ls_crops" --runs "${RS#,}" \
-      --out "$LP/scores/${OUTNAME:-scores_ls}.csv" --ls "$WORK/software/LatentSync" 2>&1 | tail -50 | tee "$OUT/eval.log"
+      --out "$LP/scores/${OUTNAME:-scores_ls}.csv" --ls "$WORK/software/LatentSync" 2>&1 | grep --line-buffered -v -iE "onnx|warn" | tee "$OUT/eval.log"
     rc=${PIPESTATUS[0]}; cp "$LP/scores/${OUTNAME:-scores_ls}.csv" "$OUT/" ;;
   fetch)  # split a scores CSV into parts under the queue's 5 MB file limit (FILE=name in scores/)
     f=$LP/scores/$FILE; h=$(head -1 "$f"); tail -n +2 "$f" | split -l 40000 -d - "$OUT/${FILE%.csv}.part"
