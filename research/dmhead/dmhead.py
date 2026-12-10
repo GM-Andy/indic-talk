@@ -143,6 +143,7 @@ def main():
     ap.add_argument("--lr", type=float, default=5e-5); ap.add_argument("--lr_new", type=float, default=1e-3)
     ap.add_argument("--eval_role", default="eval"); ap.add_argument("--stride", type=int, default=8)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--eval_utts", required=True, help="utts.csv whose eval rows are scored (pilot dev only; never wave 2)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True); dev = "cuda"
     torch.manual_seed(a.seed); rng = random.Random(a.seed)
@@ -166,7 +167,7 @@ def main():
         return E
 
     t0 = time.time()
-    ev_uids = list(dict.fromkeys(r["uid"] for r in rows if r.get("role") == a.eval_role))
+    ev_uids = [r["uid"] for r in csv.DictReader(open(a.eval_utts)) if r.get("role") == a.eval_role]
     Eev = load(ev_uids)
     print(f"eval clips embedded: {len(Eev)} of {len(ev_uids)} in {time.time() - t0:.0f}s", flush=True)
     head = None

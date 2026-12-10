@@ -20,7 +20,7 @@ UTTS=${UTTS:-$W/sel/utts.csv,$W/sel_c/utts.csv}
 RUN=$W/dmhead/${JUDGE}_${BODY}_s${SEED:-0}${TAG:-}; mkdir -p "$RUN"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 "$WORK/envs/jev/bin/python" -u "$CODE/research/dmhead/dmhead.py" --crops "$W/crops" --utts "$UTTS" --judge "$W/runs/$JUDGE" \
-  --arm_list "$ARM" --jev "$WORK/software/jev/tiny" --body "$BODY" --out "$RUN" --seed "${SEED:-0}" \
+  --arm_list "$ARM" --eval_utts "$W/sel/utts.csv" --stride "${STRIDE:-16}" --jev "$WORK/software/jev/tiny" --body "$BODY" --out "$RUN" --seed "${SEED:-0}" \
   --steps "${STEPS:-4000}" --lr "${LR:-5e-5}" --limit "${LIMIT:-0}" 2>&1 | grep -v -i warn | tee "$OUT/run.log"
 rc=${PIPESTATUS[0]}
 cp "$RUN"/*.csv "$RUN"/*.jsonl "$OUT/" 2>/dev/null
