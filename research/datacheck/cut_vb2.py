@@ -26,7 +26,8 @@ os.makedirs(A.out, exist_ok=True)
 si, sk = (int(x) for x in A.shard.split("/"))
 rows = [r for r in csv.DictReader(open(A.utts)) if A.role in ("all", r["role"]) and float(r["dur"]) >= SEG]
 rows = sorted(rows, key=lambda r: r["uid"])[si::sk]
-TR = np.load(A.tracks)
+_z = np.load(A.tracks)   # read eagerly: a lazy NpzFile shared by worker processes corrupts reads
+TR = {r["uid"]: _z[r["uid"]] for r in rows if r["uid"] in _z.files}
 
 
 def square(t, b, l, r, h, w):            # identical to replication/mt_download.py
@@ -46,6 +47,8 @@ def one(r):
         return dict(uid=uid, ok=1, error="exists")
     if not os.path.exists(src):
         return dict(uid=uid, ok=0, error="no raw clip")
+    if uid not in TR:
+        return dict(uid=uid, ok=0, error="no track")
     fr = TR[uid][: int(SEG * FPS)].astype(float)
     if len(fr) < int(SEG * FPS) - 2:
         return dict(uid=uid, ok=0, error="short track")
