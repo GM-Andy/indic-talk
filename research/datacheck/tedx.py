@@ -51,13 +51,17 @@ def ytj(args, timeout=180):
 
 
 def mode_list(out):
-    p = ytj(["--flat-playlist", "-J", "-q", "--no-warnings", CHANNEL], timeout=4 * 3600)
-    j = json.loads(p.stdout)
+    """Streams the flat listing line by line (a JSON dump of ~200k entries only lands at the very end)."""
     w = csv.writer(open(out, "w", newline=""))
     w.writerow(["youtube_id", "duration", "script"])
+    p = subprocess.Popen([*YTDLP, "--flat-playlist", "-q", "--no-warnings", "--print", "%(id)s\t%(duration)s\t%(title)s",
+                          CHANNEL], stdout=subprocess.PIPE, text=True)
     n = 0
-    for e in j.get("entries") or []:
-        w.writerow([e.get("id"), e.get("duration"), script_of(e.get("title") or "")]); n += 1
+    for line in p.stdout:
+        vid, dur, title = (line.rstrip("\n").split("\t", 2) + ["", ""])[:3]
+        w.writerow([vid, "" if dur in ("NA", "None") else dur, script_of(title)]); n += 1
+        if time.time() > DEADLINE:
+            p.kill(); break
     print(n, "videos listed", flush=True)
 
 
