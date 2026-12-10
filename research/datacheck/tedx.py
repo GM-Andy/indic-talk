@@ -7,8 +7,7 @@ Modes
                                     yt_language, the language of YouTube's own speech-recognition track
                                     ("<lang>-orig" automatic caption), manual subtitle languages, upload date,
                                     duration, max height. Resumable.
-  caps  PROBE.csv OUTDIR SHARD LANGS K  download the original-language automatic captions (json3) for up to K
-                                    talks per language, for segment times.
+  caps  TALKS.csv OUTDIR SHARD       download captions (json3) of the chosen talks, for segment times.
 Env: YTDLP (path), MAX_MIN (deadline, default 220), SLEEP (seconds between requests, default 1.5).
 """
 import csv, json, os, random, shlex, subprocess, sys, time, unicodedata
@@ -110,25 +109,23 @@ def mode_probe(lst, out, shard, n):
         time.sleep(SLEEP)
 
 
-def mode_caps(probe, outdir, shard, langs, k):
+def mode_caps(talks, outdir, shard):
+    """TALKS.csv (youtube_id, lang, kind): kind auto = YouTube's original-language speech-recognition track,
+    manual = the uploader's subtitles in that language (Chinese talks have no recognition track)."""
     si, sk = (int(x) for x in shard.split("/"))
     os.makedirs(outdir, exist_ok=True)
-    rows = [r for r in csv.DictReader(open(probe)) if not r["error"] and r["asr_lang"]]
-    todo = []
-    for lang in langs.split(","):
-        v = sorted(r["youtube_id"] for r in rows if r["asr_lang"].split(";")[0].split("-")[0] == lang)
-        random.Random("tedx-caps-" + lang).shuffle(v)
-        todo += [(lang, x) for x in v[:int(k)]]
-    todo = todo[si::sk]
+    todo = list(csv.DictReader(open(talks)))[si::sk]
     print(len(todo), "caption files to fetch", flush=True)
-    for lang, vid in todo:
+    for r in todo:
+        vid, lang = r["youtube_id"], r["lang"]
         if time.time() > DEADLINE:
             print("stopping: deadline", flush=True); break
         if any(fn.startswith(vid + ".") for fn in os.listdir(outdir)):
             continue
-        p = ytj(["--skip-download", "-q", "--no-warnings", "--write-auto-subs", "--sub-format", "json3",
-                 "--sub-langs", f"{lang}-orig,{lang}", "-o", f"{outdir}/%(id)s.%(ext)s",
-                 f"https://www.youtube.com/watch?v={vid}"])
+        sub = ["--write-auto-subs", "--sub-langs", f"{lang}-orig"] if r["kind"] == "auto" else \
+              ["--write-subs", "--sub-langs", f"{lang}.*"]
+        p = ytj(["--skip-download", "-q", "--no-warnings", *sub, "--sub-format", "json3",
+                 "-o", f"{outdir}/%(id)s.%(ext)s", f"https://www.youtube.com/watch?v={vid}"])
         if p.returncode:
             print(vid, (p.stderr.strip().splitlines() or ["?"])[-1][:90], flush=True)
         time.sleep(SLEEP)
@@ -141,4 +138,4 @@ if __name__ == "__main__":
     elif m == "probe":
         mode_probe(sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5]))
     elif m == "caps":
-        mode_caps(*sys.argv[2:7])
+        mode_caps(*sys.argv[2:5])
