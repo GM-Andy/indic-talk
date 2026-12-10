@@ -14,6 +14,7 @@
 #SBATCH --mem=200G
 #SBATCH --time=24:00:00
 export WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
+export PATH=$WORK/bin:$PATH
 CODE=${HPCQ_CODE:?}
 HO=${HPCQ_OUT:-$WORK/datacheck/out}; D=$WORK/datacheck/audit_${NAME:?}; mkdir -p "$D" "$HO"
 N=${NPAR:-10}
