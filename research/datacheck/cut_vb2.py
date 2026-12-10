@@ -20,6 +20,7 @@ for a in ("utts", "tracks", "raw", "out", "table", "dataset"):
 ap.add_argument("--role", default="eval")
 ap.add_argument("--shard", default="0/1")
 ap.add_argument("--nproc", type=int, default=8)
+ap.add_argument("--ref_h", type=float, default=0, help="track coordinates are for this frame height (KMSAV 720): always rescale by h/ref_h")
 A = ap.parse_args()
 SEG, FPS = 5.2, 25
 os.makedirs(A.out, exist_ok=True)
@@ -57,7 +58,7 @@ def one(r):
     q = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
                         "-of", "csv=p=0", src], capture_output=True, text=True).stdout.strip().split(",")
     w, h = int(q[0]), int(q[1])
-    sc = 1.0 if (h >= 720 or (x1 <= w * 1.02 and y1 <= h * 1.02)) else h / 720
+    sc = h / A.ref_h if A.ref_h else 1.0 if (h >= 720 or (x1 <= w * 1.02 and y1 <= h * 1.02)) else h / 720
     x0, y0, x1, y1 = x0 * sc, y0 * sc, x1 * sc, y1 * sc
     oob = int(x1 > w * 1.02 or y1 > h * 1.02)
     side, t, l = square(y0 / h, y1 / h, x0 / w, x1 / w, h, w)

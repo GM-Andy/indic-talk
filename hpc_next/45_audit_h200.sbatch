@@ -1,6 +1,8 @@
 #!/bin/bash
 # Data check: the exp 3 audit table (research/audit/audit_judges.py) on one H200, NPAR shards side by side.
 # Env: TABLE (absolute path), NAME (output prefix), NPAR (default 10), JUDGES, SHIFTS as in 40_audit_judges.sbatch.
+# Or CUT_SEL (selection dir under $WORK/langpilot) + DATASET [+ CUT_ROLE, CUT_RAW, CUT_REF_H]: first cut the clips
+# with research/datacheck/cut_vb2.py on this node's CPUs, then audit them.
 # Or UTTS + RAW + DATASET: build TABLE from the clips of a download list that exist in RAW (cluster = spk).
 # Outputs $WORK/datacheck/audit_$NAME/<NAME>_<i>of<NPAR>.csv (resumable), copied to the job output at the end.
 #SBATCH --job-name=audit_h200
@@ -15,7 +17,14 @@ export WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}
 CODE=${HPCQ_CODE:?}
 HO=${HPCQ_OUT:-$WORK/datacheck/out}; D=$WORK/datacheck/audit_${NAME:?}; mkdir -p "$D" "$HO"
 N=${NPAR:-10}
-if [ -n "${UTTS:-}" ]; then
+if [ -n "${CUT_SEL:-}" ]; then
+  export TABLE=$WORK/datacheck/table_${NAME}_0of1.csv
+  mkdir -p "$WORK/datacheck/clips_$NAME"
+  "$WORK/envs/indicsync2/bin/python" -u "$CODE/research/datacheck/cut_vb2.py" "$WORK/langpilot/$CUT_SEL/utts.csv" \
+    "$WORK/langpilot/$CUT_SEL/tracks.npz" "${CUT_RAW:-$WORK/langpilot/raw}" "$WORK/datacheck/clips_$NAME" "$TABLE" \
+    "${DATASET:?}" --role "${CUT_ROLE:-eval}" --shard 0/1 --nproc 30 --ref_h "${CUT_REF_H:-0}" | tail -5
+  cp "$WORK/datacheck/clips_$NAME/_cut_0of1.csv" "$HO/cut_$NAME.csv"
+elif [ -n "${UTTS:-}" ]; then
   export TABLE=$WORK/datacheck/table_$NAME.csv
   python3 - "$UTTS" "$RAW" "$DATASET" "$TABLE" <<'PY'
 import csv, os, sys

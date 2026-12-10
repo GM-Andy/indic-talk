@@ -17,7 +17,7 @@ mkdir -p "$OUT" "$D/clips_${NAME:?}"
 S=${SHARD:-0/1}
 "$WORK/envs/indicsync2/bin/python" -u "$CODE/research/datacheck/cut_vb2.py" "$SELD/utts.csv" "$SELD/tracks.npz" \
   "${RAW:-$LP/raw}" "$D/clips_$NAME" "$D/table_${NAME}_${S/\//of}.csv" "${DATASET:?}" --role "${ROLE:-eval}" \
-  --shard "$S" --nproc "${NPROC:-30}"
+  --shard "$S" --nproc "${NPROC:-30}" --ref_h "${REF_H:-0}"
 rc=$?
 cp "$D/clips_$NAME/_cut_${S/\//of}.csv" "$D/table_${NAME}_${S/\//of}.csv" "$OUT/"
 python3 -c "import csv,collections; r=list(csv.DictReader(open('$OUT/_cut_${S/\//of}.csv'))); print(collections.Counter((x['ok'],x['error'][:40]) for x in r).most_common(8))"
