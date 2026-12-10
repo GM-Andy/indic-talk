@@ -144,7 +144,7 @@ else:  # eval
                 raise ValueError("too short")
             vin = [torch.stack([rearrange(pix[i:i + NF], "f c h w -> (f c) h w") for i in range(c, min(c + 16, i1))]).half().cuda()
                    for c in range(i0, i1, 16)]
-            ain = [torch.from_numpy(np.stack([mel[:, max(0, min(int(MEL * (i + d) / FPS), Tm - MELW)):][:MELW]
+            ain = [torch.from_numpy(np.stack([mel[:, max(0, min(int(MEL * (i + d) / FPS), Tm - MELW)):][:, :MELW]
                    for i in range(i0, i1)])).unsqueeze(1).half().cuda() for d in range(-VS, VS + 1)]
             for name, net in nets.items():
                 with torch.no_grad():
