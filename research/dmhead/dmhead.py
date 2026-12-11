@@ -50,9 +50,9 @@ class Head(nn.Module):
         from transformers import AutoModel
         jev = AutoModel.from_pretrained(jev_dir, trust_remote_code=True, dtype=torch.bfloat16)
         lm = jev.language_model
-        if body == "rand":
+        if body in ("rand", "randfrozen"):
             lm = type(lm)(lm.config).to(torch.bfloat16)     # post_init gives the library's own initialisation
-        self.lm = lm.requires_grad_(body != "jevfrozen")   # the released model loads frozen; jevfrozen keeps it so
+        self.lm = lm.requires_grad_(body not in ("jevfrozen", "randfrozen"))   # the released model loads frozen; jevfrozen keeps it so
         H = lm.config.hidden_size
         self.inv = nn.Linear(d_in, H); self.ina = nn.Linear(d_in, H)
         self.pos_v = nn.Parameter(torch.randn(W, H) * 0.02)
@@ -137,7 +137,7 @@ def main():
     ap.add_argument("--crops", required=True); ap.add_argument("--utts", required=True, help="one or more utts.csv, comma-separated")
     ap.add_argument("--judge", required=True, help="pilot run dir with model.pt (frozen)")
     ap.add_argument("--arm_list", default="", help="training clips (the judge's own arm)")
-    ap.add_argument("--jev", required=True); ap.add_argument("--body", default="jev", choices=["jev", "jevfrozen", "rand", "none"])
+    ap.add_argument("--jev", required=True); ap.add_argument("--body", default="jev", choices=["jev", "jevfrozen", "rand", "randfrozen", "none"])
     ap.add_argument("--out", required=True); ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--steps", type=int, default=4000); ap.add_argument("--bs", type=int, default=64)
     ap.add_argument("--lr", type=float, default=5e-5); ap.add_argument("--lr_new", type=float, default=1e-3)
