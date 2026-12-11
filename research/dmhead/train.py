@@ -8,6 +8,7 @@ Fixed step budget, the same for every arm and seed; the last checkpoint is the o
 import argparse, json, os, sys, time
 import numpy as np
 import torch
+import torch.nn.functional as F
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sync import GPUData, sync_loss, clip_curve
@@ -23,6 +24,8 @@ ap.add_argument("--arch", default="syncnet", choices=["syncnet", "w2l", "tf", "t
 ap.add_argument("--warmup", type=int, default=0)
 ap.add_argument("--init", default="", help="checkpoint to start from: our model.pt, or Wav2Lip's lipsync_expert.pth")
 ap.add_argument("--train_part", default="all", choices=["all", "audio", "video"], help="fine-tune one tower only")
+ap.add_argument("--grl", type=float, default=0.0, help="weight of a language adversary on the in-sync confidence, through gradient reversal")
+ap.add_argument("--utts", default="", help="utts.csv files (comma-separated) giving each clip's language, for --grl")
 ap.add_argument("--limit", type=int, default=0); ap.add_argument("--head", default="w2l", choices=["w2l", "logit", "mw"])
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
@@ -30,6 +33,20 @@ dev = "cuda"
 torch.manual_seed(a.seed); np.random.seed(a.seed)
 torch.backends.cudnn.benchmark = True
 torch.backends.cuda.matmul.allow_tf32 = True; torch.backends.cudnn.allow_tf32 = True
+
+
+import csv
+LANG = {r["uid"]: r["lang"] for f in a.utts.split(",") if f for r in csv.DictReader(open(f))}
+
+
+class _Rev(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, x, lam):
+        ctx.lam = lam; return x.view_as(x)
+
+    @staticmethod
+    def backward(ctx, g):
+        return -ctx.lam * g, None
 
 
 def load(lst):
@@ -42,7 +59,7 @@ def load(lst):
         if not os.path.exists(p):          # val lists hold every eval clip; some failed the crop
             continue
         z = np.load(p)
-        cl.append(dict(uid=u, frames=z["frames"], mel=z["mel"]))
+        cl.append(dict(uid=u, frames=z["frames"], mel=z["mel"], lang=LANG.get(u, "")))
     return cl
 
 
@@ -66,12 +83,16 @@ model = model.to(dev).to(memory_format=torch.channels_last)
 t0 = time.time()
 clips = load(a.arm_list)
 data = GPUData(clips, dev, model.t_v, model.t_a)
+is_ja = torch.tensor([c["lang"] == "ja" for c in clips], device=dev).float()
+if a.grl:
+    print(f"GRL {a.grl}: {int(is_ja.sum())} ja clips of {len(clips)}", flush=True)
+adv = torch.nn.Linear(1, 1).to(dev)
 print(f"arm {a.arm_list}: {len(clips)} clips, {int(data.nf.sum())} frames, "
       f"{data.frames.numel() / 1e9:.1f} GB frames on GPU, load {time.time() - t0:.0f} s", flush=True)
 val = load(a.val_list) if a.val_list else []
 del clips
 
-opt = torch.optim.Adam([p_ for p_ in model.parameters() if p_.requires_grad], lr=a.lr)
+opt = torch.optim.Adam([p_ for p_ in model.parameters() if p_.requires_grad] + list(adv.parameters()), lr=a.lr)
 sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / a.warmup) if a.warmup else 1.0)
 step_model = torch.compile(model) if a.compile else model
 g = torch.Generator(device=dev); g.manual_seed(1000 + a.seed)
@@ -92,11 +113,21 @@ model.train(); FROZEN and getattr(model, FROZEN).eval()   # frozen tower keeps i
 t1 = time.time(); run = 0.0; racc = 0.0
 for step in range(1, a.steps + 1):
     mw = a.head == "mw"
-    v, au, y = data.batch_mw(a.bs, g) if mw else data.batch(a.bs, g)
+    if a.grl and mw:
+        c_, L_, t_ = data.starts(a.bs, g)
+        tv_ = torch.stack([t_] + [data.shifted(t_, L_, g) for _ in range(4)], 1)
+        v = data.video(c_[:, None].expand_as(tv_).flatten(), tv_.flatten()); au = data.audio(c_, t_)
+        y = torch.zeros(a.bs, device=dev); lang_y = is_ja[c_]
+    else:
+        v, au, y = data.batch_mw(a.bs, g) if mw else data.batch(a.bs, g)
     v = v.contiguous(memory_format=torch.channels_last)
     with torch.autocast("cuda", dtype=torch.bfloat16):
         cos = step_model(v, au)                   # [B] or, for "mw", [B, 1 + N_NEG]
     loss = sync_loss(cos, y, model)
+    if a.grl and mw:
+        conf = model.log_s.exp() * cos.float()[:, 0:1]          # in-sync confidence (the logit the threshold reads)
+        l_adv = F.binary_cross_entropy_with_logits(adv(_Rev.apply(conf, a.grl)).squeeze(1), lang_y)
+        loss = loss + l_adv
     opt.zero_grad(set_to_none=True); loss.backward(); opt.step(); sched.step()
     if step % 200 == 0:          # host sync only every 200 steps
         run = float(loss); thr = (-model.b / model.log_s.exp()).detach() if a.head == "logit" else 0.5
