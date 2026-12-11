@@ -16,6 +16,6 @@ OUT=${HPCQ_OUT:-/tmp/mergebr}; mkdir -p "$OUT"
 export TORCHINDUCTOR_CACHE_DIR=$WORK/cache/inductor_${SLURM_JOB_ID:-x} XDG_CACHE_HOME=$WORK/cache/xdg
 RUN=$W/merge/${BASE}_br${ARM}_s${SEED}; mkdir -p "$RUN"
 "$WORK/envs/jev/bin/python" -u "$CODE/research/dmhead/train.py" --crops "$W/crops" --arm_list "$W/arms_c/$ARM.txt" \
-  --out "$RUN" --seed "$SEED" --steps "${STEPS:-10000}" --head mw --bs 128 --init "$W/runs/$BASE/model.pt" --lr "${LR:-5e-5}" \
+  --out "$RUN" --seed "$SEED" --steps "${STEPS:-10000}" --compile 0 --head mw --bs 128 --init "$W/runs/$BASE/model.pt" --lr "${LR:-5e-5}" \
   2>&1 | grep -v -i warn | tee "$OUT/train.log"
 rc=${PIPESTATUS[0]}; cp "$RUN"/*.jsonl "$OUT/" 2>/dev/null; echo "MERGEBR_DONE rc=$rc"; exit $rc
