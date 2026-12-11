@@ -52,7 +52,7 @@ class Head(nn.Module):
         lm = jev.language_model
         if body == "rand":
             lm = type(lm)(lm.config).to(torch.bfloat16)     # post_init gives the library's own initialisation
-        self.lm = lm.requires_grad_(True)       # the released model loads frozen
+        self.lm = lm.requires_grad_(body != "jevfrozen")   # the released model loads frozen; jevfrozen keeps it so
         H = lm.config.hidden_size
         self.inv = nn.Linear(d_in, H); self.ina = nn.Linear(d_in, H)
         self.pos_v = nn.Parameter(torch.randn(W, H) * 0.02)
@@ -137,7 +137,7 @@ def main():
     ap.add_argument("--crops", required=True); ap.add_argument("--utts", required=True, help="one or more utts.csv, comma-separated")
     ap.add_argument("--judge", required=True, help="pilot run dir with model.pt (frozen)")
     ap.add_argument("--arm_list", default="", help="training clips (the judge's own arm)")
-    ap.add_argument("--jev", required=True); ap.add_argument("--body", default="jev", choices=["jev", "rand", "none"])
+    ap.add_argument("--jev", required=True); ap.add_argument("--body", default="jev", choices=["jev", "jevfrozen", "rand", "none"])
     ap.add_argument("--out", required=True); ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--steps", type=int, default=4000); ap.add_argument("--bs", type=int, default=64)
     ap.add_argument("--lr", type=float, default=5e-5); ap.add_argument("--lr_new", type=float, default=1e-3)
@@ -183,7 +183,7 @@ def main():
         new = [p for n, p in head.named_parameters() if not n.startswith("lm.")]
         print("trainable params: backbone", sum(p.numel() for p in head.lm.parameters() if p.requires_grad),
               "new", sum(p.numel() for p in new), flush=True)
-        opt = torch.optim.AdamW([{"params": head.lm.parameters(), "lr": a.lr}, {"params": new, "lr": a.lr_new}],
+        opt = torch.optim.AdamW([{"params": [p for p in head.lm.parameters() if p.requires_grad], "lr": a.lr}, {"params": new, "lr": a.lr_new}],
                                 weight_decay=0.01)
         sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1, (s + 1) / 200) * 0.5 * (1 + math.cos(math.pi * s / a.steps)))
         log = open(os.path.join(a.out, "train_log.jsonl"), "w"); t1 = time.time()
