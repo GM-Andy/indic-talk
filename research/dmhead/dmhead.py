@@ -52,7 +52,7 @@ class Head(nn.Module):
         lm = jev.language_model
         if body == "rand":
             lm = type(lm)(lm.config).to(torch.bfloat16)     # post_init gives the library's own initialisation
-        self.lm = lm
+        self.lm = lm.requires_grad_(True)       # the released model loads frozen
         H = lm.config.hidden_size
         self.inv = nn.Linear(d_in, H); self.ina = nn.Linear(d_in, H)
         self.pos_v = nn.Parameter(torch.randn(W, H) * 0.02)
@@ -181,6 +181,8 @@ def main():
         print(f"train clips embedded: {len(Etr)}, {sum(len(e[0]) for e in Etr.values())} frames", flush=True)
         head = Head(a.body, a.jev).to(dev).float()   # fp32 master weights, bf16 autocast
         new = [p for n, p in head.named_parameters() if not n.startswith("lm.")]
+        print("trainable params: backbone", sum(p.numel() for p in head.lm.parameters() if p.requires_grad),
+              "new", sum(p.numel() for p in new), flush=True)
         opt = torch.optim.AdamW([{"params": head.lm.parameters(), "lr": a.lr}, {"params": new, "lr": a.lr_new}],
                                 weight_decay=0.01)
         sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1, (s + 1) / 200) * 0.5 * (1 + math.cos(math.pi * s / a.steps)))
