@@ -1,0 +1,46 @@
+#!/bin/bash
+# StableSyncNet cells of the combined fix (ArticSync fix/COMBINED.md); code research/dmhead/ls_judge.py.
+# MODE=prep_dev SHARD=i/k : LatentSync-aligned crops of the pilot dev clips (sel/utts.csv eval role; never wave 2)
+# MODE=train ARM=MIXa SEED=k : fine-tune the released StableSyncNet on an arm (same 3,000 steps as the EN and JA fine-tunes)
+# MODE=export RUN=ls_EN_s0|base ARM=EN|MIXa : per-frame embeddings of the arm clips and the dev clips -> $W/ls_emb/<RUN>/
+# MODE=head RUN=.. ARM=.. BODY=none|jevfrozen SEED=k : decision head (or the judge's own score) on the exported embeddings
+#SBATCH --job-name=lscmb
+#SBATCH --account=h200_general
+#SBATCH --qos=h200_general_qos
+#SBATCH --partition=h200
+#SBATCH --gres=gpu:nvidia_h200_nvl:1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=96G
+#SBATCH --time=06:00:00
+set -uo pipefail
+WORK=${WORK:-/scratch/tanmay.mohan.ug24/indicsync_v2}; W=$WORK/langpilot
+CODE=${HPCQ_CODE:-$(cd "$(dirname "$0")/.." && pwd)}
+OUT=${HPCQ_OUT:-/tmp/lscmb}; mkdir -p "$OUT"
+export TORCH_HOME=$WORK/cache/torch XDG_CACHE_HOME=$WORK/cache/xdg MPLCONFIGDIR=$WORK/cache/mpl HF_HUB_OFFLINE=1
+export TMPDIR=$WORK/tmp_lscmb_${SLURM_JOB_ID:-$$}; mkdir -p "$TMPDIR"
+LS=$WORK/software/LatentSync; PY=$WORK/envs/indicsync2/bin/python; LSJ=$CODE/research/dmhead/ls_judge.py
+LIB=$WORK/mfa_env/lib/libstdc++.so.6
+case "$MODE" in
+  prep_dev)
+    LD_PRELOAD=$LIB PATH=$WORK/envs/indicsync2/bin:$PATH "$PY" -u "$LSJ" prep --utts "$W/sel/utts.csv" --tracks "$W/sel/tracks.npz" \
+      --raw "$W/raw" --crops "$W/ls_crops" --uids eval --shard "$SHARD" --ls "$LS" 2>&1 | grep -v -i warn | tee "$OUT/prep.log"
+    rc=${PIPESTATUS[0]}; cp "$W"/ls_crops/_lsprep_*.csv "$OUT/" ;;
+  train)
+    "$PY" -u "$LSJ" lists --crops "$W/ls_crops" --arms_dir "$W/arms_c" --out "$W/ls_lists_c" | tee "$OUT/lists.log"
+    export PATH=$WORK/envs/indicsync2/bin:$PATH FT_LANG=$ARM FT_SEED=$SEED FT_LISTS=$W/ls_lists_c FT_OUT=$W/runs/ls_${ARM}_s$SEED
+    export FT_STEPS=${STEPS:-3000} FT_BS=${BS:-64} NEW_LIBSTDCXX=$LIB
+    bash "$CODE/hpc_next/15_ft_syncnet.sbatch" 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/train.log"; rc=${PIPESTATUS[0]} ;;
+  export)
+    CK=base; [ "$RUN" = base ] || CK=$W/runs/$RUN/final.pt
+    LD_PRELOAD=$LIB PATH=$WORK/envs/indicsync2/bin:$PATH "$PY" -u "$LSJ" export --utts "$W/sel/utts.csv" --crops "$W/ls_crops" \
+      --uids "$W/arms_c/$ARM.txt,eval" --runs "$RUN=$CK" --out "$W/ls_emb/$RUN" --ls "$LS" 2>&1 | grep -v -iE "onnx|warn" | tee "$OUT/export.log"
+    rc=${PIPESTATUS[0]}; ls "$W/ls_emb/$RUN" | wc -l | tee -a "$OUT/export.log" ;;
+  head)
+    RUNDIR=$W/dmhead/ls_${RUN}_${ARM}_${BODY}_s$SEED; mkdir -p "$RUNDIR"
+    "$WORK/envs/jev/bin/python" -u "$CODE/research/dmhead/dmhead.py" --emb_dir "$W/ls_emb/$RUN" --crops none --judge none \
+      --utts "$W/sel/utts.csv,$W/sel_c/utts.csv" --arm_list "$W/arms_c/$ARM.txt" --eval_utts "$W/sel/utts.csv" --stride 16 \
+      --jev "$WORK/software/jev/tiny" --body "$BODY" --out "$RUNDIR" --seed "$SEED" --steps "${STEPS:-6000}" --lr 5e-5 \
+      2>&1 | grep -v -i warn | tee "$OUT/head.log"
+    rc=${PIPESTATUS[0]}; cp "$RUNDIR"/*.csv "$RUNDIR"/*.jsonl "$OUT/" 2>/dev/null ;;
+esac
+rm -rf "$TMPDIR"; echo "LSCMB_DONE mode=$MODE rc=$rc"; exit $rc

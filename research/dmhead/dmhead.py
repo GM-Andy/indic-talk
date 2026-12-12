@@ -143,14 +143,17 @@ def main():
     ap.add_argument("--lr", type=float, default=5e-5); ap.add_argument("--lr_new", type=float, default=1e-3)
     ap.add_argument("--eval_role", default="eval"); ap.add_argument("--stride", type=int, default=8)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--emb_dir", default="", help="precomputed per-frame embeddings <uid>.npz (ev, ea) from any judge, "
+                    "e.g. ls_judge.py export; replaces --judge and --crops")
     ap.add_argument("--eval_utts", required=True, help="utts.csv whose eval rows are scored (pilot dev only; never wave 2)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True); dev = "cuda"
     torch.manual_seed(a.seed); rng = random.Random(a.seed)
-    ck = torch.load(os.path.join(a.judge, "model.pt"), map_location=dev, weights_only=False)
-    judge = build(ck["args"].get("arch", "syncnet"), ck["args"].get("head", "w2l")).to(dev)
-    sd = ck["model"]; sd.setdefault("log_s", judge.log_s.data); sd.setdefault("b", judge.b.data)
-    judge.load_state_dict(sd); judge.eval()
+    if not a.emb_dir:
+        ck = torch.load(os.path.join(a.judge, "model.pt"), map_location=dev, weights_only=False)
+        judge = build(ck["args"].get("arch", "syncnet"), ck["args"].get("head", "w2l")).to(dev)
+        sd = ck["model"]; sd.setdefault("log_s", judge.log_s.data); sd.setdefault("b", judge.b.data)
+        judge.load_state_dict(sd); judge.eval()
     rows = [r for f in a.utts.split(",") for r in csv.DictReader(open(f))]
     meta = {r["uid"]: r for r in rows}
     spk_of = {r["uid"]: r["spk"] for r in rows}
@@ -158,6 +161,13 @@ def main():
     def load(uids):
         E = {}
         for u in uids[: a.limit or None]:
+            if a.emb_dir:
+                p = os.path.join(a.emb_dir, f"{u}.npz")
+                if os.path.exists(p):
+                    z = np.load(p)
+                    if len(z["ev"]) >= W + 2 * M + 2:
+                        E[u] = (torch.from_numpy(z["ev"]).to(dev), torch.from_numpy(z["ea"]).to(dev))
+                continue
             p = os.path.join(a.crops, f"{u}.npz")
             if not os.path.exists(p):
                 continue
