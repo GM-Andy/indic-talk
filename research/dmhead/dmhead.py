@@ -179,7 +179,7 @@ def main():
             by_spk.setdefault(spk_of.get(u, u), []).append(u)
         keys = list(Etr)
         print(f"train clips embedded: {len(Etr)}, {sum(len(e[0]) for e in Etr.values())} frames", flush=True)
-        head = Head(a.body, a.jev).to(dev).float()   # fp32 master weights, bf16 autocast
+        head = Head(a.body, a.jev, next(iter(Etr.values()))[0].shape[-1]).to(dev).float()   # fp32 master weights, bf16 autocast
         new = [p for n, p in head.named_parameters() if not n.startswith("lm.")]
         print("trainable params: backbone", sum(p.numel() for p in head.lm.parameters() if p.requires_grad),
               "new", sum(p.numel() for p in new), flush=True)
