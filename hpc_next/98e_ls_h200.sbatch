@@ -20,6 +20,7 @@ export TORCH_HOME=$WORK/cache/torch XDG_CACHE_HOME=$WORK/cache/xdg MPLCONFIGDIR=
 export TMPDIR=$WORK/tmp_lscmb_${SLURM_JOB_ID:-$$}; mkdir -p "$TMPDIR"
 LS=$WORK/software/LatentSync; PY=$WORK/envs/indicsync2/bin/python; LSJ=$CODE/research/dmhead/ls_judge.py
 LIB=$WORK/mfa_env/lib/libstdc++.so.6
+export PATH=$WORK/bin:$WORK/envs/indicsync2/bin:$PATH   # ffmpeg/ffprobe live in $WORK/bin
 case "$MODE" in
   prep_dev)
     LD_PRELOAD=$LIB PATH=$WORK/envs/indicsync2/bin:$PATH "$PY" -u "$LSJ" prep --utts "$W/sel/utts.csv" --tracks "$W/sel/tracks.npz" \
