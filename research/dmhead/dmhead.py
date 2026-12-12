@@ -45,7 +45,7 @@ def embed_clip(judge, frames, mel, dev):
 
 
 class Head(nn.Module):
-    def __init__(self, body, jev_dir, d_in=512):
+    def __init__(self, body, jev_dir, d_in=512, sim=False):
         super().__init__()
         from transformers import AutoModel
         jev = AutoModel.from_pretrained(jev_dir, trust_remote_code=True, dtype=torch.bfloat16)
@@ -59,10 +59,19 @@ class Head(nn.Module):
         self.pos_a = nn.Parameter(torch.randn(W + 2 * M, H) * 0.02)
         self.query = nn.Parameter(torch.randn(1, 1, H) * 0.02)
         self.off = nn.Linear(H, 2 * M + 1); self.acc = nn.Linear(H, 1)
+        # sim: each video token also gets the judge's own cosine similarities to the 2M+1 audio tokens around it,
+        # so the readouts start from the judge's evidence instead of rediscovering it (the accept loss otherwise
+        # sits at chance for thousands of steps and some seeds never leave it)
+        self.sim = nn.Linear(2 * M + 1, H) if sim else None
 
     def forward(self, ev, ea):            # ev [B, W, d], ea [B, W + 2M, d]
         B = ev.shape[0]
-        x = torch.cat([self.inv(ev) + self.pos_v, self.ina(ea) + self.pos_a, self.query.expand(B, -1, -1)], 1)
+        tv = self.inv(ev) + self.pos_v
+        if self.sim is not None:
+            ean = F.normalize(ea.float(), dim=-1); evn = F.normalize(ev.float(), dim=-1)
+            sim = torch.einsum("bid,bikd->bik", evn, ean.unfold(1, 2 * M + 1, 1).transpose(2, 3)[:, :W])
+            tv = tv + self.sim(sim.to(tv.dtype))
+        x = torch.cat([tv, self.ina(ea) + self.pos_a, self.query.expand(B, -1, -1)], 1)
         h = self.lm(inputs_embeds=x.to(torch.bfloat16)).last_hidden_state[:, -1].float()
         return self.off(h), self.acc(h).squeeze(-1)
 
@@ -143,6 +152,7 @@ def main():
     ap.add_argument("--lr", type=float, default=5e-5); ap.add_argument("--lr_new", type=float, default=1e-3)
     ap.add_argument("--eval_role", default="eval"); ap.add_argument("--stride", type=int, default=8)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--sim", type=int, default=0, help="1: add the judge's cosine-similarity curve to each video token")
     ap.add_argument("--emb_dir", default="", help="precomputed per-frame embeddings <uid>.npz (ev, ea) from any judge, "
                     "e.g. ls_judge.py export; replaces --judge and --crops")
     ap.add_argument("--eval_utts", required=True, help="utts.csv whose eval rows are scored (pilot dev only; never wave 2)")
@@ -189,7 +199,7 @@ def main():
             by_spk.setdefault(spk_of.get(u, u), []).append(u)
         keys = list(Etr)
         print(f"train clips embedded: {len(Etr)}, {sum(len(e[0]) for e in Etr.values())} frames", flush=True)
-        head = Head(a.body, a.jev, next(iter(Etr.values()))[0].shape[-1]).to(dev).float()   # fp32 master weights, bf16 autocast
+        head = Head(a.body, a.jev, next(iter(Etr.values()))[0].shape[-1], bool(a.sim)).to(dev).float()   # fp32 master weights, bf16 autocast
         new = [p for n, p in head.named_parameters() if not n.startswith("lm.")]
         print("trainable params: backbone", sum(p.numel() for p in head.lm.parameters() if p.requires_grad),
               "new", sum(p.numel() for p in new), flush=True)

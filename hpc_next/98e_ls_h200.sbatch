@@ -40,7 +40,7 @@ case "$MODE" in
     RUNDIR=$W/dmhead/ls_${RUN}_${ARM}_${BODY}_s$SEED; mkdir -p "$RUNDIR"
     "$WORK/envs/jev/bin/python" -u "$CODE/research/dmhead/dmhead.py" --emb_dir "$W/ls_emb/$RUN" --crops none --judge none \
       --utts "$W/sel/utts.csv,$W/sel_c/utts.csv" --arm_list "$W/arms_c/$ARM.txt" --eval_utts "$W/sel/utts.csv" --stride 16 \
-      --jev "$WORK/software/jev/tiny" --body "$BODY" --out "$RUNDIR" --seed "$SEED" --steps "${STEPS:-6000}" --lr 5e-5 --lr_new "${LR_NEW:-1e-3}" \
+      --jev "$WORK/software/jev/tiny" --body "$BODY" --out "$RUNDIR" --seed "$SEED" --steps "${STEPS:-6000}" --lr 5e-5 --lr_new "${LR_NEW:-1e-3}" --sim "${SIM:-0}" \
       2>&1 | grep -v -i warn | tee "$OUT/head.log"
     rc=${PIPESTATUS[0]}; cp "$RUNDIR"/*.csv "$RUNDIR"/*.jsonl "$OUT/" 2>/dev/null ;;
 esac
