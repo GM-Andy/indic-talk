@@ -152,6 +152,7 @@ def main():
     ap.add_argument("--lr", type=float, default=5e-5); ap.add_argument("--lr_new", type=float, default=1e-3)
     ap.add_argument("--eval_role", default="eval"); ap.add_argument("--stride", type=int, default=8)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--load_head", default="", help="head.pt of a trained head: skip training, only score --eval_utts")
     ap.add_argument("--sim", type=int, default=0, help="1: add the judge's cosine-similarity curve to each video token")
     ap.add_argument("--emb_dir", default="", help="precomputed per-frame embeddings <uid>.npz (ev, ea) from any judge, "
                     "e.g. ls_judge.py export; replaces --judge and --crops")
@@ -191,7 +192,11 @@ def main():
     Eev = load(ev_uids)
     print(f"eval clips embedded: {len(Eev)} of {len(ev_uids)} in {time.time() - t0:.0f}s", flush=True)
     head = None
-    if a.body != "none":
+    if a.body != "none" and a.load_head:
+        head = Head(a.body, a.jev, next(iter(Eev.values()))[0].shape[-1], bool(a.sim)).to(dev).float()
+        head.load_state_dict(torch.load(a.load_head, map_location=dev)); head.eval()
+        print("loaded head", a.load_head, flush=True)
+    elif a.body != "none":
         tr = [u for u in open(a.arm_list).read().split() if u]
         Etr = load(tr)
         by_spk = {}
