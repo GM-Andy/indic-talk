@@ -15,11 +15,11 @@ OUT=${HPCQ_OUT:-/tmp/winlags}; mkdir -p "$OUT"
 export XDG_CACHE_HOME=$WORK/cache/xdg MPLCONFIGDIR=$WORK/cache/mpl
 rc=0
 for J in ${JUDGES//,/ }; do
-  RUN=$W/relhead/winlags/$J; mkdir -p "$RUN"
+  RUN=$OUT/$J; mkdir -p "$RUN"
   "$WORK/envs/indicsync2/bin/python" -u "$CODE/research/relhead/winlags.py" --crops "$W/crops" \
     --utts "$W/sel/utts.csv,$W/sel_c/utts.csv" --judge "$W/runs/$J" --eval_utts "$W/sel/utts.csv" --out "$RUN" \
     2>&1 | grep -v -i warn | tee -a "$OUT/run.log" || rc=1
-  gzip -c "$RUN/winlags.csv" > "$RUN/winlags.csv.gz"
   split -b 4M -d "$RUN/winlags.csv" "$OUT/${J}_winlags.part" && for p in "$OUT/${J}"_winlags.part*; do mv "$p" "$p.txt"; done
+  rm -f "$RUN/winlags.csv"
 done
 echo "WINLAGS_ALL_DONE rc=$rc"; exit $rc

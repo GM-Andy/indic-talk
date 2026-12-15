@@ -2,7 +2,8 @@
 
 For every eval clip and candidate (aligned, shifted by -5/-3/+3/+5, up to 4 same-speaker other clips, own rotation),
 cuts the clip into windows of WIN frames every WIN/2 frames and writes the lag in -M..M with the highest mean cosine
-in each window, and that window's peak minus median cosine. Offline scripts turn these into accept rules.
+in each window, and that window's peak minus median cosine, plus the whole-clip mean cosine at each lag (curve).
+Offline scripts turn these into accept rules (window agreement, peak-to-sidelobe ratio).
 """
 import argparse
 import csv
@@ -34,7 +35,7 @@ def window_lags(ev, ea_src, shift, roll, win):
     for s in range(0, hi - lo - win + 1, win // 2):
         curve = c[s:s + win].mean(0)
         out.append((int(curve.argmax()) - M, float(curve.max() - curve.median())))
-    return out
+    return out, c.mean(0).tolist()
 
 
 def main():
@@ -44,7 +45,7 @@ def main():
     ap.add_argument("--judge", required=True)
     ap.add_argument("--eval_utts", required=True, help="pilot dev only; never wave 2")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--wins", default="16,32")
+    ap.add_argument("--wins", default="16")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     dev = "cuda"
@@ -67,9 +68,9 @@ def main():
     by_spk = {}
     for u in E:
         by_spk.setdefault(meta[u]["spk"], []).append(u)
-    with open(os.path.join(a.out, "winlags.csv"), "w", newline="") as f:
+    with open(os.path.join(a.out, "winlags.csv"), "w", newline="", buffering=1 << 16) as f:
         w = csv.writer(f)
-        w.writerow(["uid", "spk", "lang", "cand", "shift", "win", "lags", "peaks"])
+        w.writerow(["uid", "spk", "lang", "cand", "shift", "win", "lags", "peaks", "curve"])
         for u, (ev, ea) in E.items():
             r = meta[u]
             cands = [("sync", ea, s, 0) for s in (0, -5, -3, 3, 5)]
@@ -78,9 +79,10 @@ def main():
             for win in map(int, a.wins.split(",")):
                 for c, src, s, rl in cands:
                     res = window_lags(ev, src, s, rl, win)
-                    if res:
-                        w.writerow([u, r["spk"], r["lang"], c, s, win, " ".join(str(x[0]) for x in res),
-                                    " ".join(f"{x[1]:.4f}" for x in res)])
+                    if res and res[0]:
+                        wins, curve = res
+                        w.writerow([u, r["spk"], r["lang"], c, s, win, " ".join(str(x[0]) for x in wins),
+                                    " ".join(f"{x[1]:.3f}" for x in wins), " ".join(f"{x:.4f}" for x in curve)])
     print("WINLAGS_DONE", len(E), flush=True)
 
 
