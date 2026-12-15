@@ -16,7 +16,7 @@ OUT=${HPCQ_OUT:-/tmp/relhead}; mkdir -p "$OUT"
 export XDG_CACHE_HOME=$WORK/cache/xdg MPLCONFIGDIR=$WORK/cache/mpl TORCHINDUCTOR_CACHE_DIR=$WORK/cache/inductor_${SLURM_JOB_ID:-x}
 RUN=$W/relhead/${JUDGE}_s${SEED:-0}${TAG:-}; mkdir -p "$RUN"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
-"$WORK/envs/jev/bin/python" -u "$CODE/research/relhead/relhead.py" --crops "$W/crops" --utts "$W/sel/utts.csv,$W/sel_c/utts.csv" \
+"$WORK/envs/indicsync2/bin/python" -u "$CODE/research/relhead/relhead.py" --crops "$W/crops" --utts "$W/sel/utts.csv,$W/sel_c/utts.csv" \
   --judge "$W/runs/$JUDGE" --arm_list "${ARM:-$W/arms_c/EN.txt}" --eval_utts "$W/sel/utts.csv" --out "$RUN" \
   --seed "${SEED:-0}" --modes "${MODES:-tok,toksim,rel,relc,relz}" --steps "${STEPS:-4000}" --limit "${LIMIT:-0}" \
   --curves "${CURVES:-1}" 2>&1 | grep -v -i warn | tee "$OUT/run.log"
