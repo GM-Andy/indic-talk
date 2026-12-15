@@ -43,7 +43,7 @@ def main():
     ap.add_argument("--crops", required=True)
     ap.add_argument("--utts", required=True)
     ap.add_argument("--judge", required=True)
-    ap.add_argument("--eval_utts", required=True, help="pilot dev only; never wave 2")
+    ap.add_argument("--eval_utts", required=True, help="pilot dev, or wave 2 only for a committed preregistration (relfix/PREREG_DOSE.md)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--wins", default="16")
     a = ap.parse_args()
