@@ -41,7 +41,7 @@ case "$MODE" in
   head)
     E=$W/sf_emb/$JUDGE; [[ $JUDGE == as_* ]] && E=$W/as_emb/$JUDGE
     RUNDIR=$W/dmhead/${JUDGE}_${ARM}_${BODY}_sim${SIM:-0}_s$SEED; mkdir -p "$RUNDIR"
-    "$WORK/envs/jev/bin/python" -u "$D/dmhead.py" --emb_dir "$E/emb" --crops none --judge none --utts "$UT" \
+    env -u PYTHONPATH "$WORK/envs/jev/bin/python" -u "$D/dmhead.py" --emb_dir "$E/emb" --crops none --judge none --utts "$UT" \
       --arm_list "$W/arms_c/$ARM.txt" --eval_utts "$W/sel/utts.csv" --stride 16 --jev "$WORK/software/jev/tiny" --body "$BODY" \
       --out "$RUNDIR" --seed "$SEED" --steps "${STEPS:-6000}" --lr 5e-5 --lr_new "${LR_NEW:-1e-3}" --sim "${SIM:-0}" \
       2>&1 | grep -v -i warn | tee "$OUT/head.log"
