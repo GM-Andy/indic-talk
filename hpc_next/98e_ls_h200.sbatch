@@ -4,6 +4,7 @@
 #   sel_c = wave 2: crops only, for the preregistered held-out read; no scores)
 # MODE=train ARM=MIXa SEED=k : fine-tune the released StableSyncNet on an arm (same 3,000 steps as the EN and JA fine-tunes)
 # MODE=export RUN=ls_EN_s0|base ARM=EN|MIXa : per-frame embeddings of the arm clips and the dev clips -> $W/ls_emb/<RUN>/
+#   with SEL=sel_c: the wave-2 eval clips only (no scores)
 # MODE=head RUN=.. ARM=.. BODY=none|jevfrozen SEED=k : decision head (or the judge's own score) on the exported embeddings
 #SBATCH --job-name=lscmb
 #SBATCH --account=h200_general
@@ -34,8 +35,9 @@ case "$MODE" in
     bash "$CODE/hpc_next/15_ft_syncnet.sbatch" 2>&1 | grep --line-buffered -v -i warn | tee "$OUT/train.log"; rc=${PIPESTATUS[0]} ;;
   export)
     CK=base; [ "$RUN" = base ] || CK=$W/runs/$RUN/final.pt
-    LD_PRELOAD=$LIB PATH=$WORK/envs/indicsync2/bin:$PATH "$PY" -u "$LSJ" export --utts "$W/sel/utts.csv" --crops "$W/ls_crops" \
-      --uids "$W/arms_c/$ARM.txt,eval" --runs "$RUN=$CK" --out "$W/ls_emb/$RUN" --ls "$LS" 2>&1 | grep -v -iE "onnx|warn" | tee "$OUT/export.log"
+    U=$W/arms_c/$ARM.txt,eval; [ "${SEL:-sel}" = sel_c ] && U=eval
+    LD_PRELOAD=$LIB PATH=$WORK/envs/indicsync2/bin:$PATH "$PY" -u "$LSJ" export --utts "$W/${SEL:-sel}/utts.csv" --crops "$W/ls_crops" \
+      --uids "$U" --runs "$RUN=$CK" --out "$W/ls_emb/$RUN" --ls "$LS" 2>&1 | grep -v -iE "onnx|warn" | tee "$OUT/export.log"
     rc=${PIPESTATUS[0]}; ls "$W/ls_emb/$RUN" | wc -l | tee -a "$OUT/export.log" ;;
   head)
     RUNDIR=$W/dmhead/ls_${RUN}_${ARM}_${BODY}_s$SEED; mkdir -p "$RUNDIR"
