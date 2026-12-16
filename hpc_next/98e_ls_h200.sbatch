@@ -5,7 +5,8 @@
 # MODE=train ARM=MIXa SEED=k : fine-tune the released StableSyncNet on an arm (same 3,000 steps as the EN and JA fine-tunes)
 # MODE=export RUN=ls_EN_s0|base ARM=EN|MIXa : per-frame embeddings of the arm clips and the dev clips -> $W/ls_emb/<RUN>/
 #   with SEL=sel_c: the wave-2 eval clips only (no scores)
-# MODE=head RUN=.. ARM=.. BODY=none|jevfrozen SEED=k : decision head (or the judge's own score) on the exported embeddings
+# MODE=head RUN=.. ARM=.. BODY=none|jevfrozen SEED=k : decision head (or the judge's own score) on the exported embeddings;
+#   with W2=1 the trained head scores the wave-2 clips (<run>/w2/)
 #SBATCH --job-name=lscmb
 #SBATCH --account=h200_general
 #SBATCH --qos=h200_general_qos
@@ -41,10 +42,12 @@ case "$MODE" in
     rc=${PIPESTATUS[0]}; ls "$W/ls_emb/$RUN" | wc -l | tee -a "$OUT/export.log" ;;
   head)
     RUNDIR=$W/dmhead/ls_${RUN}_${ARM}_${BODY}_s$SEED; mkdir -p "$RUNDIR"
+    EVU=$W/sel/utts.csv; OD=$RUNDIR; LH=""
+    if [ "${W2:-0}" = 1 ]; then EVU=$W/sel_c/utts.csv; OD=$RUNDIR/w2; mkdir -p "$OD"; [ "$BODY" = none ] || LH="--load_head $RUNDIR/head.pt"; fi
     "$WORK/envs/jev/bin/python" -u "$CODE/research/dmhead/dmhead.py" --emb_dir "$W/ls_emb/$RUN" --crops none --judge none \
-      --utts "$W/sel/utts.csv,$W/sel_c/utts.csv" --arm_list "$W/arms_c/$ARM.txt" --eval_utts "$W/sel/utts.csv" --stride 16 \
-      --jev "$WORK/software/jev/tiny" --body "$BODY" --out "$RUNDIR" --seed "$SEED" --steps "${STEPS:-6000}" --lr 5e-5 --lr_new "${LR_NEW:-1e-3}" --sim "${SIM:-0}" \
+      --utts "$W/sel/utts.csv,$W/sel_c/utts.csv" --arm_list "$W/arms_c/$ARM.txt" --eval_utts "$EVU" --stride 16 \
+      --jev "$WORK/software/jev/tiny" --body "$BODY" --out "$OD" $LH --seed "$SEED" --steps "${STEPS:-6000}" --lr 5e-5 --lr_new "${LR_NEW:-1e-3}" --sim "${SIM:-0}" \
       2>&1 | grep -v -i warn | tee "$OUT/head.log"
-    rc=${PIPESTATUS[0]}; cp "$RUNDIR"/*.csv "$RUNDIR"/*.jsonl "$OUT/" 2>/dev/null ;;
+    rc=${PIPESTATUS[0]}; cp "$OD"/*.csv "$OD"/*.jsonl "$OUT/" 2>/dev/null ;;
 esac
 rm -rf "$TMPDIR"; echo "LSCMB_DONE mode=$MODE rc=$rc"; exit $rc

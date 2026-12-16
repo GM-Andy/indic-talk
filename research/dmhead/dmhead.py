@@ -158,7 +158,7 @@ def main():
     ap.add_argument("--sim", type=int, default=0, help="1: add the judge's cosine-similarity curve to each video token")
     ap.add_argument("--emb_dir", default="", help="precomputed per-frame embeddings <uid>.npz (ev, ea) from any judge, "
                     "e.g. ls_judge.py export; replaces --judge and --crops")
-    ap.add_argument("--eval_utts", required=True, help="utts.csv whose eval rows are scored (pilot dev only; never wave 2)")
+    ap.add_argument("--eval_utts", required=True, help="utts.csv whose eval rows are scored (pilot dev; wave 2 only with --load_head)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True); dev = "cuda"
     torch.manual_seed(a.seed); rng = random.Random(a.seed)
