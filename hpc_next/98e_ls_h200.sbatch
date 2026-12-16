@@ -1,6 +1,7 @@
 #!/bin/bash
 # StableSyncNet cells of the combined fix (ArticSync fix/COMBINED.md); code research/dmhead/ls_judge.py.
-# MODE=prep_dev SHARD=i/k : LatentSync-aligned crops of the pilot dev clips (sel/utts.csv eval role; never wave 2)
+# MODE=prep_dev SHARD=i/k [SEL=sel|sel_c] : LatentSync-aligned crops of the eval clips of a selection (sel = pilot dev,
+#   sel_c = wave 2: crops only, for the preregistered held-out read; no scores)
 # MODE=train ARM=MIXa SEED=k : fine-tune the released StableSyncNet on an arm (same 3,000 steps as the EN and JA fine-tunes)
 # MODE=export RUN=ls_EN_s0|base ARM=EN|MIXa : per-frame embeddings of the arm clips and the dev clips -> $W/ls_emb/<RUN>/
 # MODE=head RUN=.. ARM=.. BODY=none|jevfrozen SEED=k : decision head (or the judge's own score) on the exported embeddings
@@ -23,7 +24,7 @@ LIB=$WORK/mfa_env/lib/libstdc++.so.6
 export PATH=$WORK/bin:$WORK/envs/indicsync2/bin:$PATH   # ffmpeg/ffprobe live in $WORK/bin
 case "$MODE" in
   prep_dev)
-    LD_PRELOAD=$LIB PATH=$WORK/envs/indicsync2/bin:$PATH "$PY" -u "$LSJ" prep --utts "$W/sel/utts.csv" --tracks "$W/sel/tracks.npz" \
+    LD_PRELOAD=$LIB PATH=$WORK/envs/indicsync2/bin:$PATH "$PY" -u "$LSJ" prep --utts "$W/${SEL:-sel}/utts.csv" --tracks "$W/${SEL:-sel}/tracks.npz" \
       --raw "$W/raw" --crops "$W/ls_crops" --uids eval --shard "$SHARD" --ls "$LS" 2>&1 | grep -v -i warn | tee "$OUT/prep.log"
     rc=${PIPESTATUS[0]}; cp "$W"/ls_crops/_lsprep_*.csv "$OUT/" ;;
   train)
