@@ -4,7 +4,7 @@
 #                  wave 2), plus its own scores on the dev clips -> $W/sf_emb/sf_lrs3/{emb,scores.csv}
 # MODE=as_export SEED=k : the same for ArticSync BiEncoder-1D seed k -> $W/as_emb/as_s<k>/
 # W2=1 with sf_export or as_export: embeddings of the wave-2 eval clips only, no scores (for the preregistered held-out read)
-# MODE=head JUDGE=sf_lrs3|as_s<k> ARM=EN|MIXa BODY=jevfrozen SIM=0|1 SEED=k [LR_NEW] : decision head on those embeddings
+# MODE=head JUDGE=sf_lrs3|as_s<k> ARM=EN|MIXa BODY=jevfrozen SIM=0|1 SEED=k [LR_NEW STEPS P_WRONG TAG] : decision head on those embeddings
 #SBATCH --job-name=sfas
 #SBATCH --account=h200_general
 #SBATCH --qos=h200_general_qos
@@ -43,11 +43,11 @@ case "$MODE" in
     rc=${PIPESTATUS[0]}; cp "$E/scores.csv" "$OUT/" 2>/dev/null ;;
   head)
     E=$W/sf_emb/$JUDGE; [[ $JUDGE == as_* ]] && E=$W/as_emb/$JUDGE
-    RUNDIR=$W/dmhead/${JUDGE}_${ARM}_${BODY}_sim${SIM:-0}_s$SEED; mkdir -p "$RUNDIR"
+    RUNDIR=$W/dmhead/${JUDGE}_${ARM}_${BODY}_sim${SIM:-0}${TAG:+_$TAG}_s$SEED; mkdir -p "$RUNDIR"
     env -u PYTHONPATH "$WORK/envs/jev/bin/python" -u "$D/dmhead.py" --emb_dir "$E/emb" --crops none --judge none --utts "$UT" \
       --arm_list "$W/arms_c/$ARM.txt" --eval_utts "$W/sel/utts.csv" --stride 16 --jev "$WORK/software/jev/tiny" --body "$BODY" \
       --out "$RUNDIR" --seed "$SEED" --steps "${STEPS:-6000}" --lr 5e-5 --lr_new "${LR_NEW:-1e-3}" --sim "${SIM:-0}" \
-      2>&1 | grep -v -i warn | tee "$OUT/head.log"
+      --p_wrong "${P_WRONG:-0.3}" 2>&1 | grep -v -i warn | tee "$OUT/head.log"
     rc=${PIPESTATUS[0]}; cp "$RUNDIR"/*.csv "$RUNDIR"/*.jsonl "$OUT/" 2>/dev/null ;;
 esac
 rm -rf "$TMPDIR"; echo "SFAS_DONE mode=$MODE rc=$rc"; exit $rc

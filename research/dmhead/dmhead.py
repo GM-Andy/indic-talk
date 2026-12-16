@@ -82,14 +82,15 @@ def windows(ev, ea, t, src_ea, shift):
     return ev[t:t + W], src_ea[a0:a0 + W + 2 * M]
 
 
-def make_batch(E, keys, spk_of, by_spk, B, rng, dev):
+def make_batch(E, keys, spk_of, by_spk, B, rng, dev, p_wrong=0.3):
     V, A, off, acc, has_off = [], [], [], [], []
     for _ in range(B):
         k = keys[rng.randrange(len(keys))]
         ev, ea = E[k]; n = len(ev)
         r = rng.random()
-        if r < 0.4 or r < 0.7:
-            s = rng.randint(-1, 1) if r < 0.4 else rng.choice([-1, 1]) * rng.randint(2, M)
+        p_acc = (1 - p_wrong) * 4 / 7
+        if r < 1 - p_wrong:
+            s = rng.randint(-1, 1) if r < p_acc else rng.choice([-1, 1]) * rng.randint(2, M)
             lo, hi = max(0, M - s), n - W - M - max(0, s)
             if hi <= lo:
                 s, lo, hi = 0, M, n - W - M
@@ -152,6 +153,7 @@ def main():
     ap.add_argument("--lr", type=float, default=5e-5); ap.add_argument("--lr_new", type=float, default=1e-3)
     ap.add_argument("--eval_role", default="eval"); ap.add_argument("--stride", type=int, default=8)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--p_wrong", type=float, default=0.3, help="share of wrong-audio examples per batch; the rest split 4:3 aligned:shifted")
     ap.add_argument("--load_head", default="", help="head.pt of a trained head: skip training, only score --eval_utts")
     ap.add_argument("--sim", type=int, default=0, help="1: add the judge's cosine-similarity curve to each video token")
     ap.add_argument("--emb_dir", default="", help="precomputed per-frame embeddings <uid>.npz (ev, ea) from any judge, "
@@ -213,7 +215,7 @@ def main():
         sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1, (s + 1) / 200) * 0.5 * (1 + math.cos(math.pi * s / a.steps)))
         log = open(os.path.join(a.out, "train_log.jsonl"), "w"); t1 = time.time()
         for step in range(a.steps):
-            V, A, off, acc, ho = make_batch(Etr, keys, spk_of, by_spk, a.bs, rng, dev)
+            V, A, off, acc, ho = make_batch(Etr, keys, spk_of, by_spk, a.bs, rng, dev, a.p_wrong)
             with torch.autocast("cuda", dtype=torch.bfloat16):
                 lo, la = head(V, A)
             l_off = (F.cross_entropy(lo.float(), off, reduction="none") * ho).sum() / ho.sum().clamp(min=1)
