@@ -14,7 +14,8 @@ Hypothesis: the language gap of an English judge is (partly) a per-input affine 
 rel/relz heads cannot read it, so their accept decision has a smaller gap with the same offset accuracy.
 Uses no language labels and no non-English training clips.
 
---curves also writes, per eval clip, the judge's mean cosine at each lag for the aligned, first same-speaker and
+--curves also writes scores_own.csv (the judge's own confidence, lag-curve peak minus median, for every
+candidate) and, per eval clip, the judge's mean cosine at each lag for the aligned, first same-speaker and
 own-rotation candidates (diagnostic of the affine hypothesis and the no-training prominence readout).
 """
 import argparse, csv, json, math, os, random, sys, time
@@ -90,7 +91,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--crops", required=True); ap.add_argument("--utts", required=True)
     ap.add_argument("--judge", required=True); ap.add_argument("--arm_list", required=True)
-    ap.add_argument("--eval_utts", required=True, help="pilot dev only; never wave 2")
+    ap.add_argument("--eval_utts", required=True, help="pilot dev, or wave 2 only under a committed preregistration")
     ap.add_argument("--out", required=True); ap.add_argument("--modes", default=",".join(MODES))
     ap.add_argument("--seed", type=int, default=0); ap.add_argument("--steps", type=int, default=4000)
     ap.add_argument("--bs", type=int, default=128); ap.add_argument("--lr", type=float, default=3e-4)
@@ -146,6 +147,16 @@ def main():
                     if cv is not None:
                         w.writerow([u, meta[u]["spk"], meta[u]["lang"], c] + [f"{x:.5f}" for x in cv])
 
+    if a.curves:
+        with open(os.path.join(a.out, "scores_own.csv"), "w", newline="") as f:
+            w = csv.writer(f); w.writerow(["uid", "spk", "lang", "cand", "shift", "score", "offset"])
+            for u, (ev, ea) in Eev.items():
+                for c, src, s, rl in cands(u):
+                    cv = lag_curve(ev, src, s, rl)
+                    if cv is not None:
+                        w.writerow([u, meta[u]["spk"], meta[u]["lang"], c, s, f"{max(cv) - float(np.median(cv)):.5f}",
+                                    int(np.argmax(cv)) - M])
+
     summary = []
     for mode in a.modes.split(","):
         torch.manual_seed(a.seed); rng = random.Random(a.seed)
@@ -169,6 +180,7 @@ def main():
                 rec = dict(mode=mode, step=step, loss=float(loss), l_off=float(l_off), l_acc=float(l_acc), off_acc1=float(oa),
                            acc_acc=float(aa), s_per_step=(time.time() - t1) / (step + 1), mem_gb=torch.cuda.max_memory_allocated() / 1e9)
                 log.write(json.dumps(rec) + "\n"); log.flush(); print(rec, flush=True)
+        torch.save(head.state_dict(), os.path.join(a.out, f"head_{mode}.pt"))
         head.eval(); t2 = time.time()
         with open(os.path.join(a.out, f"scores_{mode}.csv"), "w", newline="") as f:
             w = csv.writer(f); w.writerow(["uid", "spk", "lang", "cand", "shift", "score", "offset"])
